@@ -1,0 +1,4 @@
+// `?` has no operand in front of it: E2001 at the `?`.
+fn main() -> unit {
+  let x = ?
+}

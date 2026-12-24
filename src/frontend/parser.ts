@@ -14,8 +14,8 @@
  *   pipe        |>           left-associative
  *   ??  or  and  ==  !=  <  <=  >  >=  +  -  *  /  %    all left-associative, one level each
  *   unary       - ! +
- *   postfix     call  member .  index []
- *   primary     literal  ident  ( expr )  if  match  fn
+ *   postfix     call  member .  index []  try `?`
+ *   primary     literal  ident  ( expr )  if  if-let  match  fn
  */
 
 import {
@@ -440,6 +440,10 @@ class CstParser {
           this.push(this.parseLetStmt());
           return;
         case "if":
+          // `if let` is an expression (LANG-020, LANG-068), not the `if` statement: it falls
+          // through to the expression-statement path so the CST keeps it as `exprStmt` or
+          // `blockValue`, exactly like a `match` used as a statement.
+          if (this.atIfLet()) break;
           this.push(this.parseIf(false));
           return;
         case "for":
@@ -484,6 +488,15 @@ class CstParser {
     return next !== undefined && startsExpression(next);
   }
 
+  /** True when the next two tokens are `if` `let`: the `if let` expression, not an `if`.
+   *  `let` is a keyword of the lexer, so the lookahead is one token. */
+  private atIfLet(): boolean {
+    const tok = this.peek();
+    if (tok === undefined || tok.kind !== "keyword" || tok.text !== "if") return false;
+    const next = this.peek(1);
+    return next !== undefined && next.kind === "keyword" && next.text === "let";
+  }
+
   /** `block = '{' { stmt } [expr] '}'` (GRAM-004). */
   private parseBlock(): CstNode {
     this.start("block");
@@ -520,8 +533,10 @@ class CstParser {
     return this.finish(this.here());
   }
 
-  /** `ifStmt = 'if' expr block ['else' (ifStmt | block)]`, and the same shape as `ifExpr`. */
+  /** `ifStmt = 'if' expr block ['else' (ifStmt | block)]`, and the same shape as `ifExpr`.
+   *  An `if let` is the other `if` expression and has its own production (see `parseIfLet`). */
   private parseIf(asExpr: boolean): CstNode {
+    if (this.atIfLet()) return this.parseIfLet();
     this.start(asExpr ? "ifExpr" : "ifStmt");
     this.bump(); // 'if'
     this.push(this.parseExpr());
@@ -541,6 +556,40 @@ class CstParser {
       if (asExpr) {
         this.report("E2005", this.spanHere(), "The if-expression has no 'else' branch.");
       }
+    }
+    return this.finish(this.here());
+  }
+
+  /** `ifLetExpr = 'if' 'let' pat '=' expr block ['else' (block | ifExpr)]`.
+   *
+   * The pattern is the GRAM-006 pattern grammar, so `_`, a name, a literal, an enum pattern, a
+   * struct pattern, a tuple, a list, an or-pattern and a guarded pattern all work; there is no
+   * payload pattern in GRAM-006, so `Some(n)` is not a pattern (see the gap noted in the summary).
+   * The `else` branch is optional, and unlike an `if` expression a missing `else` is not E2005:
+   * an `if let` without `else` is a statement that runs its block when the pattern matches.
+   * The `else` branch of an `if let` is parsed in expression position, so an `else if` is an
+   * `ifExpr` and an `else if let` is another `ifLetExpr`. */
+  private parseIfLet(): CstNode {
+    this.start("ifLetExpr");
+    this.bump(); // 'if'
+    this.bump(); // 'let'
+    this.push(this.parsePattern("other"));
+    if (this.at("=")) this.bump();
+    else this.report("E2002", this.spanHere(), "Expected '=' after the pattern of an 'if let'.");
+    this.skipNewlinesInside();
+    this.push(this.parseExpr());
+    this.push(this.parseRequiredBlock());
+    const save = this.pos;
+    const newlines = this.takeNewlinesRaw(); // `}` newline `else` is one if
+    if (this.atKeyword("else")) {
+      this.start("elseClause");
+      this.pushAll(newlines);
+      this.bump(); // 'else'
+      if (this.atKeyword("if")) this.push(this.parseIf(true));
+      else this.push(this.parseRequiredBlock());
+      this.push(this.finish(this.here()));
+    } else {
+      this.pos = save;
     }
     return this.finish(this.here());
   }
@@ -751,7 +800,12 @@ class CstParser {
     return this.parsePostfix();
   }
 
-  /** Postfix forms: call `(args)`, member `.name`, index `[expr]`. */
+  /** Postfix forms: call `(args)`, member `.name`, index `[expr]`, try `?`.
+   *
+   * `?` (LANG-068) is the propagation operator: it applies to the expression in front of it,
+   * binds tighter than every binary operator and sits in the same left-to-right chain as a call
+   * or a member access, so `read(p)?.len` is `(read(p)?).len`. A `?` after a *type* is
+   * `typeOptional` and is parsed by `parseTypePostfix`, never here. */
   private parsePostfix(): CstNode {
     let node = this.parsePrimary();
     for (;;) {
@@ -773,6 +827,14 @@ class CstParser {
         this.bump(); // '.'
         if (this.at("ident") || this.at("keyword")) this.bump();
         else this.report("E2002", this.spanHere(), "Expected a member name.");
+        node = this.finish(this.here());
+        continue;
+      }
+      if (tok.kind === "?") {
+        this.start("tryExpr");
+        this.push(node);
+        this.pushAll(newlines);
+        this.bump(); // '?'
         node = this.finish(this.here());
         continue;
       }

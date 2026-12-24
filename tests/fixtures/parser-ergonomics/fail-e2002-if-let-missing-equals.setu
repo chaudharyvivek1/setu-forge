@@ -1,0 +1,4 @@
+// The `=` of an `if let` is missing: E2002 at the expression that follows the pattern.
+fn main() -> unit {
+  if let n count { n }
+}

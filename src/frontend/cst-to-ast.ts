@@ -168,6 +168,11 @@ const EXPR_KINDS: ReadonlySet<CstNodeKind> = new Set<CstNodeKind>([
   "assign",
   "member",
   "index",
+  // The two nodes the parser builds for the Option/Result ergonomics (`?` propagation, `if let`).
+  // They are listed so the lowering reports them instead of dropping them silently, but the AST
+  // has no node for them yet: see `expr` below and the "gaps" section of summary.md.
+  "tryExpr",
+  "ifLetExpr",
 ]);
 
 const TYPE_KINDS: ReadonlySet<CstNodeKind> = new Set<CstNodeKind>([
@@ -1067,6 +1072,16 @@ class Lowerer {
         return this.member(node);
       case "index":
         return this.index(node);
+      case "tryExpr":
+      case "ifLetExpr":
+        // Known gap, not an oversight: the `?` propagation operator and the `if let` expression
+        // parse (CST kinds `tryExpr` and `ifLetExpr`), but `ast.ts` has no node for either yet.
+        // A new kind in the closed `Expr` union is a change to the AST contract: it is a type
+        // error in name-resolution.ts, hir/lower.ts and typecheck/check.ts (and needs new kinds
+        // in the closed `HirExpr` union of hir/hir.ts for typecheck/infer.ts and the JS emitter),
+        // none of which this pass owns. Until those land, the lowering says so (E2901) rather
+        // than guessing at a shape that the AST would then carry silently.
+        return this.malformed(node);
       case "error":
         return null;
       default:
