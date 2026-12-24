@@ -1,0 +1,4 @@
+// `Box[T]` contains a `Box[T]` by value: the instantiation makes no progress, E4024.
+struct Box[T] {
+  inner: Box[T]
+}

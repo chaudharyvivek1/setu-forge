@@ -1,0 +1,44 @@
+// A well-typed fixture for the declaration subset: a trait and an impl, a generic struct with a
+// bound, a generic enum, a type alias, a const, a generic function, a function with an effect
+// clause, and a function whose generic parameter satisfies a bound through its own bound.
+trait Show {
+  fn show(self: int) -> string
+}
+
+impl Show for int {
+  fn show(self: int) -> string {
+    "int"
+  }
+}
+
+struct Box[T: Show] {
+  value: T
+  label: string
+}
+
+enum Maybe[T] {
+  Nothing
+  Just(T)
+}
+
+type Named = Box[int]
+
+const LIMIT = 10
+
+fn show_box[T: Show](b: Box[T]) -> string {
+  b.label
+}
+
+fn swap[A, B](a: A, b: B) -> B {
+  b
+}
+
+fn labelled(b: Named) -> string {
+  b.label
+}
+
+fn main() -> int effect[io] {
+  let swapped = swap(1, "text")
+  let same = swapped == "text"
+  0
+}

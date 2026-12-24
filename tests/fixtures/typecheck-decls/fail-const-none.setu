@@ -1,0 +1,2 @@
+// A `const` has no annotation, so a `none` initialiser has no type: E4012.
+const EMPTY = none

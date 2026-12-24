@@ -1,0 +1,4 @@
+// `ioo` is not an effect: E2033.
+fn read() -> int effect[ioo] {
+  0
+}

@@ -1,0 +1,8 @@
+// A signature names a type with type arguments the type does not take: E4010.
+struct Point {
+  x: int
+}
+
+fn offset(p: Point[int]) -> int {
+  p.x
+}

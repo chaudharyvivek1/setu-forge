@@ -1,0 +1,16 @@
+// `Bar` does not implement `Ord`, and `Box` requires its type argument to: E4011.
+trait Ord {
+  fn cmp(self: int, other: int) -> int
+}
+
+struct Bar {
+  v: int
+}
+
+struct Box[T: Ord] {
+  value: T
+}
+
+fn takes(b: Box[Bar]) -> int {
+  0
+}

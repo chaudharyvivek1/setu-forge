@@ -1,32 +1,59 @@
-/** Setu compiler — the type checker's diagnostics (WP-011, PASS-010).
+/** Setu compiler — the type checker's diagnostics (WP-011, WP-012, PASS-010).
  *
  * The records are copied verbatim from the plan's "Compiler record" blocks, one page per code
  * (docs/setu-plan/02-compiler/diagnostics/E4xxx.md). A record is never reworded here: the
  * `code`, `severity`, `title`, `cause` and `fix` are the plan's, and the specific value the
  * checker saw goes in `detail`, the way the name resolver (PASS-006) reports its own.
  *
+ * WP-011 added the expression codes (E4001..E4030). WP-012 adds the declaration-level codes the
+ * plan gives for the checks a declaration and a generic instantiation need. Three of them sit in
+ * another family in the plan, and are reported here because no other pass checks them yet:
+ *
+ *   - E2033 "Unknown effect name" — the plan puts it in the parser family (GRAM-008: "an unknown
+ *     effect name is reported at the declaration"); the parser does not check effect names, so
+ *     the declaration checker does;
+ *   - E3013 "Duplicate field in struct", E3015 "Duplicate enum case", E3016 "Duplicate generic
+ *     parameter" — the plan puts them in the name-resolution family (PASS-006); the name resolver
+ *     leaves the first two to this pass and reports E3003 for the third, so the declaration
+ *     checker reports the plan's code for all three.
+ *
+ * E4010 (wrong number of type arguments), E4011 (type argument does not satisfy bound) and E4024
+ * (recursive generic instantiation) are type-check-family codes and are new in WP-012.
+ *
  * Plan: PASS-010 ("Checks and failures": type mismatch, missing field, argument count mismatch),
- * PROC-017 (diagnostic message style: title, cause, fix), WP-011.
+ * PROC-017 (diagnostic message style: title, cause, fix), GRAM-007, GRAM-008, LANG-026, WP-011,
+ * WP-012.
  */
 
 import type { Diagnostic, Span } from "../frontend/token.js";
 
 /** The diagnostic codes the type checker can report.
  *
- * E4001 type mismatch in let binding, E4002 type mismatch in assignment, E4003 type mismatch in
- * return, E4004 type mismatch in argument, E4005 wrong number of arguments, E4007 unknown field,
- * E4012 cannot infer type, E4013 condition is not bool, E4014 cannot index this type, E4015 index
- * type mismatch, E4016 operator not defined for these types, E4017 no common type for branches,
- * E4018 cannot call a non-function, E4019 field access on a non-struct, E4021 cannot unwrap a
- * non-optional, E4030 string is not iterable as characters here.
+ * Expression codes (WP-011): E4001 type mismatch in let binding, E4002 type mismatch in
+ * assignment, E4003 type mismatch in return, E4004 type mismatch in argument, E4005 wrong number
+ * of arguments, E4007 unknown field, E4012 cannot infer type, E4013 condition is not bool, E4014
+ * cannot index this type, E4015 index type mismatch, E4016 operator not defined for these types,
+ * E4017 no common type for branches, E4018 cannot call a non-function, E4019 field access on a
+ * non-struct, E4021 cannot unwrap a non-optional, E4030 string is not iterable as characters here.
+ *
+ * Declaration and generic codes (WP-012): E2033 unknown effect name, E3013 duplicate field in
+ * struct, E3015 duplicate enum case, E3016 duplicate generic parameter, E4010 wrong number of
+ * type arguments, E4011 type argument does not satisfy bound, E4024 recursive generic
+ * instantiation.
  */
 export type TypeCheckDiagnosticCode =
+  | "E2033"
+  | "E3013"
+  | "E3015"
+  | "E3016"
   | "E4001"
   | "E4002"
   | "E4003"
   | "E4004"
   | "E4005"
   | "E4007"
+  | "E4010"
+  | "E4011"
   | "E4012"
   | "E4013"
   | "E4014"
@@ -36,6 +63,7 @@ export type TypeCheckDiagnosticCode =
   | "E4018"
   | "E4019"
   | "E4021"
+  | "E4024"
   | "E4030";
 
 /** The fixed fields of one diagnostic record, in the shape the frontend's code tables use
@@ -52,6 +80,34 @@ export interface TypeCheckDiagnosticRecord {
  *  (docs/setu-plan/02-compiler/diagnostics/E4xxx.md). */
 export const DIAGNOSTIC_RECORDS: Readonly<Record<TypeCheckDiagnosticCode, TypeCheckDiagnosticRecord>> =
   {
+    E2033: {
+      code: "E2033",
+      severity: "error",
+      title: "Unknown effect name",
+      cause: "An effect name in an effect list or handle block is not declared.",
+      fix: "Declare the effect, or fix the spelling.",
+    },
+    E3013: {
+      code: "E3013",
+      severity: "error",
+      title: "Duplicate field in struct",
+      cause: "Two fields of one struct share a name.",
+      fix: "Rename or remove one field.",
+    },
+    E3015: {
+      code: "E3015",
+      severity: "error",
+      title: "Duplicate enum case",
+      cause: "Two cases of one enum share a name.",
+      fix: "Rename one case.",
+    },
+    E3016: {
+      code: "E3016",
+      severity: "error",
+      title: "Duplicate generic parameter",
+      cause: "A type parameter list repeats a name.",
+      fix: "Rename one parameter.",
+    },
     E4001: {
       code: "E4001",
       severity: "error",
@@ -93,6 +149,20 @@ export const DIAGNOSTIC_RECORDS: Readonly<Record<TypeCheckDiagnosticCode, TypeCh
       title: "Unknown field in struct literal",
       cause: "A struct literal names a field the struct does not have.",
       fix: "Remove the field or fix its spelling.",
+    },
+    E4010: {
+      code: "E4010",
+      severity: "error",
+      title: "Wrong number of type arguments",
+      cause: "A generic type is used with the wrong number of type arguments.",
+      fix: "Supply all type arguments, or remove the ones that can be inferred.",
+    },
+    E4011: {
+      code: "E4011",
+      severity: "error",
+      title: "Type argument does not satisfy bound",
+      cause: "A type argument does not implement the required trait.",
+      fix: "Use a type that implements the trait, or add the impl.",
     },
     E4012: {
       code: "E4012",
@@ -156,6 +226,13 @@ export const DIAGNOSTIC_RECORDS: Readonly<Record<TypeCheckDiagnosticCode, TypeCh
       title: "Cannot unwrap a non-optional",
       cause: "The value is not T?, so there is nothing to unwrap.",
       fix: "Remove the ? or the ?? default.",
+    },
+    E4024: {
+      code: "E4024",
+      severity: "error",
+      title: "Recursive generic instantiation",
+      cause: "A generic type instantiates itself with no progress.",
+      fix: "Add an indirection such as Box or Option.",
     },
     E4030: {
       code: "E4030",

@@ -1,0 +1,9 @@
+// A generic type is used without its type argument: E4010.
+enum Maybe[T] {
+  Nothing
+  Just(T)
+}
+
+fn empty(m: Maybe) -> int {
+  0
+}

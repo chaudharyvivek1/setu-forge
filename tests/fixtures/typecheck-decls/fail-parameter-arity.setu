@@ -1,0 +1,8 @@
+// A type parameter takes no type arguments: E4010.
+fn pick[T](x: T) -> T {
+  x
+}
+
+fn bad[T](x: T[int]) -> int {
+  0
+}

@@ -1,0 +1,4 @@
+// A type parameter list repeats a name: E3016.
+fn first[T, T](x: T) -> T {
+  x
+}
