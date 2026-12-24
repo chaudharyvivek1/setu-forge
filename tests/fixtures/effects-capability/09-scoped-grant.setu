@@ -1,0 +1,8 @@
+// The manifest grants `fs:read:/data`; a call to `fs` needs more than that (LANG-103, E5005).
+fn readConfig(path: string) -> int effect[fs] {
+  0
+}
+
+fn main() -> int effect[fs] {
+  readConfig("/etc/setu")
+}

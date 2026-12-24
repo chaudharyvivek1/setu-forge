@@ -1,0 +1,3 @@
+# A setu.toml fragment (LANG-103, GRAM-015): the capability declaration.
+capabilities = ["io"]
+targets = ["js"]

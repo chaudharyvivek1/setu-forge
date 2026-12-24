@@ -1,0 +1,8 @@
+// `net` is granted for both targets the manifest builds for, and both have a network.
+fn fetch(url: string) -> int effect[net] {
+  0
+}
+
+fn main() -> int effect[net] {
+  fetch("https://example.com")
+}

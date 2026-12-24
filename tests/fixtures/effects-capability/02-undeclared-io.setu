@@ -1,0 +1,5 @@
+// `print` is `io`; the manifest grants nothing, so the effect is undeclared (E5005).
+fn main() -> int effect[io] {
+  print("hello")
+  0
+}

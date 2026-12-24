@@ -1,0 +1,8 @@
+// `net` is granted for `js` only, so the `py` build has no capability for it (E5005).
+fn fetch(url: string) -> int effect[net] {
+  0
+}
+
+fn main() -> int effect[net] {
+  fetch("https://example.com")
+}

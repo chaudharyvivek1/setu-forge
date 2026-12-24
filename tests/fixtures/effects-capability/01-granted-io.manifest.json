@@ -1,0 +1,4 @@
+{
+  "capabilities": ["io"],
+  "targets": ["js"]
+}

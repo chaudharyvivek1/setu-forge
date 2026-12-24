@@ -1,0 +1,8 @@
+// `main` performs `net`, and the manifest builds for `sql`, which has no network (E5017).
+fn fetch(url: string) -> int effect[net] {
+  0
+}
+
+fn main() -> int effect[net] {
+  fetch("https://example.com")
+}

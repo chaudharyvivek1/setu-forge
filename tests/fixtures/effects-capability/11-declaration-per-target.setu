@@ -1,0 +1,5 @@
+// `io` is granted for `js` only; the `sql` build has no capability for it (E5005).
+fn main() -> int effect[io] {
+  print("hello")
+  0
+}

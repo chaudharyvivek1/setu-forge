@@ -1,0 +1,8 @@
+// `net` reaches `main` through the call to `fetch`; the manifest grants only `io` (E5005).
+fn fetch(url: string) -> int effect[net] {
+  0
+}
+
+fn main() -> int effect[net] {
+  fetch("https://example.com")
+}

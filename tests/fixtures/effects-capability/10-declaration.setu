@@ -1,0 +1,5 @@
+// The manifest is written as the LANG-103 declaration in `10-declaration.manifest.toml`.
+fn main() -> int effect[io] {
+  print("hello")
+  0
+}
