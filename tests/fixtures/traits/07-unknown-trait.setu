@@ -1,0 +1,15 @@
+// `Sortable` is not a trait this file declares: the bound `T: Sortable` and the impl block that
+// names it have no trait to resolve against.
+struct Box[T: Sortable] {
+  value: T
+}
+
+struct Point {
+  x: int
+}
+
+impl Sortable for Point {
+  fn sort(self: Point) -> int {
+    0
+  }
+}

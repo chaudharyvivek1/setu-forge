@@ -1,0 +1,19 @@
+// An impl block that does not match its trait: `lt` is required by `Ord` and not declared, and
+// `norm` is declared and not part of `Ord`.
+trait Ord {
+  fn cmp(self: int, other: int) -> int
+  fn lt(self: int, other: int) -> bool
+}
+
+struct Point {
+  x: int
+}
+
+impl Ord for Point {
+  fn cmp(self: Point, other: Point) -> int {
+    0
+  }
+  fn norm(self: Point) -> int {
+    0
+  }
+}

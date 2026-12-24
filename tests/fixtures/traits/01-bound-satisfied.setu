@@ -1,0 +1,37 @@
+// A bound is satisfied by an impl: `Point` implements `Ord`, so `Box[Point]` is well formed and
+// the bound of `largest` is met.
+trait Ord {
+  fn cmp(self: int, other: int) -> int
+}
+
+trait Show {
+  fn show(self: int) -> string
+}
+
+struct Point {
+  x: int
+}
+
+impl Ord for Point {
+  fn cmp(self: Point, other: Point) -> int {
+    0
+  }
+}
+
+impl Show for Point {
+  fn show(self: Point) -> string {
+    "point"
+  }
+}
+
+struct Box[T: Ord] {
+  value: T
+}
+
+fn largest[T: Ord](a: T, b: T) -> T {
+  a
+}
+
+fn takes(b: Box[Point]) -> int {
+  0
+}

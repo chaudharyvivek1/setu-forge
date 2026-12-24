@@ -1,0 +1,46 @@
+// The table of a file with several traits and impls: the order of the traits, of the methods and
+// of the impls is the order they are declared in.
+trait Ord {
+  fn cmp(self: int, other: int) -> int
+  fn lt(self: int, other: int) -> bool
+}
+
+trait Show {
+  fn show(self: int) -> string
+}
+
+trait Marker {
+}
+
+struct Point {
+  x: int
+}
+
+struct Line {
+  a: int
+  b: int
+}
+
+impl Ord for Point {
+  fn cmp(self: Point, other: Point) -> int {
+    0
+  }
+  fn lt(self: Point, other: Point) -> bool {
+    true
+  }
+}
+
+impl Show for Point {
+  fn show(self: Point) -> string {
+    "point"
+  }
+}
+
+impl Show for Line {
+  fn show(self: Line) -> string {
+    "line"
+  }
+}
+
+impl Marker for Point {
+}
