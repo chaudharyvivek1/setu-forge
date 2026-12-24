@@ -1,0 +1,19 @@
+// A module the summary cannot describe in full: a top-level statement, a macro and an agent.
+// Each one is reported by the emitter (SUM-W001, SUM-W002) and the summary still lists the
+// declarations it does describe.
+module omitted
+
+const LIMIT = 3
+
+let counter = 0
+
+macro twice(body) {
+  body
+}
+
+agent helper {
+  tools: ["read"]
+  fn poke(x: int) -> int {
+    x + 1
+  }
+}

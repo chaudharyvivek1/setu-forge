@@ -1,0 +1,352 @@
+// Billing — one invoice: its lines, its total, and the status it moves through.
+// This fixture is the module the summary acceptance test reads: it has every declaration kind
+// the summary format describes, an item kind it does not (the agent block at the end), and
+// enough body code that the summary is a small fraction of the file.
+module invoice
+
+import "billing/money" as money
+import "std/text"
+
+const TAX_RATE = 18
+const CURRENCY = "INR"
+const MAX_LINES = 500
+const MIN_TOTAL = -1
+
+type LineId = Text
+type Amount = money.Money
+type Note = Text?
+
+struct Line {
+  id: LineId
+  description: Text
+  quantity: int
+  unitPrice: Amount
+}
+
+struct Invoice {
+  id: Text
+  customer: Text
+  lines: list[Line]
+  paid: bool
+}
+
+struct Page[T] {
+  items: list[T]
+  total: int
+}
+
+enum Status {
+  Draft
+  Issued(Text)
+  Paid(Text, Amount)
+  Void
+}
+
+trait Total {
+  fn total(self: Self) -> Amount
+  fn isSettled(self: Self) -> bool
+}
+
+trait Describe {
+  fn describe(self: Self) -> Text effect[io]
+}
+
+impl Total for Invoice {
+  fn total(self: Self) -> Amount {
+    let sum = money.zero()
+    for line in self.lines {
+      sum = money.add(sum, lineTotal(line))
+    }
+    sum
+  }
+
+  fn isSettled(self: Self) -> bool {
+    self.paid
+  }
+}
+
+impl Invoice {
+  fn isEmpty(self: Self) -> bool {
+    let count = 0
+    for line in self.lines {
+      count += 1
+    }
+    count == 0
+  }
+}
+
+pub fn addLine(invoice: Invoice, line: Line) -> Invoice effect[io] {
+  let lines = invoice.lines
+  if lines.length() >= MAX_LINES {
+    panic("too many lines")
+  }
+  let next = invoice.withLines(lines.push(line))
+  next
+}
+
+pub fn lineTotal(line: Line) -> Amount {
+  let gross = money.multiply(line.unitPrice, line.quantity)
+  let tax = money.percent(gross, TAX_RATE)
+  money.add(gross, tax)
+}
+
+pub fn invoiceTotal(invoice: Invoice) -> Amount {
+  let total = money.zero()
+  for line in invoice.lines {
+    total = money.add(total, lineTotal(line))
+  }
+  total
+}
+
+pub fn describe(line: Line) -> Text {
+  let text = text.trim(line.description)
+  if text == "" {
+    return "unnamed"
+  }
+  text
+}
+
+pub async fn send(invoice: Invoice, address: Text) -> Status effect[net, io] {
+  let total = invoiceTotal(invoice)
+  let message = text.concat("invoice ", invoice.id, " for ", money.format(total, CURRENCY))
+  let sent = mail.deliver(address, message)
+  if sent {
+    return Status.Paid(invoice.id, total)
+  }
+  Status.Issued(invoice.id)
+}
+
+fn validate(invoice: Invoice) -> bool {
+  if invoice.id == "" {
+    return false
+  }
+  if invoice.customer == "" {
+    return false
+  }
+  let count = 0
+  let seen = ""
+  let running = money.zero()
+  for line in invoice.lines {
+    if line.quantity <= 0 {
+      return false
+    }
+    if line.quantity > MAX_LINES {
+      return false
+    }
+    if line.description == "" {
+      return false
+    }
+    if line.id == seen {
+      return false
+    }
+    let price = line.unitPrice
+    if money.less(price, money.zero()) {
+      return false
+    }
+    let amount = lineTotal(line)
+    if money.less(amount, money.zero()) {
+      return false
+    }
+    running = money.add(running, amount)
+    seen = line.id
+    count += 1
+  }
+  if count == 0 {
+    return false
+  }
+  if money.less(running, money.zero()) {
+    return false
+  }
+  true
+}
+
+fn taxed(total: Amount, rate: int) -> Amount {
+  let part = money.percent(total, rate)
+  money.add(total, part)
+}
+
+fn isOverdue(status: Status, days: int) -> bool {
+  match status {
+    Status.Draft => false
+    Status.Issued => days > 30
+    Status.Paid => false
+    Status.Void => false
+  }
+}
+
+pub fn applyDiscount(invoice: Invoice, percent: int) -> Invoice {
+  let rate = clamp(percent, 0, 90)
+  if rate == 0 {
+    return invoice
+  }
+  let lines = invoice.lines.map(fn(line: Line) { discountLine(line, rate) })
+  invoice.withLines(lines)
+}
+
+fn discountLine(line: Line, rate: int) -> Line {
+  let cut = money.percent(line.unitPrice, rate)
+  let reduced = money.subtract(line.unitPrice, cut)
+  line.withUnitPrice(reduced)
+}
+
+fn clamp(value: int, low: int, high: int) -> int {
+  if value < low {
+    return low
+  }
+  if value > high {
+    return high
+  }
+  value
+}
+
+pub fn formatInvoice(invoice: Invoice, status: Status) -> Text {
+  let heading = text.concat("invoice ", invoice.id, " for ", invoice.customer)
+  let body = ""
+  for line in invoice.lines {
+    let row = text.concat(line.id, ": ", describe(line), " x", line.quantity)
+    let priced = money.format(lineTotal(line), CURRENCY)
+    body = text.concat(body, row, " = ", priced, "\n")
+  }
+  let footer = money.format(invoiceTotal(invoice), CURRENCY)
+  let label = statusLabel(status)
+  text.concat(heading, "\n", body, label, " ", footer)
+}
+
+fn statusLabel(status: Status) -> Text {
+  match status {
+    Status.Draft => "draft"
+    Status.Issued => "issued"
+    Status.Paid => "paid"
+    Status.Void => "void"
+  }
+}
+
+fn reconcile(invoices: list[Invoice], payments: list[Amount]) -> int {
+  let settled = 0
+  let short = 0
+  let index = 0
+  let carried = money.zero()
+  for invoice in invoices {
+    let paid = money.add(payments[index], carried)
+    let due = invoiceTotal(invoice)
+    if money.atLeast(paid, due) {
+      settled += 1
+      carried = money.subtract(paid, due)
+    } else {
+      short += 1
+      carried = money.zero()
+    }
+    index += 1
+  }
+  if short > 0 {
+    settled = settled - short
+  }
+  settled
+}
+
+pub fn largestLine(invoice: Invoice) -> Line? {
+  let best = none
+  let highest = money.zero()
+  for line in invoice.lines {
+    let total = lineTotal(line)
+    if best == none or money.greater(total, highest) {
+      best = line
+      highest = total
+    }
+  }
+  best
+}
+
+pub fn overdueDays(invoice: Invoice, today: int) -> int {
+  let issued = invoice.issuedOn
+  if issued == "" {
+    return 0
+  }
+  let days = today - dayOf(issued)
+  if days < 0 {
+    return 0
+  }
+  if isSettled(invoice) {
+    return 0
+  }
+  days
+}
+
+fn countLines(invoices: list[Invoice]) -> int {
+  let count = 0
+  for invoice in invoices {
+    for line in invoice.lines {
+      count += 1
+    }
+  }
+  count
+}
+
+pub fn settle(invoices: list[Invoice], payments: list[Amount], today: int) -> int {
+  let settled = 0
+  let index = 0
+  let overdue = 0
+  for invoice in invoices {
+    let paid = payments[index]
+    let due = invoiceTotal(invoice)
+    let paidTotal = money.zero()
+    let partial = false
+    for payment in paid {
+      paidTotal = money.add(paidTotal, payment)
+      if money.less(payment, due) {
+        partial = true
+      }
+    }
+    if money.atLeast(paidTotal, due) {
+      settled += 1
+    } else {
+      let days = overdueDays(invoice, today)
+      if days > 30 {
+        overdue += 1
+      }
+      if partial {
+        audit(invoice, "partial payment", days)
+      } else {
+        audit(invoice, "unpaid", days)
+      }
+    }
+    index += 1
+  }
+  if overdue > 0 {
+    notify(invoices, overdue)
+  }
+  settled
+}
+
+fn audit(invoice: Invoice, reason: Text, days: int) -> Text {
+  let head = text.concat("audit ", invoice.id, " ", reason, " for ", days, " days")
+  let total = money.format(invoiceTotal(invoice), CURRENCY)
+  let lines = ""
+  for line in invoice.lines {
+    let label = describe(line)
+    let amount = money.format(lineTotal(line), CURRENCY)
+    if line.quantity > 10 {
+      lines = text.concat(lines, label, " (bulk) ", amount, "\n")
+    } else {
+      lines = text.concat(lines, label, " ", amount, "\n")
+    }
+  }
+  text.concat(head, "\n", lines, total)
+}
+
+fn notify(invoices: list[Invoice], overdue: int) -> unit {
+  let message = text.concat(overdue, " invoices are overdue")
+  for invoice in invoices {
+    if invoice.paid == false {
+      mail.deliver(invoice.customer, message)
+    }
+  }
+}
+
+agent biller {
+  tools: ["read", "write"]
+  budget: { steps: 8, time: 120 }
+  task bill(invoice: Invoice) -> Status {
+    send(invoice, "billing@example.invalid")
+  }
+}
