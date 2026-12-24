@@ -1,0 +1,4 @@
+struct Point[T: Num] {
+  x: T
+  y: T
+}

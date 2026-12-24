@@ -1,0 +1,6 @@
+fn f(x: int) -> int {
+  match x {
+    Shape.Circle => 1
+    _ => 0
+  }
+}

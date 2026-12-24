@@ -1,0 +1,9 @@
+//! module-level line comment, carried as trivia of the first token
+/// doc comment for `total`
+let total = 1 + 2 // trailing line comment
+
+/* a block comment
+   spanning two lines */
+let name = "Setu" /* inline block comment */
+
+let	tabbed	=	name	// tabs are trivia too

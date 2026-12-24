@@ -1,0 +1,9 @@
+module demo
+
+pub fn add(a: int, b: int) -> int {
+  a + b
+}
+
+struct Point { x: int, y: int }
+
+enum Color { Red, Green, Blue }

@@ -3,8 +3,9 @@
  * Pure function `parse(tokens)`: the same tokens always give the same tree and the same
  * diagnostics, with no module-level state. Every token is kept as a leaf of the tree, with the
  * trivia it carries, so the formatter can round-trip the source (PASS-003).
- * Plan: PASS-003 (parser), GRAM-003 (expressions), GRAM-004 (statements), GRAM-018 (ambiguities),
- * and the parser diagnostics E2001–E2004.
+ * Plan: PASS-003 (parser), GRAM-002 (types), GRAM-003 (expressions), GRAM-004 (statements),
+ * GRAM-005 (declarations), GRAM-006 (patterns), GRAM-018 (ambiguities), and the parser
+ * diagnostics E2001–E2012, E2021 and E2022.
  *
  * Precedence, lowest first (GRAM-003: "The pipe operator is left-associative with the lowest
  * precedence above assignment"):
@@ -33,8 +34,26 @@ export interface ParseResult {
   readonly diagnostics: Diagnostic[];
 }
 
-/** The parser diagnostics this pass can report. */
-export type ParserDiagnosticCode = "E2001" | "E2002" | "E2003" | "E2004";
+/** The parser diagnostics this pass can report.
+ *
+ * E2001–E2004 are the general syntax checks (WP-003); E2005–E2012, E2021 and E2022 are the
+ * declaration, type and pattern checks (WP-004).
+ */
+export type ParserDiagnosticCode =
+  | "E2001"
+  | "E2002"
+  | "E2003"
+  | "E2004"
+  | "E2005"
+  | "E2006"
+  | "E2007"
+  | "E2008"
+  | "E2009"
+  | "E2010"
+  | "E2011"
+  | "E2012"
+  | "E2021"
+  | "E2022";
 
 /** A stable diagnostic record: the fields every E20xx code carries. */
 export interface DiagnosticRecord {
@@ -76,7 +95,81 @@ export const DIAGNOSTIC_RECORDS: Readonly<Record<ParserDiagnosticCode, Diagnosti
     cause: "A block was opened with { and the file ended first.",
     fix: "Close the block; the message names the line where it opened.",
   },
+  E2005: {
+    code: "E2005",
+    severity: "error",
+    title: "Missing else in an if-expression",
+    cause: "An if used as a value has no else branch.",
+    fix: "Add an else branch, or make both branches return unit.",
+  },
+  E2006: {
+    code: "E2006",
+    severity: "error",
+    title: "Missing return type on a function",
+    cause: "A function declaration has no -> type.",
+    fix: "Add -> unit for a function that returns nothing, or the real return type.",
+  },
+  E2007: {
+    code: "E2007",
+    severity: "error",
+    title: "Missing parameter type",
+    cause: "A function parameter has no type annotation.",
+    fix: "Add : type after the parameter name.",
+  },
+  E2008: {
+    code: "E2008",
+    severity: "error",
+    title: "Duplicate parameter name",
+    cause: "Two parameters of one function share a name.",
+    fix: "Rename one parameter.",
+  },
+  E2009: {
+    code: "E2009",
+    severity: "error",
+    title: "Expected pattern in match arm",
+    cause: "A match arm does not start with a pattern.",
+    fix: "Write a pattern, or _ for a catch-all.",
+  },
+  E2010: {
+    code: "E2010",
+    severity: "error",
+    title: "Match arm is missing =>",
+    cause: "A match arm has a pattern but no => before the body.",
+    fix: "Insert => between the pattern and the body.",
+  },
+  E2011: {
+    code: "E2011",
+    severity: "error",
+    title: "Empty match is not allowed",
+    cause: "A match has no arms.",
+    fix: "Add at least one arm; use _ => panic(...) for an impossible match.",
+  },
+  E2012: {
+    code: "E2012",
+    severity: "error",
+    title: "Expected block",
+    cause: "A construct that needs { } was followed by an expression instead.",
+    fix: "Wrap the body in braces.",
+  },
+  E2021: {
+    code: "E2021",
+    severity: "error",
+    title: "Invalid generic parameter list",
+    cause: "The [ ] after a name does not contain a valid parameter list.",
+    fix: "Write [T], [T: Bound] or [K, V].",
+  },
+  E2022: {
+    code: "E2022",
+    severity: "error",
+    title: "Expected type after a colon",
+    cause: "A : is followed by something that is not a type.",
+    fix: "Write the type name, or remove the annotation.",
+  },
 };
+
+/** Where a pattern is being parsed: a match arm reports E2009 for a missing pattern, the rest
+ *  of the grammar (a `for` loop) reports the general E2002. */
+type PatternContext = "matchArm" | "other";
 
 /** Binary operator levels, loosest first. Every level is left-associative.
  *  Keywords (`or`, `and`) are matched by their text, operators by their kind. */
@@ -238,8 +331,14 @@ class CstParser {
     else this.report("E2003", open.span, `The '${open.text}' here is never closed.`);
   }
 
-  /** Consume the closer that matches `open`, or report why it is missing. */
-  private closeDelimiter(open: Token, close: TokenKind, isBlockBrace: boolean): void {
+  /** Consume the closer that matches `open`, or report why it is missing. `missing` is the code
+   *  a wrong token before the closer reports: E2002 by default, E2021 in a generic list. */
+  private closeDelimiter(
+    open: Token,
+    close: TokenKind,
+    isBlockBrace: boolean,
+    missing: ParserDiagnosticCode = "E2002",
+  ): void {
     if (this.at(close)) {
       this.bump();
       return;
@@ -254,7 +353,7 @@ class CstParser {
       this.reportUnclosed(open, isBlockBrace);
       return;
     }
-    this.report("E2002", this.spanHere(), `Expected '${close}'.`);
+    this.report(missing, this.spanHere(), `Expected '${close}'.`);
     // Panic: keep the tokens up to the closer (or the end of the line) in an error node.
     this.start("error");
     while (
@@ -330,6 +429,11 @@ class CstParser {
   private parseStatement(inBlock: boolean): void {
     const tok = this.peek();
     if (tok === undefined) return;
+    // Declarations are allowed only at module level (GRAM-005).
+    if (!inBlock && this.atDeclarationStart()) {
+      this.push(this.parseDecl());
+      return;
+    }
     if (tok.kind === "keyword") {
       switch (tok.text) {
         case "let":
@@ -390,10 +494,11 @@ class CstParser {
     return this.finish(open.span.end);
   }
 
-  /** A block where the grammar requires one: `if`, `else`, `for`, `while`, `try`, `guard`, `defer`. */
+  /** A block where the grammar requires one: `if`, `else`, `for`, `while`, `try`, `guard`,
+   *  `defer`. A construct that needs `{ }` and gets an expression instead is E2012. */
   private parseRequiredBlock(): CstNode {
     if (this.at("{")) return this.parseBlock();
-    this.report("E2002", this.spanHere(), "Expected '{'.");
+    this.report("E2012", this.spanHere(), "Expected '{' here.");
     this.start("error");
     while (!this.isAtEnd() && !this.at("newline") && !this.at(";") && !this.at("}")) this.bump();
     return this.finish(this.here());
@@ -407,10 +512,7 @@ class CstParser {
     if (this.atKeyword("mut")) this.bump();
     if (this.at("ident")) this.bump();
     else this.report("E2002", this.spanHere(), "Expected a name after 'let'.");
-    if (this.at(":")) {
-      this.bump();
-      this.push(this.parseTypeRef());
-    }
+    if (this.at(":")) this.parseColonType();
     if (this.at("=")) {
       this.bump();
       this.push(this.parseExpr());
@@ -435,16 +537,19 @@ class CstParser {
       this.push(this.finish(this.here()));
     } else {
       this.pos = save;
+      // An if used as a value has no else branch: E2005.
+      if (asExpr) {
+        this.report("E2005", this.spanHere(), "The if-expression has no 'else' branch.");
+      }
     }
     return this.finish(this.here());
   }
 
-  /** `forStmt = 'for' ident 'in' expr block` — `in` is contextual, the lexer has no such keyword. */
+  /** `forStmt = 'for' pat 'in' expr block` — `in` is contextual, the lexer has no such keyword. */
   private parseForStmt(): CstNode {
     this.start("forStmt");
     this.bump(); // 'for'
-    if (this.at("ident")) this.bump();
-    else this.report("E2002", this.spanHere(), "Expected a loop variable after 'for'.");
+    this.push(this.parsePattern("other"));
     if (this.atIdent("in")) this.bump();
     else this.report("E2002", this.spanHere(), "Expected 'in'.");
     this.push(this.parseExpr());
@@ -782,21 +887,26 @@ class CstParser {
     return this.finish(this.here());
   }
 
-  /** `matchExpr = 'match' expr '{' { matchArm } '}'`, `matchArm = pattern '=>' expr`. */
+  /** `matchExpr = 'match' expr '{' { matchArm } '}'`, `matchArm = pat '=>' expr`. */
   private parseMatch(): CstNode {
     this.start("matchExpr");
     this.bump(); // 'match'
     this.push(this.parseExpr());
     if (!this.at("{")) {
-      this.report("E2002", this.spanHere(), "Expected '{' after the match target.");
+      this.report("E2012", this.spanHere(), "Expected '{' to open the match arms.");
+      this.start("error");
+      while (!this.isAtEnd() && !this.at("newline") && !this.at(";") && !this.at("}")) this.bump();
+      this.push(this.finish(this.here()));
       return this.finish(this.here());
     }
     const open = this.bump(); // '{'
     this.depth += 1;
+    let arms = 0;
     for (;;) {
       while (this.at("newline") || this.at(";")) this.bump();
       if (this.isAtEnd() || this.at("}")) break;
       this.push(this.parseMatchArm());
+      arms += 1;
       const tok = this.peek();
       if (tok !== undefined && tok.kind !== "newline" && tok.kind !== ";" && tok.kind !== "}") {
         this.report("E2001", tok.span, `Found '${tok.text}' after a match arm.`);
@@ -805,21 +915,39 @@ class CstParser {
         this.push(this.finish(this.here()));
       }
     }
+    if (arms === 0) this.report("E2011", open.span, "The match has no arms.");
     this.closeDelimiter(open, "}", true);
     this.depth -= 1;
     return this.finish(this.here());
   }
 
+  /** `pat '=>' expr`. A missing `=>` is E2010 when the arm body follows the pattern directly,
+   *  and the general E2002 when the token after the pattern is not a body at all. */
   private parseMatchArm(): CstNode {
     this.start("matchArm");
-    // The pattern stops below the assignment level so `=>` is not read as an assignment.
-    this.push(this.parsePipe());
+    const pattern = this.parsePattern("matchArm");
+    this.push(pattern);
+    if (pattern.kind === "error") {
+      // E2009 was reported; keep the rest of the arm so the tree stays lossless and no
+      // second error cascades from the missing pattern.
+      const tok = this.peek();
+      if (tok !== undefined && tok.kind !== "newline" && tok.kind !== ";" && tok.kind !== "}") {
+        this.start("error");
+        while (!this.isAtEnd() && !this.at("newline") && !this.at(";") && !this.at("}")) this.bump();
+        this.push(this.finish(this.here()));
+      }
+      return this.finish(this.here());
+    }
     if (this.atArrowStart()) {
       this.bump(); // '='
       this.bump(); // '>'
     } else {
-      this.report("E2002", this.spanHere(), "Expected '=>' after the pattern.");
       const tok = this.peek();
+      if (tok !== undefined && startsExpression(tok)) {
+        this.report("E2010", this.spanHere(), `Found '${tok.text}' where '=>' was expected.`);
+      } else {
+        this.report("E2002", this.spanHere(), `Expected '=>' after the pattern, found '${this.tokenTextHere()}'.`);
+      }
       if (tok !== undefined && tok.kind !== "newline" && tok.kind !== ";" && tok.kind !== "}") {
         this.start("error");
         while (!this.isAtEnd() && !this.at("newline") && !this.at(";") && !this.at("}")) this.bump();
@@ -832,29 +960,12 @@ class CstParser {
     return this.finish(this.here());
   }
 
-  /** `lambda = 'fn' '(' [param {',' param}] ')' (block | expr)`. */
+  /** `lambda = 'fn' '(' [param {',' param}] ')' (block | expr)`. A lambda's parameters need no
+   *  type (E2007 is for a declared function). */
   private parseLambda(): CstNode {
     this.start("lambda");
     this.bump(); // 'fn'
-    if (this.at("(")) {
-      const open = this.bump(); // '('
-      this.depth += 1;
-      this.skipNewlinesInside();
-      if (!this.at(")")) {
-        for (;;) {
-          this.push(this.parseParam());
-          this.skipNewlinesInside();
-          if (!this.at(",")) break;
-          this.bump(); // ','
-          this.skipNewlinesInside();
-          if (this.at(")")) break; // a trailing comma
-        }
-      }
-      this.closeDelimiter(open, ")", false);
-      this.depth -= 1;
-    } else {
-      this.report("E2002", this.spanHere(), "Expected '(' after 'fn'.");
-    }
+    this.parseParamList(false);
     if (this.at("{")) {
       this.push(this.parseBlock());
     } else {
@@ -871,55 +982,882 @@ class CstParser {
     return this.finish(this.here());
   }
 
-  private parseParam(): CstNode {
+  /** `params = [ param { ',' param } ]`, in parentheses. `requireTypes` is true for a declared
+   *  function, a trait signature and a task, where a parameter without a type is E2007. */
+  private parseParamList(requireTypes: boolean): void {
+    if (!this.at("(")) {
+      this.report("E2002", this.spanHere(), "Expected '(' to open the parameter list.");
+      return;
+    }
+    const open = this.bump(); // '('
+    this.depth += 1;
+    this.skipNewlinesInside();
+    const seen = new Set<string>();
+    if (!this.at(")")) {
+      for (;;) {
+        this.push(this.parseParam(requireTypes, seen));
+        this.skipNewlinesInside();
+        if (!this.at(",")) break;
+        this.bump(); // ','
+        this.skipNewlinesInside();
+        if (this.at(")")) break; // a trailing comma
+      }
+    }
+    this.closeDelimiter(open, ")", false);
+    this.depth -= 1;
+  }
+
+  /** `param = ident [ ':' type ]`. A declared function's parameter without a type is E2007, and
+   *  a name used twice in one list is E2008. */
+  private parseParam(requireTypes = false, seen?: Set<string>): CstNode {
     this.start("param");
-    if (this.at("ident") || this.at("keyword")) this.bump();
-    else this.report("E2002", this.spanHere(), "Expected a parameter name.");
-    if (this.at(":")) {
-      this.bump();
-      this.push(this.parseTypeRef());
+    if (this.at("ident") || this.at("keyword")) {
+      const name = this.bump();
+      if (seen !== undefined) {
+        if (seen.has(name.text)) {
+          this.report("E2008", name.span, `Parameter '${name.text}' appears more than once.`);
+        } else {
+          seen.add(name.text);
+        }
+      }
+    } else {
+      this.report("E2002", this.spanHere(), "Expected a parameter name.");
+    }
+    if (this.at(":")) this.parseColonType();
+    else if (requireTypes) {
+      this.report("E2007", this.spanHere(), "The parameter has no ': type'.");
     }
     return this.finish(this.here());
   }
 
-  /** A type in a `let` or a parameter list: a name with `?`/`!` and bracketed type arguments.
-   *  Types belong to a later work package; this only keeps the tokens in the tree. */
-  private parseTypeRef(): CstNode {
-    this.start("typeRef");
+  // ---- declarations (GRAM-005) ----
+
+  /** True when the current token starts a declaration. Declarations live only at module level
+   *  (GRAM-005); `fn` starts one only when a name follows, so `fn(x) x` stays a lambda. */
+  private atDeclarationStart(): boolean {
     const tok = this.peek();
-    if (tok !== undefined && (tok.kind === "ident" || tok.kind === "keyword")) this.bump();
-    else this.report("E2002", this.spanHere(), "Expected a type name.");
-    for (;;) {
-      if (this.at("?") || this.at("!")) {
-        this.bump();
-        continue;
+    if (tok === undefined || tok.kind !== "keyword") return false;
+    switch (tok.text) {
+      case "module":
+      case "import":
+      case "struct":
+      case "enum":
+      case "trait":
+      case "impl":
+      case "type":
+      case "const":
+      case "agent":
+      case "macro":
+        return true;
+      case "fn": {
+        const next = this.peek(1);
+        return next !== undefined && next.kind === "ident";
       }
-      if (this.at(".")) {
-        this.bump();
-        if (this.at("ident") || this.at("keyword")) this.bump();
-        continue;
+      case "pub":
+      case "async": {
+        const next = this.peek(1);
+        return (
+          next !== undefined && next.kind === "keyword" && (next.text === "fn" || next.text === "async")
+        );
       }
-      if (this.at("[")) {
-        this.scanTypeBrackets();
-        continue;
-      }
-      break;
+      default:
+        return false;
+    }
+  }
+
+  /** `decl = moduleDecl | importDecl | fnDecl | structDecl | enumDecl | traitDecl | implDecl
+   *        | typeAlias | constDecl | agentDecl | macroDecl` (GRAM-005). */
+  private parseDecl(): CstNode {
+    const tok = this.peek();
+    const word = tok !== undefined && tok.kind === "keyword" ? tok.text : "";
+    switch (word) {
+      case "module":
+        return this.parseModuleDecl();
+      case "import":
+        return this.parseImportDecl();
+      case "struct":
+        return this.parseStructDecl();
+      case "enum":
+        return this.parseEnumDecl();
+      case "trait":
+        return this.parseTraitDecl();
+      case "impl":
+        return this.parseImplDecl();
+      case "type":
+        return this.parseTypeAlias();
+      case "const":
+        return this.parseConstDecl();
+      case "agent":
+        return this.parseAgentDecl();
+      case "macro":
+        return this.parseMacroDecl();
+      default:
+        return this.parseFnDecl(); // 'fn', 'pub', 'async'
+    }
+  }
+
+  /** The name of a declaration: an identifier, or E2002. */
+  private parseDeclName(what: string): void {
+    if (this.at("ident")) this.bump();
+    else this.report("E2002", this.spanHere(), `Expected a name after '${what}'.`);
+  }
+
+  /** `moduleDecl = 'module' ident`. */
+  private parseModuleDecl(): CstNode {
+    this.start("moduleDecl");
+    this.bump(); // 'module'
+    this.parseDeclName("module");
+    return this.finish(this.here());
+  }
+
+  /** `importDecl = 'import' string [ 'as' ident ]`. `as` is contextual: the lexer has no keyword. */
+  private parseImportDecl(): CstNode {
+    this.start("importDecl");
+    this.bump(); // 'import'
+    if (this.at("string") || this.at("rawString") || this.at("multilineString")) this.bump();
+    else this.report("E2002", this.spanHere(), `Expected a string after 'import', found '${this.tokenTextHere()}'.`);
+    if (this.atIdent("as")) {
+      this.bump(); // 'as'
+      if (this.at("ident")) this.bump();
+      else this.report("E2002", this.spanHere(), "Expected a name after 'as'.");
     }
     return this.finish(this.here());
   }
 
-  /** Bracketed type arguments, scanned by balance: `[int]`, `[Map[Text, int]]`. */
-  private scanTypeBrackets(): void {
+  /** `fnDecl = ['pub'] ['async'] 'fn' ident [generic] '(' params ')' ['->' type] [effects] block`. */
+  private parseFnDecl(): CstNode {
+    this.start("fnDecl");
+    if (this.atKeyword("pub")) this.bump();
+    if (this.atKeyword("async")) this.bump();
+    if (!this.atKeyword("fn")) {
+      this.report("E2002", this.spanHere(), `Expected 'fn' to start the function, found '${this.tokenTextHere()}'.`);
+      return this.finish(this.here());
+    }
+    this.bump(); // 'fn'
+    this.parseDeclName("fn");
+    if (this.at("[")) this.push(this.parseGeneric());
+    this.parseParamList(true);
+    if (this.at("->")) {
+      this.bump(); // '->'
+      this.push(this.parseType());
+    } else {
+      this.report("E2006", this.spanHere(), "The function has no '-> type'.");
+    }
+    this.parseEffectsOpt();
+    this.parseFnBody("function body");
+    return this.finish(this.here());
+  }
+
+  /** The block of a function, a task or a macro. A body that is not a block is E2012. */
+  private parseFnBody(what: string): void {
+    if (this.at("{")) {
+      this.push(this.parseBlock());
+      return;
+    }
+    this.report("E2012", this.spanHere(), `Expected '{' to open the ${what}.`);
+    this.start("error");
+    while (!this.isAtEnd() && !this.at("newline") && !this.at(";") && !this.at("}")) this.bump();
+    this.push(this.finish(this.here()));
+  }
+
+  /** `effects = 'effect' '[' effectName { ',' effectName } ']'` (GRAM-008). `effect` is
+   *  contextual: the lexer has no such keyword. */
+  private parseEffectsOpt(): void {
+    if (!this.atIdent("effect")) return;
+    const bracket = this.peek(1);
+    if (bracket === undefined || bracket.kind !== "[") return;
+    this.start("effects");
+    this.bump(); // 'effect'
     const open = this.bump(); // '['
+    this.depth += 1;
+    this.skipNewlinesInside();
+    if (!this.at("]")) {
+      for (;;) {
+        if (this.at("ident") || this.at("keyword")) this.bump();
+        else this.report("E2002", this.spanHere(), `Expected an effect name, found '${this.tokenTextHere()}'.`);
+        this.skipNewlinesInside();
+        if (!this.at(",")) break;
+        this.bump(); // ','
+        this.skipNewlinesInside();
+        if (this.at("]")) break; // a trailing comma
+      }
+    }
+    this.closeDelimiter(open, "]", false);
+    this.depth -= 1;
+    this.push(this.finish(this.here()));
+  }
+
+  /** `generic = '[' ident { ':' bound } { ',' ident { ':' bound } } ']'` (GRAM-007).
+   *  An empty list, a missing name or a missing bound is E2021. */
+  private parseGeneric(): CstNode {
+    this.start("generic");
+    const open = this.bump(); // '['
+    this.depth += 1;
+    this.skipNewlinesInside();
+    if (this.at("]")) {
+      this.report("E2021", open.span, "The parameter list is empty.");
+    } else {
+      for (;;) {
+        this.push(this.parseGenericParam());
+        this.skipNewlinesInside();
+        if (!this.at(",")) break;
+        this.bump(); // ','
+        this.skipNewlinesInside();
+        if (this.at("]")) break; // a trailing comma
+      }
+    }
+    this.closeDelimiter(open, "]", false, "E2021");
+    this.depth -= 1;
+    return this.finish(this.here());
+  }
+
+  /** `ident [ ':' bound ]` inside a generic parameter list. */
+  private parseGenericParam(): CstNode {
+    this.start("genericParam");
+    if (this.at("ident")) this.bump();
+    else this.report("E2021", this.spanHere(), `Found '${this.tokenTextHere()}' where a type parameter was expected.`);
+    if (this.at(":")) {
+      this.bump(); // ':'
+      if (this.at("ident")) this.bump();
+      else this.report("E2021", this.spanHere(), `Expected a bound after ':', found '${this.tokenTextHere()}'.`);
+    }
+    return this.finish(this.here());
+  }
+
+  /** A braced body: `{` items `}`. Items are separated by newlines, commas or semicolons.
+   *  A missing `{` is E2012; an item that consumes nothing is E2001 so the loop ends. */
+  private parseBodyItems(what: string, item: () => void): void {
+    if (!this.at("{")) {
+      this.report("E2012", this.spanHere(), `Expected '{' to open the ${what} body.`);
+      this.start("error");
+      while (!this.isAtEnd() && !this.at("newline") && !this.at(";") && !this.at("}")) this.bump();
+      this.push(this.finish(this.here()));
+      return;
+    }
+    const open = this.bump(); // '{'
+    for (;;) {
+      while (this.at("newline") || this.at(",") || this.at(";")) this.bump();
+      if (this.isAtEnd() || this.at("}")) break;
+      const before = this.pos;
+      item();
+      if (this.pos === before) {
+        const tok = this.peek();
+        if (tok === undefined) break;
+        this.report("E2001", tok.span, `Found '${tok.text}' where the ${what} body expected an item.`);
+        this.start("error");
+        this.bump();
+        this.push(this.finish(this.here()));
+        continue;
+      }
+      // An item that stopped in the middle of a line: keep the rest of it, so one broken item
+      // does not cascade into the next.
+      const after = this.peek();
+      if (
+        after !== undefined &&
+        after.kind !== "newline" &&
+        after.kind !== "," &&
+        after.kind !== ";" &&
+        after.kind !== "}"
+      ) {
+        this.report("E2001", after.span, `Found '${after.text}' after a ${what} item.`);
+        this.start("error");
+        while (!this.isAtEnd() && !this.at("newline") && !this.at(",") && !this.at(";") && !this.at("}")) {
+          this.bump();
+        }
+        this.push(this.finish(this.here()));
+      }
+    }
+    this.closeDelimiter(open, "}", true);
+  }
+
+  /** `structDecl = 'struct' ident [generic] '{' { fieldDecl } '}'`. */
+  private parseStructDecl(): CstNode {
+    this.start("structDecl");
+    this.bump(); // 'struct'
+    this.parseDeclName("struct");
+    if (this.at("[")) this.push(this.parseGeneric());
+    this.parseBodyItems("struct", () => {
+      this.push(this.parseFieldDecl());
+    });
+    return this.finish(this.here());
+  }
+
+  /** `fieldDecl = ident ':' type`. A field whose `:` has no type is E2022, and the rest of its
+   *  line is kept in an error node so the next field is not read out of the broken one. */
+  private parseFieldDecl(): CstNode {
+    this.start("fieldDecl");
+    if (this.at("ident")) this.bump();
+    else this.report("E2002", this.spanHere(), "Expected a field name.");
+    if (!this.at(":")) {
+      this.report("E2002", this.spanHere(), "Expected ':' and a type after the field name.");
+      return this.finish(this.here());
+    }
+    this.bump(); // ':'
+    if (this.atTypeStart()) {
+      this.push(this.parseType());
+    } else {
+      this.report("E2022", this.spanHere(), `Found '${this.tokenTextHere()}'.`);
+      this.start("error");
+      while (!this.isAtEnd() && !this.at("newline") && !this.at(",") && !this.at(";") && !this.at("}")) {
+        this.bump();
+      }
+      this.push(this.finish(this.here()));
+    }
+    return this.finish(this.here());
+  }
+
+  /** `enumDecl = 'enum' ident [generic] '{' { variantDecl } '}'`. */
+  private parseEnumDecl(): CstNode {
+    this.start("enumDecl");
+    this.bump(); // 'enum'
+    this.parseDeclName("enum");
+    if (this.at("[")) this.push(this.parseGeneric());
+    this.parseBodyItems("enum", () => {
+      this.push(this.parseVariantDecl());
+    });
+    return this.finish(this.here());
+  }
+
+  /** `variantDecl = ident [ '(' [ type { ',' type } ] ')' ]`. */
+  private parseVariantDecl(): CstNode {
+    this.start("variantDecl");
+    if (this.at("ident")) this.bump();
+    else this.report("E2002", this.spanHere(), "Expected a variant name.");
+    if (this.at("(")) {
+      const open = this.bump(); // '('
+      this.depth += 1;
+      this.skipNewlinesInside();
+      if (!this.at(")")) {
+        for (;;) {
+          this.push(this.parseType());
+          this.skipNewlinesInside();
+          if (!this.at(",")) break;
+          this.bump(); // ','
+          this.skipNewlinesInside();
+          if (this.at(")")) break; // a trailing comma
+        }
+      }
+      this.closeDelimiter(open, ")", false);
+      this.depth -= 1;
+    }
+    return this.finish(this.here());
+  }
+
+  /** `traitDecl = 'trait' ident [generic] '{' { fnSig } '}'`. */
+  private parseTraitDecl(): CstNode {
+    this.start("traitDecl");
+    this.bump(); // 'trait'
+    this.parseDeclName("trait");
+    if (this.at("[")) this.push(this.parseGeneric());
+    this.parseBodyItems("trait", () => {
+      this.push(this.parseFnSig());
+    });
+    return this.finish(this.here());
+  }
+
+  /** `fnSig = 'fn' ident '(' params ')' [ '->' type ] [effects]`. */
+  private parseFnSig(): CstNode {
+    this.start("fnSig");
+    if (!this.atKeyword("fn")) {
+      this.report("E2002", this.spanHere(), `Expected 'fn' to start the signature, found '${this.tokenTextHere()}'.`);
+      return this.finish(this.here());
+    }
+    this.bump(); // 'fn'
+    this.parseDeclName("fn");
+    this.parseParamList(true);
+    if (this.at("->")) {
+      this.bump(); // '->'
+      this.push(this.parseType());
+    } else {
+      this.report("E2006", this.spanHere(), "The signature has no '-> type'.");
+    }
+    this.parseEffectsOpt();
+    return this.finish(this.here());
+  }
+
+  /** `implDecl = 'impl' ident [ 'for' type ] '{' { fnDecl } '}'`. */
+  private parseImplDecl(): CstNode {
+    this.start("implDecl");
+    this.bump(); // 'impl'
+    this.parseDeclName("impl");
+    if (this.atKeyword("for")) {
+      this.bump(); // 'for'
+      this.push(this.parseType());
+    }
+    this.parseBodyItems("impl", () => {
+      this.push(this.parseFnDecl());
+    });
+    return this.finish(this.here());
+  }
+
+  /** `typeAlias = 'type' ident '=' type`. */
+  private parseTypeAlias(): CstNode {
+    this.start("typeAlias");
+    this.bump(); // 'type'
+    this.parseDeclName("type");
+    if (this.at("=")) {
+      this.bump(); // '='
+      this.push(this.parseType());
+    } else {
+      this.report("E2002", this.spanHere(), `Expected '=' and a type, found '${this.tokenTextHere()}'.`);
+    }
+    return this.finish(this.here());
+  }
+
+  /** `constDecl = 'const' ident '=' expr`. */
+  private parseConstDecl(): CstNode {
+    this.start("constDecl");
+    this.bump(); // 'const'
+    this.parseDeclName("const");
+    if (this.at("=")) {
+      this.bump(); // '='
+      this.push(this.parseExpr());
+    } else {
+      this.report("E2002", this.spanHere(), `Expected '=' and a value, found '${this.tokenTextHere()}'.`);
+    }
+    return this.finish(this.here());
+  }
+
+  /** `agentDecl = 'agent' ident '{' { agentItem } '}'` (GRAM-009). */
+  private parseAgentDecl(): CstNode {
+    this.start("agentDecl");
+    this.bump(); // 'agent'
+    this.parseDeclName("agent");
+    this.parseBodyItems("agent", () => {
+      this.push(this.parseAgentItem());
+    });
+    return this.finish(this.here());
+  }
+
+  /** `agentItem = 'tools' ':' list | 'budget' ':' record | fnDecl | taskDecl`.
+   *  `tools`, `budget` and `task` are contextual: the lexer has no such keywords. */
+  private parseAgentItem(): CstNode {
+    if (this.atIdent("task")) return this.parseTaskDecl();
+    if (this.atKeyword("pub") || this.atKeyword("async") || this.atKeyword("fn")) return this.parseFnDecl();
+    return this.parseAgentValue();
+  }
+
+  /** `'tools' ':' list` or `'budget' ':' record`. */
+  private parseAgentValue(): CstNode {
+    this.start("agentItem");
+    if (this.atIdent("tools") || this.atIdent("budget")) {
+      this.bump(); // 'tools' | 'budget'
+      if (this.at(":")) {
+        this.bump(); // ':'
+        this.push(this.parseDelimitedLiteral());
+      } else {
+        this.report("E2002", this.spanHere(), `Expected ':' after the agent item, found '${this.tokenTextHere()}'.`);
+      }
+    } else {
+      this.report("E2001", this.spanHere(), `Found '${this.tokenTextHere()}' where an agent item was expected.`);
+      this.bump();
+    }
+    return this.finish(this.here());
+  }
+
+  /** A `[...]` list or a `{...}` record (GRAM-011), scanned by balance and kept whole. */
+  private parseDelimitedLiteral(): CstNode {
+    const tok = this.peek();
+    if (tok === undefined || (tok.kind !== "[" && tok.kind !== "{")) {
+      this.report("E2002", this.spanHere(), `Expected '[' or '{', found '${this.tokenTextHere()}'.`);
+      return cstNode("error", [], this.here());
+    }
+    const isList = tok.kind === "[";
+    this.start(isList ? "listLiteral" : "recordLiteral");
+    const open = this.bump();
     let level = 1;
     this.depth += 1;
     while (!this.isAtEnd() && level > 0) {
-      if (this.at("[")) level += 1;
-      else if (this.at("]")) level -= 1;
+      const here = this.peek();
+      if (here === undefined) break;
+      if (isList && here.kind === "[") level += 1;
+      else if (!isList && here.kind === "{") level += 1;
+      else if (isList && here.kind === "]") level -= 1;
+      else if (!isList && here.kind === "}") level -= 1;
       this.bump();
     }
     this.depth -= 1;
-    if (level > 0) this.reportUnclosed(open, false);
+    if (level > 0) this.reportUnclosed(open, !isList);
+    return this.finish(this.here());
+  }
+
+  /** `taskDecl = 'task' ident '(' params ')' '->' type block` (GRAM-009). */
+  private parseTaskDecl(): CstNode {
+    this.start("taskDecl");
+    this.bump(); // 'task'
+    this.parseDeclName("task");
+    this.parseParamList(true);
+    if (this.at("->")) {
+      this.bump(); // '->'
+      this.push(this.parseType());
+    } else {
+      this.report("E2006", this.spanHere(), "The task has no '-> type'.");
+    }
+    this.parseFnBody("task body");
+    return this.finish(this.here());
+  }
+
+  /** `macroDecl = 'macro' ident '(' macroParams ')' block` (GRAM-010). */
+  private parseMacroDecl(): CstNode {
+    this.start("macroDecl");
+    this.bump(); // 'macro'
+    this.parseDeclName("macro");
+    if (this.at("(")) {
+      const open = this.bump(); // '('
+      this.depth += 1;
+      this.skipNewlinesInside();
+      if (!this.at(")")) {
+        for (;;) {
+          if (this.at("ident")) this.bump();
+          else this.report("E2002", this.spanHere(), `Expected a macro parameter name, found '${this.tokenTextHere()}'.`);
+          this.skipNewlinesInside();
+          if (!this.at(",")) break;
+          this.bump(); // ','
+          this.skipNewlinesInside();
+          if (this.at(")")) break; // a trailing comma
+        }
+      }
+      this.closeDelimiter(open, ")", false);
+      this.depth -= 1;
+    } else {
+      this.report("E2002", this.spanHere(), `Expected '(' after the macro name, found '${this.tokenTextHere()}'.`);
+    }
+    this.parseFnBody("macro body");
+    return this.finish(this.here());
+  }
+
+  // ---- types (GRAM-002) ----
+
+  /** True when the current token can start a type: a name, or `fn` for a function type. */
+  private atTypeStart(): boolean {
+    const tok = this.peek();
+    if (tok === undefined) return false;
+    if (tok.kind === "ident") return true;
+    return tok.kind === "keyword" && tok.text === "fn";
+  }
+
+  /** The text of the token here, for a diagnostic message. */
+  private tokenTextHere(): string {
+    const tok = this.peek();
+    return tok === undefined ? "the end of the file" : tok.text;
+  }
+
+  /** `type = name [ '[' type { ',' type } ']' ] | type '?' | type '|' type` (GRAM-002).
+   *  Postfix `?` binds tighter than `|`, so `A? | B` is `(A?) | B`. */
+  private parseType(): CstNode {
+    return this.parseTypeUnion();
+  }
+
+  /** `union = type { '|' type }`, left-associative. */
+  private parseTypeUnion(): CstNode {
+    let node = this.parseTypePostfix();
+    while (this.at("|")) {
+      this.start("typeUnion");
+      this.push(node);
+      this.bump(); // '|'
+      this.skipNewlinesInside();
+      this.push(this.parseTypePostfix());
+      node = this.finish(this.here());
+    }
+    return node;
+  }
+
+  /** `type '?'`: binds tighter than `|`. */
+  private parseTypePostfix(): CstNode {
+    let node = this.parseTypePrimary();
+    while (this.at("?")) {
+      this.start("typeOptional");
+      this.push(node);
+      this.bump(); // '?'
+      node = this.finish(this.here());
+    }
+    return node;
+  }
+
+  /** `name [ '[' type { ',' type } ']' ]`, or a `fnType`. */
+  private parseTypePrimary(): CstNode {
+    const tok = this.peek();
+    if (tok !== undefined && tok.kind === "keyword" && tok.text === "fn") return this.parseFnType();
+    this.start("typeRef");
+    if (tok !== undefined && tok.kind === "ident") {
+      this.bump(); // the type name
+    } else {
+      this.report("E2002", this.spanHere(), `Expected a type name, found '${this.tokenTextHere()}'.`);
+      return this.finish(this.here());
+    }
+    // A qualified type name (`Map.Entry`) was accepted by WP-003's type reference; keep it.
+    while (this.at(".")) {
+      this.bump(); // '.'
+      if (this.at("ident")) this.bump();
+      else {
+        this.report("E2002", this.spanHere(), "Expected a type name after '.'.");
+        break;
+      }
+    }
+    if (this.at("[")) this.parseTypeArgs();
+    return this.finish(this.here());
+  }
+
+  /** `[ type { ',' type } ]` after a type name: `Map[Text, int]`. */
+  private parseTypeArgs(): void {
+    const open = this.bump(); // '['
+    this.depth += 1;
+    this.skipNewlinesInside();
+    if (!this.at("]")) {
+      for (;;) {
+        this.push(this.parseType());
+        this.skipNewlinesInside();
+        if (!this.at(",")) break;
+        this.bump(); // ','
+        this.skipNewlinesInside();
+        if (this.at("]")) break; // a trailing comma
+      }
+    }
+    this.closeDelimiter(open, "]", false);
+    this.depth -= 1;
+  }
+
+  /** `fnType = 'fn' '(' [type { ',' type }] ')' '->' type` (GRAM-002). */
+  private parseFnType(): CstNode {
+    this.start("fnType");
+    this.bump(); // 'fn'
+    if (this.at("(")) {
+      const open = this.bump(); // '('
+      this.depth += 1;
+      this.skipNewlinesInside();
+      if (!this.at(")")) {
+        for (;;) {
+          this.push(this.parseType());
+          this.skipNewlinesInside();
+          if (!this.at(",")) break;
+          this.bump(); // ','
+          this.skipNewlinesInside();
+          if (this.at(")")) break; // a trailing comma
+        }
+      }
+      this.closeDelimiter(open, ")", false);
+      this.depth -= 1;
+    } else {
+      this.report("E2002", this.spanHere(), "Expected '(' after 'fn' in a function type.");
+    }
+    if (this.at("->")) {
+      this.bump(); // '->'
+      this.push(this.parseType());
+    } else {
+      this.report("E2002", this.spanHere(), `Expected '->' in a function type, found '${this.tokenTextHere()}'.`);
+    }
+    return this.finish(this.here());
+  }
+
+  /** A `:` and the type after it, both kept in the current node. A `:` that is not followed by
+   *  a type is E2022. */
+  private parseColonType(): void {
+    this.bump(); // ':'
+    if (!this.atTypeStart()) {
+      this.report("E2022", this.spanHere(), `Found '${this.tokenTextHere()}'.`);
+      return;
+    }
+    this.push(this.parseType());
+  }
+
+  // ---- patterns (GRAM-006) ----
+
+  /** `pat = '_' | ident | literal | enumPat | structPat | tuplePat | listPat
+   *        | pat '|' pat | ident '@' pat | pat 'if' expr` (GRAM-006).
+   *  `@` binds tightest, then `|`, then the `if` guard. `context` picks the code reported
+   *  when the token cannot start a pattern: E2009 in a match arm, E2002 elsewhere. */
+  private parsePattern(context: PatternContext): CstNode {
+    let node = this.parseOrPattern(context);
+    if (this.atKeyword("if")) {
+      this.start("guardPat");
+      this.push(node);
+      this.bump(); // 'if'
+      this.skipNewlinesInside();
+      this.push(this.parseExpr());
+      node = this.finish(this.here());
+    }
+    return node;
+  }
+
+  private parseOrPattern(context: PatternContext): CstNode {
+    let node = this.parseBindPattern(context);
+    while (this.at("|")) {
+      this.start("orPat");
+      this.push(node);
+      this.bump(); // '|'
+      this.skipNewlinesInside();
+      this.push(this.parseBindPattern(context));
+      node = this.finish(this.here());
+    }
+    return node;
+  }
+
+  /** `ident '@' pat`. The lexer (WP-002) emits no `@` token yet, so the binding form is matched
+   *  on the token's text: a stream that carries one parses, and the tree keeps it as a leaf. */
+  private parseBindPattern(context: PatternContext): CstNode {
+    const tok = this.peek();
+    const next = this.peek(1);
+    if (
+      tok !== undefined &&
+      tok.kind === "ident" &&
+      tok.text !== "_" &&
+      next !== undefined &&
+      next.text === "@"
+    ) {
+      this.start("atPat");
+      this.bump(); // the name
+      this.bump(); // '@'
+      this.skipNewlinesInside();
+      this.push(this.parseBindPattern(context));
+      return this.finish(this.here());
+    }
+    return this.parsePrimaryPattern(context);
+  }
+
+  /** The atomic patterns: wildcard, ident, literal, enum, struct, tuple, list. */
+  private parsePrimaryPattern(context: PatternContext): CstNode {
+    const tok = this.peek();
+    if (tok === undefined) {
+      this.reportPatternStart(context, this.spanHere(), "the end of the file");
+      this.start("error");
+      return this.finish(this.here());
+    }
+    switch (tok.kind) {
+      case "int":
+      case "float":
+      case "string":
+      case "rawString":
+      case "multilineString":
+      case "char":
+      case "byte":
+        this.start("literalPat");
+        this.bump();
+        return this.finish(this.here());
+      case "keyword":
+        if (tok.text === "true" || tok.text === "false" || tok.text === "none") {
+          this.start("literalPat");
+          this.bump();
+          return this.finish(this.here());
+        }
+        break;
+      case "ident": {
+        if (tok.text === "_") {
+          this.start("wildcardPat");
+          this.bump();
+          return this.finish(this.here());
+        }
+        const next = this.peek(1);
+        if (next !== undefined && next.kind === ".") return this.parseEnumPattern();
+        if (next !== undefined && next.kind === "{") return this.parseStructPattern(context);
+        this.start("identPat");
+        this.bump();
+        return this.finish(this.here());
+      }
+      case "(":
+        return this.parseTuplePattern(context);
+      case "[":
+        return this.parseListPattern(context);
+      default:
+        break;
+    }
+    this.reportPatternStart(context, tok.span, `'${tok.text}'`);
+    this.start("error");
+    this.bump();
+    return this.finish(this.here());
+  }
+
+  private reportPatternStart(context: PatternContext, span: Span, found: string): void {
+    if (context === "matchArm") {
+      this.report("E2009", span, `Found ${found} where a pattern was expected.`);
+    } else {
+      this.report("E2002", span, `Expected a pattern, found ${found}.`);
+    }
+  }
+
+  /** `enumPat = ident '.' ident`. */
+  private parseEnumPattern(): CstNode {
+    this.start("enumPat");
+    this.bump(); // the enum name
+    this.bump(); // '.'
+    if (this.at("ident")) this.bump();
+    else this.report("E2002", this.spanHere(), "Expected a variant name after '.'.");
+    return this.finish(this.here());
+  }
+
+  /** `structPat = ident '{' [ patField { ',' patField } ] '}'`. */
+  private parseStructPattern(context: PatternContext): CstNode {
+    this.start("structPat");
+    this.bump(); // the struct name
+    const open = this.bump(); // '{'
+    this.depth += 1;
+    this.skipNewlinesInside();
+    if (!this.at("}")) {
+      for (;;) {
+        this.push(this.parsePatField(context));
+        this.skipNewlinesInside();
+        if (!this.at(",")) break;
+        this.bump(); // ','
+        this.skipNewlinesInside();
+        if (this.at("}")) break; // a trailing comma
+      }
+    }
+    this.closeDelimiter(open, "}", true);
+    this.depth -= 1;
+    return this.finish(this.here());
+  }
+
+  /** `patField = ident [ ':' pat ]`. */
+  private parsePatField(context: PatternContext): CstNode {
+    this.start("patField");
+    if (this.at("ident")) this.bump();
+    else this.report("E2002", this.spanHere(), "Expected a field name in the pattern.");
+    if (this.at(":")) {
+      this.bump(); // ':'
+      this.push(this.parsePattern(context));
+    }
+    return this.finish(this.here());
+  }
+
+  /** `tuplePat = '(' [ pat { ',' pat } ] ')'`. */
+  private parseTuplePattern(context: PatternContext): CstNode {
+    this.start("tuplePat");
+    const open = this.bump(); // '('
+    this.depth += 1;
+    this.skipNewlinesInside();
+    if (!this.at(")")) {
+      for (;;) {
+        this.push(this.parsePattern(context));
+        this.skipNewlinesInside();
+        if (!this.at(",")) break;
+        this.bump(); // ','
+        this.skipNewlinesInside();
+        if (this.at(")")) break; // a trailing comma
+      }
+    }
+    this.closeDelimiter(open, ")", false);
+    this.depth -= 1;
+    return this.finish(this.here());
+  }
+
+  /** `listPat = '[' [ pat { ',' pat } ] ']'`. */
+  private parseListPattern(context: PatternContext): CstNode {
+    this.start("listPat");
+    const open = this.bump(); // '['
+    this.depth += 1;
+    this.skipNewlinesInside();
+    if (!this.at("]")) {
+      for (;;) {
+        this.push(this.parsePattern(context));
+        this.skipNewlinesInside();
+        if (!this.at(",")) break;
+        this.bump(); // ','
+        this.skipNewlinesInside();
+        if (this.at("]")) break; // a trailing comma
+      }
+    }
+    this.closeDelimiter(open, "]", false);
+    this.depth -= 1;
+    return this.finish(this.here());
   }
 }
 

@@ -1,0 +1,6 @@
+let total = 1
+let other = total + 1 // a comment
+
+if ready {
+  run()
+}

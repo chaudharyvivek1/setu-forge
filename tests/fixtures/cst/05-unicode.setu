@@ -1,0 +1,5 @@
+// टिप्पणी: एक हिंदी टिप्पणी
+let greeting = "नमस्ते, Setu 🚀"
+let note = "é — ünïcode"
+/* 日本語のコメント */
+let price = 12.5
