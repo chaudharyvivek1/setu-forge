@@ -5,10 +5,10 @@
    "area": "frontend",
    "title": "WP-001 - Grammar file v0.1 and its generator",
    "estimate": "5 engineer-days",
-   "status": "implemented",
+   "status": "verified",
    "branch": "round/000/WP-001-grammar-file",
    "cycle": 0,
-   "note": "grammar v0.1 + gen_grammar.py; gate green on branch"
+   "note": "gate green"
   },
   "WP-002": {
    "phase": 0,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T10:34:33Z",
+ "updated_at": "2026-12-24T10:40:36Z",
  "order": [
   "WP-001",
   "WP-002",
