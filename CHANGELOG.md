@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-026: JavaScript backend emitter (expressions, statements, runtime shim)
+- WP-024: SIR verifier (14 checks, SIR-E001..E014)
+- WP-018: diagnostic JSON and SARIF 2.1.0 renderers
+- WP-010: type representation and unification
 - WP-023: SIR instruction set (84 opcodes) and textual printer/parser
 - WP-022: HIR node set and lowering from the AST
 - WP-017: shared diagnostic record and text renderer

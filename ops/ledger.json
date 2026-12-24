@@ -95,10 +95,10 @@
    "area": "frontend",
    "title": "WP-010 - Type representation and unification",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 2"
   },
   "WP-011": {
    "phase": 1,
@@ -175,10 +175,10 @@
    "area": "infra",
    "title": "WP-018 - Diagnostic JSON and SARIF renderer",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 2"
   },
   "WP-019": {
    "phase": 1,
@@ -235,10 +235,10 @@
    "area": "middle",
    "title": "WP-024 - SIR verifier",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 2"
   },
   "WP-025": {
    "phase": 1,
@@ -255,10 +255,10 @@
    "area": "backend",
    "title": "WP-026 - JS backend: expressions and statements",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 2"
   },
   "WP-027": {
    "phase": 1,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T12:09:48Z",
+ "updated_at": "2026-12-24T12:28:52Z",
  "order": [
   "WP-001",
   "WP-002",
