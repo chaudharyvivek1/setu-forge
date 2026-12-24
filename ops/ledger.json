@@ -425,10 +425,10 @@
    "area": "ops",
    "title": "WP-043 - Token benchmark report v1",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 5"
   },
   "WP-044": {
    "phase": 2,
@@ -1115,20 +1115,20 @@
    "area": "longtask",
    "title": "WP-112 - Ledger: CLI to add and verify a line",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 5"
   },
   "WP-113": {
    "phase": 2,
    "area": "longtask",
    "title": "WP-113 - Ledger: review gate rule for unmatched changes",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 5"
   },
   "WP-114": {
    "phase": 2,
@@ -1175,10 +1175,10 @@
    "area": "longtask",
    "title": "WP-118 - Gate runner: compile gate",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 5"
   },
   "WP-119": {
    "phase": 3,
@@ -1255,10 +1255,10 @@
    "area": "longtask",
    "title": "WP-126 - Stale summary detector and forced recompute",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 5"
   },
   "WP-127": {
    "phase": 3,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T17:57:13Z",
+ "updated_at": "2026-12-24T18:24:53Z",
  "order": [
   "WP-001",
   "WP-002",
