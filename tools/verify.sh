@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# The Setu Forge verification gate. Exit 0 only when everything passes.
+# Run from anywhere: it moves to the repository root itself.
+set -uo pipefail
+
+cd "$(dirname "$0")/.."
+ROOT="$PWD"
+fail=0
+step() { printf '\n== %s ==\n' "$1"; }
+check() { if [ "$1" -ne 0 ]; then echo "GATE FAILED: $2"; fail=1; else echo "ok: $2"; fi; }
+
+step "node version"
+node -e 'const [maj]=process.versions.node.split(".").map(Number); process.exit(maj>=20?0:1)'
+check $? "node >= 20 ($(node -v))"
+
+step "registry in sync with the plan docs"
+python3 tools/gen_registry.py --check
+check $? "agents/registry.json and ops/workpackages.json match docs/setu-plan"
+
+step "plan docs (links, index counts, owners)"
+python3 tools/check_docs.py
+check $? "docs/setu-plan is internally consistent"
+
+step "ledger valid"
+python3 - <<'PY'
+import json, sys, pathlib
+led = json.loads(pathlib.Path("ops/ledger.json").read_text())
+idx = json.loads(pathlib.Path("ops/workpackages.json").read_text())
+ids = [w["id"] for w in idx["workpackages"]]
+missing = [i for i in ids if i not in led["workpackages"]]
+bad = [k for k, v in led["workpackages"].items()
+       if v["status"] not in ("pending", "in-progress", "verified", "merged", "blocked")]
+print(f"ledger: {len(led['workpackages'])} entries, {len(missing)} missing, {len(bad)} invalid status")
+sys.exit(1 if (missing or bad) else 0)
+PY
+check $? "ops/ledger.json covers all 150 work packages"
+
+step "install dependencies (only if missing)"
+if [ ! -d node_modules ]; then
+  npm install --no-audit --no-fund --loglevel=error
+  check $? "npm install"
+fi
+
+step "typecheck"
+npm run --silent typecheck
+check $? "tsc --noEmit"
+
+step "build"
+rm -rf dist
+npm run --silent build
+check $? "tsc build"
+
+step "tests"
+if [ -d dist/tests ]; then
+  npm run --silent test
+  check $? "node --test"
+else
+  echo "no dist/tests yet"; fail=1
+fi
+
+step "determinism (build twice, compare)"
+first=$(cd "$ROOT" && find dist -type f | sort | xargs sha256sum | sha256sum | cut -d' ' -f1)
+rm -rf dist && npm run --silent build >/dev/null 2>&1
+second=$(cd "$ROOT" && find dist -type f | sort | xargs sha256sum | sha256sum | cut -d' ' -f1)
+[ "$first" = "$second" ]
+check $? "byte-identical rebuild ($first)"
+
+printf '\n== result ==\n'
+if [ "$fail" -eq 0 ]; then echo "VERIFY PASSED"; else echo "VERIFY FAILED"; fi
+exit "$fail"

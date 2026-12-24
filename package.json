@@ -1,0 +1,22 @@
+{
+  "name": "setuc",
+  "version": "0.0.1",
+  "description": "setuc — the Setu compiler (Setu Forge)",
+  "type": "module",
+  "bin": {
+    "setuc": "dist/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test dist/tests/",
+    "verify": "bash tools/verify.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
