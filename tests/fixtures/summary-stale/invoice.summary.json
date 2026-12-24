@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "module": {
+    "id": "billing.invoice",
+    "path": "src/billing/invoice.setu",
+    "declaredName": "invoice"
+  },
+  "source": {
+    "hash": "sha256:502d48a6de7d74089002cc40603b16b192992ab7b4da78914b5096aae02a4540",
+    "bytes": 859,
+    "lines": 36
+  },
+  "imports": [
+    {
+      "path": "billing/money",
+      "alias": "money"
+    }
+  ],
+  "items": [
+    {
+      "kind": "fn",
+      "name": "issue",
+      "params": [
+        {
+          "name": "id",
+          "type": "InvoiceId"
+        },
+        {
+          "name": "items",
+          "type": "list[LineItem]"
+        }
+      ],
+      "returns": "Result[Invoice,Text]"
+    },
+    {
+      "kind": "fn",
+      "name": "total",
+      "params": [
+        {
+          "name": "item",
+          "type": "LineItem"
+        }
+      ],
+      "returns": "Amount"
+    },
+    {
+      "kind": "struct",
+      "name": "LineItem",
+      "fields": [
+        {
+          "name": "label",
+          "type": "Text"
+        },
+        {
+          "name": "quantity",
+          "type": "Int"
+        },
+        {
+          "name": "unit",
+          "type": "Amount"
+        }
+      ]
+    },
+    {
+      "kind": "enum",
+      "name": "InvoiceState",
+      "variants": [
+        {
+          "name": "Draft",
+          "payload": []
+        },
+        {
+          "name": "Issued",
+          "payload": []
+        },
+        {
+          "name": "Paid",
+          "payload": []
+        }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "Amount",
+      "type": "money.Money"
+    },
+    {
+      "kind": "type",
+      "name": "InvoiceId",
+      "type": "Text"
+    },
+    {
+      "kind": "const",
+      "name": "TAX_RATE",
+      "value": "\"0.18\""
+    }
+  ]
+}

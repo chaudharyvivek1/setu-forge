@@ -1,0 +1,36 @@
+// Billing — an invoice: the module the stale summary detector acceptance test keys on.
+// This fixture is the source text the detector hashes. It is small on purpose: what the test
+// needs is a module whose summary has a few items and whose source changes by one byte without
+// changing its shape, so a stale summary is a hash mismatch and nothing else.
+
+module invoice
+
+import "billing/money" as money
+
+const TAX_RATE = "0.12"
+
+type InvoiceId = Text
+type Amount = money.Money
+
+struct LineItem {
+  label: Text
+  quantity: Int
+  unit: Amount
+}
+
+enum InvoiceState {
+  Draft
+  Issued
+  Paid
+}
+
+fn total(item: LineItem) -> Amount {
+  return money.mul(item.unit, item.quantity)
+}
+
+fn issue(id: InvoiceId, items: list[LineItem]) -> Result[Invoice, Text] {
+  if items.is_empty() {
+    return Err("an invoice needs at least one line item")
+  }
+  return Ok(id)
+}

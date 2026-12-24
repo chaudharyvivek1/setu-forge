@@ -4,6 +4,11 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-126: stale summary detector and forced recompute
+- WP-118: gate runner and compile gate
+- WP-113: ledger review gate rule for unmatched changes
+- WP-112: setuc ledger add, verify, status
+- WP-043: token benchmark report v1 (43.6% saving on the fixture set)
 - WP-114: checkpoint schema and writer
 - WP-111: progress ledger format, parser and writer
 - WP-045: content hashing and cache invalidation

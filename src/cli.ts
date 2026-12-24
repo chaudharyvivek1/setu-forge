@@ -9,8 +9,16 @@
  *     setuc run   <file.setu>
  *     setuc explain <file.setu>
  *     setuc fmt   <file.setu> [--check] [--write]
+ *     setuc ledger add <ledger-file> --file <path> --check <name> [--span <span>] [--note <text>] [--id <id>]
+ *     setuc ledger verify <ledger-file> <id> --check <name>
+ *     setuc ledger status <ledger-file>
  *     setuc --version
  *     setuc --help
+ *
+ * The `ledger` command is WP-112, "Ledger: CLI to add and verify a line". It is the command
+ * surface of the progress ledger of WP-111 (`src/ledger/`): `add` writes a planned line before
+ * the edit, `verify` moves a line to verified only when the check it names is the check that ran,
+ * and `status` prints the counts and whether the task can report done (LONG-016).
  *
  * `run(argv, io)` is pure in the sense the tests need: it takes argv and returns
  * `{ code, stdout, stderr }`, never calls `process.exit`, and never writes to the process streams.
@@ -91,6 +99,24 @@ import { parse } from "./frontend/parser.js";
 import type { Diagnostic } from "./frontend/token.js";
 import { lowerAst } from "./hir/lower.js";
 import type { HirModule } from "./hir/hir.js";
+import {
+  LEDGER_SPAN_WHOLE_FILE,
+  LEDGER_STATUSES,
+  emptyLedger,
+  isValidSpan,
+  type LedgerEntry,
+  type LedgerStatus,
+  type ProgressLedger,
+} from "./ledger/format.js";
+import {
+  LedgerError,
+  canReportDone,
+  markVerified,
+  parseLedger,
+  validate,
+  writeLedger,
+  type LedgerIssue,
+} from "./ledger/writer.js";
 import { checkExpressions } from "./typecheck/check.js";
 import { checkDeclarations } from "./typecheck/decls.js";
 import { compareTypeCheckDiagnostics } from "./typecheck/diagnostics.js";
@@ -107,6 +133,9 @@ Usage:
   setuc run <file.setu>
   setuc explain <file.setu>
   setuc fmt <file.setu> [--check] [--write]
+  setuc ledger add <ledger-file> --file <path> --check <name> [--span <span>] [--note <text>] [--id <id>]
+  setuc ledger verify <ledger-file> <id> --check <name>
+  setuc ledger status <ledger-file>
 
 Commands:
   check    Run the front end (lex, parse, lower, name resolution, type check, effects) and print
@@ -119,10 +148,22 @@ Commands:
   explain  Print a compact JSON description of the module: its items and their types.
   fmt      Lay the file out in the canonical Setu style and print the result. --check prints a
            diff and exits 1 when the file is not formatted; --write rewrites the file in place.
+  ledger   The progress ledger of a long task (LONG-016): one line per intended change, in
+           \`id | file | span | check | status | note\`. Three subcommands:
+             add     Append a planned line. --file and --check are required; --span defaults to
+                     \`*\` (the whole file) and --note to none. --id sets the line id, and the
+                     default is the next free \`L<n>\`. A ledger file that does not exist yet is
+                     created.
+             verify  Move one line to verified. --check is the name of the check that ran; it
+                     must be the check the line names, or the command exits 1 and changes
+                     nothing. The line must be applied.
+             status  Print the count of lines in each status and whether the task can report
+                     done. Exits 0 when it can and 1 when it cannot, with the issues on stdout.
 
 Exit codes:
   0  success
-  1  the command failed: error diagnostics, or a program that exited non-zero
+  1  the command failed: error diagnostics, a program that exited non-zero, or a ledger that
+     cannot make the move asked of it
   2  usage error: unknown command or option, missing argument, unreadable file
 
 Diagnostics:
@@ -981,6 +1022,242 @@ function runFormat(argv: readonly string[], io: CliIo): CliResult {
   return { code: 0, stdout: formatted, stderr: "" };
 }
 
+// ---- ledger: the progress ledger command (WP-112) --------------------------------------------
+
+/** The subcommands `setuc ledger` takes, in the order the usage names them. */
+export const LEDGER_SUBCOMMANDS: readonly string[] = ["add", "verify", "status"];
+
+/** A `LedgerError` or any other failure of a ledger command, as the result that reports it: exit
+ *  1, nothing on stdout, the code, the cause and the fix on stderr. */
+function ledgerFailure(command: string, error: unknown): CliResult {
+  if (error instanceof LedgerError) {
+    // The error's own message is its code, the line when there is one, the cause and the fix.
+    return { code: 1, stdout: "", stderr: `setuc ${command}: ${error.message}\n` };
+  }
+  const reason = error instanceof Error ? error.message : String(error);
+  return { code: 1, stdout: "", stderr: `setuc ${command}: ${reason}\n` };
+}
+
+/** A ledger command's issues as the result that reports them: exit 1, the code, the cause and the
+ *  fix of each issue, one per line, in entry order. */
+function ledgerIssuesFailure(command: string, issues: readonly LedgerIssue[]): CliResult {
+  const lines = issues.map((issue) => `  ${issue.code}: ${issue.message} (fix: ${issue.fix})`);
+  return {
+    code: 1,
+    stdout: "",
+    stderr: `setuc ${command}: ${issues.length} issue(s)\n${lines.join("\n")}\n`,
+  };
+}
+
+/** The text of a ledger file, `null` when the file does not exist yet, or the usage error for one
+ *  that cannot be read. `add` is the one command that may create a ledger, so it is the one that
+ *  asks for `null`. */
+function readLedgerText(
+  command: string,
+  file: string,
+  io: CliIo,
+): string | null | { readonly error: string } {
+  try {
+    return io.readFile(file);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException | null)?.code;
+    if (code === "ENOENT") return null;
+    const reason = error instanceof Error ? error.message : String(error);
+    return { error: `setuc ${command}: cannot read '${file}': ${reason}` };
+  }
+}
+
+/** The ledger a command reads: the parsed file, or the result that reports why it could not be
+ *  read. A missing file is the usage error `missingError`, since only `add` creates one. */
+function loadLedger(
+  command: string,
+  file: string,
+  io: CliIo,
+  missingError: string | null,
+): ProgressLedger | CliResult {
+  const text = readLedgerText(command, file, io);
+  if (text === null) return usageError(missingError ?? `setuc ${command}: cannot read '${file}': no such file`);
+  if (typeof text !== "string") return usageError(text.error);
+  try {
+    return parseLedger(text);
+  } catch (error) {
+    return ledgerFailure(command, error);
+  }
+}
+
+function isCliResult(value: ProgressLedger | CliResult): value is CliResult {
+  return "code" in value;
+}
+
+/** The next free `L<n>` id: the smallest n from 1 up that no line of the ledger uses. */
+function nextLedgerId(ledger: ProgressLedger): string {
+  const used = new Set(ledger.entries.map((entry) => entry.id));
+  let n = 1;
+  while (used.has(`L${n}`)) n += 1;
+  return `L${n}`;
+}
+
+/** Write a ledger back to its file as the text form, or the result that reports the failure. */
+function writeLedgerFile(command: string, file: string, ledger: ProgressLedger, io: CliIo): CliResult | null {
+  let text: string;
+  try {
+    text = writeLedger(ledger);
+  } catch (error) {
+    return ledgerFailure(command, error);
+  }
+  try {
+    io.writeFile(file, text);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return { code: 1, stdout: "", stderr: `setuc ${command}: cannot write '${file}': ${reason}\n` };
+  }
+  return null;
+}
+
+/** `setuc ledger add <ledger-file> --file <path> --check <name> [--span <span>] [--note <text>]
+ *  [--id <id>]`. Appends one planned line: the change written down before the edit. A ledger file
+ *  that does not exist yet is created. */
+function runLedgerAdd(argv: readonly string[], io: CliIo): CliResult {
+  const parsed = parseArgs(argv, [
+    { name: "file", takesValue: true },
+    { name: "check", takesValue: true },
+    { name: "span", takesValue: true },
+    { name: "note", takesValue: true },
+    { name: "id", takesValue: true },
+  ]);
+  if (!parsed.ok) return usageError(`setuc ledger add: ${parsed.message}`);
+  const ledgerFile = singleFile("ledger add", parsed.positional);
+  if (typeof ledgerFile !== "string") return usageError(ledgerFile.error);
+
+  const file = parsed.options.get("file");
+  if (file === undefined) return usageError("setuc ledger add: missing --file <path>");
+  const check = parsed.options.get("check");
+  if (check === undefined) return usageError("setuc ledger add: missing --check <name>");
+  const span = parsed.options.get("span") ?? LEDGER_SPAN_WHOLE_FILE;
+  if (!isValidSpan(span)) {
+    return usageError(`setuc ledger add: bad span '${span}' (expected *, <line> or <start>-<end>)`);
+  }
+  const note = parsed.options.get("note") ?? "";
+
+  const existing = readLedgerText("ledger add", ledgerFile, io);
+  if (typeof existing !== "string" && existing !== null) return usageError(existing.error);
+  let ledger: ProgressLedger;
+  if (existing === null) {
+    ledger = emptyLedger();
+  } else {
+    try {
+      ledger = parseLedger(existing);
+    } catch (error) {
+      return ledgerFailure("ledger add", error);
+    }
+  }
+
+  const id = parsed.options.get("id") ?? nextLedgerId(ledger);
+  if (ledger.entries.some((entry) => entry.id === id)) {
+    return usageError(`setuc ledger add: the id '${id}' is already a line of '${ledgerFile}'`);
+  }
+
+  const entry: LedgerEntry = { id, file, span, expectedCheck: check, status: "planned", note };
+  const issues = validate({ entries: [entry] }).issues;
+  if (issues.length > 0) return ledgerIssuesFailure("ledger add", issues);
+
+  const written = writeLedgerFile("ledger add", ledgerFile, { entries: [...ledger.entries, entry] }, io);
+  if (written !== null) return written;
+  return { code: 0, stdout: `setuc ledger add: ${ledgerFile}: added ${id} (planned)\n`, stderr: "" };
+}
+
+/** `setuc ledger verify <ledger-file> <id> --check <name>`. Moves one line to verified, and only
+ *  when the check that ran is the check the line names. */
+function runLedgerVerify(argv: readonly string[], io: CliIo): CliResult {
+  const parsed = parseArgs(argv, [
+    { name: "check", takesValue: true },
+    { name: "note", takesValue: true },
+  ]);
+  if (!parsed.ok) return usageError(`setuc ledger verify: ${parsed.message}`);
+  const [ledgerFile, id, extra] = parsed.positional;
+  if (ledgerFile === undefined) return usageError("setuc ledger verify: missing <ledger-file>");
+  if (id === undefined) return usageError("setuc ledger verify: missing <id>");
+  if (extra !== undefined) return usageError(`setuc ledger verify: unexpected argument '${extra}'`);
+  const checkName = parsed.options.get("check");
+  if (checkName === undefined) return usageError("setuc ledger verify: missing --check <name>");
+
+  const ledger = loadLedger("ledger verify", ledgerFile, io, null);
+  if (isCliResult(ledger)) return ledger;
+
+  const index = ledger.entries.findIndex((entry) => entry.id === id);
+  if (index === -1) {
+    return ledgerFailure(
+      "ledger verify",
+      new LedgerError(
+        "LEDGER-UNKNOWN-ID",
+        `no line of '${ledgerFile}' has the id '${id}'`,
+        "run 'setuc ledger status <ledger-file>' to list the lines.",
+      ),
+    );
+  }
+  const entry = ledger.entries[index];
+  if (entry === undefined) return usageError(`setuc ledger verify: missing <id>`);
+
+  let verified: LedgerEntry;
+  try {
+    verified = markVerified(entry, checkName, parsed.options.get("note"));
+  } catch (error) {
+    return ledgerFailure("ledger verify", error);
+  }
+  const entries = ledger.entries.map((candidate, at) => (at === index ? verified : candidate));
+  const written = writeLedgerFile("ledger verify", ledgerFile, { entries }, io);
+  if (written !== null) return written;
+  return {
+    code: 0,
+    stdout: `setuc ledger verify: ${ledgerFile}: ${id} verified (${verified.expectedCheck})\n`,
+    stderr: "",
+  };
+}
+
+/** `setuc ledger status <ledger-file>`. Prints the count of lines in each status, then whether
+ *  the task can report done and, when it cannot, every issue that stands in the way. Exits 0 when
+ *  it can report done and 1 when it cannot. */
+function runLedgerStatus(argv: readonly string[], io: CliIo): CliResult {
+  const parsed = parseArgs(argv, []);
+  if (!parsed.ok) return usageError(`setuc ledger status: ${parsed.message}`);
+  const ledgerFile = singleFile("ledger status", parsed.positional);
+  if (typeof ledgerFile !== "string") return usageError(ledgerFile.error);
+
+  const ledger = loadLedger("ledger status", ledgerFile, io, null);
+  if (isCliResult(ledger)) return ledger;
+
+  const counts = new Map<LedgerStatus, number>(LEDGER_STATUSES.map((status) => [status, 0]));
+  for (const entry of ledger.entries) counts.set(entry.status, (counts.get(entry.status) ?? 0) + 1);
+  const breakdown = LEDGER_STATUSES.map((status) => `${status} ${counts.get(status) ?? 0}`).join(", ");
+  const validation = validate(ledger);
+  const done = canReportDone(ledger);
+
+  const lines = [
+    `setuc ledger status: ${ledgerFile}: ${ledger.entries.length} line(s) (${breakdown})`,
+    done
+      ? `setuc ledger status: ${ledgerFile}: can report done`
+      : `setuc ledger status: ${ledgerFile}: cannot report done (${validation.issues.length} issue(s))`,
+  ];
+  for (const issue of validation.issues) {
+    lines.push(`  ${issue.code}: ${issue.message} (fix: ${issue.fix})`);
+  }
+  return { code: done ? 0 : 1, stdout: `${lines.join("\n")}\n`, stderr: "" };
+}
+
+/** `setuc ledger <add|verify|status> ...` — the command dispatcher. */
+function runLedger(argv: readonly string[], io: CliIo): CliResult {
+  const [subcommand, ...rest] = argv;
+  if (subcommand === undefined) {
+    return usageError(`setuc ledger: missing subcommand (expected ${LEDGER_SUBCOMMANDS.join(", ")})`);
+  }
+  if (subcommand === "add") return runLedgerAdd(rest, io);
+  if (subcommand === "verify") return runLedgerVerify(rest, io);
+  if (subcommand === "status") return runLedgerStatus(rest, io);
+  return usageError(
+    `setuc ledger: unknown subcommand '${subcommand}' (expected ${LEDGER_SUBCOMMANDS.join(", ")})`,
+  );
+}
+
 // ---- the entry point --------------------------------------------------------------------------
 
 /** Run the CLI over argv (without the node binary and script name). Pure: no process exit, no
@@ -999,7 +1276,8 @@ export function run(argv: readonly string[], io: CliIo = defaultIo): CliResult {
     command === "build" ||
     command === "run" ||
     command === "explain" ||
-    command === "fmt"
+    command === "fmt" ||
+    command === "ledger"
   ) {
     if (rest.includes("--help") || rest.includes("-h")) {
       return { code: 0, stdout: USAGE, stderr: "" };
@@ -1008,6 +1286,7 @@ export function run(argv: readonly string[], io: CliIo = defaultIo): CliResult {
     if (command === "build") return runBuild(rest, io);
     if (command === "run") return runProgram(rest, io);
     if (command === "fmt") return runFormat(rest, io);
+    if (command === "ledger") return runLedger(rest, io);
     return runExplain(rest, io);
   }
   return usageError(`setuc: unknown command '${command}'`);

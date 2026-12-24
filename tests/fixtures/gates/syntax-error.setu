@@ -1,0 +1,6 @@
+// A syntax error: the parameter list of main is never closed, so the parser reports an E20xx
+// diagnostic. The compile gate must fail on this fixture with that code as its evidence.
+
+fn main( -> int {
+  1
+}

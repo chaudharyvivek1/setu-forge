@@ -1,0 +1,4 @@
+# setu-ledger v1
+# id | file | span | check | status | note
+L1 | src/ledger/format.ts | 1-176 | npm run build | verified | types, statuses, span grammar and the JSON shape
+L2 | src/ledger/writer.ts | 1-530 | npm test | verified | parser, writer, validate and the transitions
