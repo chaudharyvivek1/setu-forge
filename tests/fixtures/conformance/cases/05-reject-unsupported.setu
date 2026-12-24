@@ -1,0 +1,11 @@
+// Conformance case 05: a construct the JavaScript backend does not emit yet.
+// kind: reject — the compile reports E8902 and no module is run.
+fn pick(a: int) -> int {
+  let picked = match a {
+    0 => 1
+    _ => 2
+  }
+  return picked
+}
+
+print(pick(0))

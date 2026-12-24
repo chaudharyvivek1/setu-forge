@@ -1,0 +1,26 @@
+// Conformance case 01: a loop, an if/else chain and the provisional print.
+// kind: run — the case compiles clean, prints four lines and exits 0.
+fn sum_to(n: int) -> int {
+  let mut total = 0
+  let mut i = 0
+  while i < n {
+    total += i
+    i += 1
+  }
+  return total
+}
+
+fn classify(n: int) -> Text {
+  if n < 0 {
+    return "negative"
+  } else if n == 0 {
+    return "zero"
+  } else {
+    return "positive"
+  }
+}
+
+print(sum_to(10))
+print(classify(-3))
+print(classify(0))
+print(classify(7))

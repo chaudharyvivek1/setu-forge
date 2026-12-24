@@ -1,0 +1,6 @@
+{
+  "id": "05-reject-unsupported",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8902"]
+}

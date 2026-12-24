@@ -1,0 +1,9 @@
+// Conformance case 03: string literals, concatenation, indexing and arithmetic precedence.
+// kind: run.
+let raw = r"a\b"
+print(raw)
+print("setu" + " forge")
+print("setu"[1])
+print(1 + 2 * 3 - 4)
+print(-5 + 3)
+print(!false)
