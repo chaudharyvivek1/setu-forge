@@ -24,8 +24,8 @@ from `python3 tools/ledger.py status`, and the plan page for the work package yo
 
 ### Deadline check (do this first)
 
-`ops/state.json` has a `deadline` (UTC) and a `cron_id`. If `date -u` is past the deadline,
-the run window is over:
+`ops/state.json` has a `deadline` (UTC) and a `cron_id`. `python3 tools/cycle.py deadline`
+prints the seconds left in the window and exits 3 when it is over. If the window is over:
 
 1. Set `state.status` to `"complete"` and `state.finished_at` to now.
 2. Write `ops/runs/final-report.md` (what merged, what is open, the ledger counts).
@@ -40,6 +40,7 @@ the run window is over:
 ## 1. Pick work
 
 ```bash
+python3 tools/cycle.py begin          # prints the new cycle number <NNN>
 python3 tools/ledger.py next --limit 3
 ```
 
@@ -146,8 +147,9 @@ Conventional commits with the work package id in the footer
 
 ## 6. Record the cycle
 
+- `python3 tools/cycle.py end --merged <n> --blocked <n>` → updates `ops/state.json`
+  (cycle counters, `last_cycle`, `last_verified_at`).
 - `python3 tools/ledger.py status` → the new counts.
-- `ops/state.json`: `cycle`, `last_cycle`, counters, `last_verified_at`.
 - `ops/runs/cycle-<NNN>.md`: what was picked, what merged, what is blocked and why, the gate
   output summary, the ledger counts before/after. Keep it under 40 lines.
 - Commit the ops changes to `main` with `chore(ops): cycle <NNN> report` and push.

@@ -1,17 +1,22 @@
 {
  "project": "setu-forge",
  "repo": "chaudharyvivek1/setu-forge",
- "cycle": 0,
+ "cycle": 1,
  "status": "running",
  "started_at": "2026-12-24T10:09:23Z",
  "deadline": "2026-12-24T19:09:23Z",
  "cron_schedule": "*/15 * * * *",
  "cron_id": "",
  "cron_timezone": "Asia/Kolkata",
- "last_cycle": null,
- "last_verified_at": null,
+ "last_cycle": {
+  "cycle": 1,
+  "ended_at": "2026-12-24T10:12:06Z",
+  "merged": 0,
+  "blocked": 0
+ },
+ "last_verified_at": "2026-12-24T10:12:06Z",
  "counters": {
-  "cycles": 0,
+  "cycles": 1,
   "merged": 0,
   "blocked": 0
  },
