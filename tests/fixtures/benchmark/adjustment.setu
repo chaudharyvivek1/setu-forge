@@ -1,0 +1,232 @@
+// Billing — a discount applied to the amount of an adjustment.
+// Fixture for the token benchmark (WP-042): the input module of the "rename-discount" task.
+// The declarations are short; the bodies carry the lines.
+module adjustment
+
+import "billing/money" as money
+
+const MAX_DISCOUNT = 90
+const MIN_DISCOUNT = 0
+const DEFAULT_REASON = "no reason given"
+
+type Amount = money.Money
+
+struct Adjustment {
+  id: Text
+  discount: Amount
+  reason: Text
+}
+
+pub fn applyDiscount(adjustment: Adjustment, percent: int) -> Adjustment {
+  let rate = discountRate(percent)
+  if rate == 0 {
+    return adjustment
+  }
+  let cut = money.percent(adjustment.discount, rate)
+  let reduced = money.subtract(adjustment.discount, cut)
+  adjustment.withDiscount(reduced)
+}
+
+pub fn discountOn(amount: Amount, percent: int) -> Amount {
+  let rate = discountRate(percent)
+  if rate == 0 {
+    return money.zero()
+  }
+  let cut = money.percent(amount, rate)
+  if money.less(cut, money.zero()) {
+    return money.zero()
+  }
+  if money.less(amount, cut) {
+    return amount
+  }
+  cut
+}
+
+pub fn netAfter(amount: Amount, percent: int) -> Amount {
+  let cut = discountOn(amount, percent)
+  let net = money.subtract(amount, cut)
+  if money.less(net, money.zero()) {
+    return money.zero()
+  }
+  net
+}
+
+pub fn describe(adjustment: Adjustment) -> Text {
+  let text = adjustment.reason
+  if text == "" {
+    return DEFAULT_REASON
+  }
+  let prefix = "adjustment "
+  prefix.concat(adjustment.id, ": ", text)
+}
+
+pub fn isUsable(adjustment: Adjustment) -> bool {
+  if adjustment.id == "" {
+    return false
+  }
+  if money.less(adjustment.discount, money.zero()) {
+    return false
+  }
+  if money.equal(adjustment.discount, money.zero()) {
+    return false
+  }
+  true
+}
+
+fn discountRate(percent: int) -> int {
+  if percent < MIN_DISCOUNT {
+    return MIN_DISCOUNT
+  }
+  if percent > MAX_DISCOUNT {
+    return MAX_DISCOUNT
+  }
+  percent
+}
+
+fn isZero(adjustment: Adjustment) -> bool {
+  if money.less(adjustment.discount, money.zero()) {
+    return false
+  }
+  money.equal(adjustment.discount, money.zero())
+}
+
+fn checkAdjustment(adjustment: Adjustment) -> bool {
+  if !isUsable(adjustment) {
+    return false
+  }
+  if adjustment.reason == "" {
+    return true
+  }
+  if adjustment.reason.length() > 200 {
+    return false
+  }
+  true
+}
+
+fn totalDiscount(adjustments: list[Adjustment]) -> Amount {
+  let total = money.zero()
+  for adjustment in adjustments {
+    if money.less(adjustment.discount, money.zero()) {
+      return total
+    }
+    total = money.add(total, adjustment.discount)
+  }
+  total
+}
+
+pub fn applyTo(adjustments: list[Adjustment], percent: int) -> list[Adjustment] {
+  let result = adjustments
+  for adjustment in adjustments {
+    let next = applyDiscount(adjustment, percent)
+    if isUsable(next) {
+      result = result.push(next)
+    }
+  }
+  result
+}
+
+pub fn describeAll(adjustments: list[Adjustment]) -> Text {
+  let text = ""
+  let count = 0
+  for adjustment in adjustments {
+    let part = describe(adjustment)
+    if count == 0 {
+      text = part
+    }
+    if count > 0 {
+      text = text.concat(" | ", part)
+    }
+    count += 1
+    if count >= 50 {
+      return text.concat(" | ...")
+    }
+  }
+  if count == 0 {
+    return "no adjustments"
+  }
+  text
+}
+
+pub fn largestDiscount(adjustments: list[Adjustment]) -> Amount {
+  let largest = money.zero()
+  for adjustment in adjustments {
+    if money.less(adjustment.discount, money.zero()) {
+      return largest
+    }
+    if money.less(largest, adjustment.discount) {
+      largest = adjustment.discount
+    }
+  }
+  largest
+}
+
+pub fn netTotal(amount: Amount, adjustments: list[Adjustment]) -> Amount {
+  let net = amount
+  for adjustment in adjustments {
+    let cut = adjustment.discount
+    if money.less(net, cut) {
+      return money.zero()
+    }
+    net = money.subtract(net, cut)
+    if money.less(net, money.zero()) {
+      return money.zero()
+    }
+  }
+  net
+}
+
+pub fn reasonOf(adjustment: Adjustment) -> Text {
+  let text = adjustment.reason
+  if text == "" {
+    return DEFAULT_REASON
+  }
+  let trimmed = text.trim()
+  if trimmed == "" {
+    return DEFAULT_REASON
+  }
+  if trimmed.length() > 200 {
+    return trimmed
+  }
+  trimmed
+}
+
+pub fn largestAdjustment(adjustments: list[Adjustment]) -> Text {
+  let best = ""
+  let largest = money.zero()
+  for adjustment in adjustments {
+    if !isUsable(adjustment) {
+      return best
+    }
+    if money.less(largest, adjustment.discount) {
+      largest = adjustment.discount
+      best = adjustment.id
+    }
+    if money.equal(largest, adjustment.discount) {
+      best = adjustment.id
+    }
+  }
+  best
+}
+
+pub fn checkAll(adjustments: list[Adjustment]) -> bool {
+  let count = 0
+  for adjustment in adjustments {
+    if !checkAdjustment(adjustment) {
+      return false
+    }
+    if adjustment.id == "" {
+      return false
+    }
+    if money.less(adjustment.discount, money.zero()) {
+      return false
+    }
+    count += 1
+    if count >= 100 {
+      return false
+    }
+  }
+  if count == 0 {
+    return false
+  }
+  true
+}

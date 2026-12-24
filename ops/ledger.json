@@ -415,10 +415,10 @@
    "area": "research",
    "title": "WP-042 - Token benchmark task set and grader",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 4"
   },
   "WP-043": {
    "phase": 2,
@@ -445,10 +445,10 @@
    "area": "infra",
    "title": "WP-045 - Content hashing and cache invalidation",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 4"
   },
   "WP-046": {
    "phase": 2,
@@ -1105,10 +1105,10 @@
    "area": "longtask",
    "title": "WP-111 - Ledger: format, parser and writer",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 4"
   },
   "WP-112": {
    "phase": 2,
@@ -1135,10 +1135,10 @@
    "area": "longtask",
    "title": "WP-114 - Checkpoint: schema and writer",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 4"
   },
   "WP-115": {
    "phase": 3,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T17:32:48Z",
+ "updated_at": "2026-12-24T17:57:13Z",
  "order": [
   "WP-001",
   "WP-002",

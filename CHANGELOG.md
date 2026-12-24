@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-114: checkpoint schema and writer
+- WP-111: progress ledger format, parser and writer
+- WP-045: content hashing and cache invalidation
+- WP-042: token benchmark task set and grader
 - WP-048: setuc fmt command and editor config
 - WP-046: build driver and target selection
 - WP-044: incremental query graph (content-hash invalidation, early cutoff)

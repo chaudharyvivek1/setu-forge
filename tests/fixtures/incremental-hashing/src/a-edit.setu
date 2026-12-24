@@ -1,0 +1,4 @@
+// a note
+fn alpha() -> Int { 1 }
+fn beta() -> Int { 2 }
+fn epsilon() -> Int { 5 }

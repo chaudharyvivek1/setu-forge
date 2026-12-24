@@ -1,0 +1,6 @@
+# setu-ledger v1
+# id | file | span | check | status | note
+L1 | src/ledger/format.ts | 1-176 | npm run build | verified | types, statuses, span grammar and the JSON shape
+L2 | src/ledger/writer.ts | 1-530 | npm test | verified | parser, writer, validate and the transitions
+L3 | tests/ledger/ledger.test.ts | 1-533 | npm test | verified | the acceptance test and the rule tests
+L4 | tests/fixtures/ledger/wp-111.ledger | 1-6 | npm test | planned | the fixture this test reads

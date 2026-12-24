@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "step": 3,
+  "ledger": [],
+  "files": [],
+  "effects": {
+    "clock": [],
+    "randomness": [],
+    "tools": []
+  }
+}

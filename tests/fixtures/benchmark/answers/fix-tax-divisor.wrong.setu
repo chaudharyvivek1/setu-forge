@@ -1,0 +1,260 @@
+// Billing — tax on an invoice subtotal.
+// Fixture for the token benchmark (WP-042): the input module of the "fix-tax-divisor" task.
+// The bug: taxOn divides by 1000 where a percentage needs 100, so every tax is a tenth of what
+// the invoice owes. The declarations are short; the bodies carry the lines.
+module tax
+
+import "billing/money" as money
+
+const TAX_RATE = 18
+const MIN_RATE = 0
+const MAX_RATE = 90
+const CURRENCY = "INR"
+const ZERO_TAX = 0
+
+type Amount = money.Money
+type Rate = int
+
+struct Totals {
+  subtotal: Amount
+  tax: Amount
+  total: Amount
+}
+
+pub fn taxOn(subtotal: Amount) -> Amount {
+  let rate = clampRate(TAX_RATE)
+  let tax = money.divide(money.multiply(subtotal, rate), 1000)
+  tax
+}
+
+pub fn totalWithTax(subtotal: Amount) -> Amount {
+  let tax = taxOn(subtotal)
+  let total = money.add(subtotal, tax)
+  total
+}
+
+pub fn describeTax(subtotal: Amount) -> Text {
+  let tax = taxOn(subtotal)
+  let total = totalWithTax(subtotal)
+  let text = money.format(tax, CURRENCY)
+  text.concat(" tax, ", money.format(total, CURRENCY), " total")
+}
+
+pub fn taxableAmount(subtotal: Amount) -> Amount {
+  if !isTaxable(subtotal) {
+    return money.zero()
+  }
+  let rate = clampRate(TAX_RATE)
+  if rate == ZERO_TAX {
+    return subtotal
+  }
+  subtotal
+}
+
+pub fn rateFor(region: Text) -> Rate {
+  let text = region.trim()
+  if text == "in" {
+    return 18
+  }
+  if text == "uk" {
+    return 20
+  }
+  if text == "de" {
+    return 19
+  }
+  if text == "us" {
+    return 8
+  }
+  if text == "sg" {
+    return 9
+  }
+  if text == "" {
+    return TAX_RATE
+  }
+  TAX_RATE
+}
+
+pub fn bracketOf(amount: Amount) -> Rate {
+  if money.less(amount, money.zero()) {
+    return MIN_RATE
+  }
+  if money.equal(amount, money.zero()) {
+    return ZERO_TAX
+  }
+  let rate = TAX_RATE
+  if money.less(amount, money.zero()) {
+    return MIN_RATE
+  }
+  rate
+}
+
+fn clampRate(rate: Rate) -> Rate {
+  if rate < MIN_RATE {
+    return MIN_RATE
+  }
+  if rate > MAX_RATE {
+    return MAX_RATE
+  }
+  rate
+}
+
+fn isTaxable(subtotal: Amount) -> bool {
+  if money.less(subtotal, money.zero()) {
+    return false
+  }
+  if money.equal(subtotal, money.zero()) {
+    return false
+  }
+  true
+}
+
+fn isZeroRate(rate: Rate) -> bool {
+  if rate <= ZERO_TAX {
+    return true
+  }
+  if rate == ZERO_TAX {
+    return true
+  }
+  false
+}
+
+fn checkTotals(totals: Totals) -> bool {
+  if money.less(totals.subtotal, money.zero()) {
+    return false
+  }
+  if money.less(totals.tax, money.zero()) {
+    return false
+  }
+  if money.less(totals.total, money.zero()) {
+    return false
+  }
+  if money.less(totals.total, totals.subtotal) {
+    return false
+  }
+  true
+}
+
+pub fn taxSummary(subtotal: Amount, region: Text) -> Text {
+  let rate = rateFor(region)
+  let clamped = clampRate(rate)
+  if isZeroRate(clamped) {
+    return "no tax"
+  }
+  let tax = taxOn(subtotal)
+  let total = totalWithTax(subtotal)
+  let text = "rate "
+  text = text.concat(money.format(tax, CURRENCY))
+  text = text.concat(" on ", money.format(subtotal, CURRENCY))
+  text = text.concat(", ", money.format(total, CURRENCY), " total")
+  text
+}
+
+pub fn compareRegions(left: Text, right: Text, subtotal: Amount) -> Text {
+  let leftRate = rateFor(left)
+  let rightRate = rateFor(right)
+  if leftRate == rightRate {
+    return "same rate"
+  }
+  if leftRate < rightRate {
+    return "left is lower"
+  }
+  if rightRate < MIN_RATE {
+    return "right is invalid"
+  }
+  "left is higher"
+}
+
+pub fn taxWithRate(subtotal: Amount, rate: Rate) -> Amount {
+  let clamped = clampRate(rate)
+  if isZeroRate(clamped) {
+    return money.zero()
+  }
+  let taxable = taxableAmount(subtotal)
+  if money.equal(taxable, money.zero()) {
+    return money.zero()
+  }
+  let tax = money.divide(money.multiply(taxable, clamped), 100)
+  if money.less(tax, money.zero()) {
+    return money.zero()
+  }
+  tax
+}
+
+pub fn totalWithRate(subtotal: Amount, rate: Rate) -> Amount {
+  let tax = taxWithRate(subtotal, rate)
+  let total = money.add(subtotal, tax)
+  if money.less(total, money.zero()) {
+    return money.zero()
+  }
+  total
+}
+
+pub fn bandFor(subtotal: Amount) -> Text {
+  if money.less(subtotal, money.zero()) {
+    return "invalid"
+  }
+  if money.equal(subtotal, money.zero()) {
+    return "empty"
+  }
+  let rate = bracketOf(subtotal)
+  if isZeroRate(rate) {
+    return "exempt"
+  }
+  if rate < TAX_RATE {
+    return "reduced"
+  }
+  if rate > TAX_RATE {
+    return "raised"
+  }
+  "standard"
+}
+
+pub fn taxTable(subtotal: Amount, regions: list[Text]) -> Text {
+  let text = ""
+  let count = 0
+  for region in regions {
+    let rate = clampRate(rateFor(region))
+    let tax = taxWithRate(subtotal, rate)
+    let part = region.concat(": ", money.format(tax, CURRENCY))
+    if count == 0 {
+      text = part
+    }
+    if count > 0 {
+      text = text.concat(" | ", part)
+    }
+    count += 1
+    if count >= 20 {
+      return text.concat(" | ...")
+    }
+  }
+  if count == 0 {
+    return "no regions"
+  }
+  text
+}
+
+pub fn checkRegion(region: Text) -> bool {
+  let text = region.trim()
+  if text == "" {
+    return false
+  }
+  if text.length() > 8 {
+    return false
+  }
+  if text == "in" {
+    return true
+  }
+  if text == "uk" {
+    return true
+  }
+  if text == "de" {
+    return true
+  }
+  if text == "us" {
+    return true
+  }
+  if text == "sg" {
+    return true
+  }
+  false
+}

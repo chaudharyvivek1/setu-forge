@@ -1,0 +1,2 @@
+fn alpha() -> Int { 1 }
+fn beta() -> Int { 2 }

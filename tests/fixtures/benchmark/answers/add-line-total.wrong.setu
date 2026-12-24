@@ -1,0 +1,371 @@
+// Billing — one invoice: its lines, its subtotal and the status it moves through.
+// Fixture for the token benchmark (WP-042): the input module of the "add-line-total" task.
+// The declarations are short; the bodies are where the lines are, which is what the module
+// summary leaves out.
+module invoice
+
+import "billing/money" as money
+import "std/text"
+
+const TAX_RATE = 18
+const CURRENCY = "INR"
+const MAX_LINES = 500
+const MAX_QUANTITY = 1000
+const MAX_DESCRIPTION = 200
+
+type LineId = Text
+type Amount = money.Money
+type Note = Text?
+
+struct Line {
+  id: LineId
+  description: Text
+  quantity: int
+  unitPrice: Amount
+}
+
+struct Invoice {
+  id: Text
+  customer: Text
+  lines: list[Line]
+  paid: bool
+}
+
+enum Status {
+  Draft
+  Issued(Text)
+  Paid(Text, Amount)
+  Void
+}
+
+impl Invoice {
+  fn isEmpty(self: Self) -> bool {
+    let count = 0
+    for line in self.lines {
+      count += 1
+    }
+    count == 0
+  }
+
+  fn lineCount(self: Self) -> int {
+    let count = 0
+    for line in self.lines {
+      if line.quantity > 0 {
+        count += 1
+      }
+    }
+    count
+  }
+
+  fn totalQuantity(self: Self) -> int {
+    let total = 0
+    for line in self.lines {
+      if line.quantity > 0 {
+        total += line.quantity
+      }
+    }
+    total
+  }
+}
+
+pub fn addLine(invoice: Invoice, line: Line) -> Invoice effect[io] {
+  let lines = invoice.lines
+  if lines.length() >= MAX_LINES {
+    panic("too many lines")
+  }
+  let next = invoice.withLines(lines.push(line))
+  next
+}
+
+pub fn lineTotal(line: Line) -> Amount {
+  let amount = money.multiply(line.unitPrice, line.quantity)
+  amount
+}
+
+pub fn subtotal(invoice: Invoice) -> Amount {
+  let total = money.zero()
+  for line in invoice.lines {
+    let gross = money.multiply(line.unitPrice, line.quantity)
+    total = money.add(total, gross)
+  }
+  total
+}
+
+pub fn describe(line: Line) -> Text {
+  let text = text.trim(line.description)
+  if text == "" {
+    return "unnamed"
+  }
+  text
+}
+
+pub fn label(line: Line) -> Text {
+  let text = describe(line)
+  let prefix = "line "
+  let quantity = line.quantity
+  if quantity <= 0 {
+    return prefix.concat(line.id, ": ", text, " (empty)")
+  }
+  prefix.concat(line.id, ": ", text, " x", quantity)
+}
+
+pub fn summaryLine(invoice: Invoice) -> Text {
+  let text = invoice.id
+  let count = 0
+  for line in invoice.lines {
+    let part = label(line)
+    text = text.concat(" | ", part)
+    count += 1
+    if count >= MAX_LINES {
+      return text.concat(" | ...")
+    }
+  }
+  if count == 0 {
+    return "invoice with no lines"
+  }
+  text
+}
+
+pub fn hasLine(invoice: Invoice, id: LineId) -> bool {
+  for line in invoice.lines {
+    if line.id == id {
+      return true
+    }
+  }
+  false
+}
+
+pub fn largestQuantity(invoice: Invoice) -> int {
+  let largest = 0
+  for line in invoice.lines {
+    if line.quantity > largest {
+      largest = line.quantity
+    }
+  }
+  largest
+}
+
+pub fn isEmptyLine(line: Line) -> bool {
+  if line.description == "" {
+    return true
+  }
+  if line.quantity <= 0 {
+    return true
+  }
+  if money.less(line.unitPrice, money.zero()) {
+    return true
+  }
+  money.equal(line.unitPrice, money.zero())
+}
+
+pub fn validateLine(line: Line) -> bool {
+  if line.id == "" {
+    return false
+  }
+  if line.description == "" {
+    return false
+  }
+  if line.description.length() > MAX_DESCRIPTION {
+    return false
+  }
+  if line.quantity <= 0 {
+    return false
+  }
+  if line.quantity > MAX_QUANTITY {
+    return false
+  }
+  if money.less(line.unitPrice, money.zero()) {
+    return false
+  }
+  true
+}
+
+fn validate(invoice: Invoice) -> bool {
+  if invoice.id == "" {
+    return false
+  }
+  if invoice.customer == "" {
+    return false
+  }
+  let count = 0
+  let seen = ""
+  let running = money.zero()
+  for line in invoice.lines {
+    if line.quantity <= 0 {
+      return false
+    }
+    if line.quantity > MAX_QUANTITY {
+      return false
+    }
+    if line.description == "" {
+      return false
+    }
+    if line.id == seen {
+      return false
+    }
+    if !validateLine(line) {
+      return false
+    }
+    let amount = money.multiply(line.unitPrice, line.quantity)
+    if money.less(amount, money.zero()) {
+      return false
+    }
+    running = money.add(running, amount)
+    seen = line.id
+    count += 1
+  }
+  if count == 0 {
+    return false
+  }
+  if money.less(running, money.zero()) {
+    return false
+  }
+  true
+}
+
+fn isOverdue(status: Status, days: int) -> bool {
+  match status {
+    Status.Draft => false
+    Status.Issued => days > 30
+    Status.Paid => false
+    Status.Void => false
+  }
+}
+
+fn taxed(total: Amount, rate: int) -> Amount {
+  let part = money.percent(total, rate)
+  money.add(total, part)
+}
+
+fn clamp(value: int, low: int, high: int) -> int {
+  if value < low {
+    return low
+  }
+  if value > high {
+    return high
+  }
+  value
+}
+
+pub fn invoiceTotal(invoice: Invoice) -> Amount {
+  let total = subtotal(invoice)
+  let rate = TAX_RATE
+  if rate <= 0 {
+    return total
+  }
+  let tax = money.percent(total, rate)
+  let grand = money.add(total, tax)
+  grand
+}
+
+pub fn describeInvoice(invoice: Invoice) -> Text {
+  let text = "invoice "
+  text = text.concat(invoice.id, " for ", invoice.customer)
+  let total = invoiceTotal(invoice)
+  text = text.concat(": ", money.format(total, CURRENCY))
+  if invoice.paid {
+    return text.concat(" (paid)")
+  }
+  if invoice.isEmpty() {
+    return text.concat(" (empty)")
+  }
+  if invoice.lineCount() > MAX_LINES {
+    return text.concat(" (too many lines)")
+  }
+  text
+}
+
+pub fn applyDiscount(invoice: Invoice, percent: int) -> Invoice {
+  let rate = clamp(percent, 0, 90)
+  if rate == 0 {
+    return invoice
+  }
+  let reduced = invoice.lines
+  for line in invoice.lines {
+    let cut = money.percent(line.unitPrice, rate)
+    let price = money.subtract(line.unitPrice, cut)
+    if money.less(price, money.zero()) {
+      price = money.zero()
+    }
+    reduced = reduced.push(line.withUnitPrice(price))
+  }
+  invoice.withLines(reduced)
+}
+
+pub fn largestAmount(invoice: Invoice) -> Amount {
+  let largest = money.zero()
+  for line in invoice.lines {
+    let amount = money.multiply(line.unitPrice, line.quantity)
+    if money.less(largest, amount) {
+      largest = amount
+    }
+  }
+  largest
+}
+
+pub fn amountsByStatus(invoice: Invoice, status: Status) -> Amount {
+  let total = money.zero()
+  for line in invoice.lines {
+    let amount = money.multiply(line.unitPrice, line.quantity)
+    if money.less(amount, money.zero()) {
+      return total
+    }
+    if line.quantity <= 0 {
+      return total
+    }
+    total = money.add(total, amount)
+  }
+  if isOverdue(status, 0) {
+    return total
+  }
+  total
+}
+
+pub fn checkInvoice(invoice: Invoice) -> bool {
+  if invoice.id == "" {
+    return false
+  }
+  if invoice.customer == "" {
+    return false
+  }
+  if invoice.isEmpty() {
+    return false
+  }
+  if invoice.lineCount() > MAX_LINES {
+    return false
+  }
+  if invoice.totalQuantity() > MAX_QUANTITY {
+    return false
+  }
+  for line in invoice.lines {
+    if !validateLine(line) {
+      return false
+    }
+  }
+  true
+}
+
+pub fn overdueDays(status: Status, days: int) -> int {
+  if isOverdue(status, days) {
+    return days - 30
+  }
+  if days <= 0 {
+    return 0
+  }
+  0
+}
+
+pub fn lineSummary(line: Line) -> Text {
+  let text = label(line)
+  let quantity = line.quantity
+  let price = money.format(line.unitPrice, CURRENCY)
+  let amount = money.multiply(line.unitPrice, quantity)
+  let total = money.format(amount, CURRENCY)
+  if quantity <= 0 {
+    return text.concat(" (no quantity)")
+  }
+  if money.less(line.unitPrice, money.zero()) {
+    return text.concat(" (negative price)")
+  }
+  text.concat(" @ ", price, " = ", total)
+}

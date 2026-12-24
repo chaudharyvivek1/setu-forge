@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "name": "setu-token-benchmark",
+  "description": "The fixed tasks the token benchmark measures: each task names a Setu module, the prompt an agent is given, and the outcome the grader checks. The answers under answers/ are the correct and the wrong answer the grader's acceptance test reads.",
+  "tasks": [
+    {
+      "id": "add-line-total",
+      "kind": "add-function",
+      "title": "Add lineTotal and use it in subtotal",
+      "prompt": "In src/billing/invoice.setu, add a public function lineTotal that takes a line and returns its gross amount: let amount = money.multiply(line.unitPrice, line.quantity), then amount. Its signature is pub fn lineTotal(line: Line) -> Amount. Then change subtotal so the loop body reads let gross = lineTotal(line) instead of computing the gross inline. Change nothing else. Return the whole updated module.",
+      "modulePath": "src/billing/invoice.setu",
+      "files": [
+        "invoice.setu"
+      ],
+      "answers": {
+        "correct": "answers/add-line-total.correct.setu",
+        "wrong": "answers/add-line-total.wrong.setu"
+      },
+      "expected": {
+        "summary": "The module declares pub fn lineTotal(line: Line) -> Amount returning money.multiply(line.unitPrice, line.quantity), and subtotal calls it with let gross = lineTotal(line).",
+        "requiredSnippets": [
+          "pub fn lineTotal(line: Line) -> Amount",
+          "let gross = lineTotal(line)",
+          "money.multiply(line.unitPrice, line.quantity)"
+        ],
+        "forbiddenSnippets": [
+          "let gross = money.multiply(line.unitPrice, line.quantity)"
+        ]
+      }
+    },
+    {
+      "id": "fix-tax-divisor",
+      "kind": "fix-bug",
+      "title": "Fix the tax divisor in taxOn",
+      "prompt": "In src/billing/tax.setu, taxOn divides the taxed amount by 1000 where a percentage needs 100, so every tax is a tenth of what the invoice owes. Fix the divisor in taxOn so the tax is the subtotal times the rate divided by 100. Change nothing else. Return the whole updated module.",
+      "modulePath": "src/billing/tax.setu",
+      "files": [
+        "tax.setu"
+      ],
+      "answers": {
+        "correct": "answers/fix-tax-divisor.correct.setu",
+        "wrong": "answers/fix-tax-divisor.wrong.setu"
+      },
+      "expected": {
+        "summary": "taxOn computes let tax = money.divide(money.multiply(subtotal, rate), 100).",
+        "requiredSnippets": [
+          "let tax = money.divide(money.multiply(subtotal, rate), 100)"
+        ],
+        "forbiddenSnippets": [
+          "let tax = money.divide(money.multiply(subtotal, rate), 1000)"
+        ]
+      }
+    },
+    {
+      "id": "rename-discount",
+      "kind": "rename-item",
+      "title": "Rename discount to credit",
+      "prompt": "In src/billing/adjustment.setu, rename the item discount to credit everywhere in the module: the discount field of Adjustment, the constants MAX_DISCOUNT and MIN_DISCOUNT, the functions applyDiscount, discountOn, discountRate and totalDiscount, and the withDiscount builder. That is discount -> credit, Discount -> Credit and DISCOUNT -> CREDIT, including the call sites. Change no other behaviour. Return the whole updated module.",
+      "modulePath": "src/billing/adjustment.setu",
+      "files": [
+        "adjustment.setu"
+      ],
+      "answers": {
+        "correct": "answers/rename-discount.correct.setu",
+        "wrong": "answers/rename-discount.wrong.setu"
+      },
+      "expected": {
+        "summary": "The module has no discount left: the field is credit: Amount, the constants are MAX_CREDIT and MIN_CREDIT, the functions are applyCredit, creditOn, creditRate and totalCredit, and the builder is withCredit.",
+        "requiredSnippets": [
+          "credit: Amount",
+          "const MAX_CREDIT = 90",
+          "pub fn applyCredit(adjustment: Adjustment, percent: int) -> Adjustment",
+          "fn creditRate(percent: int) -> int",
+          "adjustment.withCredit(reduced)",
+          "fn totalCredit(adjustments: list[Adjustment]) -> Amount"
+        ],
+        "forbiddenSnippets": [
+          "discount",
+          "Discount"
+        ]
+      }
+    }
+  ]
+}

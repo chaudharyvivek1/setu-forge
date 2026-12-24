@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "taskId": "long-task-200",
+  "step": 3,
+  "nextStep": "4: add the checkpoint writer",
+  "lastGreenTest": {
+    "step": 3,
+    "command": "npm test",
+    "ok": true
+  },
+  "ledger": [
+    {
+      "line": 1,
+      "file": "src/checkpoint/schema.ts",
+      "span": "1-120",
+      "check": "npm test",
+      "status": "verified"
+    },
+    {
+      "line": 2,
+      "file": "src/checkpoint/writer.ts",
+      "span": "1-90",
+      "check": "npm test",
+      "status": "applied"
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "expiresAtStep": 12,
+      "text": "node --test keeps the suite under 60s"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/checkpoint/writer.ts",
+      "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "path": "src/checkpoint/schema.ts",
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "effects": {
+    "clock": [
+      {
+        "step": 3,
+        "instant": "2026-01-31T09:00:00Z"
+      },
+      {
+        "step": 1,
+        "instant": "yesterday"
+      }
+    ],
+    "randomness": [
+      {
+        "step": 1,
+        "value": {
+          "nested": [
+            1,
+            2
+          ]
+        }
+      }
+    ],
+    "tools": [
+      {
+        "step": 2,
+        "tool": "",
+        "answer": null
+      }
+    ]
+  }
+}

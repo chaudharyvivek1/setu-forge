@@ -1,0 +1,122 @@
+{
+  "description": "Three Setu modules through a parse -> summarize -> link pipeline, driven by content hashes (tests/incremental/hashing.test.ts). The modules are read from src/*.setu through a FileHashCache; each edit names the file it sets the input to, whether the canonical hash changes, the queries the edit may invalidate (the input's transitive dependents), the counters the next get(link) must produce, and the linked names. A CRLF copy of a module is the same content and invalidates nothing; an edited module invalidates only its own chain, and the early cutoff of the comment-only change leaves summarize and link reused. The golden manifest.json is the manifest of the three modules as first read: the sha256 of each module's canonical (LF) text.",
+  "modules": [
+    {
+      "name": "a.setu",
+      "file": "src/a.setu",
+      "affected": [
+        "link:main",
+        "parse:a.setu",
+        "summarize:a.setu"
+      ]
+    },
+    {
+      "name": "b.setu",
+      "file": "src/b.setu",
+      "affected": [
+        "link:main",
+        "parse:b.setu",
+        "summarize:b.setu"
+      ]
+    },
+    {
+      "name": "c.setu",
+      "file": "src/c.setu",
+      "affected": [
+        "link:main",
+        "parse:c.setu",
+        "summarize:c.setu"
+      ]
+    }
+  ],
+  "expected": {
+    "initial": {
+      "computed": 7,
+      "reused": 0,
+      "invalidated": 0
+    },
+    "warm": {
+      "computed": 0,
+      "reused": 7,
+      "invalidated": 0
+    },
+    "linked": [
+      "alpha,beta",
+      "gamma",
+      "delta"
+    ],
+    "manifest": "manifest.json",
+    "afterEdits": {
+      "added": [],
+      "removed": [],
+      "changed": [
+        "a.setu",
+        "b.setu"
+      ],
+      "unchanged": [
+        "c.setu"
+      ]
+    }
+  },
+  "edits": [
+    {
+      "note": "a.setu with CRLF line endings: the canonical hash is unchanged, so no query is re-validated and the cache hits",
+      "input": "a.setu",
+      "file": "src/a-crlf.setu",
+      "changed": false,
+      "affected": [],
+      "expect": {
+        "computed": 0,
+        "reused": 7,
+        "invalidated": 0
+      },
+      "linked": [
+        "alpha,beta",
+        "gamma",
+        "delta"
+      ]
+    },
+    {
+      "note": "a.setu edited (a comment and a new fn): parse, summarize and link recompute; b and c are reused",
+      "input": "a.setu",
+      "file": "src/a-edit.setu",
+      "changed": true,
+      "affected": [
+        "link:main",
+        "parse:a.setu",
+        "summarize:a.setu"
+      ],
+      "expect": {
+        "computed": 3,
+        "reused": 4,
+        "invalidated": 3
+      },
+      "linked": [
+        "alpha,beta,epsilon",
+        "gamma",
+        "delta"
+      ]
+    },
+    {
+      "note": "b.setu edited (one literal): parse(b.setu) recomputes, its decl names are unchanged so its result hash is the same and summarize(b.setu) and link are reused (early cutoff); a and c are reused",
+      "input": "b.setu",
+      "file": "src/b-edit.setu",
+      "changed": true,
+      "affected": [
+        "link:main",
+        "parse:b.setu",
+        "summarize:b.setu"
+      ],
+      "expect": {
+        "computed": 1,
+        "reused": 6,
+        "invalidated": 1
+      },
+      "linked": [
+        "alpha,beta,epsilon",
+        "gamma",
+        "delta"
+      ]
+    }
+  ]
+}
