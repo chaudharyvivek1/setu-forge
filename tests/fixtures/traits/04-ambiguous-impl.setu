@@ -1,0 +1,20 @@
+// Two impl blocks implement `Ord` for `Point`: the impl that provides `cmp` is ambiguous.
+trait Ord {
+  fn cmp(self: int, other: int) -> int
+}
+
+struct Point {
+  x: int
+}
+
+impl Ord for Point {
+  fn cmp(self: Point, other: Point) -> int {
+    0
+  }
+}
+
+impl Ord for Point {
+  fn cmp(self: Point, other: Point) -> int {
+    1
+  }
+}

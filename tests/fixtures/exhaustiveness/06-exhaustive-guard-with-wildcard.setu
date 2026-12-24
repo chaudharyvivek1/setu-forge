@@ -1,0 +1,13 @@
+// A guarded arm does not cover anything, so the wildcard arm below it is what makes the match
+// exhaustive.
+enum Colour {
+  Red
+  Green
+}
+
+fn weight(c: Colour, n: int) -> int {
+  match c {
+    Colour.Red if n > 0 => 1
+    _ => 2
+  }
+}

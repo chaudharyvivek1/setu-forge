@@ -125,40 +125,40 @@
    "area": "frontend",
    "title": "WP-013 - Type inference for let and closures",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 5"
   },
   "WP-014": {
    "phase": 1,
    "area": "frontend",
    "title": "WP-014 - Pattern matrix and exhaustiveness",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 5"
   },
   "WP-015": {
    "phase": 1,
    "area": "frontend",
    "title": "WP-015 - Trait resolution and bounds",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 5"
   },
   "WP-016": {
    "phase": 1,
    "area": "frontend",
    "title": "WP-016 - Option and Result ergonomics",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 5"
   },
   "WP-017": {
    "phase": 1,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T13:56:20Z",
+ "updated_at": "2026-12-24T14:20:38Z",
  "order": [
   "WP-001",
   "WP-002",

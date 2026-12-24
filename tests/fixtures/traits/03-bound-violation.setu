@@ -1,0 +1,17 @@
+// `Box` requires its type argument to implement `Ord`, and `Bar` has no impl: the bound
+// `T: Ord` is not satisfied by the type argument `Bar`.
+trait Ord {
+  fn cmp(self: int, other: int) -> int
+}
+
+struct Bar {
+  v: int
+}
+
+struct Box[T: Ord] {
+  value: T
+}
+
+fn takes(b: Box[Bar]) -> int {
+  0
+}

@@ -1,0 +1,11 @@
+// LANG-016, LANG-061: a lambda's parameter type comes from the context it is written in — the
+// annotation of the binding that holds it, and the parameter of the call it is passed to.
+fn apply(f: fn(int) -> int, value: int) -> int {
+  return f(value)
+}
+
+fn main() -> int {
+  let double: fn(int) -> int = fn(x) x * 2
+  let offset = apply(fn(x) x + 1, double(3))
+  return offset
+}

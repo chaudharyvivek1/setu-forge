@@ -1,0 +1,8 @@
+// E4004: a lambda that does not fit the parameter of the call it is passed to.
+fn apply(f: fn(int) -> int, value: int) -> int {
+  return f(value)
+}
+
+fn main() -> int {
+  return apply(fn(x: int) "hi", 3)
+}

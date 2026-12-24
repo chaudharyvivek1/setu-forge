@@ -1,0 +1,18 @@
+// `Bar` implements `Show` and not `Ord`: a request for `Ord::cmp` on `Bar` has no impl.
+trait Ord {
+  fn cmp(self: int, other: int) -> int
+}
+
+trait Show {
+  fn show(self: int) -> string
+}
+
+struct Bar {
+  v: int
+}
+
+impl Show for Bar {
+  fn show(self: Bar) -> string {
+    "bar"
+  }
+}

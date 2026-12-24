@@ -1,0 +1,297 @@
+{
+  "about": "WP-016 Option and Result ergonomics — type-level cases for src/option-result/ergonomics.ts. Types are written in Setu's spelling (Result[int, IoError], string?, none?); the test parses them with its own small reader. `codes` lists the diagnostics the case must report, in order; `type` is the rendered type of the expression.",
+  "propagate": [
+    {
+      "name": "result-same-error-type",
+      "operand": "Result[int, IoError]",
+      "returns": "Result[int, IoError]",
+      "converts": [],
+      "type": "int",
+      "codes": []
+    },
+    {
+      "name": "result-error-converts-through-from",
+      "operand": "Result[int, IoError]",
+      "returns": "Result[int, AppError]",
+      "converts": [
+        [
+          "IoError",
+          "AppError"
+        ]
+      ],
+      "type": "int",
+      "codes": []
+    },
+    {
+      "name": "result-error-does-not-convert",
+      "operand": "Result[int, IoError]",
+      "returns": "Result[int, AppError]",
+      "converts": [],
+      "type": "int",
+      "codes": [
+        "E4023"
+      ]
+    },
+    {
+      "name": "result-value-mismatch",
+      "operand": "Result[string, IoError]",
+      "returns": "Result[int, IoError]",
+      "converts": [],
+      "type": "string",
+      "codes": [
+        "E4035"
+      ]
+    },
+    {
+      "name": "result-in-a-function-returning-int",
+      "operand": "Result[int, IoError]",
+      "returns": "int",
+      "converts": [],
+      "type": "int",
+      "codes": [
+        "E4022"
+      ]
+    },
+    {
+      "name": "result-in-a-function-returning-an-option",
+      "operand": "Result[int, IoError]",
+      "returns": "int?",
+      "converts": [],
+      "type": "int",
+      "codes": [
+        "E4022"
+      ]
+    },
+    {
+      "name": "option-same-inner-type",
+      "operand": "string?",
+      "returns": "string?",
+      "converts": [],
+      "type": "string",
+      "codes": []
+    },
+    {
+      "name": "option-inner-is-never",
+      "operand": "never?",
+      "returns": "int?",
+      "converts": [],
+      "type": "never",
+      "codes": []
+    },
+    {
+      "name": "option-value-mismatch",
+      "operand": "string?",
+      "returns": "int?",
+      "converts": [],
+      "type": "string",
+      "codes": [
+        "E4035"
+      ]
+    },
+    {
+      "name": "option-in-a-function-returning-int",
+      "operand": "string?",
+      "returns": "int",
+      "converts": [],
+      "type": "string",
+      "codes": [
+        "E4022"
+      ]
+    },
+    {
+      "name": "option-in-a-function-returning-a-result",
+      "operand": "string?",
+      "returns": "Result[string, IoError]",
+      "converts": [],
+      "type": "string",
+      "codes": [
+        "E4022"
+      ]
+    },
+    {
+      "name": "at-module-level",
+      "operand": "int?",
+      "returns": null,
+      "converts": [],
+      "type": "int",
+      "codes": [
+        "E4022"
+      ]
+    },
+    {
+      "name": "operand-is-not-a-result-or-an-option",
+      "operand": "int",
+      "returns": "Result[int, IoError]",
+      "converts": [],
+      "type": "never",
+      "codes": [
+        "E4034"
+      ]
+    },
+    {
+      "name": "operand-is-a-list",
+      "operand": "list[int]",
+      "returns": "int?",
+      "converts": [],
+      "type": "never",
+      "codes": [
+        "E4034"
+      ]
+    },
+    {
+      "name": "result-with-two-faults",
+      "operand": "Result[string, IoError]",
+      "returns": "Result[int, AppError]",
+      "converts": [],
+      "type": "string",
+      "codes": [
+        "E4035",
+        "E4023"
+      ]
+    }
+  ],
+  "coalesce": [
+    {
+      "name": "optional-with-a-default",
+      "left": "string?",
+      "right": "string",
+      "type": "string",
+      "codes": []
+    },
+    {
+      "name": "none-with-a-default",
+      "left": "never?",
+      "right": "int",
+      "type": "int",
+      "codes": []
+    },
+    {
+      "name": "left-is-not-optional",
+      "left": "int",
+      "right": "int",
+      "type": "never",
+      "codes": [
+        "E4021"
+      ]
+    },
+    {
+      "name": "default-has-the-wrong-type",
+      "left": "int?",
+      "right": "string",
+      "type": "never",
+      "codes": [
+        "E4016"
+      ]
+    },
+    {
+      "name": "a-result-is-not-an-optional",
+      "left": "Result[int, IoError]",
+      "right": "int",
+      "type": "never",
+      "codes": [
+        "E4021"
+      ]
+    },
+    {
+      "name": "nested-optional-keeps-the-inner-optional",
+      "left": "int??",
+      "right": "int?",
+      "type": "int?",
+      "codes": []
+    }
+  ],
+  "unwrapOr": [
+    {
+      "name": "optional",
+      "receiver": "int?",
+      "fallback": "int",
+      "type": "int",
+      "codes": []
+    },
+    {
+      "name": "none",
+      "receiver": "never?",
+      "fallback": "int",
+      "type": "int",
+      "codes": []
+    },
+    {
+      "name": "default-has-the-wrong-type",
+      "receiver": "int?",
+      "fallback": "string",
+      "type": "never",
+      "codes": [
+        "E4004"
+      ]
+    },
+    {
+      "name": "receiver-is-not-optional",
+      "receiver": "int",
+      "fallback": "int",
+      "type": "never",
+      "codes": [
+        "E4021"
+      ]
+    },
+    {
+      "name": "receiver-is-a-result",
+      "receiver": "Result[int, IoError]",
+      "fallback": "int",
+      "type": "never",
+      "codes": [
+        "E4021"
+      ]
+    }
+  ],
+  "ifLet": [
+    {
+      "name": "option",
+      "scrutinee": "int?",
+      "then": "string",
+      "else": "string",
+      "bound": "int",
+      "type": "string",
+      "codes": []
+    },
+    {
+      "name": "result",
+      "scrutinee": "Result[int, IoError]",
+      "then": "int",
+      "else": "int",
+      "bound": "int",
+      "type": "int",
+      "codes": []
+    },
+    {
+      "name": "branches-disagree",
+      "scrutinee": "int?",
+      "then": "int",
+      "else": "string",
+      "bound": "int",
+      "type": "never",
+      "codes": [
+        "E4017"
+      ]
+    },
+    {
+      "name": "scrutinee-is-not-an-option-or-a-result",
+      "scrutinee": "int",
+      "then": "int",
+      "else": "int",
+      "bound": null,
+      "type": "never",
+      "codes": [
+        "E4036"
+      ]
+    },
+    {
+      "name": "none-branch-yields-to-the-other",
+      "scrutinee": "int?",
+      "then": "never",
+      "else": "int",
+      "bound": "int",
+      "type": "int",
+      "codes": []
+    }
+  ]
+}

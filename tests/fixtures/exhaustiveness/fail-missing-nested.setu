@@ -1,0 +1,16 @@
+// E4031: the witness recurses into the struct field the arms leave open.
+enum Colour {
+  Red
+  Green
+}
+
+struct Box {
+  colour: Colour
+  n: int
+}
+
+fn describe(b: Box) -> int {
+  match b {
+    Box { colour: Colour.Red } => 1
+  }
+}

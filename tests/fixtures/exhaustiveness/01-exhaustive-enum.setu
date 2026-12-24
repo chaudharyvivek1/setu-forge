@@ -1,0 +1,14 @@
+// A match that names every variant of the enum: exhaustive, no diagnostic.
+enum Colour {
+  Red
+  Green
+  Blue
+}
+
+fn name(c: Colour) -> string {
+  match c {
+    Colour.Red => "red"
+    Colour.Green => "green"
+    Colour.Blue => "blue"
+  }
+}

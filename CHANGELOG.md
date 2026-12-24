@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-016: Option/Result ergonomics (`?`, `??`, unwrap_or, if let)
+- WP-015: trait resolution and bounds
+- WP-014: pattern matrix and exhaustiveness (W1006, E4031)
+- WP-013: type inference for let bindings and closures
 - WP-032: 209 type/error conformance corpus cases
 - WP-031: 200 core language conformance corpus cases
 - WP-028: JS backend module layout and imports

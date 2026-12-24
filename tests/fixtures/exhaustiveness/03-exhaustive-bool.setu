@@ -1,0 +1,7 @@
+// bool has two constructors and both are named: exhaustive.
+fn label(b: bool) -> int {
+  match b {
+    true => 1
+    false => 0
+  }
+}

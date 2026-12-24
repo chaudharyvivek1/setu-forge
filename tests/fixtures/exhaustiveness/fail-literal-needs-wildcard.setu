@@ -1,0 +1,8 @@
+// E4031: int has infinitely many values, so two literal arms leave the rest uncovered and the
+// witness is the wildcard.
+fn classify(n: int) -> int {
+  match n {
+    0 => 0
+    1 => 1
+  }
+}

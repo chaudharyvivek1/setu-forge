@@ -1,0 +1,2 @@
+// E4001: a lambda that does not fit the annotation of the binding that holds it.
+let f: fn(int) -> int = fn(x: int) "hi"

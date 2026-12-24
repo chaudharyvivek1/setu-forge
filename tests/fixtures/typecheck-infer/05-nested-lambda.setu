@@ -1,0 +1,7 @@
+// The closure example of the plan: a lambda that returns a lambda (LANG-056).
+let add = fn(a: int) fn(b: int) a + b
+
+fn main() -> int {
+  let plus_two = add(2)
+  return plus_two(3)
+}

@@ -1,0 +1,13 @@
+// E4031: a guard may fail, so the guarded arm does not make the match exhaustive and
+// Colour.Red is still missing.
+enum Colour {
+  Red
+  Green
+}
+
+fn weight(c: Colour) -> int {
+  match c {
+    Colour.Red if true => 1
+    Colour.Green => 2
+  }
+}

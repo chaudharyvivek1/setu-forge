@@ -1,0 +1,13 @@
+// E4031: a list has infinitely many lengths, so [] and [x] leave every other list uncovered.
+fn classify(xs: list[int]) -> int {
+  match xs {
+    [] => 0
+    _ => 1
+  }
+}
+
+fn onlyEmpty(xs: list[int]) -> int {
+  match xs {
+    [] => 0
+  }
+}

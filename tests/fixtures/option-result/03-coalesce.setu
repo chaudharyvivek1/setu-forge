@@ -1,0 +1,7 @@
+// LANG-020: the ?? operator supplies a default; the result is the fallback type
+// when the left operand is `none`.
+fn main() -> string {
+  let name: string? = none
+  let n = name ?? "anonymous"
+  n.unwrap_or("anonymous")
+}

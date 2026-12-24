@@ -1,0 +1,13 @@
+// E4031: Colour.Blue is not covered; the witness names the missing case.
+enum Colour {
+  Red
+  Green
+  Blue
+}
+
+fn name(c: Colour) -> string {
+  match c {
+    Colour.Red => "red"
+    Colour.Green => "green"
+  }
+}
