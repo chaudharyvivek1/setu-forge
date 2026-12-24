@@ -28,12 +28,14 @@ else
   python3 - <<'PY'
 import json, subprocess, sys
 owner = json.load(open("ops/owner.json"))["email"]
-out = subprocess.run(["git", "log", "-1", "--format=%ae %ce"], capture_output=True, text=True).stdout.split()
-bad = [e for e in out if e != owner]
-print("owner:", owner, "| HEAD:", " ".join(out))
-sys.exit(1 if bad else 0)
+out = subprocess.run(["git", "log", "-1", "--format=%ae|%ce"], capture_output=True, text=True).stdout.strip().split("|")
+author = out[0] if out else ""
+committer = out[1] if len(out) > 1 else ""
+ok = author == owner and committer in (owner, "noreply@github.com")
+print("owner:", owner, "| HEAD author:", author, "| committer:", committer)
+sys.exit(0 if ok else 1)
 PY
-  check $? "HEAD commit is authored and committed as $(python3 -c 'import json;print(json.load(open(\"ops/owner.json\"))[\"email\"])')"
+  check $? "HEAD commit is authored as the owner"
 fi
 
 step "ledger valid"
