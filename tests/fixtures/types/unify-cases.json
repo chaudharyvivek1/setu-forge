@@ -1,0 +1,1314 @@
+[
+  {
+    "name": "int unifies with int",
+    "left": {
+      "kind": "prim",
+      "name": "int"
+    },
+    "right": {
+      "kind": "prim",
+      "name": "int"
+    },
+    "ok": true,
+    "bindings": []
+  },
+  {
+    "name": "int does not unify with string",
+    "left": {
+      "kind": "prim",
+      "name": "int"
+    },
+    "right": {
+      "kind": "prim",
+      "name": "string"
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "(root)",
+      "reason": "int is not string"
+    }
+  },
+  {
+    "name": "int does not widen to float",
+    "left": {
+      "kind": "prim",
+      "name": "int"
+    },
+    "right": {
+      "kind": "prim",
+      "name": "float"
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "(root)",
+      "reason": "int is not float"
+    }
+  },
+  {
+    "name": "a variable binds to a primitive",
+    "left": {
+      "kind": "var",
+      "id": 0,
+      "hint": null
+    },
+    "right": {
+      "kind": "prim",
+      "name": "int"
+    },
+    "ok": true,
+    "bindings": [
+      [
+        0,
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a variable on the right binds too",
+    "left": {
+      "kind": "prim",
+      "name": "string"
+    },
+    "right": {
+      "kind": "var",
+      "id": 4,
+      "hint": "T"
+    },
+    "ok": true,
+    "bindings": [
+      [
+        4,
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a variable unifies with itself and binds nothing",
+    "left": {
+      "kind": "var",
+      "id": 2,
+      "hint": null
+    },
+    "right": {
+      "kind": "var",
+      "id": 2,
+      "hint": "T"
+    },
+    "ok": true,
+    "bindings": []
+  },
+  {
+    "name": "two distinct variables bind one to the other",
+    "left": {
+      "kind": "var",
+      "id": 0,
+      "hint": null
+    },
+    "right": {
+      "kind": "var",
+      "id": 1,
+      "hint": null
+    },
+    "ok": true,
+    "bindings": [
+      [
+        0,
+        {
+          "kind": "var",
+          "id": 1,
+          "hint": null
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a variable unifies with a compound type",
+    "left": {
+      "kind": "var",
+      "id": 0,
+      "hint": null
+    },
+    "right": {
+      "kind": "fn",
+      "params": [
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ],
+      "result": {
+        "kind": "prim",
+        "name": "bool"
+      }
+    },
+    "ok": true,
+    "bindings": [
+      [
+        0,
+        {
+          "kind": "fn",
+          "params": [
+            {
+              "kind": "prim",
+              "name": "int"
+            }
+          ],
+          "result": {
+            "kind": "prim",
+            "name": "bool"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "name": "the occurs check: a variable cannot be an optional of itself",
+    "left": {
+      "kind": "var",
+      "id": 0,
+      "hint": "T"
+    },
+    "right": {
+      "kind": "optional",
+      "inner": {
+        "kind": "var",
+        "id": 0,
+        "hint": "T"
+      }
+    },
+    "ok": false,
+    "error": {
+      "kind": "occurs",
+      "path": "(root)",
+      "reason": "type variable T occurs in T?"
+    }
+  },
+  {
+    "name": "the occurs check: a variable cannot be a list of itself",
+    "left": {
+      "kind": "var",
+      "id": 0,
+      "hint": null
+    },
+    "right": {
+      "kind": "list",
+      "element": {
+        "kind": "var",
+        "id": 0,
+        "hint": null
+      }
+    },
+    "ok": false,
+    "error": {
+      "kind": "occurs",
+      "path": "(root)",
+      "reason": "type variable ?0 occurs in list[?0]"
+    }
+  },
+  {
+    "name": "the occurs check reaches through the substitution",
+    "left": {
+      "kind": "var",
+      "id": 0,
+      "hint": null
+    },
+    "right": {
+      "kind": "var",
+      "id": 1,
+      "hint": null
+    },
+    "substitution": [
+      [
+        1,
+        {
+          "kind": "list",
+          "element": {
+            "kind": "var",
+            "id": 0,
+            "hint": null
+          }
+        }
+      ]
+    ],
+    "ok": false,
+    "error": {
+      "kind": "occurs",
+      "path": "(root)",
+      "reason": "type variable ?0 occurs in list[?0]"
+    }
+  },
+  {
+    "name": "the occurs check does not fire for a different variable",
+    "left": {
+      "kind": "var",
+      "id": 0,
+      "hint": null
+    },
+    "right": {
+      "kind": "list",
+      "element": {
+        "kind": "var",
+        "id": 1,
+        "hint": null
+      }
+    },
+    "ok": true,
+    "bindings": [
+      [
+        0,
+        {
+          "kind": "list",
+          "element": {
+            "kind": "var",
+            "id": 1,
+            "hint": null
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "name": "named types must have the same name",
+    "left": {
+      "kind": "named",
+      "name": "User",
+      "args": []
+    },
+    "right": {
+      "kind": "named",
+      "name": "Post",
+      "args": []
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "(root)",
+      "reason": "User is not Post"
+    }
+  },
+  {
+    "name": "named types must have the same arity",
+    "left": {
+      "kind": "named",
+      "name": "map",
+      "args": [
+        {
+          "kind": "prim",
+          "name": "string"
+        },
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "right": {
+      "kind": "named",
+      "name": "map",
+      "args": [
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "(root)",
+      "reason": "map[string, int] is not map[string]"
+    }
+  },
+  {
+    "name": "a named type mismatch names the argument that differs",
+    "left": {
+      "kind": "named",
+      "name": "map",
+      "args": [
+        {
+          "kind": "prim",
+          "name": "string"
+        },
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "right": {
+      "kind": "named",
+      "name": "map",
+      "args": [
+        {
+          "kind": "prim",
+          "name": "string"
+        },
+        {
+          "kind": "prim",
+          "name": "bool"
+        }
+      ]
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "type argument 1 of map[string, int]",
+      "reason": "int is not bool"
+    }
+  },
+  {
+    "name": "a named type's arguments bind variables",
+    "left": {
+      "kind": "named",
+      "name": "Result",
+      "args": [
+        {
+          "kind": "var",
+          "id": 0,
+          "hint": null
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    },
+    "right": {
+      "kind": "named",
+      "name": "Result",
+      "args": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "var",
+          "id": 1,
+          "hint": null
+        }
+      ]
+    },
+    "ok": true,
+    "bindings": [
+      [
+        0,
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ],
+      [
+        1,
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a named type does not unify with a primitive",
+    "left": {
+      "kind": "named",
+      "name": "User",
+      "args": []
+    },
+    "right": {
+      "kind": "prim",
+      "name": "string"
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "(root)",
+      "reason": "User is not string"
+    }
+  },
+  {
+    "name": "optional unifies with optional",
+    "left": {
+      "kind": "optional",
+      "inner": {
+        "kind": "prim",
+        "name": "int"
+      }
+    },
+    "right": {
+      "kind": "optional",
+      "inner": {
+        "kind": "prim",
+        "name": "int"
+      }
+    },
+    "ok": true,
+    "bindings": []
+  },
+  {
+    "name": "Option[int] is int?",
+    "left": {
+      "kind": "named",
+      "name": "Option",
+      "args": [
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "right": {
+      "kind": "optional",
+      "inner": {
+        "kind": "prim",
+        "name": "int"
+      }
+    },
+    "ok": true,
+    "bindings": []
+  },
+  {
+    "name": "an optional does not unify with its inner type",
+    "left": {
+      "kind": "optional",
+      "inner": {
+        "kind": "prim",
+        "name": "int"
+      }
+    },
+    "right": {
+      "kind": "prim",
+      "name": "int"
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "(root)",
+      "reason": "int? is not int"
+    }
+  },
+  {
+    "name": "an optional's inner type is where the mismatch is reported",
+    "left": {
+      "kind": "optional",
+      "inner": {
+        "kind": "prim",
+        "name": "int"
+      }
+    },
+    "right": {
+      "kind": "optional",
+      "inner": {
+        "kind": "prim",
+        "name": "string"
+      }
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "inner type of int?",
+      "reason": "int is not string"
+    }
+  },
+  {
+    "name": "an optional binds the variable inside it",
+    "left": {
+      "kind": "optional",
+      "inner": {
+        "kind": "var",
+        "id": 0,
+        "hint": null
+      }
+    },
+    "right": {
+      "kind": "optional",
+      "inner": {
+        "kind": "prim",
+        "name": "string"
+      }
+    },
+    "ok": true,
+    "bindings": [
+      [
+        0,
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a union unifies with the same members in another order",
+    "left": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    },
+    "right": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "string"
+        },
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "ok": true,
+    "bindings": []
+  },
+  {
+    "name": "a union of two members does not unify with one of them",
+    "left": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    },
+    "right": {
+      "kind": "prim",
+      "name": "int"
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "(root)",
+      "reason": "int | string is not int"
+    }
+  },
+  {
+    "name": "a union member that differs is reported with its position",
+    "left": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    },
+    "right": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "bool"
+        }
+      ]
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "member 0 of int | string",
+      "reason": "int is not bool"
+    }
+  },
+  {
+    "name": "union members may be reordered to bind a variable",
+    "left": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "var",
+          "id": 0,
+          "hint": "A"
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    },
+    "right": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "var",
+          "id": 1,
+          "hint": "B"
+        }
+      ]
+    },
+    "ok": true,
+    "bindings": [
+      [
+        0,
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ],
+      [
+        1,
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a union of optionals unifies in any order",
+    "left": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "optional",
+          "inner": {
+            "kind": "prim",
+            "name": "int"
+          }
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    },
+    "right": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "string"
+        },
+        {
+          "kind": "optional",
+          "inner": {
+            "kind": "prim",
+            "name": "int"
+          }
+        }
+      ]
+    },
+    "ok": true,
+    "bindings": []
+  },
+  {
+    "name": "function types unify parameter by parameter and then on the result",
+    "left": {
+      "kind": "fn",
+      "params": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "var",
+          "id": 0,
+          "hint": null
+        }
+      ],
+      "result": {
+        "kind": "prim",
+        "name": "bool"
+      }
+    },
+    "right": {
+      "kind": "fn",
+      "params": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ],
+      "result": {
+        "kind": "var",
+        "id": 1,
+        "hint": null
+      }
+    },
+    "ok": true,
+    "bindings": [
+      [
+        0,
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ],
+      [
+        1,
+        {
+          "kind": "prim",
+          "name": "bool"
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a function type mismatch names the parameter",
+    "left": {
+      "kind": "fn",
+      "params": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ],
+      "result": {
+        "kind": "prim",
+        "name": "bool"
+      }
+    },
+    "right": {
+      "kind": "fn",
+      "params": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ],
+      "result": {
+        "kind": "prim",
+        "name": "bool"
+      }
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "parameter 2 of fn(int, string) -> bool",
+      "reason": "string is not int"
+    }
+  },
+  {
+    "name": "a function type mismatch names the result",
+    "left": {
+      "kind": "fn",
+      "params": [
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ],
+      "result": {
+        "kind": "prim",
+        "name": "int"
+      }
+    },
+    "right": {
+      "kind": "fn",
+      "params": [
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ],
+      "result": {
+        "kind": "prim",
+        "name": "string"
+      }
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "result of fn(int) -> int",
+      "reason": "int is not string"
+    }
+  },
+  {
+    "name": "function types must have the same arity",
+    "left": {
+      "kind": "fn",
+      "params": [
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ],
+      "result": {
+        "kind": "prim",
+        "name": "unit"
+      }
+    },
+    "right": {
+      "kind": "fn",
+      "params": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ],
+      "result": {
+        "kind": "prim",
+        "name": "unit"
+      }
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "(root)",
+      "reason": "fn(int) -> unit is not fn(int, string) -> unit"
+    }
+  },
+  {
+    "name": "a path runs from the outside in",
+    "left": {
+      "kind": "fn",
+      "params": [
+        {
+          "kind": "list",
+          "element": {
+            "kind": "optional",
+            "inner": {
+              "kind": "prim",
+              "name": "int"
+            }
+          }
+        }
+      ],
+      "result": {
+        "kind": "prim",
+        "name": "unit"
+      }
+    },
+    "right": {
+      "kind": "fn",
+      "params": [
+        {
+          "kind": "list",
+          "element": {
+            "kind": "optional",
+            "inner": {
+              "kind": "prim",
+              "name": "string"
+            }
+          }
+        }
+      ],
+      "result": {
+        "kind": "prim",
+        "name": "unit"
+      }
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "parameter 1 of fn(list[int?]) -> unit → element type of list[int?] → inner type of int?",
+      "reason": "int is not string"
+    }
+  },
+  {
+    "name": "tuples unify element by element",
+    "left": {
+      "kind": "tuple",
+      "elements": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "var",
+          "id": 0,
+          "hint": null
+        }
+      ]
+    },
+    "right": {
+      "kind": "tuple",
+      "elements": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "bool"
+        }
+      ]
+    },
+    "ok": true,
+    "bindings": [
+      [
+        0,
+        {
+          "kind": "prim",
+          "name": "bool"
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a tuple mismatch names the element",
+    "left": {
+      "kind": "tuple",
+      "elements": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    },
+    "right": {
+      "kind": "tuple",
+      "elements": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "bool"
+        }
+      ]
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "element 1 of (int, string)",
+      "reason": "string is not bool"
+    }
+  },
+  {
+    "name": "tuples must have the same length",
+    "left": {
+      "kind": "tuple",
+      "elements": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    },
+    "right": {
+      "kind": "tuple",
+      "elements": [
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "(root)",
+      "reason": "(int, string) is not (int,)"
+    }
+  },
+  {
+    "name": "lists unify on their element type",
+    "left": {
+      "kind": "list",
+      "element": {
+        "kind": "var",
+        "id": 0,
+        "hint": null
+      }
+    },
+    "right": {
+      "kind": "list",
+      "element": {
+        "kind": "prim",
+        "name": "string"
+      }
+    },
+    "ok": true,
+    "bindings": [
+      [
+        0,
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a list mismatch names the element type",
+    "left": {
+      "kind": "list",
+      "element": {
+        "kind": "prim",
+        "name": "int"
+      }
+    },
+    "right": {
+      "kind": "list",
+      "element": {
+        "kind": "prim",
+        "name": "string"
+      }
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "element type of list[int]",
+      "reason": "int is not string"
+    }
+  },
+  {
+    "name": "list[int] written as a named type is the same list",
+    "left": {
+      "kind": "named",
+      "name": "list",
+      "args": [
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "right": {
+      "kind": "list",
+      "element": {
+        "kind": "prim",
+        "name": "int"
+      }
+    },
+    "ok": true,
+    "bindings": []
+  },
+  {
+    "name": "never unifies with any type",
+    "left": {
+      "kind": "never"
+    },
+    "right": {
+      "kind": "named",
+      "name": "User",
+      "args": []
+    },
+    "ok": true,
+    "bindings": []
+  },
+  {
+    "name": "a variable unifies with never",
+    "left": {
+      "kind": "var",
+      "id": 0,
+      "hint": null
+    },
+    "right": {
+      "kind": "never"
+    },
+    "ok": true,
+    "bindings": [
+      [
+        0,
+        {
+          "kind": "never"
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a union with never drops the never member",
+    "left": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "never"
+        }
+      ]
+    },
+    "right": {
+      "kind": "prim",
+      "name": "int"
+    },
+    "ok": true,
+    "bindings": []
+  },
+  {
+    "name": "rigid parameters unify with themselves",
+    "left": {
+      "kind": "param",
+      "name": "T"
+    },
+    "right": {
+      "kind": "param",
+      "name": "T"
+    },
+    "ok": true,
+    "bindings": []
+  },
+  {
+    "name": "rigid parameters do not unify with each other",
+    "left": {
+      "kind": "param",
+      "name": "T"
+    },
+    "right": {
+      "kind": "param",
+      "name": "U"
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "(root)",
+      "reason": "T is not U"
+    }
+  },
+  {
+    "name": "a rigid parameter does not unify with a concrete type",
+    "left": {
+      "kind": "param",
+      "name": "T"
+    },
+    "right": {
+      "kind": "prim",
+      "name": "int"
+    },
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "(root)",
+      "reason": "T is not int"
+    }
+  },
+  {
+    "name": "the substitution is applied before comparing",
+    "left": {
+      "kind": "var",
+      "id": 0,
+      "hint": null
+    },
+    "right": {
+      "kind": "prim",
+      "name": "int"
+    },
+    "substitution": [
+      [
+        0,
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    ],
+    "ok": false,
+    "error": {
+      "kind": "mismatch",
+      "path": "(root)",
+      "reason": "string is not int"
+    }
+  },
+  {
+    "name": "a bound variable resolves to a compound type and binds the rest",
+    "left": {
+      "kind": "list",
+      "element": {
+        "kind": "var",
+        "id": 0,
+        "hint": null
+      }
+    },
+    "right": {
+      "kind": "list",
+      "element": {
+        "kind": "fn",
+        "params": [
+          {
+            "kind": "var",
+            "id": 1,
+            "hint": null
+          }
+        ],
+        "result": {
+          "kind": "prim",
+          "name": "unit"
+        }
+      }
+    },
+    "substitution": [
+      [
+        1,
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    ],
+    "ok": true,
+    "bindings": [
+      [
+        0,
+        {
+          "kind": "fn",
+          "params": [
+            {
+              "kind": "prim",
+              "name": "int"
+            }
+          ],
+          "result": {
+            "kind": "prim",
+            "name": "unit"
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    ]
+  }
+]
