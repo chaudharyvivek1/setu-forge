@@ -115,10 +115,10 @@
    "area": "frontend",
    "title": "WP-012 - Type checker for declarations and generics",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 4"
   },
   "WP-013": {
    "phase": 1,
@@ -275,10 +275,10 @@
    "area": "backend",
    "title": "WP-028 - JS backend: module layout and imports",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 4"
   },
   "WP-029": {
    "phase": 1,
@@ -305,20 +305,20 @@
    "area": "testing",
    "title": "WP-031 - Corpus: 200 core language cases",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 4"
   },
   "WP-032": {
    "phase": 1,
    "area": "testing",
    "title": "WP-032 - Corpus: 200 type and effect error cases",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 4"
   },
   "WP-033": {
    "phase": 2,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T13:35:21Z",
+ "updated_at": "2026-12-24T13:56:20Z",
  "order": [
   "WP-001",
   "WP-002",
