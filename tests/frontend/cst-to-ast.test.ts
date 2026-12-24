@@ -460,12 +460,25 @@ test("cst-to-ast: AST node set and lowering (S-004)", () => {
   );
   for (const kind of kindsOf(atLowered.ast)) covered.add(kind);
 
+  // `tryExpr` and `ifLetExpr` are lowered from a source text too: the `ast` fixture corpus is
+  // pinned at nine good files, one per grammar group, so the two Option/Result ergonomics
+  // constructs are exercised here rather than in a tenth fixture.
+  for (const source of ["let text = read(p)?", "let label = if let n = count { \"some\" } else { \"none\" }"]) {
+    const lowered = lower(parseSource(source).tree);
+    assert.deepEqual(
+      lowered.diagnostics.map((d) => d.code),
+      [],
+      `${source}: lowers with no diagnostic`,
+    );
+    for (const kind of kindsOf(lowered.ast)) covered.add(kind);
+  }
+
   const missing = AST_NODE_KINDS.filter((kind) => !covered.has(kind));
   assert.deepEqual(missing, [], "every AST node kind is produced by the fixtures");
   assert.equal(
     AST_NODE_KINDS.length,
-    63,
-    "the node set: 1 file + 18 declaration nodes + 4 types + 11 patterns + 12 statements + 17 expression nodes",
+    65,
+    "the node set: 1 file + 18 declaration nodes + 4 types + 11 patterns + 12 statements + 19 expression nodes",
   );
   assert.equal(new Set(AST_NODE_KINDS).size, AST_NODE_KINDS.length, "no duplicate node kind");
   // No node kind the node set does not name can appear: `isAstNode` only knows the listed kinds.

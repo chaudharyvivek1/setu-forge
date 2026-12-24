@@ -314,23 +314,22 @@ test("parser: ? propagation and if let", () => {
     "an `if let` with no pattern is E2002",
   );
 
-  // --- 6. the AST half of the gap is still open -----------------------------------------------
-  // `?` and `if let` parse, but `ast.ts` has no node for either yet: a new kind in the closed
-  // `Expr` union is a type error in name-resolution.ts, hir/lower.ts and typecheck/check.ts, and
-  // the HIR's own closed `HirExpr` union needs matching kinds for typecheck/infer.ts and the JS
-  // emitter. None of those files belongs to this change (see summary.md, "gaps"). The lowering
-  // therefore reports E2901 for the two CST nodes instead of guessing at a shape; these two
-  // assertions pin that and are the ones to replace when the AST node kinds land.
+  // --- 6. the AST half: the two kinds lower to their AST nodes --------------------------------
+  // These two assertions pinned the gap while `ast.ts` had no node for either construct (the
+  // lowering reported E2901). The AST node kinds have landed (`tryExpr`, `ifLetExpr`), so the
+  // lowering now produces a node and no diagnostic; `tests/frontend/ast-ergonomics.test.ts`
+  // checks the shapes.
   const tryLowered = lower(parseSource("let x = read(p)?").tree);
   assert.deepEqual(
     tryLowered.diagnostics.map((d) => d.code),
-    ["E2901"],
-    "the `?` node is not lowered to the AST yet: E2901, not a silent drop",
+    [],
+    "the `?` node lowers to an AST node: no diagnostic",
   );
   const ifLetLowered = lower(parseSource("let y = if let n = o { 1 } else { 2 }").tree);
-  assert.ok(
-    ifLetLowered.diagnostics.some((d) => d.code === "E2901"),
-    "the `if let` node is not lowered to the AST yet: E2901",
+  assert.deepEqual(
+    ifLetLowered.diagnostics.map((d) => d.code),
+    [],
+    "the `if let` node lowers to an AST node: no diagnostic",
   );
 });
 

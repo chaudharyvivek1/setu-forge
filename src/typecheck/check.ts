@@ -47,6 +47,7 @@ import type {
   FnDecl,
   Ident,
   IfExpr,
+  IfLetExpr,
   Index,
   Item,
   Lambda,
@@ -59,6 +60,7 @@ import type {
   SourceFile,
   Stmt,
   TaskDecl,
+  TryExpr,
   Unary,
 } from "../frontend/ast.js";
 import { lower } from "../frontend/cst-to-ast.js";
@@ -555,6 +557,10 @@ class Checker {
         return this.unaryType(expr, ctx);
       case "ifExpr":
         return this.ifExprType(expr, ctx);
+      case "ifLetExpr":
+        return this.ifLetExprType(expr, ctx);
+      case "tryExpr":
+        return this.tryExprType(expr, ctx);
       case "matchExpr":
         return this.matchType(expr, ctx);
       case "lambda":
@@ -855,6 +861,37 @@ class Checker {
     this.checkCondition(expr.condition, ctx);
     const thenType = this.checkBlock(expr.then, ctx);
     if (expr.else.kind === "ifExpr") {
+      const elseType = this.typeOf(expr.else, ctx);
+      return this.branchType(thenType, elseType, expr.else.span);
+    }
+    const elseType = this.checkBlock(expr.else, ctx);
+    return this.branchType(thenType, elseType, expr.else.span);
+  }
+
+  /** `expr?` (LANG-068): the operand must be optional (E4021 otherwise) and the value is the
+   *  type it unwraps to. The early return the operator performs on an absent value is control
+   *  flow, which this pass does not model (see the header); the type is the unwrapped one. */
+  private tryExprType(expr: TryExpr, ctx: Ctx): SType {
+    const operand = this.typeOf(expr.operand, ctx);
+    if (operand.kind === "never") return NEVER;
+    if (operand.kind !== "optional") {
+      this.report("E4021", expr.span, `The operand of '?' has type \`${renderType(operand)}\`.`);
+      return NEVER;
+    }
+    return operand.inner;
+  }
+
+  /** `if let pat = value { then } [else ...]`: the pattern is bound to the value the pattern can
+   *  match — the inner type of an optional value, the value's own type otherwise — and each
+   *  branch is typed on its own. An `if let` without an `else` is a statement, so its type is
+   *  `unit`; with one, the type is the common type of the branches (E4017 when they have none). */
+  private ifLetExprType(expr: IfLetExpr, ctx: Ctx): SType {
+    const value = this.typeOf(expr.value, ctx);
+    const matched = value.kind === "optional" ? value.inner : value;
+    this.bindPattern(expr.pattern, matched, ctx);
+    const thenType = this.checkBlock(expr.then, ctx);
+    if (expr.else === null) return UNIT;
+    if (expr.else.kind === "ifLetExpr" || expr.else.kind === "ifExpr") {
       const elseType = this.typeOf(expr.else, ctx);
       return this.branchType(thenType, elseType, expr.else.span);
     }

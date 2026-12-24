@@ -16,6 +16,13 @@
  *   - `macroDecl`: reported as E2903 and dropped. Macro expansion (PASS-009) runs before the HIR
  *     is built, so a macro that reaches this pass is an unsupported construct rather than
  *     something the HIR could hold.
+ * Two expression kinds are reported as E2903 and lowered as the expression they wrap, because
+ * the closed `HirExpr` union of `hir.ts` has no node for them yet:
+ *   - `tryExpr` (`expr?`, LANG-068): the operand is lowered in its place;
+ *   - `ifLetExpr` (`if let pat = expr { .. } [else ..]`): the value expression is lowered in its
+ *     place. The HIR holds no early-return form and no Option/Result unwrap, so there is no
+ *     honest node to build, and a dropped `if let` must never look like a plain expression.
+ * Both report the diagnostic, so the compile fails and no code is emitted for the dropped part.
  * Nothing else is dropped silently: a construct the lowering cannot represent reports a
  * diagnostic instead of vanishing.
  *
@@ -808,6 +815,16 @@ class Lowerer {
         return this.member(node);
       case "index":
         return this.index(node);
+      case "tryExpr":
+        // No HIR node for `?` yet (LANG-068): the HIR has no early-return form. Report the
+        // construct and lower the operand in its place, so the diagnostic names what was lost.
+        this.unsupported(node, "the '?' propagation operator has no HIR representation yet");
+        return this.expr(node.operand);
+      case "ifLetExpr":
+        // No HIR node for `if let` yet: the pattern, the two blocks and the early exit have
+        // nowhere to go. Report the construct and lower the value expression in its place.
+        this.unsupported(node, "the 'if let' expression has no HIR representation yet");
+        return this.expr(node.value);
     }
   }
 

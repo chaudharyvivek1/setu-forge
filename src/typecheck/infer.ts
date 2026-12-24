@@ -66,6 +66,7 @@ import type {
   Expr,
   FnDecl,
   IfExpr,
+  IfLetExpr,
   Item,
   Lambda,
   LetStmt,
@@ -486,6 +487,12 @@ class Inferencer {
       case "ifExpr":
         this.visitIfExpr(expr, expect);
         return;
+      case "ifLetExpr":
+        this.visitIfLetExpr(expr, expect);
+        return;
+      case "tryExpr":
+        this.visitExpr(expr.operand, null);
+        return;
       case "matchExpr":
         this.visitMatchExpr(expr, expect);
         return;
@@ -511,6 +518,18 @@ class Inferencer {
     this.visitExpr(expr.condition, null);
     this.visitBlock(expr.then, null, expect);
     if (expr.else.kind === "ifExpr") this.visitIfExpr(expr.else, expect);
+    else this.visitBlock(expr.else, null, expect);
+  }
+
+  /** `if let pat = value { then } [else ...]`: the branches are walked the way `if`'s are. The
+   *  `then` branch is a value only when an `else` branch is written — without one the `if let`
+   *  is a statement and its block expects nothing. */
+  private visitIfLetExpr(expr: IfLetExpr, expect: Expect | null): void {
+    this.visitExpr(expr.value, null);
+    this.visitBlock(expr.then, null, expr.else === null ? null : expect);
+    if (expr.else === null) return;
+    if (expr.else.kind === "ifLetExpr") this.visitIfLetExpr(expr.else, expect);
+    else if (expr.else.kind === "ifExpr") this.visitIfExpr(expr.else, expect);
     else this.visitBlock(expr.else, null, expect);
   }
 

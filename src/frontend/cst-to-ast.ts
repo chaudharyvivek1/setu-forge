@@ -69,6 +69,7 @@ import type {
   Ident,
   IdentPat,
   IfExpr,
+  IfLetExpr,
   IfStmt,
   ImplDecl,
   ImportDecl,
@@ -99,6 +100,7 @@ import type {
   TaskDecl,
   ThrowStmt,
   TraitDecl,
+  TryExpr,
   TryStmt,
   TuplePat,
   Type,
@@ -169,8 +171,9 @@ const EXPR_KINDS: ReadonlySet<CstNodeKind> = new Set<CstNodeKind>([
   "member",
   "index",
   // The two nodes the parser builds for the Option/Result ergonomics (`?` propagation, `if let`).
-  // They are listed so the lowering reports them instead of dropping them silently, but the AST
-  // has no node for them yet: see `expr` below and the "gaps" section of summary.md.
+  // They are expressions like any other: `expr` lowers them to the AST's `tryExpr` and
+  // `ifLetExpr`, so `exprChild`/`exprChildren` find them inside a statement or another
+  // expression.
   "tryExpr",
   "ifLetExpr",
 ]);
@@ -1073,15 +1076,9 @@ class Lowerer {
       case "index":
         return this.index(node);
       case "tryExpr":
+        return this.tryExpr(node);
       case "ifLetExpr":
-        // Known gap, not an oversight: the `?` propagation operator and the `if let` expression
-        // parse (CST kinds `tryExpr` and `ifLetExpr`), but `ast.ts` has no node for either yet.
-        // A new kind in the closed `Expr` union is a change to the AST contract: it is a type
-        // error in name-resolution.ts, hir/lower.ts and typecheck/check.ts (and needs new kinds
-        // in the closed `HirExpr` union of hir/hir.ts for typecheck/infer.ts and the JS emitter),
-        // none of which this pass owns. Until those land, the lowering says so (E2901) rather
-        // than guessing at a shape that the AST would then carry silently.
-        return this.malformed(node);
+        return this.ifLetExpr(node);
       case "error":
         return null;
       default:
@@ -1146,6 +1143,42 @@ class Lowerer {
     const branch = this.elseBranchOf(clause, "ifExpr");
     if (branch === null) return null;
     return { kind: "ifExpr", span: node.span, condition, then, else: branch };
+  }
+
+  /** `ifLetExpr = 'if' 'let' pat '=' expr block ['else' (block | ifExpr | ifLetExpr)]`. The
+   *  `else` branch is optional: an `if let` without one is a statement, so `else` is `null`. */
+  private ifLetExpr(node: CstNode): IfLetExpr | null {
+    const patternNode = nodes(node).find((c) => PATTERN_KINDS.has(c.kind));
+    if (patternNode === undefined) return this.missing(node, "the pattern of the 'if let'");
+    const pattern = this.pattern(patternNode);
+    if (pattern === null) return null;
+    const value = this.exprChild(node);
+    if (value === null) return this.missing(node, "the value the 'if let' matches against");
+    const then = this.blockChild(node);
+    if (then === null) return this.missing(node, "the then block of the 'if let'");
+    const clause = nodes(node).find((c) => c.kind === "elseClause");
+    const branch = clause === undefined ? null : this.ifLetElseBranch(clause);
+    return { kind: "ifLetExpr", span: node.span, pattern, value, then, else: branch };
+  }
+
+  /** The `else` branch of an `if let`: a block, the `if` of an `else if`, or the `if let` of an
+   *  `else if let`. A clause that holds none of them is a missing required clause (E2902). */
+  private ifLetElseBranch(clause: CstNode): Block | IfExpr | IfLetExpr | null {
+    const block = this.blockChild(clause);
+    if (block !== null) return block;
+    for (const child of nodes(clause)) {
+      if (child.kind === "ifLetExpr") return this.ifLetExpr(child);
+      if (child.kind === "ifExpr") return this.ifExpr(child);
+      if (child.kind === "ifStmt") return this.malformed(child);
+    }
+    return this.missing(clause, "the else branch");
+  }
+
+  /** `tryExpr = expr '?'`: the propagation postfix operator (LANG-068) over its one operand. */
+  private tryExpr(node: CstNode): TryExpr | null {
+    const operand = this.exprChild(node);
+    if (operand === null) return this.missing(node, "the operand of '?'");
+    return { kind: "tryExpr", span: node.span, operand };
   }
 
   private matchExpr(node: CstNode): MatchExpr | null {
