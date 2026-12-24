@@ -1,0 +1,6 @@
+fn f(p: Pair) -> int {
+  match p {
+    (a, b) => a
+    _ => 0
+  }
+}

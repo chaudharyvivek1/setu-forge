@@ -1,0 +1,2 @@
+type Maybe = A? | B
+type Chain = Text | Ident | Num

@@ -1,0 +1,11 @@
+//! a file comment, carried as trivia of the first token
+/// the doc comment for total
+let total = 1 + 2 // trailing line comment
+/* a block comment
+   spanning two lines */
+let name = "Setu" /* inline block comment */
+fn add(a: int, b: int) -> int {
+  // the sum, on a line of its own
+  a + b // the value
+}
+let end = total

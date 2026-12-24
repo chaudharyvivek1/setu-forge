@@ -1,0 +1,24 @@
+fn describe(value: Value) -> Text {
+  match value {
+    none => "nothing"
+    Point { x: a, y: b } => "point"
+    Shape.Circle => "circle"
+    a | b => "either"
+    n if n > 2 => "big"
+    _ => "other"
+  }
+}
+
+fn describePair(value: Value) -> Text {
+  match value {
+    (a, b) => "pair"
+    _ => "other"
+  }
+}
+
+fn describeList(value: Value) -> Text {
+  match value {
+    [a, b] => "list"
+    _ => "other"
+  }
+}

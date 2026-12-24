@@ -1,0 +1,6 @@
+fn f(xs: list[int]) -> int {
+  match xs {
+    [a, b] => a
+    _ => 0
+  }
+}

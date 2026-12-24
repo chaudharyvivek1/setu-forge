@@ -1,0 +1,6 @@
+fn f(x: Color) -> int {
+  match x {
+    Color.Red => 1
+    _ => 0
+  }
+}
