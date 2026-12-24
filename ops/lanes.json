@@ -13,7 +13,7 @@
    ],
    "writes": "briefed",
    "runbook": "ops/lanes/research.md",
-   "cron_id": ""
+   "cron_id": "01MAKS6Y2WAYN43RWNRQ951BJX"
   },
   {
    "id": "implement",
@@ -26,7 +26,7 @@
    ],
    "writes": "implemented",
    "runbook": "ops/lanes/implement.md",
-   "cron_id": ""
+   "cron_id": "01MAKS6Y3S7HBMN4BAS1D1SJ14"
   },
   {
    "id": "verify",
@@ -38,7 +38,7 @@
    ],
    "writes": "verified | needs-fix",
    "runbook": "ops/lanes/verify.md",
-   "cron_id": ""
+   "cron_id": "01MAKS6Y354W214T7Q9Q79GPYP"
   },
   {
    "id": "review",
@@ -50,7 +50,7 @@
    ],
    "writes": "reviewed | needs-fix",
    "runbook": "ops/lanes/review.md",
-   "cron_id": ""
+   "cron_id": "01MAKS6Y3G8VB55SMXKMDE0MBD"
   },
   {
    "id": "bugfix",
@@ -62,7 +62,7 @@
    ],
    "writes": "implemented | blocked",
    "runbook": "ops/lanes/bugfix.md",
-   "cron_id": ""
+   "cron_id": "01MAKS74S67XY2NK9GY75D5DN2"
   },
   {
    "id": "integrate",
@@ -74,7 +74,7 @@
    ],
    "writes": "merged | blocked",
    "runbook": "ops/lanes/integrate.md",
-   "cron_id": ""
+   "cron_id": "01MAKS74SKPRTT6K303RXQSX9G"
   },
   {
    "id": "docs",
@@ -86,7 +86,7 @@
    ],
    "writes": "-",
    "runbook": "ops/lanes/docs.md",
-   "cron_id": ""
+   "cron_id": "01MAKS74RJRB22RZJNX40QDPRK"
   },
   {
    "id": "report",
@@ -96,7 +96,7 @@
    "reads": [],
    "writes": "bumps the round",
    "runbook": "ops/lanes/report.md",
-   "cron_id": ""
+   "cron_id": "01MAKS74RXK25ZSXTGMDAS3X10"
   }
  ]
 }
