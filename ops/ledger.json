@@ -65,30 +65,30 @@
    "area": "frontend",
    "title": "WP-007 - AST node set and CST lowering",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "brief written"
   },
   "WP-008": {
    "phase": 0,
    "area": "frontend",
    "title": "WP-008 - Module graph and import resolver",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "brief written"
   },
   "WP-009": {
    "phase": 1,
    "area": "frontend",
    "title": "WP-009 - Name resolution and symbol table",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "brief written"
   },
   "WP-010": {
    "phase": 1,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T11:06:00Z",
+ "updated_at": "2026-12-24T11:10:44Z",
  "order": [
   "WP-001",
   "WP-002",
