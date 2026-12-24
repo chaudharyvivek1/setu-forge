@@ -1,0 +1,10 @@
+{
+  "id": "misc07-guard-fail",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "8\n-1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

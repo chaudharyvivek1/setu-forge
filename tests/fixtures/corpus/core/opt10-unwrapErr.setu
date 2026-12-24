@@ -1,0 +1,3 @@
+// opt10-unwrapErr — unwrapErr returns the error of an Err.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(Err("bad").unwrapErr())

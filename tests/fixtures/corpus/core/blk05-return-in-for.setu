@@ -1,0 +1,12 @@
+// blk05-return-in-for — a return from inside a for block.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn first_vowel(text: Text) -> Text {
+  for ch in text {
+    if ch == "a" or ch == "e" or ch == "i" {
+      return ch
+    }
+  }
+  return "?"
+}
+print(first_vowel("setu"))
+print(first_vowel("forge"))

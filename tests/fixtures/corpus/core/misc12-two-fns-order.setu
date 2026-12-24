@@ -1,0 +1,6 @@
+// misc12-two-fns-order — a call to a function declared later.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(later())
+fn later() -> int {
+  return 9
+}

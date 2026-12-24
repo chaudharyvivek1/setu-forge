@@ -1,0 +1,10 @@
+{
+  "id": "enm04-payload-print",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Rect(2, 3)",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

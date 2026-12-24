@@ -1,0 +1,10 @@
+{
+  "id": "ari10-unary-neg-group",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "-7",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

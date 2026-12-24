@@ -1,0 +1,14 @@
+// blk04-return-in-while — a return from inside a while block.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn find(n: int) -> int {
+  let mut i = 0
+  while i < 10 {
+    if i == n {
+      return i * i
+    }
+    i += 1
+  }
+  return -1
+}
+print(find(4))
+print(find(99))

@@ -1,0 +1,4 @@
+// str08-eq — comparing two strings.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print("setu" == "setu")
+print("setu" == "Setu")

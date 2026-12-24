@@ -1,0 +1,3 @@
+// lit13-string — a string literal.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print("hello")

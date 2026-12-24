@@ -1,0 +1,10 @@
+{
+  "id": "cmp08-eq-string",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "true\nfalse",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

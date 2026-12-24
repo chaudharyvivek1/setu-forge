@@ -1,0 +1,10 @@
+{
+  "id": "lit04-underscore",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "1000000",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

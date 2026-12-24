@@ -1,0 +1,10 @@
+// if03-else-if-chain — an else-if chain.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let n = 0
+if n < 0 {
+  print("negative")
+} else if n == 0 {
+  print("zero")
+} else {
+  print("positive")
+}

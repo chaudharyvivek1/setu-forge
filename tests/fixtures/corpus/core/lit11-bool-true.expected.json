@@ -1,0 +1,10 @@
+{
+  "id": "lit11-bool-true",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "true",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

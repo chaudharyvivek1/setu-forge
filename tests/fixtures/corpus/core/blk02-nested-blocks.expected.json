@@ -1,0 +1,10 @@
+{
+  "id": "blk02-nested-blocks",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "deep",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

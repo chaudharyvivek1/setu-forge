@@ -1,0 +1,3 @@
+// lit14-empty-string — the empty string in a concatenation.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print("[" + "" + "]")

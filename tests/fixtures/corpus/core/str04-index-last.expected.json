@@ -1,0 +1,10 @@
+{
+  "id": "str04-index-last",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "u",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,11 @@
+// fn20-fn-with-if — a function whose body is an if/else.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn label(n: int) -> Text {
+  if n > 0 {
+    return "positive"
+  } else {
+    return "not positive"
+  }
+}
+print(label(1))
+print(label(0))

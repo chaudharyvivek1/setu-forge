@@ -1,0 +1,10 @@
+{
+  "id": "enm07-unit-neq",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "false",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

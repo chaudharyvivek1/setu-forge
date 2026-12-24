@@ -1,0 +1,10 @@
+{
+  "id": "blk11-block-in-if",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "nested",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

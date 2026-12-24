@@ -1,0 +1,10 @@
+{
+  "id": "ari07-parens",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "20",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

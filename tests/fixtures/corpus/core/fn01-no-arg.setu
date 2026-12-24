@@ -1,0 +1,6 @@
+// fn01-no-arg — a function with no parameters.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn answer() -> int {
+  return 42
+}
+print(answer())

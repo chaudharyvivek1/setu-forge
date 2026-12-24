@@ -1,0 +1,10 @@
+{
+  "id": "opt08-unwrapOrElse",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "1\n9",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

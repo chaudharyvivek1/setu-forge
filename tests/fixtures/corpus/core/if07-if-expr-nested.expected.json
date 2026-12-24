@@ -1,0 +1,10 @@
+{
+  "id": "if07-if-expr-nested",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "undefined",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

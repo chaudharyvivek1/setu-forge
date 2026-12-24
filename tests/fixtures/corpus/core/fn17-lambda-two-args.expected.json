@@ -1,0 +1,10 @@
+{
+  "id": "fn17-lambda-two-args",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "42",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

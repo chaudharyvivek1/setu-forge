@@ -1,0 +1,10 @@
+{
+  "id": "if10-if-or",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "hit",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

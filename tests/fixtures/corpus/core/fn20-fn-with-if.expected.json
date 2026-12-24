@@ -1,0 +1,10 @@
+{
+  "id": "fn20-fn-with-if",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "positive\nnot positive",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

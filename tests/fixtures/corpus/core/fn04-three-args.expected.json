@@ -1,0 +1,10 @@
+{
+  "id": "fn04-three-args",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "0\n10\n5",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,10 @@
+{
+  "id": "misc05-coalesce-chain",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "5",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

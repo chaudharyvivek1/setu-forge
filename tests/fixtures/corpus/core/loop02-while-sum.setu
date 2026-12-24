@@ -1,0 +1,9 @@
+// loop02-while-sum — a while loop summing a range.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mut i = 0
+let mut total = 0
+while i <= 10 {
+  total += i
+  i += 1
+}
+print(total)

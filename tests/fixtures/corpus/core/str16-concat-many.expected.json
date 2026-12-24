@@ -1,0 +1,10 @@
+{
+  "id": "str16-concat-many",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "abcde",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

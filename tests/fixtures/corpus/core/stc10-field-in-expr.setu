@@ -1,0 +1,8 @@
+// stc10-field-in-expr — a struct field in an arithmetic expression.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+struct Box {
+  w: int,
+  h: int
+}
+let b = Box(3, 5)
+print(b.w * b.h)

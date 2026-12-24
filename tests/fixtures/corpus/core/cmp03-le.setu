@@ -1,0 +1,4 @@
+// cmp03-le — the less-or-equal operator.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(2 <= 2)
+print(3 <= 2)

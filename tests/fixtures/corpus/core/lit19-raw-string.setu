@@ -1,0 +1,3 @@
+// lit19-raw-string — a raw string keeps its backslashes.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(r"a\b\n")

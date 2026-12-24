@@ -1,0 +1,10 @@
+{
+  "id": "ari11-double-neg",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "8",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

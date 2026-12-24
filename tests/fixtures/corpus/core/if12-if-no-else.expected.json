@@ -1,0 +1,10 @@
+{
+  "id": "if12-if-no-else",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "after",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

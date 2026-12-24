@@ -1,0 +1,10 @@
+{
+  "id": "fn08-recursion-fact",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "3628800",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

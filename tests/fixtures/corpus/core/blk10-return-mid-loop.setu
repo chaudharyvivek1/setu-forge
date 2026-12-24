@@ -1,0 +1,13 @@
+// blk10-return-mid-loop — a return that leaves a loop early.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn count_until(n: int) -> int {
+  let mut i = 0
+  while true {
+    if i == n {
+      return i
+    }
+    i += 1
+  }
+  return -1
+}
+print(count_until(3))

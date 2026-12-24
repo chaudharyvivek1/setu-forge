@@ -1,0 +1,10 @@
+{
+  "id": "enm09-enum-return",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Red\nGreen",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

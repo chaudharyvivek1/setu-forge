@@ -1,0 +1,4 @@
+// let05-typed-int — a binding with an int annotation.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let x: int = 5
+print(x)

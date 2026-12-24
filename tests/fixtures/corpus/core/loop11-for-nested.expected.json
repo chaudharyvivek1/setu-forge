@@ -1,0 +1,10 @@
+{
+  "id": "loop11-for-nested",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "ax\nay\nbx\nby",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

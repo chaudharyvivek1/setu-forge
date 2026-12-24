@@ -1,0 +1,10 @@
+{
+  "id": "opt05-ok-unwrap",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "8",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

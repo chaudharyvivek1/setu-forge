@@ -1,0 +1,10 @@
+{
+  "id": "loop17-for-in-fn",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "4\n5",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

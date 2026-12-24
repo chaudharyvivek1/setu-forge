@@ -1,0 +1,10 @@
+{
+  "id": "if11-if-not",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "not ok",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,14 @@
+// enm09-enum-return — an enum returned from a function.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+enum Color {
+  Red,
+  Green
+}
+fn pick(n: int) -> Color {
+  if n > 0 {
+    return Color.Red
+  }
+  return Color.Green
+}
+print(pick(1))
+print(pick(-1))

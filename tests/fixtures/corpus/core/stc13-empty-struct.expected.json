@@ -1,0 +1,10 @@
+{
+  "id": "stc13-empty-struct",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Empty",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

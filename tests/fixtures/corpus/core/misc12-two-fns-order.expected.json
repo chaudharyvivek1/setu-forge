@@ -1,0 +1,10 @@
+{
+  "id": "misc12-two-fns-order",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "9",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

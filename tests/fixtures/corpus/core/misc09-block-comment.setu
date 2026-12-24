@@ -1,0 +1,4 @@
+// misc09-block-comment — a block comment before a statement.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+/* a block comment */
+print(1)

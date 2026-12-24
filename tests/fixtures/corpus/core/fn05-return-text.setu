@@ -1,0 +1,6 @@
+// fn05-return-text — a function returning Text.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn greet(name: Text) -> Text {
+  return "hi " + name
+}
+print(greet("setu"))

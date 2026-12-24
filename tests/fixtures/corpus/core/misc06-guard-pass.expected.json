@@ -1,0 +1,10 @@
+{
+  "id": "misc06-guard-pass",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "yes",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

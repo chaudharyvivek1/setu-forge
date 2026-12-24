@@ -1,0 +1,3 @@
+// lit03-neg-int — a negative int literal.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(-17)

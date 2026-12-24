@@ -1,0 +1,10 @@
+{
+  "id": "blk05-return-in-for",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "e\ne",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

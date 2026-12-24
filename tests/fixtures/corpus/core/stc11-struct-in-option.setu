@@ -1,0 +1,7 @@
+// stc11-struct-in-option — a struct inside an Option.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+struct Point {
+  x: int
+}
+let o = Some(Point(7))
+print(o.unwrap().x)

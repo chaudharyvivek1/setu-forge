@@ -1,0 +1,4 @@
+// opt20-result-of-option — a Result carrying an Option.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let r = Ok(Some(2))
+print(r.unwrap().unwrap())

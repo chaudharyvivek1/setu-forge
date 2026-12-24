@@ -1,0 +1,10 @@
+{
+  "id": "if08-if-in-fn",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "-1\n1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

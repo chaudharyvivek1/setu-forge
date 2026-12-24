@@ -1,0 +1,6 @@
+// misc08-pipe-named — the pipe operator with a named function.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn double(n: int) -> int {
+  return n * 2
+}
+print(5 |> double)

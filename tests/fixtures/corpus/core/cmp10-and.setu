@@ -1,0 +1,4 @@
+// cmp10-and — the and operator.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(true and true)
+print(true and false)

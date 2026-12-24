@@ -1,0 +1,8 @@
+// str06-index-loop — walking a string by index with a while loop.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let text = "setu"
+let mut i = 0
+while i < 4 {
+  print(text[i])
+  i += 1
+}

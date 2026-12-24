@@ -1,0 +1,7 @@
+// loop13-for-build-string — a for loop building a string.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mut out = ""
+for ch in "abc" {
+  out = out + ch + "-"
+}
+print(out)

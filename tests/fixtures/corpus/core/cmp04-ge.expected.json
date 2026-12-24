@@ -1,0 +1,10 @@
+{
+  "id": "cmp04-ge",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "true\nfalse",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

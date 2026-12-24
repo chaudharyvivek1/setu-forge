@@ -1,0 +1,9 @@
+// enm01-unit-print — a unit enum variant.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+enum Color {
+  Red,
+  Green,
+  Blue
+}
+let c = Color.Red
+print(c)

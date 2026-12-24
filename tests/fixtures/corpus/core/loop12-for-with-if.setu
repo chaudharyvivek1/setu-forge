@@ -1,0 +1,7 @@
+// loop12-for-with-if — a for loop that prints on a condition.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+for ch in "banana" {
+  if ch == "n" {
+    print(ch)
+  }
+}

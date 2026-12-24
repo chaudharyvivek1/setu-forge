@@ -1,0 +1,10 @@
+{
+  "id": "misc02-type-alias",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "7",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

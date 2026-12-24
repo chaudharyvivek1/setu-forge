@@ -1,0 +1,10 @@
+{
+  "id": "stc02-field-read",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "3\n4",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

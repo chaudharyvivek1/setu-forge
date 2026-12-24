@@ -1,0 +1,10 @@
+{
+  "id": "lit03-neg-int",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "-17",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

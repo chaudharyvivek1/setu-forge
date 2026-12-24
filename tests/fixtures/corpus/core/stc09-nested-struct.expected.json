@@ -1,0 +1,10 @@
+{
+  "id": "stc09-nested-struct",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Segment { from: Point { x: 1, y: 2 }, to: Point { x: 3, y: 4 } }\n3",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,4 @@
+// misc01-const — a const declaration.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+const LIMIT = 10
+print(LIMIT)

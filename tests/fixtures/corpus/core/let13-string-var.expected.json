@@ -1,0 +1,10 @@
+{
+  "id": "let13-string-var",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "setu forge",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

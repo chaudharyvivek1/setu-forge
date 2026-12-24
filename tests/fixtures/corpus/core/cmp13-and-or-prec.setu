@@ -1,0 +1,4 @@
+// cmp13-and-or-prec — and binds tighter than or.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(true or false and false)
+print((true or false) and false)

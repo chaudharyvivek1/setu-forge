@@ -1,0 +1,5 @@
+// let14-float-var — a float binding in arithmetic.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let a = 1.5
+let b = 2.0
+print(a * b)

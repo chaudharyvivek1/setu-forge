@@ -1,0 +1,10 @@
+{
+  "id": "ari21-nested-parens",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "21",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

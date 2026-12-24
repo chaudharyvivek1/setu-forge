@@ -1,0 +1,6 @@
+// blk06-return-expr — a return of an arithmetic expression.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn f(a: int, b: int) -> int {
+  return a * b + 1
+}
+print(f(3, 4))

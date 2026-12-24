@@ -1,0 +1,10 @@
+{
+  "id": "lit19-raw-string",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "a\\b\\n",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

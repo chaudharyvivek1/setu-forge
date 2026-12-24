@@ -1,0 +1,3 @@
+// ari11-double-neg — two unary minuses.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(- -8)

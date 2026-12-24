@@ -1,0 +1,10 @@
+{
+  "id": "loop08-for-chars",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "s\ne\nt\nu",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

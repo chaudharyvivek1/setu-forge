@@ -1,0 +1,10 @@
+{
+  "id": "blk04-return-in-while",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "16\n-1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

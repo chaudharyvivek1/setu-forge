@@ -1,0 +1,10 @@
+{
+  "id": "lit16-escape-tab",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "a\tb",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

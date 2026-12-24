@@ -1,0 +1,5 @@
+// misc10-line-comment — a line comment between statements.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(1)
+// a line comment
+print(2)

@@ -1,0 +1,10 @@
+{
+  "id": "opt20-result-of-option",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "2",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

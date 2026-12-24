@@ -1,0 +1,10 @@
+{
+  "id": "let04-sub-assign",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "7",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

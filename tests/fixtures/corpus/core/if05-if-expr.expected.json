@@ -1,0 +1,10 @@
+{
+  "id": "if05-if-expr",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "yes",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

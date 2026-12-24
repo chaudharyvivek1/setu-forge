@@ -1,0 +1,10 @@
+{
+  "id": "lit20-triple-string",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "line one\nline two",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

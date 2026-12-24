@@ -1,0 +1,4 @@
+// cmp06-neq-int — int inequality.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(5 != 6)
+print(5 != 5)

@@ -1,0 +1,10 @@
+{
+  "id": "str03-index-middle",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "e",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,6 @@
+// opt07-isOk-isErr — isOk and isErr.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(Ok(1).isOk())
+print(Ok(1).isErr())
+print(Err("e").isOk())
+print(Err("e").isErr())

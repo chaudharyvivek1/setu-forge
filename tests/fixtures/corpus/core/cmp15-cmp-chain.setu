@@ -1,0 +1,4 @@
+// cmp15-cmp-chain — two comparisons joined by and.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(3 < 4 and 4 < 5)
+print(3 < 4 and 4 < 3)

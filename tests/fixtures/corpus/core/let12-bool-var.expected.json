@@ -1,0 +1,10 @@
+{
+  "id": "let12-bool-var",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "go",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

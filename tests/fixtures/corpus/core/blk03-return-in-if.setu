@@ -1,0 +1,9 @@
+// blk03-return-in-if — a return from inside an if block.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn f(n: int) -> int {
+  if n > 0 {
+    return 1
+  }
+  return 0
+}
+print(f(1))

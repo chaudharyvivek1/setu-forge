@@ -1,0 +1,7 @@
+// fn06-return-bool — a function returning bool.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn is_even(n: int) -> bool {
+  return n % 2 == 0
+}
+print(is_even(4))
+print(is_even(7))

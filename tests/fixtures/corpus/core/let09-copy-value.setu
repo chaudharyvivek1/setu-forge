@@ -1,0 +1,5 @@
+// let09-copy-value — one binding initialized from another.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let a = 1
+let b = a
+print(b)

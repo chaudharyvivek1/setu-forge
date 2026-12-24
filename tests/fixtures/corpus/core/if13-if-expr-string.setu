@@ -1,0 +1,8 @@
+// if13-if-expr-string — an if expression of strings.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let name = if false {
+  "a"
+} else {
+  "b"
+}
+print(name)

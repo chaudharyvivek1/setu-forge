@@ -1,0 +1,10 @@
+{
+  "id": "fn12-fn-calls-fn",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "2",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

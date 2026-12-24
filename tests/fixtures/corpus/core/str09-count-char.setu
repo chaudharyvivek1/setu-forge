@@ -1,0 +1,9 @@
+// str09-count-char — counting one character in a string.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mut n = 0
+for ch in "banana" {
+  if ch == "a" {
+    n += 1
+  }
+}
+print(n)

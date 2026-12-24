@@ -1,0 +1,4 @@
+// misc04-coalesce-some — the default operator on a Some.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let o = Some(3)
+print(o ?? 7)

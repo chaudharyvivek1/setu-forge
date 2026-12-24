@@ -1,0 +1,8 @@
+// if05-if-expr — an if expression as a value.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let x = if 2 > 1 {
+  "yes"
+} else {
+  "no"
+}
+print(x)

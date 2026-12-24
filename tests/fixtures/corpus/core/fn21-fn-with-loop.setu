@@ -1,0 +1,12 @@
+// fn21-fn-with-loop — a function whose body is a loop.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn sum_to(n: int) -> int {
+  let mut total = 0
+  let mut i = 0
+  while i <= n {
+    total += i
+    i += 1
+  }
+  return total
+}
+print(sum_to(100))

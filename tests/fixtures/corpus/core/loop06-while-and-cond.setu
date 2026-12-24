@@ -1,0 +1,9 @@
+// loop06-while-and-cond — a while condition joined by and.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mut i = 0
+let mut total = 0
+while i < 10 and total < 6 {
+  i += 1
+  total += i
+}
+print(total)

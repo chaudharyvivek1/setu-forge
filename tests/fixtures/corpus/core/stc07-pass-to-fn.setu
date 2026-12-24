@@ -1,0 +1,10 @@
+// stc07-pass-to-fn — a struct passed to a function.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+struct Point {
+  x: int,
+  y: int
+}
+fn sum(p: Point) -> int {
+  return p.x + p.y
+}
+print(sum(Point(2, 3)))

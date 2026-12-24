@@ -1,0 +1,10 @@
+{
+  "id": "let07-typed-bool",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "true",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

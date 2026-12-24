@@ -1,0 +1,3 @@
+// str03-index-middle — indexing a character in the middle.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print("setu"[1])

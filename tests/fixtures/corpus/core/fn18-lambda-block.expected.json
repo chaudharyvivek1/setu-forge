@@ -1,0 +1,10 @@
+{
+  "id": "fn18-lambda-block",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "2",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

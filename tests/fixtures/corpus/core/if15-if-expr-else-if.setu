@@ -1,0 +1,10 @@
+// if15-if-expr-else-if — an if expression with an else-if arm.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let x = if false {
+  1
+} else if true {
+  2
+} else {
+  3
+}
+print(x)

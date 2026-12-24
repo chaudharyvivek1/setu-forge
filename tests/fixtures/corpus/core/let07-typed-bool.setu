@@ -1,0 +1,4 @@
+// let07-typed-bool — a binding with a bool annotation.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let b: bool = true
+print(b)

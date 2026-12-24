@@ -1,0 +1,10 @@
+{
+  "id": "str13-triple-concat",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "one\ntwo!",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

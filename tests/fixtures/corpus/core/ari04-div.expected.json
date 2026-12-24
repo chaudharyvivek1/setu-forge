@@ -1,0 +1,10 @@
+{
+  "id": "ari04-div",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "4.5",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,12 @@
+// if07-if-expr-nested — a nested if expression.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let x = if true {
+  if false {
+    1
+  } else {
+    2
+  }
+} else {
+  3
+}
+print(x)

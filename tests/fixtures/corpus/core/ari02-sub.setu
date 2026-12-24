@@ -1,0 +1,3 @@
+// ari02-sub — integer subtraction.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(7 - 9)

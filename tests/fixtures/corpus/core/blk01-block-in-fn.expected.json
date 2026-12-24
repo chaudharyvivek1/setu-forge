@@ -1,0 +1,10 @@
+{
+  "id": "blk01-block-in-fn",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "inside\n1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

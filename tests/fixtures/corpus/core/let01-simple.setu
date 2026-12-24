@@ -1,0 +1,4 @@
+// let01-simple — a let binding.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let x = 5
+print(x)

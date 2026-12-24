@@ -1,0 +1,6 @@
+// if11-if-not — an if whose condition is negated.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let ok = false
+if !ok {
+  print("not ok")
+}

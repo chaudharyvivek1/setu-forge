@@ -1,0 +1,10 @@
+{
+  "id": "opt12-print-some",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Some(1)\nNone",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

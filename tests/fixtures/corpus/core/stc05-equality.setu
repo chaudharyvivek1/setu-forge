@@ -1,0 +1,9 @@
+// stc05-equality — two struct values with equal fields are equal.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+struct Point {
+  x: int,
+  y: int
+}
+let a = Point(1, 2)
+let b = Point(1, 2)
+print(a == b)
