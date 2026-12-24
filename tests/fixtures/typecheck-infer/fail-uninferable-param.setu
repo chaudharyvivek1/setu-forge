@@ -1,0 +1,2 @@
+// E4012: a lambda parameter with no annotation and no context type.
+let f = fn(x) x

@@ -1,0 +1,12 @@
+// LANG-016: a `let` with no annotation takes the type of its initialiser.
+let total = 0
+let ratio = 1.5
+let name = "setu"
+let flag = true
+
+fn main() -> int {
+  let count = 3
+  let doubled = count * 2
+  let annotated: int = count + doubled
+  return annotated
+}

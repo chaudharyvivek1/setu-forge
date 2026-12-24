@@ -1,0 +1,7 @@
+// LANG-056: a closure captures the locals of the function around it, by value.
+fn main() -> int {
+  let base = 10
+  let step = 2
+  let add = fn(x: int) x + base + step
+  return add(5)
+}

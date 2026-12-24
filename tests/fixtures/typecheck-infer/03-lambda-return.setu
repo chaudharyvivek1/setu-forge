@@ -1,0 +1,11 @@
+// LANG-056: a lambda's return type is inferred from its body.
+let twice = fn(n: int) n * 2
+let shout = fn(text: string) text + "!"
+
+fn main() -> int {
+  let bump = fn(n: int) {
+    let next = n + 1
+    next
+  }
+  return bump(twice(1))
+}
