@@ -405,10 +405,10 @@
    "area": "infra",
    "title": "WP-041 - Module summary cache and hash",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 3"
   },
   "WP-042": {
    "phase": 2,
@@ -435,10 +435,10 @@
    "area": "infra",
    "title": "WP-044 - Incremental query graph",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 3"
   },
   "WP-045": {
    "phase": 2,
@@ -455,10 +455,10 @@
    "area": "infra",
    "title": "WP-046 - Build driver and target selection",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 3"
   },
   "WP-047": {
    "phase": 2,
@@ -475,10 +475,10 @@
    "area": "infra",
    "title": "WP-048 - Formatter CLI and editor config",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 3"
   },
   "WP-049": {
    "phase": 3,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T16:53:32Z",
+ "updated_at": "2026-12-24T17:32:48Z",
  "order": [
   "WP-001",
   "WP-002",

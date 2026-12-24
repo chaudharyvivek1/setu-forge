@@ -1,0 +1,7 @@
+// WP-046 fixture: a module in a subdirectory, so the driver maps a nested module path
+// (nested/helper.setu) to a nested output path (build/<target>/nested/helper.<ext>).
+fn square(n: int) -> int {
+  n * n
+}
+
+print(square(9))

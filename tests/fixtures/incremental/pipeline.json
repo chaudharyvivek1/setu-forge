@@ -1,0 +1,84 @@
+{
+  "description": "Three Setu modules through a parse -> summarize -> link pipeline (tests/incremental/session.test.ts). Each edit names the input it changes and the counters the next get(link) must produce: a comment-only edit re-runs parse but its result hashes the same, so summarize and link are reused (early cutoff); a new fn changes the parse result hash and propagates to summarize and link; re-setting a module to the content it already has invalidates nothing.",
+  "modules": [
+    {
+      "name": "a.setu",
+      "content": "fn alpha() -> Int { 1 }\nfn beta() -> Int { 2 }\n"
+    },
+    {
+      "name": "b.setu",
+      "content": "fn gamma() -> Int { 3 }\n"
+    },
+    {
+      "name": "c.setu",
+      "content": "fn delta() -> Int { 4 }\n"
+    }
+  ],
+  "expected": {
+    "initial": {
+      "computed": 7,
+      "reused": 0,
+      "invalidated": 0
+    },
+    "warm": {
+      "computed": 0,
+      "reused": 7,
+      "invalidated": 0
+    },
+    "linked": [
+      "alpha,beta",
+      "gamma",
+      "delta"
+    ]
+  },
+  "edits": [
+    {
+      "note": "a comment only: parse(a.setu) recomputes, its result hash is unchanged, summarize and link are reused",
+      "input": "a.setu",
+      "content": "// a note\nfn alpha() -> Int { 1 }\nfn beta() -> Int { 2 }\n",
+      "changed": true,
+      "expect": {
+        "computed": 1,
+        "reused": 6,
+        "invalidated": 1
+      },
+      "linked": [
+        "alpha,beta",
+        "gamma",
+        "delta"
+      ]
+    },
+    {
+      "note": "a new fn: the parse result hash changes and the change propagates to summarize and link",
+      "input": "a.setu",
+      "content": "// a note\nfn alpha() -> Int { 1 }\nfn beta() -> Int { 2 }\nfn epsilon() -> Int { 5 }\n",
+      "changed": true,
+      "expect": {
+        "computed": 3,
+        "reused": 4,
+        "invalidated": 3
+      },
+      "linked": [
+        "alpha,beta,epsilon",
+        "gamma",
+        "delta"
+      ]
+    },
+    {
+      "note": "the same content again: the hash does not change, so every query is reused",
+      "input": "b.setu",
+      "content": "fn gamma() -> Int { 3 }\n",
+      "changed": false,
+      "expect": {
+        "computed": 0,
+        "reused": 7,
+        "invalidated": 0
+      },
+      "linked": [
+        "alpha,beta,epsilon",
+        "gamma",
+        "delta"
+      ]
+    }
+  ]
+}

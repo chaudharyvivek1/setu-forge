@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "key": "v1-220c013e8fa188ac582a9a410a09a8531299cc823ac8b059589c6a7ed03e94f3",
+  "sourceHash": "sha256:220c013e8fa188ac582a9a410a09a8531299cc823ac8b059589c6a7ed03e94f3",
+  "summary": {
+    "schemaVersion": 1,
+    "module": {
+      "id": "billing.ledger",
+      "path": "src/billing/ledger.setu",
+      "declaredName": "ledger"
+    },
+    "source": {
+      "hash": "sha256:220c013e8fa188ac582a9a410a09a8531299cc823ac8b059589c6a7ed03e94f3",
+      "bytes": 915,
+      "lines": 39
+    },
+    "imports": [
+      {
+        "path": "billing/money",
+        "alias": "money"
+      }
+    ],
+    "items": [
+      {
+        "kind": "fn",
+        "name": "balance",
+        "params": [
+          {
+            "name": "postings",
+            "type": "list[Posting]"
+          }
+        ],
+        "returns": "Amount"
+      },
+      {
+        "kind": "fn",
+        "name": "post",
+        "params": [
+          {
+            "name": "posting",
+            "type": "Posting"
+          }
+        ],
+        "returns": "Result[Posting,Text]"
+      },
+      {
+        "kind": "struct",
+        "name": "Posting",
+        "fields": [
+          {
+            "name": "account",
+            "type": "Account"
+          },
+          {
+            "name": "amount",
+            "type": "Amount"
+          },
+          {
+            "name": "memo",
+            "type": "Text?"
+          }
+        ]
+      },
+      {
+        "kind": "enum",
+        "name": "EntryKind",
+        "variants": [
+          {
+            "name": "Debit",
+            "payload": []
+          },
+          {
+            "name": "Credit",
+            "payload": []
+          }
+        ]
+      },
+      {
+        "kind": "type",
+        "name": "Account",
+        "type": "Text"
+      },
+      {
+        "kind": "type",
+        "name": "Amount",
+        "type": "money.Money"
+      },
+      {
+        "kind": "const",
+        "name": "CURRENCY",
+        "value": "\"INR\""
+      }
+    ]
+  }
+}

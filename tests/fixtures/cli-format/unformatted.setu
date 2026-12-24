@@ -1,0 +1,24 @@
+// WP-048 fixture: the same module as formatted.setu, laid out by hand in the canonical style's
+// opposite. `setuc fmt` rewrites it to formatted.setu; `--check` exits 1.
+module  demo
+
+const   answer=42
+
+struct Point{
+x:int
+y:int
+}
+
+enum Shape {
+Dot
+Line
+}
+
+pub fn add( a:int,b:int )->int{
+a+b
+}
+
+fn double(n:int)->int{ n*2 }
+
+print( add(2,3) )
+print( double( answer ) )
