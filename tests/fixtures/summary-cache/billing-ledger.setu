@@ -1,0 +1,39 @@
+// Billing — a ledger of postings: the module the summary cache acceptance test keys on.
+// This fixture is the source text the cache hashes. It is small on purpose: the cache is keyed by
+// the hash of the text, so what the test needs is a module whose summary has a few items and
+// whose source changes by one byte without changing its shape.
+
+module ledger
+
+import "billing/money" as money
+
+const CURRENCY = "INR"
+
+type Account = Text
+type Amount = money.Money
+
+struct Posting {
+  account: Account
+  amount: Amount
+  memo: Text?
+}
+
+enum EntryKind {
+  Debit
+  Credit
+}
+
+fn post(posting: Posting) -> Result[Posting, Text] {
+  if posting.amount.value == 0 {
+    return Err("a posting must carry a non-zero amount")
+  }
+  return Ok(posting)
+}
+
+fn balance(postings: list[Posting]) -> Amount {
+  let total = money.zero()
+  for posting in postings {
+    total = money.add(total, posting.amount)
+  }
+  return total
+}
