@@ -35,30 +35,30 @@
    "area": "frontend",
    "title": "WP-004 - Parser: declarations, types and patterns",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "brief written"
   },
   "WP-005": {
    "phase": 0,
    "area": "frontend",
    "title": "WP-005 - CST and lossless tree representation",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "brief written"
   },
   "WP-006": {
    "phase": 0,
    "area": "frontend",
    "title": "WP-006 - Formatter with round-trip test",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "brief written"
   },
   "WP-007": {
    "phase": 0,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T10:45:54Z",
+ "updated_at": "2026-12-24T10:53:00Z",
  "order": [
   "WP-001",
   "WP-002",
