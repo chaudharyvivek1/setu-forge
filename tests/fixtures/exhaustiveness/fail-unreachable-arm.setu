@@ -1,0 +1,12 @@
+// W1006: the wildcard arm above already covers every value, so the second arm can never run.
+enum Colour {
+  Red
+  Green
+}
+
+fn name(c: Colour) -> string {
+  match c {
+    _ => "other"
+    Colour.Red => "red"
+  }
+}

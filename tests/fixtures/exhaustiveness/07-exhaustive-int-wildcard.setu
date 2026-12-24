@@ -1,0 +1,8 @@
+// int has infinitely many values, so only a wildcard arm makes the match exhaustive.
+fn classify(n: int) -> int {
+  match n {
+    0 => 0
+    1 => 1
+    _ => 2
+  }
+}

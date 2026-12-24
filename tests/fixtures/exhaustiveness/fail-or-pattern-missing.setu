@@ -1,0 +1,12 @@
+// E4031: the or-pattern covers Red and Green; Blue is missing.
+enum Colour {
+  Red
+  Green
+  Blue
+}
+
+fn warm(c: Colour) -> bool {
+  match c {
+    Colour.Red | Colour.Green => true
+  }
+}

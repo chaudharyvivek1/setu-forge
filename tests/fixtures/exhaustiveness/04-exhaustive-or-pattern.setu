@@ -1,0 +1,13 @@
+// An or-pattern covers both of its branches, so the match is exhaustive.
+enum Colour {
+  Red
+  Green
+  Blue
+}
+
+fn warm(c: Colour) -> bool {
+  match c {
+    Colour.Red | Colour.Green => true
+    Colour.Blue => false
+  }
+}

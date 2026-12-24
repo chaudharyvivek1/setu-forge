@@ -1,0 +1,13 @@
+// A wildcard arm covers the variants the arms above it do not name.
+enum Colour {
+  Red
+  Green
+  Blue
+}
+
+fn name(c: Colour) -> string {
+  match c {
+    Colour.Red => "red"
+    _ => "other"
+  }
+}

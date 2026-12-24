@@ -1,0 +1,16 @@
+// W1006: both branches of the or-pattern are covered by the arms above, so the arm is
+// unreachable; the match itself is exhaustive.
+enum Colour {
+  Red
+  Green
+  Blue
+}
+
+fn name(c: Colour) -> string {
+  match c {
+    Colour.Red => "red"
+    Colour.Green => "green"
+    Colour.Blue => "blue"
+    Colour.Red | Colour.Green => "warm"
+  }
+}

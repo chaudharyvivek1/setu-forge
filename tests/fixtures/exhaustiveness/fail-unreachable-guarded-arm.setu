@@ -1,0 +1,14 @@
+// W1006: a guard does not hide the arms below it, and an arm whose pattern an unguarded arm
+// above already covers is unreachable — here the guarded Red arm after an unguarded Red arm.
+enum Colour {
+  Red
+  Green
+}
+
+fn name(c: Colour) -> string {
+  match c {
+    Colour.Red => "red"
+    Colour.Green => "green"
+    Colour.Red if true => "warm"
+  }
+}

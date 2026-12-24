@@ -1,0 +1,19 @@
+// A struct has one constructor, so covering every field value covers the struct: the matrix
+// recurses through the field patterns into the enum inside.
+enum Colour {
+  Red
+  Green
+}
+
+struct Box {
+  colour: Colour
+  n: int
+}
+
+fn describe(b: Box) -> int {
+  match b {
+    Box { colour: Colour.Red } => 1
+    Box { colour: Colour.Green, n: 0 } => 2
+    Box { colour: Colour.Green } => 3
+  }
+}

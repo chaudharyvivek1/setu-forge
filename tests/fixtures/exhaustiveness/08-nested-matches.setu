@@ -1,0 +1,16 @@
+// Two matches in one file, the second inside the body of an arm of the first: both are
+// exhaustive, and both are checked.
+enum Colour {
+  Red
+  Green
+}
+
+fn nested(c: Colour) -> int {
+  match c {
+    Colour.Red => match c {
+      Colour.Red => 1
+      Colour.Green => 2
+    }
+    Colour.Green => 3
+  }
+}
