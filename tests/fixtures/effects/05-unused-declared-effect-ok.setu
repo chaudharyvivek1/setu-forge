@@ -1,0 +1,4 @@
+// A clause may declare more than the body uses: the plan has no unused-effect code.
+fn label() -> string effect[io, net] {
+  "label"
+}

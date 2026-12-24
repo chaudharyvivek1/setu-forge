@@ -1,0 +1,5 @@
+// `main` declares `net` but calls `print`, which is `io`.
+fn main() -> int effect[net] {
+  print("hello")
+  0
+}

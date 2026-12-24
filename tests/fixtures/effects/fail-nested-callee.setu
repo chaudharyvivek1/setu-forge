@@ -1,0 +1,12 @@
+// The effect reaches `top` through `middle`; `top` does not declare it.
+fn leaf() -> int effect[time] {
+  0
+}
+
+fn middle() -> int effect[time] {
+  leaf()
+}
+
+fn top() -> int effect[io] {
+  middle()
+}

@@ -1,0 +1,11 @@
+// The method declares `net` but calls `print`, which is `io`.
+struct Counter {
+  n: int
+}
+
+impl Counter {
+  fn bump(self: Counter) -> int effect[net] {
+    print(self.n)
+    self.n + 1
+  }
+}

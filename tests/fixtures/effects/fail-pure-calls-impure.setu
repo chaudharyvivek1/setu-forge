@@ -1,0 +1,8 @@
+// A pure function may not call a function that declares an effect.
+fn show(n: int) -> unit effect[io] {
+  print(n)
+}
+
+fn report(n: int) -> unit {
+  show(n)
+}

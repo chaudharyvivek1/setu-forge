@@ -1,0 +1,8 @@
+// The effect reaches `main` through a call: `fetch` declares `net`, and so does its caller.
+fn fetch(url: string) -> int effect[net] {
+  0
+}
+
+fn main() -> int effect[net] {
+  fetch("https://example.com")
+}

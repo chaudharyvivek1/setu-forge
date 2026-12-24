@@ -1,0 +1,8 @@
+// `main` declares `io` but reaches `net` through `fetch`.
+fn fetch(url: string) -> int effect[net] {
+  0
+}
+
+fn main() -> int effect[io] {
+  fetch("https://example.com")
+}
