@@ -1,0 +1,63 @@
+// WP-038 fixture: structs, enums, type aliases, generics and the type annotations the HIR
+// carries, all of them kept in the emitted TypeScript.
+struct Point {
+  x: int
+  y: int
+}
+
+struct Box[T] {
+  value: T
+}
+
+enum Shape {
+  Circle(float)
+  Rect(float, float)
+  Empty
+}
+
+enum Either[L, R] {
+  Left(L)
+  Right(R)
+}
+
+type UserId = string
+type MaybeInt = int?
+type Names = list[string]
+type Handler = fn(int) -> bool
+
+fn move(p: Point, dx: int) -> Point {
+  return Point(p.x + dx, p.y)
+}
+
+fn wrap[T](v: T) -> Box[T] {
+  return Box(v)
+}
+
+fn describe(id: UserId) -> string {
+  return "user " + id
+}
+
+fn find(id: int) -> Option[string] {
+  if id == 1 {
+    return Some("one")
+  }
+  return None
+}
+
+let origin = Point(0, 0)
+let moved = move(origin, 3)
+print(moved.x)
+print(moved.y)
+print(origin)
+print(Point(1, 2) == Point(1, 2))
+print(wrap(42).value)
+print(describe("u1"))
+print(find(1) ?? "missing")
+print(find(2) ?? "missing")
+let circle = Shape.Circle(2.5)
+print(circle)
+print(Shape.Empty)
+print(circle.tag)
+print(Either.Left(7).tag)
+let h: Handler = fn(n: int) { n > 0 }
+print(h(1))
