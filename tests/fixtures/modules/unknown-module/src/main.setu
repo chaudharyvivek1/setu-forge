@@ -1,0 +1,8 @@
+module main
+
+import "billing/invoice" as invoice
+import "billing/nope" as nope
+
+pub fn main() -> int {
+  invoice.total()
+}

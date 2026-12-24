@@ -1,0 +1,15 @@
+module invoice
+
+import "billing/money" as money
+
+pub fn total() -> int {
+  money.amount()
+}
+
+pub fn make() -> int {
+  7
+}
+
+fn helper() -> int {
+  1
+}

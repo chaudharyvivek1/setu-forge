@@ -1,0 +1,12 @@
+module main
+
+import "billing/invoice" as invoice
+import "billing/money" as money
+
+pub fn main() -> int {
+  invoice.total() + money.amount()
+}
+
+pub fn extra() -> int {
+  invoice.make()
+}

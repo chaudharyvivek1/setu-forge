@@ -1,0 +1,22 @@
+module money
+
+pub fn amount() -> int {
+  10
+}
+
+struct Money {
+  value: int
+}
+
+const RATE = 2
+
+enum Kind {
+  Cash
+  Card
+}
+
+trait Show {
+  fn show() -> int
+}
+
+type Amount = int
