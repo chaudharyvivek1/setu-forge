@@ -1,0 +1,6 @@
+{
+  "id": "e1016-dollar-name-in-fn",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1016"]
+}

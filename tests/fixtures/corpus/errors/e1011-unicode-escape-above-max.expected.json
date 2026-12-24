@@ -1,0 +1,6 @@
+{
+  "id": "e1011-unicode-escape-above-max",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1011"]
+}

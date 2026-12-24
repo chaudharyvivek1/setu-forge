@@ -1,0 +1,6 @@
+{
+  "id": "e1026-cr-only-line-endings",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1026"]
+}

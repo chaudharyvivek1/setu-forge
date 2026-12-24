@@ -1,0 +1,6 @@
+{
+  "id": "e1017-hyphen-between-operands",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1017"]
+}

@@ -1,0 +1,4 @@
+// Conformance case e1006-invalid-hex-digit-z: a trailing z in a 0x literal
+// kind: reject - the compile reports E1006 and no module is run.
+let x = 0x12z
+print(x)

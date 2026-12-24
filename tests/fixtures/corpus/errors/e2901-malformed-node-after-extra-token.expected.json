@@ -1,0 +1,6 @@
+{
+  "id": "e2901-malformed-node-after-extra-token",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2001", "E2901"]
+}

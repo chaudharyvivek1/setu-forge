@@ -1,0 +1,5 @@
+// Conformance case e1028-shebang-after-blank-line: a shebang line after a leading blank line
+// kind: reject - the compile reports E1028 and no module is run.
+
+#!/usr/bin/env setu
+print(1)

@@ -1,0 +1,6 @@
+// Conformance case e2002-struct-field-without-colon: a struct field with no colon before its type
+// kind: reject - the compile reports E2002 and no module is run.
+struct S {
+  x int
+}
+print(1)

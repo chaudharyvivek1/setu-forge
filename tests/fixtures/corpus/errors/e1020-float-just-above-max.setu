@@ -1,0 +1,4 @@
+// Conformance case e1020-float-just-above-max: a float literal just past the double maximum
+// kind: reject - the compile reports E1020 and no module is run.
+let x = 1e309
+print(x)

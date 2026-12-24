@@ -1,0 +1,4 @@
+// Conformance case e1020-float-mantissa-above-max: a mantissa with an exponent that overflows the double
+// kind: reject - the compile reports E1020 and no module is run.
+let x = 2.5e400
+print(x)

@@ -1,0 +1,4 @@
+// Conformance case e1011-unicode-escape-too-wide: a \u{...} escape with more digits than a code point has
+// kind: reject - the compile reports E1011 and no module is run.
+let s = "\u{FFFFFFFFFF}"
+print(s)

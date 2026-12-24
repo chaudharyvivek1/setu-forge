@@ -1,0 +1,4 @@
+// Conformance case e1014-tilde: a tilde, which cannot start any token
+// kind: reject - the compile reports E1014 and no module is run.
+let x = ~1
+print(x)

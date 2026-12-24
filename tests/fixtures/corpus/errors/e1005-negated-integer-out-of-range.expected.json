@@ -1,0 +1,6 @@
+{
+  "id": "e1005-negated-integer-out-of-range",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1005"]
+}

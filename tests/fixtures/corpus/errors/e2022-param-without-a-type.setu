@@ -1,0 +1,5 @@
+// Conformance case e2022-param-without-a-type: a parameter whose colon is followed by the closing parenthesis
+// kind: reject - the compile reports E2022 and no module is run.
+fn f(x: ) -> int {
+  return 1
+}

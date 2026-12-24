@@ -1,0 +1,4 @@
+// Conformance case e2004-struct-body-not-closed: a struct body that is never closed
+// kind: reject - the compile reports E2004 and no module is run.
+struct S {
+  x: int

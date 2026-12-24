@@ -1,0 +1,5 @@
+// Conformance case e2008-duplicate-param: two parameters of one function with the same name
+// kind: reject - the compile reports E2008 and no module is run.
+fn f(a: int, a: int) -> int {
+  return a
+}

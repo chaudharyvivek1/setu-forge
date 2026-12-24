@@ -1,0 +1,7 @@
+// Conformance case e1015-tab-and-space-indent: a triple-quoted string whose common indent mixes a tab and a space
+// kind: reject - the compile reports E1015 and no module is run.
+let s = """
+	x
+  y
+"""
+print(s)

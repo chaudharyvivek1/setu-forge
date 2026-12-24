@@ -1,0 +1,6 @@
+// Conformance case e1016-dollar-name-in-fn: a $name binding inside a function body
+// kind: reject - the compile reports E1016 and no module is run.
+fn f() -> int {
+  let $y = 1
+  return 1
+}

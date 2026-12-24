@@ -1,0 +1,6 @@
+{
+  "id": "e1018-unterminated-interpolation-after-label",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1018"]
+}

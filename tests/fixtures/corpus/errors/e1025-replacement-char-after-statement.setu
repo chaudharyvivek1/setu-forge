@@ -1,0 +1,4 @@
+// Conformance case e1025-replacement-char-after-statement: a replacement character after a statement
+// kind: reject - the compile reports E1025 and no module is run.
+let x = 1�
+print(x)

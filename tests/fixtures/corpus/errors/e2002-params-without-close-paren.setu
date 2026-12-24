@@ -1,0 +1,5 @@
+// Conformance case e2002-params-without-close-paren: a parameter list that is never closed before the arrow
+// kind: reject - the compile reports E2002 and no module is run.
+fn f(a: int, b: int -> int {
+  return a
+}

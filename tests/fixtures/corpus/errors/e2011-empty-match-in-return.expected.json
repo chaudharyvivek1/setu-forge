@@ -1,0 +1,6 @@
+{
+  "id": "e2011-empty-match-in-return",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2011"]
+}

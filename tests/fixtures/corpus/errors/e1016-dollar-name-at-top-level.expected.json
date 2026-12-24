@@ -1,0 +1,6 @@
+{
+  "id": "e1016-dollar-name-at-top-level",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1016"]
+}

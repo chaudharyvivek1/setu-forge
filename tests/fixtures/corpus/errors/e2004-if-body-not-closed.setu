@@ -1,0 +1,4 @@
+// Conformance case e2004-if-body-not-closed: an if block that is never closed
+// kind: reject - the compile reports E2004 and no module is run.
+if true {
+  print(1)

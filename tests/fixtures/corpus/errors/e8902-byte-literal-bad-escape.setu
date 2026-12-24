@@ -1,0 +1,4 @@
+// Conformance case e8902-byte-literal-bad-escape: a byte literal with a bad escape: the lexer reports it and the backend drops it
+// kind: reject - the compile reports E1027, E8902 and no module is run.
+let s = b'\q'
+print(s)

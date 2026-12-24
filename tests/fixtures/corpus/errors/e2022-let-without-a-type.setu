@@ -1,0 +1,4 @@
+// Conformance case e2022-let-without-a-type: a let annotation whose colon is followed by the equals sign
+// kind: reject - the compile reports E2022 and no module is run.
+let x: = 1
+print(x)

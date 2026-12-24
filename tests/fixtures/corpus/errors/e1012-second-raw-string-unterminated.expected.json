@@ -1,0 +1,6 @@
+{
+  "id": "e1012-second-raw-string-unterminated",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1012"]
+}

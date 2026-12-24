@@ -1,0 +1,6 @@
+{
+  "id": "e2003-unclosed-nested-paren",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2003"]
+}

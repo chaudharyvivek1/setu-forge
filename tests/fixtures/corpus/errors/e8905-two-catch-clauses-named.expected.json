@@ -1,0 +1,6 @@
+{
+  "id": "e8905-two-catch-clauses-named",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8905"]
+}

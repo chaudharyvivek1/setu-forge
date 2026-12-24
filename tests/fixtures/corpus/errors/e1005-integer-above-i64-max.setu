@@ -1,0 +1,4 @@
+// Conformance case e1005-integer-above-i64-max: an integer literal one past the signed 64-bit maximum
+// kind: reject - the compile reports E1005 and no module is run.
+let x = 9223372036854775808
+print(x)

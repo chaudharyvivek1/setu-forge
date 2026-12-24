@@ -1,0 +1,7 @@
+// Conformance case e1015-space-then-tab-indent: a triple-quoted string indented with spaces and then a tab
+// kind: reject - the compile reports E1015 and no module is run.
+let s = """
+  a
+	b
+"""
+print(s)

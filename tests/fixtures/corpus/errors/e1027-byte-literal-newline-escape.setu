@@ -1,0 +1,4 @@
+// Conformance case e1027-byte-literal-newline-escape: a newline escape in a byte literal, which takes only byte escapes
+// kind: reject - the compile reports E1027 and no module is run.
+let s = b'\n'
+print(s)

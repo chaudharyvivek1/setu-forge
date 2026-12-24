@@ -1,0 +1,6 @@
+// Conformance case e1023-nested-block-comment-in-fn: a nested block comment inside a function body
+// kind: reject - the compile reports E1023 and no module is run.
+fn f() -> int {
+  /* a /* b */
+  return 1
+}

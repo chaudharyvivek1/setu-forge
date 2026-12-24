@@ -1,0 +1,4 @@
+// Conformance case e1010-char-literal-two-escapes: two escape sequences in one character literal
+// kind: reject - the compile reports E1010 and no module is run.
+let c = '\n\n'
+print(c)

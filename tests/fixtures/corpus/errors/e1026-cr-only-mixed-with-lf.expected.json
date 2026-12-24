@@ -1,0 +1,6 @@
+{
+  "id": "e1026-cr-only-mixed-with-lf",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1026"]
+}

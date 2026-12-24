@@ -1,0 +1,4 @@
+// Conformance case e1019-float-exponent-upper-e: an upper-case E exponent with a sign and no digits
+// kind: reject - the compile reports E1019 and no module is run.
+let x = 2.0E-
+print(x)

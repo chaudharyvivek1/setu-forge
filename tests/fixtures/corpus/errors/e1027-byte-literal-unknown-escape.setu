@@ -1,0 +1,4 @@
+// Conformance case e1027-byte-literal-unknown-escape: a byte literal with an escape that is not a byte escape
+// kind: reject - the compile reports E1027 and no module is run.
+let s = b'\q'
+print(s)

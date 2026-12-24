@@ -1,0 +1,6 @@
+{
+  "id": "e1022-continuation-after-literal",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1022"]
+}

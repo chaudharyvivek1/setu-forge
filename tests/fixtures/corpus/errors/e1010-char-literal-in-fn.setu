@@ -1,0 +1,6 @@
+// Conformance case e1010-char-literal-in-fn: an over-long character literal inside a function body
+// kind: reject - the compile reports E1010 and no module is run.
+fn f() -> int {
+  let c = 'xy'
+  return 1
+}

@@ -1,0 +1,4 @@
+// Conformance case e1027-byte-literal-short-hex-escape: a hex escape in a byte literal with fewer than two digits
+// kind: reject - the compile reports E1027 and no module is run.
+let s = b'\x4'
+print(s)

@@ -1,0 +1,6 @@
+{
+  "id": "e1024-bom-inside-a-fn",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1024"]
+}

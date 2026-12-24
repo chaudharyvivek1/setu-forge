@@ -1,0 +1,9 @@
+// Conformance case e8907-two-structs-one-reserved-field: a reserved field name in one of two structs, reported once
+// kind: reject - the compile reports E8907 and no module is run.
+struct S {
+  __proto__: int
+}
+struct T {
+  x: int
+}
+print(1)

@@ -1,0 +1,5 @@
+// Conformance case e2007-param-without-type: a function parameter with no type annotation
+// kind: reject - the compile reports E2007 and no module is run.
+fn f(a) -> int {
+  return 1
+}

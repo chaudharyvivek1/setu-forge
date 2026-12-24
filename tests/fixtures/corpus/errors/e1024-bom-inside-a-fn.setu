@@ -1,0 +1,7 @@
+// Conformance case e1024-bom-inside-a-fn: a byte order mark inside a function body
+// kind: reject - the compile reports E1024 and no module is run.
+fn f() -> int {
+  let x = 1
+  ﻿let y = 2
+  return x
+}

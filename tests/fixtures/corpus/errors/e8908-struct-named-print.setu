@@ -1,0 +1,5 @@
+// Conformance case e8908-struct-named-print: a struct named print, which the emitted module already binds
+// kind: reject - the compile reports E8908 and no module is run.
+struct print {
+  x: int
+}

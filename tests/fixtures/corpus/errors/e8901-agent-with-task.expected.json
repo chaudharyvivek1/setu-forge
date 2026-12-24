@@ -1,0 +1,6 @@
+{
+  "id": "e8901-agent-with-task",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8901"]
+}

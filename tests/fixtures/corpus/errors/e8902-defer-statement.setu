@@ -1,0 +1,4 @@
+// Conformance case e8902-defer-statement: a defer statement, which the JavaScript backend does not emit
+// kind: reject - the compile reports E8902 and no module is run.
+let x = 1
+defer print(x)

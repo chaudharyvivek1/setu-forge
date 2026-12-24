@@ -1,0 +1,4 @@
+// Conformance case e1005-long-decimal: a decimal literal with far too many digits
+// kind: reject - the compile reports E1005 and no module is run.
+let x = 99999999999999999999999999
+print(x)

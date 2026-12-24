@@ -1,0 +1,6 @@
+{
+  "id": "e2007-first-param-without-type",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2007"]
+}

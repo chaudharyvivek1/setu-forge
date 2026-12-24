@@ -1,0 +1,5 @@
+// Conformance case e2011-empty-match-in-return: an arm-less match in a return statement
+// kind: reject - the compile reports E2011 and no module is run.
+fn f(n: int) -> int {
+  return match n { }
+}

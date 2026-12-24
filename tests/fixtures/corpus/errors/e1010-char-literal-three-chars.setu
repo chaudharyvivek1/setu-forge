@@ -1,0 +1,4 @@
+// Conformance case e1010-char-literal-three-chars: a character literal holding three characters
+// kind: reject - the compile reports E1010 and no module is run.
+let c = 'abc'
+print(c)

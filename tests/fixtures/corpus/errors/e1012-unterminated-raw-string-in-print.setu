@@ -1,0 +1,3 @@
+// Conformance case e1012-unterminated-raw-string-in-print: an unterminated raw string as a call argument
+// kind: reject - the compile reports E1012 and no module is run.
+print(r"abc)

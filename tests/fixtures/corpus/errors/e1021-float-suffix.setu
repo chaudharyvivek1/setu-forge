@@ -1,0 +1,4 @@
+// Conformance case e1021-float-suffix: a letter suffix on a float literal
+// kind: reject - the compile reports E1021 and no module is run.
+let x = 3.14f
+print(x)

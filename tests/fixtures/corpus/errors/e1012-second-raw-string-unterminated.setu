@@ -1,0 +1,4 @@
+// Conformance case e1012-second-raw-string-unterminated: a closed raw string followed by an unterminated one
+// kind: reject - the compile reports E1012 and no module is run.
+let s = r"a" + r"b
+print(s)

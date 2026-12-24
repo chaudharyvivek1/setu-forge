@@ -1,0 +1,6 @@
+{
+  "id": "e1004-empty-binary-literal",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1004"]
+}

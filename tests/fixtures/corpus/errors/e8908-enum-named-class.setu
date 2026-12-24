@@ -1,0 +1,5 @@
+// Conformance case e8908-enum-named-class: an enum named class, a JavaScript reserved word
+// kind: reject - the compile reports E8908 and no module is run.
+enum class {
+  A
+}

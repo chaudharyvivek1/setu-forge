@@ -1,0 +1,6 @@
+{
+  "id": "e2002-params-without-close-paren",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2002"]
+}

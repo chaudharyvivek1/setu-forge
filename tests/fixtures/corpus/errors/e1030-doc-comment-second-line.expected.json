@@ -1,0 +1,6 @@
+{
+  "id": "e1030-doc-comment-second-line",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1030"]
+}

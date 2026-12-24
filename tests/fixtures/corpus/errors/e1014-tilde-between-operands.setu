@@ -1,0 +1,5 @@
+// Conformance case e1014-tilde-between-operands: a tilde between two operands
+// kind: reject - the compile reports E1014 and no module is run.
+let a = 1
+let b = 2
+print(a ~ b)

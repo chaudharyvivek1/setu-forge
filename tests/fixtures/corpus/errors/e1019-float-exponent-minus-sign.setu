@@ -1,0 +1,4 @@
+// Conformance case e1019-float-exponent-minus-sign: a float exponent that ends in a minus sign
+// kind: reject - the compile reports E1019 and no module is run.
+let x = 3.0e-
+print(x)

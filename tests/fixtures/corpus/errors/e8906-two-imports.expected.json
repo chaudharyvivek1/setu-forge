@@ -1,0 +1,6 @@
+{
+  "id": "e8906-two-imports",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8906", "E8906"]
+}

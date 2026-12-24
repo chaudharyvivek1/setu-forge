@@ -1,0 +1,6 @@
+{
+  "id": "e2005-if-expression-without-else",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2005"]
+}

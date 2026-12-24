@@ -1,0 +1,6 @@
+{
+  "id": "e1017-hyphen-in-let-name",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1017"]
+}

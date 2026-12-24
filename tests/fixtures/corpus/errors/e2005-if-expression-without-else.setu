@@ -1,0 +1,4 @@
+// Conformance case e2005-if-expression-without-else: an if used as a value with no else branch
+// kind: reject - the compile reports E2005 and no module is run.
+let x = if true { 1 }
+print(x)

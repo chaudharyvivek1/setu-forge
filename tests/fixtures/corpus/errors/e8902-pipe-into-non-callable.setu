@@ -1,0 +1,4 @@
+// Conformance case e8902-pipe-into-non-callable: a pipe whose right side is not callable
+// kind: reject - the compile reports E8902 and no module is run.
+let y = 1 |> 2
+print(y)

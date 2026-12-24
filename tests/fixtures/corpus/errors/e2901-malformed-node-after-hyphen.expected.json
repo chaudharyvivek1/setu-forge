@@ -1,0 +1,6 @@
+{
+  "id": "e2901-malformed-node-after-hyphen",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1017", "E2001", "E2901"]
+}

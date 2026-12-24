@@ -1,0 +1,3 @@
+// Conformance case e2001-stray-close-brace: a closing brace with no matching opener
+// kind: reject - the compile reports E2001 and no module is run.
+}

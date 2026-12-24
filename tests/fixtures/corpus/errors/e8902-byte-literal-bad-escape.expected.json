@@ -1,0 +1,6 @@
+{
+  "id": "e8902-byte-literal-bad-escape",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1027", "E8902"]
+}

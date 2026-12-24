@@ -1,0 +1,4 @@
+// Conformance case e1021-letter-suffix-on-integer: letters after an integer literal
+// kind: reject - the compile reports E1021 and no module is run.
+let x = 123abc
+print(x)

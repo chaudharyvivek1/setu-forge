@@ -1,0 +1,4 @@
+// Conformance case e1029-raw-string-odd-backslashes: a raw string that ends on an odd number of backslashes
+// kind: reject - the compile reports E1029 and no module is run.
+let s = r"abc\
+print(s)

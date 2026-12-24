@@ -1,0 +1,6 @@
+{
+  "id": "e2001-two-expressions-in-a-row",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2001"]
+}

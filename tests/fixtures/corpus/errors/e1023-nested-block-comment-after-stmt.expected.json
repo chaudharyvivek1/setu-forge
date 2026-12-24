@@ -1,0 +1,6 @@
+{
+  "id": "e1023-nested-block-comment-after-stmt",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1023"]
+}

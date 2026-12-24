@@ -1,0 +1,5 @@
+// Conformance case e1028-shebang-after-comment: a shebang line that is not the first line of the file
+// kind: reject - the compile reports E1028 and no module is run.
+// a comment
+#!/usr/bin/env setu
+print(1)

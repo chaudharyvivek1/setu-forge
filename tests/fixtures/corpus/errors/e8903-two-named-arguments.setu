@@ -1,0 +1,6 @@
+// Conformance case e8903-two-named-arguments: two named call arguments, each reported
+// kind: reject - the compile reports E8903, E8903 and no module is run.
+fn f(a: int, b: int) -> int {
+  return a + b
+}
+print(f(a: 1, b: 2))

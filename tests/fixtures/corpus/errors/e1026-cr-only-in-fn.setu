@@ -1,0 +1,1 @@
+// Conformance case e1026-cr-only-in-fn: carriage-return-only line endings inside a function body// kind: reject - the compile reports E1026 and no module is run.fn f() -> int {  return 1}print(f())

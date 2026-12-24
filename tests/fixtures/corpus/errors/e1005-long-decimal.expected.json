@@ -1,0 +1,6 @@
+{
+  "id": "e1005-long-decimal",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1005"]
+}

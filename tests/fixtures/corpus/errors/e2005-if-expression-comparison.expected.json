@@ -1,0 +1,6 @@
+{
+  "id": "e2005-if-expression-comparison",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2005"]
+}

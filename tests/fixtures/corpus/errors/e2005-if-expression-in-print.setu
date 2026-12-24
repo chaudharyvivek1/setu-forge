@@ -1,0 +1,3 @@
+// Conformance case e2005-if-expression-in-print: an if expression passed as a call argument with no else branch
+// kind: reject - the compile reports E2005 and no module is run.
+print(if true { 1 })

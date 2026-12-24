@@ -1,0 +1,4 @@
+// Conformance case e1012-unterminated-raw-single-quoted: a single-quoted raw string that is never closed
+// kind: reject - the compile reports E1012 and no module is run.
+let s = r'abc
+print(s)

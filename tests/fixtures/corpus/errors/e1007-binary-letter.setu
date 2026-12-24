@@ -1,0 +1,4 @@
+// Conformance case e1007-binary-letter: a letter after a valid binary digit
+// kind: reject - the compile reports E1007 and no module is run.
+let x = 0b10a
+print(x)

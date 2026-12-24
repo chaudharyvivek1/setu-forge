@@ -1,0 +1,6 @@
+{
+  "id": "e2012-for-without-block",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2012"]
+}

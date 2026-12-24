@@ -1,0 +1,5 @@
+// Conformance case e2902-missing-module-name: a module declaration with no name; the declaration has no required clause
+// kind: reject - the compile reports E2002, E2902 and no module is run.
+module {
+}
+print(1)

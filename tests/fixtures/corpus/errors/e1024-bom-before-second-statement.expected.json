@@ -1,0 +1,6 @@
+{
+  "id": "e1024-bom-before-second-statement",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1024"]
+}

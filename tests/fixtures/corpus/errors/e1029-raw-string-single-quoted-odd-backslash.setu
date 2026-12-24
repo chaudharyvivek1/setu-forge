@@ -1,0 +1,4 @@
+// Conformance case e1029-raw-string-single-quoted-odd-backslash: a single-quoted raw string ending on one backslash
+// kind: reject - the compile reports E1029 and no module is run.
+let s = r'a\
+print(s)

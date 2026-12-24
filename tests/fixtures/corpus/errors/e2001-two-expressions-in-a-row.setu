@@ -1,0 +1,4 @@
+// Conformance case e2001-two-expressions-in-a-row: a second expression where a statement should end
+// kind: reject - the compile reports E2001 and no module is run.
+let x = 1
+let y = 2 extra

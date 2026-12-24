@@ -1,0 +1,6 @@
+{
+  "id": "e1029-raw-string-three-backslashes",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1029"]
+}

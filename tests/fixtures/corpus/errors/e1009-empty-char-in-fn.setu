@@ -1,0 +1,6 @@
+// Conformance case e1009-empty-char-in-fn: an empty character literal inside a function body
+// kind: reject - the compile reports E1009 and no module is run.
+fn f() -> int {
+  let c = ''
+  return 1
+}

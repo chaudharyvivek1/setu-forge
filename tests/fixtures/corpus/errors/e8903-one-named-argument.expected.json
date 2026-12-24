@@ -1,0 +1,6 @@
+{
+  "id": "e8903-one-named-argument",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8903"]
+}

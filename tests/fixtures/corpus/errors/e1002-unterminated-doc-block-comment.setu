@@ -1,0 +1,5 @@
+// Conformance case e1002-unterminated-doc-block-comment: a doc block comment with no closing delimiter
+// kind: reject - the compile reports E1002 and no module is run.
+/** doc
+
+let x = 1

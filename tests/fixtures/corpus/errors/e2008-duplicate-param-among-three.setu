@@ -1,0 +1,5 @@
+// Conformance case e2008-duplicate-param-among-three: a repeated parameter name among three parameters
+// kind: reject - the compile reports E2008 and no module is run.
+fn f(x: int, y: int, x: int) -> int {
+  return x
+}

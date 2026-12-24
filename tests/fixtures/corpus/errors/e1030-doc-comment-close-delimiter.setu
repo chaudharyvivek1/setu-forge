@@ -1,0 +1,6 @@
+// Conformance case e1030-doc-comment-close-delimiter: a block-comment closer inside a doc comment
+// kind: reject - the compile reports E1030 and no module is run.
+/// note */ here
+fn f() -> int {
+  return 1
+}

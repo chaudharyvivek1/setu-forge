@@ -1,0 +1,6 @@
+{
+  "id": "e8902-pipe-into-paren-expression",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8902"]
+}

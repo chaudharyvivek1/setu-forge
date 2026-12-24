@@ -1,0 +1,6 @@
+{
+  "id": "e8907-struct-field-proto",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8907"]
+}

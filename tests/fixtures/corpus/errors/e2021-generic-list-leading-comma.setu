@@ -1,0 +1,5 @@
+// Conformance case e2021-generic-list-leading-comma: a generic parameter list that starts with a comma
+// kind: reject - the compile reports E2021 and no module is run.
+fn f[,]() -> int {
+  return 1
+}

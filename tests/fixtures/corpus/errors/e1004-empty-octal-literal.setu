@@ -1,0 +1,4 @@
+// Conformance case e1004-empty-octal-literal: a 0o prefix with no digits after it
+// kind: reject - the compile reports E1004 and no module is run.
+let x = 0o
+print(x)

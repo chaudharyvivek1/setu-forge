@@ -1,0 +1,6 @@
+{
+  "id": "e2009-match-arm-starting-with-operator",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2009"]
+}

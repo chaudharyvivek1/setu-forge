@@ -1,0 +1,5 @@
+// Conformance case e1023-nested-block-comment-at-top: a nested block comment at the top of the file
+// kind: reject - the compile reports E1023 and no module is run.
+/* outer /* inner */
+let x = 1
+print(x)

@@ -1,0 +1,8 @@
+// Conformance case e2903-two-macro-declarations: two macro declarations, each reported once by the lowering
+// kind: reject - the compile reports E2903, E2903 and no module is run.
+macro m(a) {
+  quote { 1 }
+}
+macro n(b) {
+  quote { 2 }
+}

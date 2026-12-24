@@ -1,0 +1,9 @@
+// Conformance case e8903-named-argument-in-second-call: one named argument in each of two calls
+// kind: reject - the compile reports E8903, E8903 and no module is run.
+fn f(a: int) -> int {
+  return a
+}
+fn g(a: int) -> int {
+  return a
+}
+print(f(a: 1) + g(a: 2))

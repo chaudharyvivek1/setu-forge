@@ -1,0 +1,4 @@
+// Conformance case e1023-nested-block-comment-after-stmt: a nested block comment that opens after a statement
+// kind: reject - the compile reports E1023 and no module is run.
+let x = 1
+/* a /* b */

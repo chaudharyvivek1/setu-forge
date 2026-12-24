@@ -1,0 +1,6 @@
+{
+  "id": "e1009-empty-char-before-a-valid-char",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1009"]
+}

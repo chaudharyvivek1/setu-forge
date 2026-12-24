@@ -1,0 +1,5 @@
+// Conformance case e8908-struct-named-runtime-namespace: a struct named __setu, the runtime namespace the emitted module declares
+// kind: reject - the compile reports E8908 and no module is run.
+struct __setu {
+  x: int
+}

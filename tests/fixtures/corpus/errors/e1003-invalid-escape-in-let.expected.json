@@ -1,0 +1,6 @@
+{
+  "id": "e1003-invalid-escape-in-let",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1003"]
+}

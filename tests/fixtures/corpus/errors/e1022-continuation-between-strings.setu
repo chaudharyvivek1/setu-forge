@@ -1,0 +1,5 @@
+// Conformance case e1022-continuation-between-strings: a line continuation between two string operands
+// kind: reject - the compile reports E1022 and no module is run.
+let s = "a" + \
+  "b"
+print(s)

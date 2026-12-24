@@ -1,0 +1,4 @@
+// Conformance case e1008-octal-digit-nine: a 9 in a 0o literal
+// kind: reject - the compile reports E1008 and no module is run.
+let x = 0o19
+print(x)

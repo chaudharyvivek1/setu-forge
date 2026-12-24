@@ -1,0 +1,7 @@
+// Conformance case e8901-agent-with-task: an agent with a task item, reported once for the declaration
+// kind: reject - the compile reports E8901 and no module is run.
+agent A {
+  task t() -> int {
+    return 1
+  }
+}

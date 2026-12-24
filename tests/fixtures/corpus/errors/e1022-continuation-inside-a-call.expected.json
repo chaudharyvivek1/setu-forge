@@ -1,0 +1,6 @@
+{
+  "id": "e1022-continuation-inside-a-call",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1022"]
+}

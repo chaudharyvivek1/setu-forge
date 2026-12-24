@@ -1,0 +1,5 @@
+// Conformance case e2006-pub-fn-without-return-type: a public function with no return type
+// kind: reject - the compile reports E2006 and no module is run.
+pub fn g() {
+  print(1)
+}

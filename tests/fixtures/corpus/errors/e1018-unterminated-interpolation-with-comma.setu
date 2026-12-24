@@ -1,0 +1,4 @@
+// Conformance case e1018-unterminated-interpolation-with-comma: an interpolation that stops at a comma
+// kind: reject - the compile reports E1018 and no module is run.
+let s = "a{b, c"
+print(s)

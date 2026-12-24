@@ -1,0 +1,4 @@
+// Conformance case e1004-underscore-only-hex: a 0x literal whose only digits are underscores
+// kind: reject - the compile reports E1004 and no module is run.
+let x = 0x_
+print(x)

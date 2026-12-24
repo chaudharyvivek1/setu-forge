@@ -1,0 +1,8 @@
+// Conformance case e2010-second-arm-without-arrow: the second arm of a match missing its arrow
+// kind: reject - the compile reports E2010 and no module is run.
+fn f(n: int) -> int {
+  return match n {
+    0 => 1
+    2 3
+  }
+}

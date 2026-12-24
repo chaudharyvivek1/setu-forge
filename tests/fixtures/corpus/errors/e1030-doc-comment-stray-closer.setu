@@ -1,0 +1,4 @@
+// Conformance case e1030-doc-comment-stray-closer: a stray closer at the end of a doc comment line
+// kind: reject - the compile reports E1030 and no module is run.
+/// x */
+print(1)

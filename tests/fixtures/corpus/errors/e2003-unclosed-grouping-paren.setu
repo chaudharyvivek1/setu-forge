@@ -1,0 +1,3 @@
+// Conformance case e2003-unclosed-grouping-paren: a grouping parenthesis that the file never closes
+// kind: reject - the compile reports E2003 and no module is run.
+let t = (1 + 2

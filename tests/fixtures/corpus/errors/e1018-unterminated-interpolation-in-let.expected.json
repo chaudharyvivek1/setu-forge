@@ -1,0 +1,6 @@
+{
+  "id": "e1018-unterminated-interpolation-in-let",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1018"]
+}

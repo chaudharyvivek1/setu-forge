@@ -1,0 +1,11 @@
+// Conformance case e8905-three-catch-clauses: a try with three catch clauses, reported once for the statement
+// kind: reject - the compile reports E8905 and no module is run.
+try {
+  print(1)
+} catch (e) {
+  print(e)
+} catch (e2) {
+  print(e2)
+} catch (e3) {
+  print(e3)
+}

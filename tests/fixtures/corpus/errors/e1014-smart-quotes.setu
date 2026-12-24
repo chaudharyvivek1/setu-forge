@@ -1,0 +1,4 @@
+// Conformance case e1014-smart-quotes: typographic quotes pasted from a document
+// kind: reject - the compile reports E1014 and no module is run.
+let s = “abc”
+print(s)

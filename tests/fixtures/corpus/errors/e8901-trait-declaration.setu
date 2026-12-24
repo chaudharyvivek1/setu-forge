@@ -1,0 +1,5 @@
+// Conformance case e8901-trait-declaration: a trait declaration, which the JavaScript backend does not emit
+// kind: reject - the compile reports E8901 and no module is run.
+trait T {
+  fn f(self: T) -> int
+}

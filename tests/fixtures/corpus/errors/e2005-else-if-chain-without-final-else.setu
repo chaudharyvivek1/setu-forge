@@ -1,0 +1,6 @@
+// Conformance case e2005-else-if-chain-without-final-else: an else-if chain used as a value whose last branch has no else
+// kind: reject - the compile reports E2005 and no module is run.
+let a = 1
+let b = 2
+let z = if a { 1 } else if b { 2 }
+print(z)

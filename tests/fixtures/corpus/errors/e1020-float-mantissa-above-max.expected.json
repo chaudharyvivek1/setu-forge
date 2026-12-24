@@ -1,0 +1,6 @@
+{
+  "id": "e1020-float-mantissa-above-max",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1020"]
+}

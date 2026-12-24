@@ -1,0 +1,6 @@
+{
+  "id": "e1014-tilde-between-operands",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1014"]
+}

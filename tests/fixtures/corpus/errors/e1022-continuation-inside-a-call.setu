@@ -1,0 +1,4 @@
+// Conformance case e1022-continuation-inside-a-call: a line continuation inside an argument list
+// kind: reject - the compile reports E1022 and no module is run.
+print(1 \
+)

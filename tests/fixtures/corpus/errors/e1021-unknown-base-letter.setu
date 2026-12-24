@@ -1,0 +1,4 @@
+// Conformance case e1021-unknown-base-letter: a 0z prefix, which is not a known base
+// kind: reject - the compile reports E1021 and no module is run.
+let x = 0z12
+print(x)

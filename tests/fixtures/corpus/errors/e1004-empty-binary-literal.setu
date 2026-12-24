@@ -1,0 +1,4 @@
+// Conformance case e1004-empty-binary-literal: a 0b prefix with no digits after it
+// kind: reject - the compile reports E1004 and no module is run.
+let x = 0b
+print(x)

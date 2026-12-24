@@ -1,0 +1,5 @@
+// Conformance case e1002-unterminated-block-comment-after-stmt: a block comment opened after a statement and never closed
+// kind: reject - the compile reports E1002 and no module is run.
+let x = 1
+/* open
+print(2)

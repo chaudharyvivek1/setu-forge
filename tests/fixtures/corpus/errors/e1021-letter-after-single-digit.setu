@@ -1,0 +1,4 @@
+// Conformance case e1021-letter-after-single-digit: a letter directly after a one-digit literal
+// kind: reject - the compile reports E1021 and no module is run.
+let x = 1x
+print(x)

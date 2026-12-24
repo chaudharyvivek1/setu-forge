@@ -1,0 +1,6 @@
+{
+  "id": "e1008-octal-digit-nine",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1008"]
+}

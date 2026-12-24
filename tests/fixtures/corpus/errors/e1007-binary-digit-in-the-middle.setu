@@ -1,0 +1,4 @@
+// Conformance case e1007-binary-digit-in-the-middle: a 2 between binary digits
+// kind: reject - the compile reports E1007 and no module is run.
+let x = 0b0102
+print(x)

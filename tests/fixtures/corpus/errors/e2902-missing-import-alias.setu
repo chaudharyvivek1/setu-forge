@@ -1,0 +1,4 @@
+// Conformance case e2902-missing-import-alias: an import whose alias is missing after as; the import has no required clause
+// kind: reject - the compile reports E2002, E2902 and no module is run.
+import "std/io" as
+print(1)

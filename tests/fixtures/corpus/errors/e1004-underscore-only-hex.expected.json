@@ -1,0 +1,6 @@
+{
+  "id": "e1004-underscore-only-hex",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1004"]
+}

@@ -1,0 +1,5 @@
+// Conformance case e2002-let-without-a-name: a let binding with no name after the keyword
+// kind: reject - the compile reports E2002 and no module is run.
+let x = 1
+let = 2
+print(x)

@@ -1,0 +1,5 @@
+// Conformance case e1030-doc-comment-second-line: a comment delimiter on the second line of a doc comment
+// kind: reject - the compile reports E1030 and no module is run.
+/// doc
+/// more /* here
+print(1)

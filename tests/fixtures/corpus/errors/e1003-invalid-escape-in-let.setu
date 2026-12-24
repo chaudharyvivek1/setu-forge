@@ -1,0 +1,4 @@
+// Conformance case e1003-invalid-escape-in-let: an invalid escape in a string bound by let
+// kind: reject - the compile reports E1003 and no module is run.
+let s = "x\z"
+print(s)

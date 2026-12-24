@@ -1,0 +1,4 @@
+// Conformance case e8906-import-with-alias: an aliased import, reported once
+// kind: reject - the compile reports E8906 and no module is run.
+import "std/io" as io
+print(io)

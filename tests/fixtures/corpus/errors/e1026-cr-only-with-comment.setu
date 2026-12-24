@@ -1,0 +1,1 @@
+// Conformance case e1026-cr-only-with-comment: carriage-return-only line endings on a comment line// kind: reject - the compile reports E1026 and no module is run.// a commentlet x = 1print(x)

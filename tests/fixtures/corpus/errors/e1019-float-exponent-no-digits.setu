@@ -1,0 +1,4 @@
+// Conformance case e1019-float-exponent-no-digits: a float exponent with no digits after the e
+// kind: reject - the compile reports E1019 and no module is run.
+let x = 1.5e
+print(x)

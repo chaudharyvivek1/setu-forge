@@ -1,0 +1,3 @@
+// Conformance case e2012-while-without-block: a while followed by an expression instead of a block
+// kind: reject - the compile reports E2012 and no module is run.
+while true print(1)

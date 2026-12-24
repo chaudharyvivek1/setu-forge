@@ -1,0 +1,6 @@
+{
+  "id": "e1019-float-exponent-no-digits",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1019"]
+}

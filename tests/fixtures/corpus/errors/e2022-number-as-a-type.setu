@@ -1,0 +1,4 @@
+// Conformance case e2022-number-as-a-type: a number where a type name should be
+// kind: reject - the compile reports E2022 and no module is run.
+let x: 1 = 2
+print(x)

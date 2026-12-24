@@ -1,0 +1,5 @@
+// Conformance case e2008-param-repeated-three-times: one parameter name repeated three times
+// kind: reject - the compile reports E2008 and no module is run.
+fn f(a: int, a: int, a: int) -> int {
+  return a
+}

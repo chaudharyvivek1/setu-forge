@@ -1,0 +1,6 @@
+{
+  "id": "e2001-stray-close-brace",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2001"]
+}

@@ -1,0 +1,4 @@
+// Conformance case e8906-single-import: an import, which is kept as a comment because the standard library is not mapped yet
+// kind: reject - the compile reports E8906 and no module is run.
+import "std/io"
+print(1)

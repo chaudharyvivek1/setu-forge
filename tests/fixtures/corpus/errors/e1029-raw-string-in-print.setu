@@ -1,0 +1,4 @@
+// Conformance case e1029-raw-string-in-print: a raw string argument ending on a backslash
+// kind: reject - the compile reports E1029 and no module is run.
+print(r"x\
+)

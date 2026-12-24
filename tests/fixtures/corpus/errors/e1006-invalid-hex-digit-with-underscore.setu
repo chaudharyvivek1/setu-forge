@@ -1,0 +1,4 @@
+// Conformance case e1006-invalid-hex-digit-with-underscore: a 0x literal that mixes underscores and a non-hex letter
+// kind: reject - the compile reports E1006 and no module is run.
+let x = 0x0_1q
+print(x)

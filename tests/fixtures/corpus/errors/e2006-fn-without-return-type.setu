@@ -1,0 +1,5 @@
+// Conformance case e2006-fn-without-return-type: a function declaration with no arrow and return type
+// kind: reject - the compile reports E2006 and no module is run.
+fn f() {
+  return 1
+}
