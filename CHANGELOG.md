@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-030: conformance corpus format and runner
+- WP-029: Source Map v3 writer (VLQ)
+- WP-027: JS backend types — structs, enums, Option/Result, runtime shim
+- WP-011: type checker for expressions (E40xx)
 - WP-026: JavaScript backend emitter (expressions, statements, runtime shim)
 - WP-024: SIR verifier (14 checks, SIR-E001..E014)
 - WP-018: diagnostic JSON and SARIF 2.1.0 renderers
