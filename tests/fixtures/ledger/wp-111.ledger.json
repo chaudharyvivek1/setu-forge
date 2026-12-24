@@ -1,0 +1,38 @@
+{
+  "format": "setu-ledger",
+  "version": 1,
+  "entries": [
+    {
+      "id": "L1",
+      "file": "src/ledger/format.ts",
+      "span": "1-176",
+      "check": "npm run build",
+      "status": "verified",
+      "note": "types, statuses, span grammar and the JSON shape"
+    },
+    {
+      "id": "L2",
+      "file": "src/ledger/writer.ts",
+      "span": "1-530",
+      "check": "npm test",
+      "status": "verified",
+      "note": "parser, writer, validate and the transitions"
+    },
+    {
+      "id": "L3",
+      "file": "tests/ledger/ledger.test.ts",
+      "span": "1-533",
+      "check": "npm test",
+      "status": "verified",
+      "note": "the acceptance test and the rule tests"
+    },
+    {
+      "id": "L4",
+      "file": "tests/fixtures/ledger/wp-111.ledger",
+      "span": "1-6",
+      "check": "npm test",
+      "status": "planned",
+      "note": "the fixture this test reads"
+    }
+  ]
+}
