@@ -1,0 +1,23 @@
+// WP-039 fixture: an async function's declared result type, which TypeScript requires to be a
+// promise. Each of these functions is declared and never called, so the module still prints.
+pub async fn fetch_count(url: string) -> int {
+  return 1
+}
+
+pub async fn fetch_nothing() -> unit {
+}
+
+pub async fn fetch_maybe(n: int) -> Option[int] {
+  return Some(n)
+}
+
+pub async fn fetch_result(n: int) -> Result[int, string] {
+  return Ok(n)
+}
+
+pub async fn fetch_handler() -> fn(int) -> int {
+  return fn(x: int) { x }
+}
+
+let ready = true
+print(ready)

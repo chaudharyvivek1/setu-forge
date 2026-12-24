@@ -1,0 +1,43 @@
+// WP-039 fixture: structs as interfaces with typed fields — primitives, Option, a collection, a
+// function type, and a field whose type is another struct.
+struct Inner {
+  label: string
+}
+
+struct Entry {
+  id: int
+  ratio: float
+  name: string
+  live: bool
+  note: string?
+  inner: Inner
+  run: fn(int) -> bool
+}
+
+struct Boxed[T] {
+  value: T
+  count: int
+}
+
+// Declared for its types: the language has no list, map or set literal expression yet, so no
+// value of this struct can be built, and its interface is what the check covers.
+struct Archive {
+  tags: list[string]
+  index: map[string, int]
+  seen: set[int]
+}
+
+fn make(id: int, label: string) -> Entry {
+  return Entry(id, 1.5, label, true, None, Inner(label), fn(n: int) { n > 0 })
+}
+
+let rec = make(7, "alpha")
+print(rec.id)
+print(rec.inner.label)
+print(rec.run(1))
+print(rec.run(0))
+print(rec.note ?? "no note")
+
+let boxed = Boxed("payload", 2)
+print(boxed.value)
+print(boxed.count)

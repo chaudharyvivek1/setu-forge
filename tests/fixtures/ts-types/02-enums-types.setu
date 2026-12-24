@@ -1,0 +1,32 @@
+// WP-039 fixture: enums as discriminated unions, with payload variants, unit variants and a
+// payload whose type is an Option.
+enum Shape {
+  Circle(float)
+  Rect(float, float)
+  Empty
+}
+
+enum Maybe[T] {
+  Just(T)
+  Nothing
+}
+
+enum Tagged {
+  Flag(Option[string])
+  Plain
+}
+
+fn area(shape: Shape) -> float {
+  return 0.0
+}
+
+let circle = Shape.Circle(2.5)
+let rect = Shape.Rect(1.0, 2.0)
+let empty = Shape.Empty
+print(circle.tag)
+print(rect.tag)
+print(empty.tag)
+print(Maybe.Just(3).tag)
+print(Maybe.Nothing.tag)
+print(Tagged.Flag(Some("hi")).tag)
+print(area(circle))
