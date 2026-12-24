@@ -1,0 +1,1 @@
+let label = if ready { "yes" } else { "no" }
