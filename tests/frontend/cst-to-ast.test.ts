@@ -438,8 +438,8 @@ test("cst-to-ast: AST node set and lowering (S-004)", () => {
   // (E1014). The parser matches the binding on the token's text, so a hand-built stream carrying
   // an '@' lowers to an atPat — checked here, the same way WP-004 checks the CST node.
   assert.ok(
-    lex("let x = @").diagnostics.some((d) => d.code === "E1014"),
-    "the lexer still rejects '@', so no fixture can spell the atPat production",
+    lex("let x = @").tokens.some((t) => t.text === "@"),
+    "the lexer emits '@', so a fixture can spell the atPat production",
   );
   const atTokens = lex("match x { n q r => n }").tokens.map((t) =>
     t.text === "q" ? { ...t, text: "@" } : t,
