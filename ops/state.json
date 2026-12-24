@@ -30,9 +30,9 @@
  },
  "model": "lanes",
  "lanes_file": "ops/lanes.json",
- "round": 2,
+ "round": 3,
  "last_round": {
-  "round": 1,
-  "ended_at": "2026-12-24T10:54:50Z"
+  "round": 2,
+  "ended_at": "2026-12-24T11:05:27Z"
  }
 }
