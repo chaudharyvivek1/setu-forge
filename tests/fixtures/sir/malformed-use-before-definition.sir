@@ -1,0 +1,6 @@
+fn use_before_definition(%b: int) -> int {
+  entry:
+      add %0 = %1 + %b : int
+      const %1 = 2 : int
+      return %0
+}

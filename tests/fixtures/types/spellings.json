@@ -1,0 +1,485 @@
+[
+  {
+    "name": "int",
+    "type": {
+      "kind": "prim",
+      "name": "int"
+    },
+    "rendered": "int"
+  },
+  {
+    "name": "string",
+    "type": {
+      "kind": "prim",
+      "name": "string"
+    },
+    "rendered": "string"
+  },
+  {
+    "name": "unit",
+    "type": {
+      "kind": "prim",
+      "name": "unit"
+    },
+    "rendered": "unit"
+  },
+  {
+    "name": "never",
+    "type": {
+      "kind": "never"
+    },
+    "rendered": "never"
+  },
+  {
+    "name": "a plain named type",
+    "type": {
+      "kind": "named",
+      "name": "User",
+      "args": []
+    },
+    "rendered": "User"
+  },
+  {
+    "name": "a qualified named type",
+    "type": {
+      "kind": "named",
+      "name": "Map.Entry",
+      "args": []
+    },
+    "rendered": "Map.Entry"
+  },
+  {
+    "name": "a generic named type",
+    "type": {
+      "kind": "named",
+      "name": "map",
+      "args": [
+        {
+          "kind": "prim",
+          "name": "string"
+        },
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "rendered": "map[string, int]"
+  },
+  {
+    "name": "an optional",
+    "type": {
+      "kind": "optional",
+      "inner": {
+        "kind": "prim",
+        "name": "int"
+      }
+    },
+    "rendered": "int?"
+  },
+  {
+    "name": "an optional of an optional",
+    "type": {
+      "kind": "optional",
+      "inner": {
+        "kind": "optional",
+        "inner": {
+          "kind": "prim",
+          "name": "int"
+        }
+      }
+    },
+    "rendered": "int??"
+  },
+  {
+    "name": "an optional of a union needs parentheses",
+    "type": {
+      "kind": "optional",
+      "inner": {
+        "kind": "union",
+        "members": [
+          {
+            "kind": "prim",
+            "name": "int"
+          },
+          {
+            "kind": "prim",
+            "name": "string"
+          }
+        ]
+      }
+    },
+    "rendered": "(int | string)?"
+  },
+  {
+    "name": "an optional of a function type needs parentheses",
+    "type": {
+      "kind": "optional",
+      "inner": {
+        "kind": "fn",
+        "params": [
+          {
+            "kind": "prim",
+            "name": "int"
+          }
+        ],
+        "result": {
+          "kind": "prim",
+          "name": "bool"
+        }
+      }
+    },
+    "rendered": "(fn(int) -> bool)?"
+  },
+  {
+    "name": "a union",
+    "type": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    },
+    "rendered": "int | string"
+  },
+  {
+    "name": "a union with a function type member",
+    "type": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "fn",
+          "params": [
+            {
+              "kind": "prim",
+              "name": "int"
+            }
+          ],
+          "result": {
+            "kind": "prim",
+            "name": "bool"
+          }
+        },
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "rendered": "(fn(int) -> bool) | int"
+  },
+  {
+    "name": "a union with a nested union",
+    "type": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "union",
+          "members": [
+            {
+              "kind": "prim",
+              "name": "int"
+            },
+            {
+              "kind": "prim",
+              "name": "string"
+            }
+          ]
+        },
+        {
+          "kind": "prim",
+          "name": "bool"
+        }
+      ]
+    },
+    "rendered": "(int | string) | bool"
+  },
+  {
+    "name": "a function type",
+    "type": {
+      "kind": "fn",
+      "params": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ],
+      "result": {
+        "kind": "prim",
+        "name": "bool"
+      }
+    },
+    "rendered": "fn(int, string) -> bool"
+  },
+  {
+    "name": "a function type with no parameters",
+    "type": {
+      "kind": "fn",
+      "params": [],
+      "result": {
+        "kind": "prim",
+        "name": "unit"
+      }
+    },
+    "rendered": "fn() -> unit"
+  },
+  {
+    "name": "a tuple",
+    "type": {
+      "kind": "tuple",
+      "elements": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    },
+    "rendered": "(int, string)"
+  },
+  {
+    "name": "a one-element tuple keeps its trailing comma",
+    "type": {
+      "kind": "tuple",
+      "elements": [
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "rendered": "(int,)"
+  },
+  {
+    "name": "a list",
+    "type": {
+      "kind": "list",
+      "element": {
+        "kind": "prim",
+        "name": "int"
+      }
+    },
+    "rendered": "list[int]"
+  },
+  {
+    "name": "a list of lists",
+    "type": {
+      "kind": "list",
+      "element": {
+        "kind": "list",
+        "element": {
+          "kind": "prim",
+          "name": "int"
+        }
+      }
+    },
+    "rendered": "list[list[int]]"
+  },
+  {
+    "name": "a type variable without a hint",
+    "type": {
+      "kind": "var",
+      "id": 3,
+      "hint": null
+    },
+    "rendered": "?3"
+  },
+  {
+    "name": "a type variable with a hint",
+    "type": {
+      "kind": "var",
+      "id": 0,
+      "hint": "T"
+    },
+    "rendered": "T"
+  },
+  {
+    "name": "a rigid parameter",
+    "type": {
+      "kind": "param",
+      "name": "T"
+    },
+    "rendered": "T"
+  },
+  {
+    "name": "normalize: Option[int] is int?",
+    "type": {
+      "kind": "named",
+      "name": "Option",
+      "args": [
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "rendered": "Option[int]",
+    "normalized": "int?"
+  },
+  {
+    "name": "normalize: list[int] is the list node",
+    "type": {
+      "kind": "named",
+      "name": "list",
+      "args": [
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "rendered": "list[int]",
+    "normalized": "list[int]"
+  },
+  {
+    "name": "normalize: a union drops never",
+    "type": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "never"
+        }
+      ]
+    },
+    "rendered": "int | never",
+    "normalized": "int"
+  },
+  {
+    "name": "normalize: a union of never alone is never",
+    "type": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "never"
+        }
+      ]
+    },
+    "rendered": "never",
+    "normalized": "never"
+  },
+  {
+    "name": "normalize: a union has no repeated member",
+    "type": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "rendered": "int | int",
+    "normalized": "int"
+  },
+  {
+    "name": "normalize: a union is sorted",
+    "type": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "string"
+        },
+        {
+          "kind": "prim",
+          "name": "int"
+        }
+      ]
+    },
+    "rendered": "string | int",
+    "normalized": "int | string"
+  },
+  {
+    "name": "normalize: a nested union is spliced flat",
+    "type": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "int"
+        },
+        {
+          "kind": "union",
+          "members": [
+            {
+              "kind": "prim",
+              "name": "string"
+            },
+            {
+              "kind": "prim",
+              "name": "bool"
+            }
+          ]
+        }
+      ]
+    },
+    "rendered": "int | (string | bool)",
+    "normalized": "bool | int | string"
+  },
+  {
+    "name": "normalize: a union of int? and string stays two members",
+    "type": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "prim",
+          "name": "string"
+        },
+        {
+          "kind": "optional",
+          "inner": {
+            "kind": "prim",
+            "name": "int"
+          }
+        }
+      ]
+    },
+    "rendered": "string | int?",
+    "normalized": "int? | string"
+  },
+  {
+    "name": "normalize: Option[int] inside a union is int?",
+    "type": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "named",
+          "name": "Option",
+          "args": [
+            {
+              "kind": "prim",
+              "name": "int"
+            }
+          ]
+        },
+        {
+          "kind": "prim",
+          "name": "string"
+        }
+      ]
+    },
+    "rendered": "Option[int] | string",
+    "normalized": "int? | string"
+  }
+]

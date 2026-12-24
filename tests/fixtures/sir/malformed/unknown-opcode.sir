@@ -1,0 +1,5 @@
+fn unknown_opcode(%a: int) -> int {
+  entry:
+      frobnicate %0 = %a : int
+      return %0
+}

@@ -1,0 +1,7 @@
+fn missing_target(%c: bool) -> int {
+  entry:
+      branch %c ? there : gone
+  there:
+      const %0 = 1 : int
+      return %0
+}
