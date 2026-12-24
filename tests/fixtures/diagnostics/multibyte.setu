@@ -1,0 +1,5 @@
+// café ☕ — résumé
+let price = 1
+fn greet(name: string) -> string {
+    return "héllo {name}"
+}
