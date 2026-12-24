@@ -170,11 +170,13 @@ history. Folder ids are in `ops/state.json` under `drive`:
 | `state` | a copy of `ops/state.json` and `ops/targets.json`, one file per cycle (`state-cycle-<NNN>.json`) plus `latest.json` |
 | `ledger` | a copy of `ops/ledger.json` (`ledger-cycle-<NNN>.json`) plus `latest.json` |
 | `reports` | a copy of `ops/runs/cycle-<NNN>.md` |
-| `plan-docs` | the master plan PDF and the plan index (static) |
+| `plan-docs` | the master plan text and the plan index (static) |
 
-Use the Google Drive tools (`GOOGLEDRIVE_CREATE_FILE_FROM_TEXT` for text files,
-`GOOGLEDRIVE_UPLOAD_FILE` for the PDF). A Drive failure does not block the cycle: note it in
-the run report and continue — the repo is the source of truth, Drive is the mirror.
+Use the Google Drive tools (`GOOGLEDRIVE_CREATE_FILE_FROM_TEXT` for text files). A Drive
+failure does not block the cycle: note it in the run report and continue — the repo is the
+source of truth, Drive is the mirror. The master plan PDF stays in the repo
+(`docs/Setu_Master_Plan.pdf`): a binary upload needs an upload key this sandbox does not
+have, so `plan-docs` holds the plan text and the index instead.
 
 ## 9. Budget and stop rules
 
