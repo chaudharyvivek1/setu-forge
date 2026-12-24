@@ -1,0 +1,26 @@
+{
+ "project": "setu-forge",
+ "repo": "chaudharyvivek1/setu-forge",
+ "cycle": 0,
+ "status": "running",
+ "started_at": "2026-12-24T10:09:23Z",
+ "deadline": "2026-12-24T19:09:23Z",
+ "cron_schedule": "*/15 * * * *",
+ "cron_id": "",
+ "cron_timezone": "Asia/Kolkata",
+ "last_cycle": null,
+ "last_verified_at": null,
+ "counters": {
+  "cycles": 0,
+  "merged": 0,
+  "blocked": 0
+ },
+ "drive": {
+  "folder_id": "1olw_Kpk2ccMq3anJNc-PygGun7egldeL",
+  "folder_name": "Setu Forge — External Store",
+  "state_folder_id": "1Y2AMVpcMD83tGT_LeV3V97ay4soTUag_",
+  "ledger_folder_id": "1-_ifHFuuFjSCrfmcjLQMQa7e-aUkrFSC",
+  "reports_folder_id": "1A_Fvb1306IqjcU-wFUPiojP9NEFTg_Yu",
+  "plan_docs_folder_id": "1V8f50ePp3WqVPTMkL2xRrwLTZ_1s5EFR"
+ }
+}

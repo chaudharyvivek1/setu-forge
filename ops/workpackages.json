@@ -1,0 +1,1540 @@
+{
+ "generated_by": "tools/gen_registry.py",
+ "source": "docs/setu-plan/07-engineering/workpackages",
+ "count": 150,
+ "by_phase": {
+  "0": 8,
+  "1": 24,
+  "2": 22,
+  "3": 44,
+  "4": 28,
+  "5": 24
+ },
+ "workpackages": [
+  {
+   "id": "WP-001",
+   "title": "WP-001 - Grammar file v0.1 and its generator",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-001.md",
+   "area": "frontend",
+   "phase": "0",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-002",
+   "title": "WP-002 - Lexer: tokens, spans and E10xx diagnostics",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-002.md",
+   "area": "frontend",
+   "phase": "0",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-003",
+   "title": "WP-003 - Parser: expressions and statements",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-003.md",
+   "area": "frontend",
+   "phase": "0",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-004",
+   "title": "WP-004 - Parser: declarations, types and patterns",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-004.md",
+   "area": "frontend",
+   "phase": "0",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-005",
+   "title": "WP-005 - CST and lossless tree representation",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-005.md",
+   "area": "frontend",
+   "phase": "0",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-006",
+   "title": "WP-006 - Formatter with round-trip test",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-006.md",
+   "area": "frontend",
+   "phase": "0",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-007",
+   "title": "WP-007 - AST node set and CST lowering",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-007.md",
+   "area": "frontend",
+   "phase": "0",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-008",
+   "title": "WP-008 - Module graph and import resolver",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-008.md",
+   "area": "frontend",
+   "phase": "0",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-009",
+   "title": "WP-009 - Name resolution and symbol table",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-009.md",
+   "area": "frontend",
+   "phase": "1",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-010",
+   "title": "WP-010 - Type representation and unification",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-010.md",
+   "area": "frontend",
+   "phase": "1",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-011",
+   "title": "WP-011 - Type checker for expressions",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-011.md",
+   "area": "frontend",
+   "phase": "1",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-012",
+   "title": "WP-012 - Type checker for declarations and generics",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-012.md",
+   "area": "frontend",
+   "phase": "1",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-013",
+   "title": "WP-013 - Type inference for let and closures",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-013.md",
+   "area": "frontend",
+   "phase": "1",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-014",
+   "title": "WP-014 - Pattern matrix and exhaustiveness",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-014.md",
+   "area": "frontend",
+   "phase": "1",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-015",
+   "title": "WP-015 - Trait resolution and bounds",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-015.md",
+   "area": "frontend",
+   "phase": "1",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-016",
+   "title": "WP-016 - Option and Result ergonomics",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-016.md",
+   "area": "frontend",
+   "phase": "1",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-017",
+   "title": "WP-017 - Diagnostic record and text renderer",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-017.md",
+   "area": "infra",
+   "phase": "1",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-018",
+   "title": "WP-018 - Diagnostic JSON and SARIF renderer",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-018.md",
+   "area": "infra",
+   "phase": "1",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-019",
+   "title": "WP-019 - Diagnostic message style guide and 100 messages",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-019.md",
+   "area": "docs",
+   "phase": "1",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-020",
+   "title": "WP-020 - Diagnostic catalogue: E10xx and E20xx pages",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-020.md",
+   "area": "docs",
+   "phase": "1",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-021",
+   "title": "WP-021 - Diagnostic catalogue: E30xx and E40xx pages",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-021.md",
+   "area": "docs",
+   "phase": "1",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-022",
+   "title": "WP-022 - HIR design and lowering from AST",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-022.md",
+   "area": "middle",
+   "phase": "1",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-023",
+   "title": "WP-023 - SIR instruction set and textual form",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-023.md",
+   "area": "middle",
+   "phase": "1",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-024",
+   "title": "WP-024 - SIR verifier",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-024.md",
+   "area": "middle",
+   "phase": "1",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-025",
+   "title": "WP-025 - SIR textual printer and parser for tests",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-025.md",
+   "area": "middle",
+   "phase": "1",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-026",
+   "title": "WP-026 - JS backend: expressions and statements",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-026.md",
+   "area": "backend",
+   "phase": "1",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-027",
+   "title": "WP-027 - JS backend: types and runtime shim",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-027.md",
+   "area": "backend",
+   "phase": "1",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-028",
+   "title": "WP-028 - JS backend: module layout and imports",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-028.md",
+   "area": "backend",
+   "phase": "1",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-029",
+   "title": "WP-029 - Source map writer",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-029.md",
+   "area": "backend",
+   "phase": "1",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-030",
+   "title": "WP-030 - Conformance runner and corpus format",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-030.md",
+   "area": "testing",
+   "phase": "1",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-031",
+   "title": "WP-031 - Corpus: 200 core language cases",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-031.md",
+   "area": "testing",
+   "phase": "1",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-032",
+   "title": "WP-032 - Corpus: 200 type and effect error cases",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-032.md",
+   "area": "testing",
+   "phase": "1",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-033",
+   "title": "WP-033 - Effect declarations and inference",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-033.md",
+   "area": "frontend",
+   "phase": "2",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-034",
+   "title": "WP-034 - Effect checker and capability check",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-034.md",
+   "area": "frontend",
+   "phase": "2",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-035",
+   "title": "WP-035 - Contract checker and proof obligations",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-035.md",
+   "area": "frontend",
+   "phase": "2",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-036",
+   "title": "WP-036 - Python backend: emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-036.md",
+   "area": "backend",
+   "phase": "2",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-037",
+   "title": "WP-037 - Python backend: runtime shim and Result",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-037.md",
+   "area": "backend",
+   "phase": "2",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-038",
+   "title": "WP-038 - TypeScript backend: emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-038.md",
+   "area": "backend",
+   "phase": "2",
+   "estimate": "7 engineer-days"
+  },
+  {
+   "id": "WP-039",
+   "title": "WP-039 - TypeScript backend: type emission and tsc check",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-039.md",
+   "area": "backend",
+   "phase": "2",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-040",
+   "title": "WP-040 - Module summary format and emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-040.md",
+   "area": "infra",
+   "phase": "2",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-041",
+   "title": "WP-041 - Module summary cache and hash",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-041.md",
+   "area": "infra",
+   "phase": "2",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-042",
+   "title": "WP-042 - Token benchmark task set and grader",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-042.md",
+   "area": "research",
+   "phase": "2",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-043",
+   "title": "WP-043 - Token benchmark report v1",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-043.md",
+   "area": "ops",
+   "phase": "2",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-044",
+   "title": "WP-044 - Incremental query graph",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-044.md",
+   "area": "infra",
+   "phase": "2",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-045",
+   "title": "WP-045 - Content hashing and cache invalidation",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-045.md",
+   "area": "infra",
+   "phase": "2",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-046",
+   "title": "WP-046 - Build driver and target selection",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-046.md",
+   "area": "infra",
+   "phase": "2",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-047",
+   "title": "WP-047 - CLI: check, build, run, doc",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-047.md",
+   "area": "infra",
+   "phase": "2",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-048",
+   "title": "WP-048 - Formatter CLI and editor config",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-048.md",
+   "area": "infra",
+   "phase": "2",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-049",
+   "title": "WP-049 - Java backend: emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-049.md",
+   "area": "backend",
+   "phase": "3",
+   "estimate": "9 engineer-days"
+  },
+  {
+   "id": "WP-050",
+   "title": "WP-050 - Java backend: records, sealed types, switch",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-050.md",
+   "area": "backend",
+   "phase": "3",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-051",
+   "title": "WP-051 - Java backend: virtual threads mapping",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-051.md",
+   "area": "backend",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-052",
+   "title": "WP-052 - Go backend: emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-052.md",
+   "area": "backend",
+   "phase": "3",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-053",
+   "title": "WP-053 - Go backend: error return lowering",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-053.md",
+   "area": "backend",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-054",
+   "title": "WP-054 - Go backend: goroutine and channel mapping",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-054.md",
+   "area": "backend",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-055",
+   "title": "WP-055 - Monomorphiser",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-055.md",
+   "area": "middle",
+   "phase": "3",
+   "estimate": "7 engineer-days"
+  },
+  {
+   "id": "WP-056",
+   "title": "WP-056 - Closure conversion",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-056.md",
+   "area": "middle",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-057",
+   "title": "WP-057 - Drop and defer insertion",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-057.md",
+   "area": "middle",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-058",
+   "title": "WP-058 - Match lowering to decision trees",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-058.md",
+   "area": "middle",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-059",
+   "title": "WP-059 - Inliner",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-059.md",
+   "area": "middle",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-060",
+   "title": "WP-060 - Constant folding and propagation",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-060.md",
+   "area": "middle",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-061",
+   "title": "WP-061 - CSE and DCE",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-061.md",
+   "area": "middle",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-062",
+   "title": "WP-062 - Escape analysis",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-062.md",
+   "area": "middle",
+   "phase": "3",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-063",
+   "title": "WP-063 - Loop optimiser and tail call conversion",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-063.md",
+   "area": "middle",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-064",
+   "title": "WP-064 - LSP: diagnostics and hover",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-064.md",
+   "area": "infra",
+   "phase": "3",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-065",
+   "title": "WP-065 - LSP: go to definition and references",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-065.md",
+   "area": "infra",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-066",
+   "title": "WP-066 - LSP: code actions from diagnostic fixes",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-066.md",
+   "area": "infra",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-067",
+   "title": "WP-067 - Incremental rebuild benchmark and 200 ms gate",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-067.md",
+   "area": "ops",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-068",
+   "title": "WP-068 - Borrow and ownership checker",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-068.md",
+   "area": "frontend",
+   "phase": "4",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-069",
+   "title": "WP-069 - Concurrency checker: lock order, send rules",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-069.md",
+   "area": "frontend",
+   "phase": "4",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-070",
+   "title": "WP-070 - Async lowering to state machines",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-070.md",
+   "area": "middle",
+   "phase": "4",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-071",
+   "title": "WP-071 - Effect handler lowering",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-071.md",
+   "area": "middle",
+   "phase": "4",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-072",
+   "title": "WP-072 - Agent block parsing and checking",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-072.md",
+   "area": "frontend",
+   "phase": "4",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-073",
+   "title": "WP-073 - Task block and pipeline lowering",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-073.md",
+   "area": "middle",
+   "phase": "4",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-074",
+   "title": "WP-074 - Tool binding and schema generation",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-074.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-075",
+   "title": "WP-075 - Prompt template checking and rendering",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-075.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-076",
+   "title": "WP-076 - Context pack hashing and budget trimming",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-076.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-077",
+   "title": "WP-077 - LLM call lowering and schema validation",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-077.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-078",
+   "title": "WP-078 - Runtime: agent scheduler and budgets",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-078.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-079",
+   "title": "WP-079 - Runtime: handoff queue and payload checks",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-079.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-080",
+   "title": "WP-080 - Runtime: trace sink and span model",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-080.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-081",
+   "title": "WP-081 - Runtime: policy enforcement",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-081.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-082",
+   "title": "WP-082 - Runtime: memory store with replay log",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-082.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-083",
+   "title": "WP-083 - Trace rewriting: target stack to Setu frame",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-083.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-084",
+   "title": "WP-084 - Replay harness for a failing task",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-084.md",
+   "area": "testing",
+   "phase": "4",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-085",
+   "title": "WP-085 - Agent task benchmark: 40-turn task",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-085.md",
+   "area": "research",
+   "phase": "4",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-086",
+   "title": "WP-086 - Diagnostic replay harness and actionability score",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-086.md",
+   "area": "testing",
+   "phase": "4",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-087",
+   "title": "WP-087 - Rust backend: emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-087.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "9 engineer-days"
+  },
+  {
+   "id": "WP-088",
+   "title": "WP-088 - Rust backend: ownership and Arc mapping",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-088.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-089",
+   "title": "WP-089 - C# backend: emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-089.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-090",
+   "title": "WP-090 - C++ backend: emitter and std::expected",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-090.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "9 engineer-days"
+  },
+  {
+   "id": "WP-091",
+   "title": "WP-091 - Swift backend: emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-091.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-092",
+   "title": "WP-092 - Kotlin backend: emitter and coroutines",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-092.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-093",
+   "title": "WP-093 - WASM backend: linear memory runtime",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-093.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "10 engineer-days"
+  },
+  {
+   "id": "WP-094",
+   "title": "WP-094 - SQL backend: query and schema modules",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-094.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-095",
+   "title": "WP-095 - PHP backend: emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-095.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "7 engineer-days"
+  },
+  {
+   "id": "WP-096",
+   "title": "WP-096 - Ruby backend: emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-096.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "7 engineer-days"
+  },
+  {
+   "id": "WP-097",
+   "title": "WP-097 - Lua backend: emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-097.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "7 engineer-days"
+  },
+  {
+   "id": "WP-098",
+   "title": "WP-098 - Dart backend: emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-098.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-099",
+   "title": "WP-099 - Zig backend: emitter",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-099.md",
+   "area": "backend",
+   "phase": "5",
+   "estimate": "9 engineer-days"
+  },
+  {
+   "id": "WP-100",
+   "title": "WP-100 - Differential fuzzer and 10k programs a week",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-100.md",
+   "area": "testing",
+   "phase": "5",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-101",
+   "title": "WP-101 - Mutation testing on the type checker",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-101.md",
+   "area": "testing",
+   "phase": "5",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-102",
+   "title": "WP-102 - Formal proof obligations for the type checker core",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-102.md",
+   "area": "verify",
+   "phase": "5",
+   "estimate": "10 engineer-days"
+  },
+  {
+   "id": "WP-103",
+   "title": "WP-103 - Model checking of the concurrency lowering",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-103.md",
+   "area": "verify",
+   "phase": "5",
+   "estimate": "8 engineer-days"
+  },
+  {
+   "id": "WP-104",
+   "title": "WP-104 - Per-target performance benchmark and ratios",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-104.md",
+   "area": "ops",
+   "phase": "5",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-105",
+   "title": "WP-105 - Cost model in the compiler and the report",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-105.md",
+   "area": "middle",
+   "phase": "5",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-106",
+   "title": "WP-106 - Docs site generator and link check in CI",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-106.md",
+   "area": "infra",
+   "phase": "5",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-107",
+   "title": "WP-107 - Teaching set: 200 examples for model prompts",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-107.md",
+   "area": "docs",
+   "phase": "5",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-108",
+   "title": "WP-108 - Migration guide and deprecation tooling",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-108.md",
+   "area": "docs",
+   "phase": "5",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-109",
+   "title": "WP-109 - Release checklist, artifacts and hashes",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-109.md",
+   "area": "infra",
+   "phase": "5",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-110",
+   "title": "WP-110 - Bootstrap: compiler written in Setu",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-110.md",
+   "area": "infra",
+   "phase": "5",
+   "estimate": "12 engineer-days"
+  },
+  {
+   "id": "WP-111",
+   "title": "WP-111 - Ledger: format, parser and writer",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-111.md",
+   "area": "longtask",
+   "phase": "2",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-112",
+   "title": "WP-112 - Ledger: CLI to add and verify a line",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-112.md",
+   "area": "longtask",
+   "phase": "2",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-113",
+   "title": "WP-113 - Ledger: review gate rule for unmatched changes",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-113.md",
+   "area": "longtask",
+   "phase": "2",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-114",
+   "title": "WP-114 - Checkpoint: schema and writer",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-114.md",
+   "area": "longtask",
+   "phase": "2",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-115",
+   "title": "WP-115 - Checkpoint: resume from a checkpoint",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-115.md",
+   "area": "longtask",
+   "phase": "3",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-116",
+   "title": "WP-116 - Assumption log: record, expiry and re-check",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-116.md",
+   "area": "longtask",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-117",
+   "title": "WP-117 - Constraint pin: record and enforcement link",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-117.md",
+   "area": "longtask",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-118",
+   "title": "WP-118 - Gate runner: compile gate",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-118.md",
+   "area": "longtask",
+   "phase": "2",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-119",
+   "title": "WP-119 - Gate runner: affected-test gate",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-119.md",
+   "area": "longtask",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-120",
+   "title": "WP-120 - Gate runner: signature-freeze gate",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-120.md",
+   "area": "longtask",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-121",
+   "title": "WP-121 - Gate runner: review gate verdict record",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-121.md",
+   "area": "longtask",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-122",
+   "title": "WP-122 - Atomic step: apply and rollback",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-122.md",
+   "area": "longtask",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-123",
+   "title": "WP-123 - Mistake budget: counter and stop rule",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-123.md",
+   "area": "longtask",
+   "phase": "3",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-124",
+   "title": "WP-124 - Handoff payload: schema and size cap",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-124.md",
+   "area": "longtask",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-125",
+   "title": "WP-125 - Session resume: load payload and rebuild context",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-125.md",
+   "area": "longtask",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-126",
+   "title": "WP-126 - Stale summary detector and forced recompute",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-126.md",
+   "area": "longtask",
+   "phase": "2",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-127",
+   "title": "WP-127 - AST duplicate helper check",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-127.md",
+   "area": "longtask",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-128",
+   "title": "WP-128 - Edge-case corpus: 60 inputs and the generator",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-128.md",
+   "area": "testing",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-129",
+   "title": "WP-129 - Long-task benchmark: the 200-step task and the grader",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-129.md",
+   "area": "testing",
+   "phase": "4",
+   "estimate": "6 engineer-days"
+  },
+  {
+   "id": "WP-130",
+   "title": "WP-130 - Long-task benchmark: baseline run and report",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-130.md",
+   "area": "testing",
+   "phase": "4",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-131",
+   "title": "WP-131 - Replay: checkpoint replay with recorded handlers",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-131.md",
+   "area": "testing",
+   "phase": "4",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-132",
+   "title": "WP-132 - Postmortem template and case extraction",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-132.md",
+   "area": "testing",
+   "phase": "4",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-133",
+   "title": "WP-133 - Fleet: agent registry generated from the document data",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-133.md",
+   "area": "infra",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-134",
+   "title": "WP-134 - Fleet: group leads and delegation tree",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-134.md",
+   "area": "infra",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-135",
+   "title": "WP-135 - Fleet: per-group budget defaults and enforcement",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-135.md",
+   "area": "infra",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-136",
+   "title": "WP-136 - Fleet: owner check in CI (every document has an owner)",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-136.md",
+   "area": "infra",
+   "phase": "3",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-137",
+   "title": "WP-137 - Fleet: handoff validation against the payload schema",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-137.md",
+   "area": "infra",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-138",
+   "title": "WP-138 - Fleet: duplicate work detector (two agents, one file)",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-138.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-139",
+   "title": "WP-139 - Fleet: agent metrics page generated from traces",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-139.md",
+   "area": "ops",
+   "phase": "4",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-140",
+   "title": "WP-140 - Doc depth: per-construct pitfalls pass",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-140.md",
+   "area": "docs",
+   "phase": "3",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-141",
+   "title": "WP-141 - Doc depth: per-diagnostic family guide",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-141.md",
+   "area": "docs",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-142",
+   "title": "WP-142 - Doc depth: backend feature matrix generator",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-142.md",
+   "area": "docs",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-143",
+   "title": "WP-143 - Doc depth: stdlib effects and complexity pass",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-143.md",
+   "area": "docs",
+   "phase": "3",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-144",
+   "title": "WP-144 - Doc depth: owner links on every page",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-144.md",
+   "area": "docs",
+   "phase": "3",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-145",
+   "title": "WP-145 - Doc build: link check and count check in CI",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-145.md",
+   "area": "docs",
+   "phase": "3",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-146",
+   "title": "WP-146 - Context budget: allocator and the four buckets",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-146.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "5 engineer-days"
+  },
+  {
+   "id": "WP-147",
+   "title": "WP-147 - Summary diff: what changed since the last read",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-147.md",
+   "area": "infra",
+   "phase": "4",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-148",
+   "title": "WP-148 - Self-check script: the five questions",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-148.md",
+   "area": "infra",
+   "phase": "3",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-149",
+   "title": "WP-149 - Long-task metrics dashboard from traces",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-149.md",
+   "area": "ops",
+   "phase": "4",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-150",
+   "title": "WP-150 - Error recovery: the playbook as a runbook page",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-150.md",
+   "area": "docs",
+   "phase": "3",
+   "estimate": "2 engineer-days"
+  }
+ ],
+ "diagnostics": {
+  "count": 320,
+  "codes": [
+   "E1001",
+   "E1002",
+   "E1003",
+   "E1004",
+   "E1005",
+   "E1006",
+   "E1007",
+   "E1008",
+   "E1009",
+   "E1010",
+   "E1011",
+   "E1012",
+   "E1013",
+   "E1014",
+   "E1015",
+   "E1016",
+   "E1017",
+   "E1018",
+   "E1019",
+   "E1020",
+   "E1021",
+   "E1022",
+   "E1023",
+   "E1024",
+   "E1025",
+   "E1026",
+   "E1027",
+   "E1028",
+   "E1029",
+   "E1030",
+   "E2001",
+   "E2002",
+   "E2003",
+   "E2004",
+   "E2005",
+   "E2006",
+   "E2007",
+   "E2008",
+   "E2009",
+   "E2010",
+   "E2011",
+   "E2012",
+   "E2013",
+   "E2014",
+   "E2015",
+   "E2016",
+   "E2017",
+   "E2018",
+   "E2019",
+   "E2020",
+   "E2021",
+   "E2022",
+   "E2023",
+   "E2024",
+   "E2025",
+   "E2026",
+   "E2027",
+   "E2028",
+   "E2029",
+   "E2030",
+   "E2031",
+   "E2032",
+   "E2033",
+   "E2034",
+   "E2035",
+   "E2036",
+   "E2037",
+   "E2038",
+   "E2039",
+   "E2040",
+   "E3001",
+   "E3002",
+   "E3003",
+   "E3004",
+   "E3005",
+   "E3006",
+   "E3007",
+   "E3008",
+   "E3009",
+   "E3010",
+   "E3011",
+   "E3012",
+   "E3013",
+   "E3014",
+   "E3015",
+   "E3016",
+   "E3017",
+   "E3018",
+   "E3019",
+   "E3020",
+   "E3021",
+   "E3022",
+   "E3023",
+   "E3024",
+   "E3025",
+   "E4001",
+   "E4002",
+   "E4003",
+   "E4004",
+   "E4005",
+   "E4006",
+   "E4007",
+   "E4008",
+   "E4009",
+   "E4010",
+   "E4011",
+   "E4012",
+   "E4013",
+   "E4014",
+   "E4015",
+   "E4016",
+   "E4017",
+   "E4018",
+   "E4019",
+   "E4020",
+   "E4021",
+   "E4022",
+   "E4023",
+   "E4024",
+   "E4025",
+   "E4026",
+   "E4027",
+   "E4028",
+   "E4029",
+   "E4030",
+   "E4101",
+   "E4102",
+   "E4103",
+   "E4104",
+   "E4105",
+   "E4106",
+   "E4107",
+   "E4108",
+   "E4109",
+   "E4110",
+   "E4111",
+   "E4112",
+   "E4113",
+   "E4114",
+   "E4115",
+   "E4116",
+   "E4117",
+   "E4118",
+   "E4119",
+   "E4120",
+   "E4121",
+   "E4122",
+   "E4123",
+   "E4124",
+   "E4125",
+   "E4126",
+   "E4127",
+   "E4128",
+   "E4129",
+   "E4130",
+   "E5001",
+   "E5002",
+   "E5003",
+   "E5004",
+   "E5005",
+   "E5006",
+   "E5007",
+   "E5008",
+   "E5009",
+   "E5010",
+   "E5011",
+   "E5012",
+   "E5013",
+   "E5014",
+   "E5015",
+   "E5016",
+   "E5017",
+   "E5018",
+   "E5019",
+   "E5020",
+   "E6001",
+   "E6002",
+   "E6003",
+   "E6004",
+   "E6005",
+   "E6006",
+   "E6007",
+   "E6008",
+   "E6009",
+   "E6010",
+   "E6011",
+   "E6012",
+   "E6013",
+   "E6014",
+   "E6015",
+   "E6016",
+   "E6017",
+   "E6018",
+   "E6019",
+   "E6020",
+   "E6021",
+   "E6022",
+   "E6023",
+   "E6024",
+   "E6025",
+   "E7001",
+   "E7002",
+   "E7003",
+   "E7004",
+   "E7005",
+   "E7006",
+   "E7007",
+   "E7008",
+   "E7009",
+   "E7010",
+   "E7011",
+   "E7012",
+   "E7013",
+   "E7014",
+   "E7015",
+   "E7016",
+   "E7017",
+   "E7018",
+   "E7019",
+   "E7020",
+   "E8001",
+   "E8002",
+   "E8003",
+   "E8004",
+   "E8005",
+   "E8006",
+   "E8007",
+   "E8008",
+   "E8009",
+   "E8010",
+   "E8011",
+   "E8012",
+   "E8013",
+   "E8014",
+   "E8015",
+   "E8016",
+   "E8017",
+   "E8018",
+   "E8019",
+   "E8020",
+   "E8021",
+   "E8022",
+   "E8023",
+   "E8024",
+   "E8025",
+   "E8026",
+   "E8027",
+   "E8028",
+   "E8029",
+   "E8030",
+   "E9001",
+   "E9002",
+   "E9003",
+   "E9004",
+   "E9005",
+   "E9006",
+   "E9007",
+   "E9008",
+   "E9009",
+   "E9010",
+   "E9011",
+   "E9012",
+   "E9013",
+   "E9014",
+   "E9015",
+   "E9016",
+   "E9017",
+   "E9018",
+   "E9019",
+   "E9020",
+   "E9021",
+   "E9022",
+   "E9023",
+   "E9024",
+   "E9025",
+   "W1001",
+   "W1002",
+   "W1003",
+   "W1004",
+   "W1005",
+   "W1006",
+   "W1007",
+   "W1008",
+   "W1009",
+   "W1010",
+   "W1011",
+   "W1012",
+   "W1013",
+   "W1014",
+   "W1015",
+   "W1016",
+   "W1017",
+   "W1018",
+   "W1019",
+   "W1020",
+   "W1021",
+   "W1022",
+   "W1023",
+   "W1024",
+   "W1025",
+   "W1026",
+   "W1027",
+   "W1028",
+   "W1029",
+   "W1030",
+   "W1031",
+   "W1032",
+   "W1033",
+   "W1034",
+   "W1035",
+   "W1036",
+   "W1037",
+   "W1038",
+   "W1039",
+   "W1040",
+   "W1041",
+   "W1042",
+   "W1043",
+   "W1044",
+   "W1045"
+  ]
+ }
+}
