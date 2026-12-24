@@ -1,0 +1,7 @@
+// Conformance case e8901-impl-block: an impl block, which the JavaScript backend does not emit
+// kind: reject - the compile reports E8901 and no module is run.
+impl T for S {
+  fn f(self: S) -> int {
+    return 1
+  }
+}

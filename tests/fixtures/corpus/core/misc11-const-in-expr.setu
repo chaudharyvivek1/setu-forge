@@ -1,0 +1,7 @@
+// misc11-const-in-expr — a const used in an expression.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+const BASE = 3
+fn scaled(n: int) -> int {
+  return n * BASE
+}
+print(scaled(4))

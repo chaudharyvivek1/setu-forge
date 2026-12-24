@@ -1,0 +1,6 @@
+{
+  "id": "e1010-char-literal-two-chars",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1010"]
+}

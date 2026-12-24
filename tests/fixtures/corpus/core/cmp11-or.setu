@@ -1,0 +1,4 @@
+// cmp11-or — the or operator.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(false or true)
+print(false or false)

@@ -1,0 +1,4 @@
+// lit20-triple-string — a triple-quoted string.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print("""line one
+line two""")

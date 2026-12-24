@@ -1,0 +1,10 @@
+{
+  "id": "loop07-while-zero",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "done",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

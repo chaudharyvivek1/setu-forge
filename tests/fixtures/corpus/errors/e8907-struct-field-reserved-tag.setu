@@ -1,0 +1,6 @@
+// Conformance case e8907-struct-field-reserved-tag: a struct field named __type, which the emitted JavaScript uses as its own tag
+// kind: reject - the compile reports E8907 and no module is run.
+struct S {
+  __type: int
+}
+print(1)

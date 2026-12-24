@@ -1,0 +1,6 @@
+// fn07-return-float — a function returning float.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn half(n: float) -> float {
+  return n / 2.0
+}
+print(half(5.0))

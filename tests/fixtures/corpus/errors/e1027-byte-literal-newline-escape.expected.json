@@ -1,0 +1,6 @@
+{
+  "id": "e1027-byte-literal-newline-escape",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1027"]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "e1011-unicode-escape-not-hex",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1011"]
+}

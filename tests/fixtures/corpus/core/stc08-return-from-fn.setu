@@ -1,0 +1,12 @@
+// stc08-return-from-fn — a struct returned from a function.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+struct Point {
+  x: int,
+  y: int
+}
+fn make(a: int) -> Point {
+  return Point(a, a * 2)
+}
+let p = make(4)
+print(p)
+print(p.y)

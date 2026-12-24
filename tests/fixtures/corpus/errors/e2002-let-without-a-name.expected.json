@@ -1,0 +1,6 @@
+{
+  "id": "e2002-let-without-a-name",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2002"]
+}

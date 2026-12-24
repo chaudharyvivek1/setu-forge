@@ -1,0 +1,8 @@
+// blk07-block-let — a let inside a block, read outside it.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let x = 1
+{
+  let y = 2
+  print(x + y)
+}
+print(x)

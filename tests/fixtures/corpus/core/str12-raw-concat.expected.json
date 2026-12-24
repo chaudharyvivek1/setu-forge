@@ -1,0 +1,10 @@
+{
+  "id": "str12-raw-concat",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "a\\b!",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

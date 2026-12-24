@@ -1,0 +1,10 @@
+{
+  "id": "stc01-create-print",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Point { x: 1, y: 2 }",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

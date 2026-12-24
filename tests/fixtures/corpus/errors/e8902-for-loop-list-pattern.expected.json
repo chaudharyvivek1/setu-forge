@@ -1,0 +1,6 @@
+{
+  "id": "e8902-for-loop-list-pattern",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8902"]
+}

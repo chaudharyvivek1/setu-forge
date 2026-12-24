@@ -1,0 +1,10 @@
+{
+  "id": "fn21-fn-with-loop",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "5050",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

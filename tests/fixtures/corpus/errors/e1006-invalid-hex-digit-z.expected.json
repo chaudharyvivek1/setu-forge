@@ -1,0 +1,6 @@
+{
+  "id": "e1006-invalid-hex-digit-z",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1006"]
+}

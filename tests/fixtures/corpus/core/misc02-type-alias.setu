@@ -1,0 +1,5 @@
+// misc02-type-alias — a type alias in a binding annotation.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+type Num = int
+let n: Num = 7
+print(n)

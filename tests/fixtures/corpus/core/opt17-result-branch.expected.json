@@ -1,0 +1,10 @@
+{
+  "id": "opt17-result-branch",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "ok result",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

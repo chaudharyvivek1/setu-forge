@@ -1,0 +1,10 @@
+{
+  "id": "str15-empty-loop",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "done",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,6 @@
+// Conformance case e1002-unterminated-block-comment-in-fn: a block comment opened inside a function body and never closed
+// kind: reject - the compile reports E1002 and no module is run.
+fn f() -> int {
+  /* oops
+  return 1
+}

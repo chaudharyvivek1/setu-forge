@@ -1,0 +1,4 @@
+// Conformance case e2901-malformed-node-after-extra-token: a recovery node kept for an expression with a trailing token; the cascade is pinned
+// kind: reject - the compile reports E2001, E2901 and no module is run.
+let x = 1
+let y = 2 extra

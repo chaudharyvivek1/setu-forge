@@ -1,0 +1,6 @@
+{
+  "id": "e1020-float-just-above-max",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1020"]
+}

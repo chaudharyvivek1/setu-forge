@@ -1,0 +1,10 @@
+{
+  "id": "fn11-early-return",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "3\n0",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

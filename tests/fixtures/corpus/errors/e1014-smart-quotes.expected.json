@@ -1,0 +1,6 @@
+{
+  "id": "e1014-smart-quotes",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1014"]
+}

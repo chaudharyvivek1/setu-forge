@@ -1,0 +1,6 @@
+{
+  "id": "e1006-invalid-hex-digit-with-underscore",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1006"]
+}

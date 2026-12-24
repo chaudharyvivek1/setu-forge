@@ -1,0 +1,6 @@
+{
+  "id": "e2901-malformed-node-in-match-arm",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2009", "E2901", "E2901", "E2902", "E2902"]
+}

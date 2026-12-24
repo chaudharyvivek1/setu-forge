@@ -1,0 +1,5 @@
+// let02-mut-assign — a mutable binding reassigned.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mut x = 1
+x = 9
+print(x)

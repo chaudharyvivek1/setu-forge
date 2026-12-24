@@ -1,0 +1,10 @@
+{
+  "id": "if09-if-and",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "inside",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

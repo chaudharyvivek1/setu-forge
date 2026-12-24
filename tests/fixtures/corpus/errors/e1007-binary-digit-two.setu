@@ -1,0 +1,4 @@
+// Conformance case e1007-binary-digit-two: a 2 in a 0b literal
+// kind: reject - the compile reports E1007 and no module is run.
+let x = 0b12
+print(x)

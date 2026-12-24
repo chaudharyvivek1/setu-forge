@@ -1,0 +1,6 @@
+// fn02-one-arg — a function with one parameter.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn double(n: int) -> int {
+  return n * 2
+}
+print(double(21))

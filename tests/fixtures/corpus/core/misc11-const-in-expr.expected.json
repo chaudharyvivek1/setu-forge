@@ -1,0 +1,10 @@
+{
+  "id": "misc11-const-in-expr",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "12",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

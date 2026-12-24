@@ -1,0 +1,6 @@
+{
+  "id": "e1030-doc-comment-open-delimiter",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1030"]
+}

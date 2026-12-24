@@ -1,0 +1,10 @@
+{
+  "id": "str09-count-char",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "3",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

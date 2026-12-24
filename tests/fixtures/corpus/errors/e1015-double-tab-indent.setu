@@ -1,0 +1,7 @@
+// Conformance case e1015-double-tab-indent: a triple-quoted string indented with two tabs and two spaces
+// kind: reject - the compile reports E1015 and no module is run.
+let s = """
+		a
+  b
+"""
+print(s)

@@ -1,0 +1,4 @@
+// str13-triple-concat — concatenating a triple-quoted string.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print("""one
+two""" + "!")

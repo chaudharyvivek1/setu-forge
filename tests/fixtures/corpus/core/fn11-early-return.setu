@@ -1,0 +1,10 @@
+// fn11-early-return — an early return from the middle of a body.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn first_positive(n: int) -> int {
+  if n > 0 {
+    return n
+  }
+  return 0
+}
+print(first_positive(3))
+print(first_positive(-3))

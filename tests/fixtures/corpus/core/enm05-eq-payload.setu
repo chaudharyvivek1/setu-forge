@@ -1,0 +1,7 @@
+// enm05-eq-payload — two payload variants with equal payloads.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+enum Shape {
+  Circle(float)
+}
+print(Shape.Circle(1.5) == Shape.Circle(1.5))
+print(Shape.Circle(1.5) == Shape.Circle(2.5))

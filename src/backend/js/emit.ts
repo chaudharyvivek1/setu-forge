@@ -1,4 +1,5 @@
-/** Setu compiler — the JavaScript backend: expressions, statements and types (WP-026, WP-027).
+/** Setu compiler — the JavaScript backend: expressions, statements, types and imports (WP-026,
+ * WP-027, WP-028).
  *
  * `emitJsModule(hir)` lowers one HIR module to JavaScript source text. WP-026 covers the
  * expressions and statements: literals, identifiers, binary and unary operators, calls, member
@@ -28,8 +29,11 @@
  * ## What is emitted
  *
  *   - the runtime shim (`src/backend/js/runtime.ts`) at the top, unless `runtime: "none"`;
- *   - a comment for every Setu import (imports are not mapped yet); `HirImport.path` keeps the
- *     source spelling of the path, quotes included, so it is emitted as written;
+ *   - every Setu import (WP-028). With `imports` given, each entry is the ES import statement of
+ *     the module it maps to, and every `alias.item` reference of that import is rewritten to the
+ *     local binding the statement declares. Without it — one module emitted on its own — the
+ *     import is kept as a comment and reported as E8906; `HirImport.path` keeps the source
+ *     spelling of the path, quotes included, so it is emitted as written;
  *   - every function declaration, exported ones as `export function`;
  *   - every module-level `const` as a JS `const`;
  *   - every `struct Name { f: T, ... }` as the factory of a plain record,
@@ -78,11 +82,16 @@
  *   E8904  an operator with no JavaScript mapping
  *   E8905  a second and later `catch` clause of one `try` (JavaScript has one catch binding;
  *          only the first clause is emitted)
- *   E8906  an import (the standard library is not mapped to modules yet)
+ *   E8906  an import emitted without a module binding (the standard library is not mapped to
+ *          modules yet)
  *   E8907  a struct field or enum variant whose name the emitted JavaScript reserves (`__type`,
  *          `__proto__`); the declaration is still emitted, the name is still the Setu name
  *   E8908  a struct or enum whose name the emitted JavaScript cannot bind (a JavaScript reserved
  *          word, `print` or the runtime namespace); the declaration is left out as a comment
+ *   E8909  two modules of a program with the same module id (reported by `emitJsProgram`)
+ *   E8910  an import that cannot be mapped to a JavaScript module: the module is not in the
+ *          program, or the item the alias names is not exported by the target module
+ *   E8911  a module id that names no file (reported by `emitJsProgram`)
  *
  * ## Gaps (what a reader of the emitted file should know)
  *
@@ -96,7 +105,8 @@
  *   - equality recurses without a visited set, so a cyclic value would not terminate (no Setu
  *     construct can build one yet).
  *
- * Plan: BACK-001 (JavaScript backend), PASS-036 (code emitter), WP-026, WP-027.
+ * Plan: BACK-001 (JavaScript backend), PASS-036 (code emitter), LANG-037 (imports and exports),
+ * WP-026, WP-027, WP-028.
  */
 
 import type { DiagnosticSpec } from "../../diagnostics/record.js";
@@ -138,7 +148,10 @@ export type JsBackendDiagnosticCode =
   | "E8905"
   | "E8906"
   | "E8907"
-  | "E8908";
+  | "E8908"
+  | "E8909"
+  | "E8910"
+  | "E8911";
 
 /** The stable records of those codes. Title, cause and fix follow the diagnostic style guide:
  *  what is wrong, why, and what to do about it. */
@@ -201,13 +214,63 @@ export const JS_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     cause: "The name is a JavaScript reserved word, or the name of a binding the emitted module already declares.",
     fix: "Rename the struct or enum so that its name is a free JavaScript identifier.",
   },
+  E8909: {
+    code: "E8909",
+    severity: "error",
+    title: "Duplicate module id in the JavaScript program",
+    cause: "Two modules of the program have the same module id, so they would be emitted to the same file.",
+    fix: "Give every module its own file, and so its own module id, before emitting the program.",
+  },
+  E8910: {
+    code: "E8910",
+    severity: "error",
+    title: "Import cannot be mapped to a JavaScript module",
+    cause: "The import names a module that is not part of the program, or an item that the target module does not export.",
+    fix: "Import a module of the same program, and only the items that module marks `pub`.",
+  },
+  E8911: {
+    code: "E8911",
+    severity: "error",
+    title: "Module id does not name a JavaScript file",
+    cause: "The module id is empty or has a segment that is not an identifier, so no file path can be derived from it.",
+    fix: "Pass the module id of the source file, whose segments are identifiers (`billing.invoice`).",
+  },
 };
+
+/** One name an emitted import statement binds: the name the target module exports, and the
+ *  local binding the importing module uses for it. They differ when the name is already taken
+ *  in the importing module (`total` imported as `invoice_total`). */
+export interface JsImportItem {
+  readonly name: string;
+  readonly local: string;
+}
+
+/** One emitted import statement (WP-028): the Setu import it comes from, the JavaScript
+ *  specifier it is rewritten to, and the items it binds. */
+export interface JsImportBinding {
+  /** The Setu import path as written, without its quotes (`billing/invoice`). */
+  readonly source: string;
+  /** The JavaScript module specifier the path is rewritten to (`./billing/invoice.mjs`). */
+  readonly specifier: string;
+  /** The `as` name of the Setu import, or `null` when it names none. */
+  readonly alias: string | null;
+  /** The module id of the module the specifier names (`billing.invoice`), for the comment. */
+  readonly moduleId: string;
+  /** The names the statement binds, in the order they are emitted. Empty for a side-effect
+   *  import (`import "./billing/money.mjs";`), which still runs the target module's initialiser. */
+  readonly items: readonly JsImportItem[];
+}
 
 /** Options of one emit run. */
 export interface JsEmitOptions {
   /** `"inline"` (the default) puts the runtime shim at the top of the module, so the emitted
    *  file runs on its own; `"none"` omits it, for a caller that provides the runtime itself. */
   readonly runtime?: "inline" | "none";
+  /** The import statements to emit, one entry per `module.imports` entry in the same order
+   *  (WP-028); a `null` entry leaves that import unmapped. Absent, every import is unmapped:
+   *  a comment and E8906, which is what a module emitted on its own gets. `emitJsProgram`
+   *  builds these. */
+  readonly imports?: readonly (JsImportBinding | null)[];
 }
 
 /** The result of emitting one module: the JavaScript text and the pass's own diagnostics. */
@@ -364,25 +427,39 @@ class JsEmitter {
 
   private lines: string[] = [];
 
-  constructor(private readonly inlineRuntime: boolean) {}
+  /** The local binding of every imported item, by the Setu alias it is reached through:
+   *  `invoice` -> `total` -> `invoice_total`. Empty when the imports are not mapped. */
+  private readonly importItems: ReadonlyMap<string, ReadonlyMap<string, string>>;
+
+  constructor(
+    private readonly inlineRuntime: boolean,
+    private readonly importBindings: readonly (JsImportBinding | null)[] | null,
+  ) {
+    const byAlias = new Map<string, Map<string, string>>();
+    for (const binding of importBindings ?? []) {
+      if (binding === null || binding.alias === null) continue;
+      const items = byAlias.get(binding.alias) ?? new Map<string, string>();
+      for (const item of binding.items) items.set(item.name, item.local);
+      byAlias.set(binding.alias, items);
+    }
+    this.importItems = byAlias;
+  }
 
   // ---- the module ---------------------------------------------------------------------------
 
   emitModule(module: HirModule): string {
     this.line("// Generated by the Setu JS backend (WP-026). Do not edit.");
     if (module.name !== null) this.line(`// Setu module: ${module.name}`);
+    // A module of a program puts its import statements first, where a reader of the file
+    // expects them; a module emitted on its own keeps the comments after the runtime shim.
+    const importsFirst = this.importBindings !== null;
+    if (importsFirst) this.emitImports(module);
     if (this.inlineRuntime) {
       this.line("");
       this.line("// ---- Setu runtime shim (src/backend/js/runtime.ts) ----");
       for (const runtimeLine of runtimeLines()) this.line(runtimeLine);
     }
-    if (module.imports.length > 0) {
-      this.line("");
-      for (const imported of module.imports) {
-        this.report("E8906", imported.span, `import ${imported.path}`);
-        this.line(`// import ${imported.path} is not mapped by the JS backend yet.`);
-      }
-    }
+    if (!importsFirst) this.emitImports(module);
     if (module.declarations.length > 0) {
       this.line("");
       this.line("// ---- declarations ----");
@@ -396,6 +473,41 @@ class JsEmitter {
     const body = [...this.lines];
     while (body.length > 0 && body[body.length - 1] === "") body.pop();
     return `${body.join("\n")}\n`;
+  }
+
+  /** The import section: the ES import statements of the mapped imports, in the order the Setu
+   *  imports are written, and the comment + E8906 of an import left unmapped. */
+  private emitImports(module: HirModule): void {
+    const bindings = this.importBindings;
+    const count = Math.max(module.imports.length, bindings === null ? 0 : bindings.length);
+    if (count === 0) return;
+    this.line("");
+    for (let i = 0; i < count; i += 1) {
+      const binding = bindings === null ? null : (bindings[i] ?? null);
+      if (binding !== null) {
+        this.emitImportBinding(binding);
+        continue;
+      }
+      const imported = module.imports[i];
+      if (imported === undefined) continue;
+      this.report("E8906", imported.span, `import ${imported.path}`);
+      this.line(`// import ${imported.path} is not mapped by the JS backend yet.`);
+    }
+  }
+
+  /** One ES import statement: a named import of the items the target module exports, or a
+   *  side-effect import when the importing module uses none of them. */
+  private emitImportBinding(binding: JsImportBinding): void {
+    const alias = binding.alias === null ? "" : ` as ${binding.alias}`;
+    this.line(`// import "${binding.source}"${alias} -> ${binding.moduleId} (${binding.specifier})`);
+    if (binding.items.length === 0) {
+      this.line(`import ${JSON.stringify(binding.specifier)};`);
+      return;
+    }
+    const names = binding.items
+      .map((item) => (item.name === item.local ? item.name : `${item.name} as ${item.local}`))
+      .join(", ");
+    this.line(`import { ${names} } from ${JSON.stringify(binding.specifier)};`);
   }
 
   // ---- declarations -------------------------------------------------------------------------
@@ -695,6 +807,17 @@ class JsEmitter {
 
   private member(node: HirMember): Rendered {
     const object = node.object;
+    // `invoice.total` where `invoice` is an import alias: the item is the local binding the
+    // import statement declares (WP-028). A name the target module does not export has no
+    // binding: the reference is left as written and reported (E8910).
+    if (object.kind === "ident") {
+      const items = this.importItems.get(object.name);
+      if (items !== undefined) {
+        const local = items.get(node.name);
+        if (local !== undefined) return { text: local, prec: PREC.primary };
+        this.report("E8910", node.span, `'${object.name}.${node.name}'`);
+      }
+    }
     // `1.x` is a syntax error in JavaScript: a numeric literal needs parentheses as an object.
     const numeric =
       object.kind === "literal" && (object.literalKind === "int" || object.literalKind === "float");
@@ -716,6 +839,11 @@ class JsEmitter {
       }
     }
     if (node.callee.kind === "member") {
+      // An imported item is a plain function call; it is never a Result method, even when the
+      // item is named like one (WP-028).
+      if (this.importedLocal(node.callee) !== null) {
+        return { text: `${this.expr(node.callee, PREC.postfix)}(${args.join(", ")})`, prec: PREC.postfix };
+      }
       const method = RESULT_METHODS[node.callee.name];
       if (method !== undefined) {
         const receiver = this.expr(node.callee.object, 0);
@@ -727,6 +855,15 @@ class JsEmitter {
     }
     const callee = this.expr(node.callee, PREC.postfix);
     return { text: `${callee}(${args.join(", ")})`, prec: PREC.postfix };
+  }
+
+  /** The local binding of `alias.item` when `alias` is an import alias and the item is bound by
+   *  its import statement, else `null`. Side-effect free: `member` does the reporting. */
+  private importedLocal(node: HirMember): string | null {
+    if (node.object.kind !== "ident") return null;
+    const items = this.importItems.get(node.object.name);
+    if (items === undefined) return null;
+    return items.get(node.name) ?? null;
   }
 
   /** Render the arguments of a call, after `prefix` (the piped value, when there is one).
@@ -901,7 +1038,10 @@ class JsEmitter {
  * Pure: the same module and options always give the same text and the same diagnostics. The
  * text ends in one newline. See the module comment for what is emitted and what is reported. */
 export function emitJsModule(module: HirModule, options: JsEmitOptions = {}): JsEmitResult {
-  const emitter = new JsEmitter((options.runtime ?? "inline") === "inline");
+  const emitter = new JsEmitter(
+    (options.runtime ?? "inline") === "inline",
+    options.imports ?? null,
+  );
   const code = emitter.emitModule(module);
   return { code, diagnostics: emitter.diagnostics };
 }

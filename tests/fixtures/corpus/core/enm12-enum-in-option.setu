@@ -1,0 +1,8 @@
+// enm12-enum-in-option — an enum inside an Option.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+enum Color {
+  Red
+}
+let o = Some(Color.Red)
+print(o.unwrap())
+print(o.isSome())

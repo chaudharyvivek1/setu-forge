@@ -1,0 +1,8 @@
+// opt17-result-branch — branching on isOk.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let r = Ok(4)
+if r.isOk() {
+  print("ok " + "result")
+} else {
+  print("err")
+}

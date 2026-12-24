@@ -1,0 +1,10 @@
+{
+  "id": "cmp12-not",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "false\ntrue",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

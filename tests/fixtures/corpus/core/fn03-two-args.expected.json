@@ -1,0 +1,10 @@
+{
+  "id": "fn03-two-args",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "5",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

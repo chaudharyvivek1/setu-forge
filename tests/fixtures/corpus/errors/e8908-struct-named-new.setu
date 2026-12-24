@@ -1,0 +1,5 @@
+// Conformance case e8908-struct-named-new: a struct named new, a JavaScript reserved word
+// kind: reject - the compile reports E8908 and no module is run.
+struct new {
+  x: int
+}

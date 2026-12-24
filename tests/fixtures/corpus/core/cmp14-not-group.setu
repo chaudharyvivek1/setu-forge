@@ -1,0 +1,4 @@
+// cmp14-not-group — not on a grouped comparison.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(!(1 == 1))
+print(!(1 == 2))

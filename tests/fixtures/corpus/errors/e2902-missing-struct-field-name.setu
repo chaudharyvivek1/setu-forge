@@ -1,0 +1,6 @@
+// Conformance case e2902-missing-struct-field-name: a struct field with no name; the field has no required clause; cascade pinned
+// kind: reject - the compile reports E2002, E2902 and no module is run.
+struct S {
+  : int
+}
+print(1)

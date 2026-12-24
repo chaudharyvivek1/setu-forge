@@ -1,0 +1,5 @@
+// Conformance case e1025-replacement-char-alone: a U+FFFD replacement character, the mark of a non-UTF-8 byte, on a line of its own
+// kind: reject - the compile reports E1025 and no module is run.
+let x = 1
+�
+print(x)

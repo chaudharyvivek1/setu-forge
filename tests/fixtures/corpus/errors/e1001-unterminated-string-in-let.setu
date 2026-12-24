@@ -1,0 +1,4 @@
+// Conformance case e1001-unterminated-string-in-let: a string literal that reaches the end of the line before its closing quote
+// kind: reject - the compile reports E1001 and no module is run.
+let s = "abc
+print(1)

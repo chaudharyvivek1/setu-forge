@@ -1,0 +1,10 @@
+{
+  "id": "stc10-field-in-expr",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "15",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

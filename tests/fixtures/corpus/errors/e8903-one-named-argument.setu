@@ -1,0 +1,6 @@
+// Conformance case e8903-one-named-argument: a named call argument, which JavaScript cannot express
+// kind: reject - the compile reports E8903 and no module is run.
+fn f(a: int) -> int {
+  return a
+}
+print(f(a: 1))

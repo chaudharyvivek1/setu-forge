@@ -1,0 +1,6 @@
+{
+  "id": "e8907-enum-variant-reserved-tag",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8907"]
+}

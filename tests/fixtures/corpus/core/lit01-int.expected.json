@@ -1,0 +1,10 @@
+{
+  "id": "lit01-int",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "42",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

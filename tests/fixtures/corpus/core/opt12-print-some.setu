@@ -1,0 +1,4 @@
+// opt12-print-some — the printed form of an Option.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(Some(1))
+print(None)

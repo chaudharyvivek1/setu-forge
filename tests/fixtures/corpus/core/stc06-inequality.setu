@@ -1,0 +1,10 @@
+// stc06-inequality — two struct values with different fields are not equal.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+struct Point {
+  x: int,
+  y: int
+}
+let a = Point(1, 2)
+let b = Point(1, 3)
+print(a == b)
+print(a != b)

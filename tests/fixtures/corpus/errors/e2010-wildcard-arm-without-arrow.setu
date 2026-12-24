@@ -1,0 +1,7 @@
+// Conformance case e2010-wildcard-arm-without-arrow: a wildcard match arm with no arrow
+// kind: reject - the compile reports E2010 and no module is run.
+fn f(n: int) -> int {
+  return match n {
+    _ 2
+  }
+}

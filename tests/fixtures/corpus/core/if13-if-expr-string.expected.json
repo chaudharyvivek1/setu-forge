@@ -1,0 +1,10 @@
+{
+  "id": "if13-if-expr-string",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "b",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

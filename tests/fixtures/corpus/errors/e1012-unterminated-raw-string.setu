@@ -1,0 +1,4 @@
+// Conformance case e1012-unterminated-raw-string: a raw string that reaches the end of the line
+// kind: reject - the compile reports E1012 and no module is run.
+let s = r"abc
+print(s)

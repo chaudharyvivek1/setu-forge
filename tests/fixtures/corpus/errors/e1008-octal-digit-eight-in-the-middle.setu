@@ -1,0 +1,4 @@
+// Conformance case e1008-octal-digit-eight-in-the-middle: an 8 between octal digits
+// kind: reject - the compile reports E1008 and no module is run.
+let x = 0o78
+print(x)

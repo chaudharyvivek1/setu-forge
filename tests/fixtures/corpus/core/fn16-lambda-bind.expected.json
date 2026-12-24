@@ -1,0 +1,10 @@
+{
+  "id": "fn16-lambda-bind",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "42",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

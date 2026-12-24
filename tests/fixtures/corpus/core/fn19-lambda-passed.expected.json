@@ -1,0 +1,10 @@
+{
+  "id": "fn19-lambda-passed",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "15",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

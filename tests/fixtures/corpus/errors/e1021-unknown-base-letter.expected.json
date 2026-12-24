@@ -1,0 +1,6 @@
+{
+  "id": "e1021-unknown-base-letter",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1021"]
+}

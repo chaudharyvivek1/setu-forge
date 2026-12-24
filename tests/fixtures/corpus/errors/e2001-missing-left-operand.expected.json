@@ -1,0 +1,6 @@
+{
+  "id": "e2001-missing-left-operand",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2001"]
+}

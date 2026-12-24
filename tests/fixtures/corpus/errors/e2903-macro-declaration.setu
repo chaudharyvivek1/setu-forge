@@ -1,0 +1,6 @@
+// Conformance case e2903-macro-declaration: a macro declaration, which has no HIR representation in this lowering
+// kind: reject - the compile reports E2903 and no module is run.
+macro m() {
+  quote { 1 }
+}
+print(1)

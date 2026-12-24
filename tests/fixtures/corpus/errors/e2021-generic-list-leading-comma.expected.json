@@ -1,0 +1,6 @@
+{
+  "id": "e2021-generic-list-leading-comma",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2021"]
+}

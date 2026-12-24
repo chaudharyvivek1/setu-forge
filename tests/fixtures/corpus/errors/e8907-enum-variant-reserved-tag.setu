@@ -1,0 +1,6 @@
+// Conformance case e8907-enum-variant-reserved-tag: an enum variant named __type
+// kind: reject - the compile reports E8907 and no module is run.
+enum E {
+  __type
+}
+print(1)

@@ -1,0 +1,10 @@
+{
+  "id": "str05-loop-len",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "5",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,10 @@
+{
+  "id": "fn07-return-float",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "2.5",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

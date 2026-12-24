@@ -1,0 +1,4 @@
+// Conformance case e1009-empty-char-literal: a character literal with nothing between the quotes
+// kind: reject - the compile reports E1009 and no module is run.
+let c = ''
+print(c)

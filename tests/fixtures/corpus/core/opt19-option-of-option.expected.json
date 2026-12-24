@@ -1,0 +1,10 @@
+{
+  "id": "opt19-option-of-option",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "true\n1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

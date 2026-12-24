@@ -1,0 +1,6 @@
+{
+  "id": "e2010-match-arm-without-arrow",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2010"]
+}

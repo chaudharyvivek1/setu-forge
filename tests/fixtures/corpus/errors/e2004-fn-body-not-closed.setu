@@ -1,0 +1,4 @@
+// Conformance case e2004-fn-body-not-closed: a function body that the file ends before closing
+// kind: reject - the compile reports E2004 and no module is run.
+fn f() -> int {
+  return 1

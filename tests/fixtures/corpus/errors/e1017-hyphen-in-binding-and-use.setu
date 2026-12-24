@@ -1,0 +1,4 @@
+// Conformance case e1017-hyphen-in-binding-and-use: a hyphenated name bound and then used
+// kind: reject - the compile reports E1017 and no module is run.
+let my-var = 2
+print(my-var)

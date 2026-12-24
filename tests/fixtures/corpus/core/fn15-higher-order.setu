@@ -1,0 +1,9 @@
+// fn15-higher-order — a function taking a function.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn apply(f: fn(int) -> int, x: int) -> int {
+  return f(x)
+}
+fn square(n: int) -> int {
+  return n * n
+}
+print(apply(square, 7))

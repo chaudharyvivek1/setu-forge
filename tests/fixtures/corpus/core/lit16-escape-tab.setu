@@ -1,0 +1,3 @@
+// lit16-escape-tab — the tab escape.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print("a\tb")

@@ -1,0 +1,7 @@
+// Conformance case e1028-shebang-after-fn: a shebang line after a function declaration
+// kind: reject - the compile reports E1028 and no module is run.
+fn f() -> int {
+  return 1
+}
+#!/usr/bin/env setu
+print(f())

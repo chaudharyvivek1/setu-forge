@@ -1,0 +1,6 @@
+{
+  "id": "e1028-shebang-after-fn",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1028"]
+}

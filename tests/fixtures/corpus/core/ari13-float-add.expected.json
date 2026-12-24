@@ -1,0 +1,10 @@
+{
+  "id": "ari13-float-add",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "3.75",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

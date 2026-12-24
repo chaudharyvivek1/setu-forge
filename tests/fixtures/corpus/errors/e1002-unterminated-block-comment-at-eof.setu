@@ -1,0 +1,4 @@
+// Conformance case e1002-unterminated-block-comment-at-eof: a block comment that is still open at the end of the file
+// kind: reject - the compile reports E1002 and no module is run.
+/* never closes
+print(1)

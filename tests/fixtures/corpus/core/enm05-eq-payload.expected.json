@@ -1,0 +1,10 @@
+{
+  "id": "enm05-eq-payload",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "true\nfalse",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

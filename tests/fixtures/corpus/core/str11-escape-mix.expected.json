@@ -1,0 +1,10 @@
+{
+  "id": "str11-escape-mix",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "a\tb\nc",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

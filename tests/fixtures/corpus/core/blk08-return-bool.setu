@@ -1,0 +1,7 @@
+// blk08-return-bool — a return of a comparison.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn same(a: int, b: int) -> bool {
+  return a == b
+}
+print(same(2, 2))
+print(same(2, 3))

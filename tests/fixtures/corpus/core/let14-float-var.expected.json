@@ -1,0 +1,10 @@
+{
+  "id": "let14-float-var",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "3",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

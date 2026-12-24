@@ -1,0 +1,6 @@
+{
+  "id": "e1023-nested-block-comment-at-top",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1023"]
+}

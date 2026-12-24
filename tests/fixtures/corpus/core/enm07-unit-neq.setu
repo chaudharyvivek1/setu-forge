@@ -1,0 +1,7 @@
+// enm07-unit-neq — a unit variant compared with a payload variant.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+enum Shape {
+  Circle(float),
+  Empty
+}
+print(Shape.Empty == Shape.Circle(1.0))

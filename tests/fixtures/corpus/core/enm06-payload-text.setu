@@ -1,0 +1,8 @@
+// enm06-payload-text — a payload variant carrying a string.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+enum Msg {
+  Text(Text),
+  Num(int)
+}
+print(Msg.Text("hi"))
+print(Msg.Num(3))

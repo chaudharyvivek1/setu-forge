@@ -1,0 +1,4 @@
+// Conformance case e1016-dollar-name-in-let: a $name binding, which is not a Setu identifier
+// kind: reject - the compile reports E1016 and no module is run.
+let $x = 1
+print($x)

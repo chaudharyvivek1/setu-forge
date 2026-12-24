@@ -1,0 +1,10 @@
+// if08-if-in-fn — an if returning from a function.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn sign(n: int) -> int {
+  if n < 0 {
+    return -1
+  }
+  return 1
+}
+print(sign(-5))
+print(sign(5))

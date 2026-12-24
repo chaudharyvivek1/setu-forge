@@ -1,0 +1,5 @@
+// Conformance case e8906-two-imports: two imports, each reported
+// kind: reject - the compile reports E8906, E8906 and no module is run.
+import "std/io" as io
+import "std/text" as text
+print(1)

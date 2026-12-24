@@ -1,0 +1,6 @@
+{
+  "id": "e1002-unterminated-block-comment-at-eof",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1002"]
+}

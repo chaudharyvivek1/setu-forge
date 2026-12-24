@@ -1,0 +1,3 @@
+// ari14-float-mul — float multiplication.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(2.5 * 4.0)

@@ -1,0 +1,6 @@
+{
+  "id": "e1021-letter-suffix-on-integer",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1021"]
+}

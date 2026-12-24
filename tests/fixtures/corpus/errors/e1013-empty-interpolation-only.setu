@@ -1,0 +1,4 @@
+// Conformance case e1013-empty-interpolation-only: a string that is nothing but an empty interpolation
+// kind: reject - the compile reports E1013 and no module is run.
+let s = "{}"
+print(s)

@@ -1,0 +1,10 @@
+{
+  "id": "ari15-mixed-add",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "3.5",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

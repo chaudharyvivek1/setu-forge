@@ -1,0 +1,4 @@
+// Conformance case e1018-unterminated-interpolation-in-let: an unclosed interpolation in a string bound by let
+// kind: reject - the compile reports E1018 and no module is run.
+let s = "x{y"
+print(s)

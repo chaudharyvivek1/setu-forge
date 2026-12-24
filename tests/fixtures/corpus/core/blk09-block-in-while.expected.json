@@ -1,0 +1,10 @@
+{
+  "id": "blk09-block-in-while",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "0\n1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

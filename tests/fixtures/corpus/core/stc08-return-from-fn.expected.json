@@ -1,0 +1,10 @@
+{
+  "id": "stc08-return-from-fn",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Point { x: 4, y: 8 }\n8",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

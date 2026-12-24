@@ -1,0 +1,9 @@
+// if04-nested — a nested if.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let a = 1
+let b = 2
+if a < b {
+  if b < 3 {
+    print("both")
+  }
+}

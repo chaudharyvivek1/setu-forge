@@ -1,0 +1,10 @@
+{
+  "id": "lit07-oct",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "511",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

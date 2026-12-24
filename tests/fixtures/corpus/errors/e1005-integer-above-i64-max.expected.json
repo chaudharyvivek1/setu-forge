@@ -1,0 +1,6 @@
+{
+  "id": "e1005-integer-above-i64-max",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1005"]
+}

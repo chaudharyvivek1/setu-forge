@@ -1,0 +1,6 @@
+// Conformance case e1001-unterminated-string-in-fn: an unterminated string inside a function body
+// kind: reject - the compile reports E1001 and no module is run.
+fn f() -> int {
+  let s = "x
+  return 1
+}

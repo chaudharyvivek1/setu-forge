@@ -1,0 +1,6 @@
+{
+  "id": "e8908-struct-named-print",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8908"]
+}

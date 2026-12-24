@@ -1,0 +1,5 @@
+// Conformance case e2021-empty-generic-list: an empty generic parameter list on a function
+// kind: reject - the compile reports E2021 and no module is run.
+fn f[]() -> int {
+  return 1
+}

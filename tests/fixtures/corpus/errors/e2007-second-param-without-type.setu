@@ -1,0 +1,5 @@
+// Conformance case e2007-second-param-without-type: the second of two parameters has no type
+// kind: reject - the compile reports E2007 and no module is run.
+fn f(a: int, b) -> int {
+  return a
+}

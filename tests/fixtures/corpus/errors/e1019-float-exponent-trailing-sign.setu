@@ -1,0 +1,4 @@
+// Conformance case e1019-float-exponent-trailing-sign: a float exponent that ends in a sign
+// kind: reject - the compile reports E1019 and no module is run.
+let x = 1.5e+
+print(x)

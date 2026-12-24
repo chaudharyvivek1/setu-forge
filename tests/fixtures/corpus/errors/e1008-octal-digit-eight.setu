@@ -1,0 +1,4 @@
+// Conformance case e1008-octal-digit-eight: an 8 directly after the only octal digit of a 0o literal
+// kind: reject - the compile reports E1008 and no module is run.
+let x = 0o0_8
+print(x)

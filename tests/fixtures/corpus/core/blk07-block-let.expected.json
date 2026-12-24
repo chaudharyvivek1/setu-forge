@@ -1,0 +1,10 @@
+{
+  "id": "blk07-block-let",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "3\n1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

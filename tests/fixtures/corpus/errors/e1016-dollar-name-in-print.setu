@@ -1,0 +1,3 @@
+// Conformance case e1016-dollar-name-in-print: a $name passed as an argument
+// kind: reject - the compile reports E1016 and no module is run.
+print($name)

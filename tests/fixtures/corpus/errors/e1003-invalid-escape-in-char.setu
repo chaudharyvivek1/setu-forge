@@ -1,0 +1,4 @@
+// Conformance case e1003-invalid-escape-in-char: an invalid escape in a character literal
+// kind: reject - the compile reports E1003 and no module is run.
+let c = '\q'
+print(c)

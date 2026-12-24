@@ -1,0 +1,10 @@
+{
+  "id": "stc12-struct-eq-option",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "true",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,5 @@
+// Conformance case e1028-shebang-after-let: a shebang line after a statement
+// kind: reject - the compile reports E1028 and no module is run.
+let x = 1
+#!/usr/bin/env setu
+print(x)

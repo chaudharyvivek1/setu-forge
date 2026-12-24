@@ -1,0 +1,14 @@
+// fn04-three-args — a function with three parameters.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn clamp(n: int, lo: int, hi: int) -> int {
+  if n < lo {
+    return lo
+  }
+  if n > hi {
+    return hi
+  }
+  return n
+}
+print(clamp(-5, 0, 10))
+print(clamp(50, 0, 10))
+print(clamp(5, 0, 10))

@@ -1,0 +1,11 @@
+// stc04-many-fields — a struct with four fields.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+struct Person {
+  age: int,
+  name: Text,
+  active: bool,
+  score: float
+}
+let p = Person(30, "setu", true, 1.5)
+print(p)
+print(p.name)

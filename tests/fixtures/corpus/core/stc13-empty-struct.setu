@@ -1,0 +1,5 @@
+// stc13-empty-struct — a struct with no fields.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+struct Empty {
+}
+print(Empty())

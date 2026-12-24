@@ -1,0 +1,6 @@
+{
+  "id": "e1007-binary-digit-two",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1007"]
+}

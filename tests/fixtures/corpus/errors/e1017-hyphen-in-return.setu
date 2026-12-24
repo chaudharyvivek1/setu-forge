@@ -1,0 +1,6 @@
+// Conformance case e1017-hyphen-in-return: a hyphenated expression in a return statement
+// kind: reject - the compile reports E1017 and no module is run.
+fn f(a: int) -> int {
+  return a-b
+}
+print(f(1))

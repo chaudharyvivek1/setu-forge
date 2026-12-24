@@ -1,0 +1,6 @@
+{
+  "id": "e2004-fn-body-not-closed",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2004"]
+}

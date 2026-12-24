@@ -1,0 +1,10 @@
+{
+  "id": "fn05-return-text",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "hi setu",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

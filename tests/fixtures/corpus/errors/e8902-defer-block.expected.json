@@ -1,0 +1,6 @@
+{
+  "id": "e8902-defer-block",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8902"]
+}

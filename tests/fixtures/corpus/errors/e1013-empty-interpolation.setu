@@ -1,0 +1,4 @@
+// Conformance case e1013-empty-interpolation: an interpolation brace pair with an empty expression
+// kind: reject - the compile reports E1013 and no module is run.
+let s = "a{}b"
+print(s)

@@ -1,0 +1,6 @@
+{
+  "id": "e1024-bom-on-its-own-line",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1024"]
+}

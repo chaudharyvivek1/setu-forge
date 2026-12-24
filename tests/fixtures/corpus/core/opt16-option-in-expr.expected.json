@@ -1,0 +1,10 @@
+{
+  "id": "opt16-option-in-expr",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "7",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

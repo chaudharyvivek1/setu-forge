@@ -1,0 +1,4 @@
+// Conformance case e2901-malformed-node-after-close-bracket: a recovery node kept for a stray closing bracket; the cascade is pinned
+// kind: reject - the compile reports E2001, E2901 and no module is run.
+let x = 1
+let y = ]

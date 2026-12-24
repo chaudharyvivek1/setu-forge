@@ -1,0 +1,13 @@
+// enm08-enum-in-fn — an enum passed to a function.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+enum Color {
+  Red,
+  Green
+}
+fn name(c: Color) -> Text {
+  if c == Color.Red {
+    return "red"
+  }
+  return "green"
+}
+print(name(Color.Red))

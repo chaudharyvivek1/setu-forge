@@ -1,0 +1,49 @@
+// A well-typed fixture for generic instantiation: a bound satisfied by an impl, a bound
+// satisfied by a rigid parameter's own bound, an impl written for a concrete instantiation, a
+// generic type nested inside another, and the declaration types the language spells: optional,
+// list and function types.
+trait Ord {
+  fn cmp(self: int, other: int) -> int
+}
+
+struct Pair[A, B] {
+  first: A
+  second: B
+}
+
+struct Box[T: Ord] {
+  value: T
+}
+
+impl Ord for int {
+  fn cmp(self: int, other: int) -> int {
+    0
+  }
+}
+
+impl Ord for Box[int] {
+  fn cmp(self: int, other: int) -> int {
+    0
+  }
+}
+
+fn smallest[T: Ord](a: T, b: T) -> T {
+  a
+}
+
+fn nested[T: Ord](b: Box[T], p: Pair[int, T]) -> T {
+  panic("todo")
+}
+
+fn boxes(b: Box[int], c: Box[Box[int]]) -> int {
+  0
+}
+
+fn optional(x: int?, ys: list[Box[int]], f: fn(int) -> string) -> string? {
+  none
+}
+
+fn main() -> int {
+  let n = smallest(1, 2)
+  n
+}

@@ -1,0 +1,3 @@
+// Conformance case e2012-if-without-block: an if followed by an expression instead of a block
+// kind: reject - the compile reports E2012 and no module is run.
+if true print(1)

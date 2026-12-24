@@ -1,0 +1,10 @@
+{
+  "id": "let10-swap",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "2\n1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

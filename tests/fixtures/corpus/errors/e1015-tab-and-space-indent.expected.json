@@ -1,0 +1,6 @@
+{
+  "id": "e1015-tab-and-space-indent",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1015"]
+}

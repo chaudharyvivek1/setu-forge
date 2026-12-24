@@ -1,0 +1,6 @@
+{
+  "id": "e8907-two-structs-one-reserved-field",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8907"]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "enm10-enum-tag",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Green",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

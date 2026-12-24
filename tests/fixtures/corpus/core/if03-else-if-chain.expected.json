@@ -1,0 +1,10 @@
+{
+  "id": "if03-else-if-chain",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "zero",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

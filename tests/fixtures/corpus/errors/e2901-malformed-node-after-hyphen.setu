@@ -1,0 +1,4 @@
+// Conformance case e2901-malformed-node-after-hyphen: a recovery node kept by the parser for a hyphenated name; the cascade is pinned
+// kind: reject - the compile reports E1017, E2001, E2901 and no module is run.
+let my-var = 2
+print(1)

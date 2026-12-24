@@ -1,0 +1,7 @@
+// str05-loop-len — counting characters with a for loop.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mut n = 0
+for ch in "abcde" {
+  n += 1
+}
+print(n)

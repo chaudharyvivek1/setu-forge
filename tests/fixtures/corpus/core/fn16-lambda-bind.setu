@@ -1,0 +1,4 @@
+// fn16-lambda-bind — a lambda bound to a name.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let inc = fn(x) x + 1
+print(inc(41))

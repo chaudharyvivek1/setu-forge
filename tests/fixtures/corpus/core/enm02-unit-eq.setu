@@ -1,0 +1,8 @@
+// enm02-unit-eq — two unit variants of the same enum.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+enum Color {
+  Red,
+  Green
+}
+print(Color.Red == Color.Red)
+print(Color.Red == Color.Green)

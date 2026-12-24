@@ -1,0 +1,4 @@
+// Conformance case e1011-unicode-escape-empty: a \u{...} escape with no digits
+// kind: reject - the compile reports E1011 and no module is run.
+let s = "\u{}"
+print(s)

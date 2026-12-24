@@ -1,0 +1,8 @@
+// enm03-payload — a payload variant.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+enum Shape {
+  Circle(float),
+  Rect(float, float)
+}
+let s = Shape.Circle(2.5)
+print(s)

@@ -1,0 +1,9 @@
+// loop03-while-factorial — a while loop computing a factorial.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mut n = 6
+let mut acc = 1
+while n > 1 {
+  acc = acc * n
+  n -= 1
+}
+print(acc)

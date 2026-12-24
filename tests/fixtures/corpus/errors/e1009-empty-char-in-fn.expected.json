@@ -1,0 +1,6 @@
+{
+  "id": "e1009-empty-char-in-fn",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1009"]
+}

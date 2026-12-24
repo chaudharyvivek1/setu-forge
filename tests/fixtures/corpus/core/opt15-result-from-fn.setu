@@ -1,0 +1,10 @@
+// opt15-result-from-fn — a function returning a Result.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn div(a: int, b: int) -> Result[int, Text] {
+  if b == 0 {
+    return Err("divide by zero")
+  }
+  return Ok(a / b)
+}
+print(div(10, 2).unwrap())
+print(div(10, 0).isErr())

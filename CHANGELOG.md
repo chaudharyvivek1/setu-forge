@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-032: 209 type/error conformance corpus cases
+- WP-031: 200 core language conformance corpus cases
+- WP-028: JS backend module layout and imports
+- WP-012: type checker for declarations and generics
 - WP-030: conformance corpus format and runner
 - WP-029: Source Map v3 writer (VLQ)
 - WP-027: JS backend types — structs, enums, Option/Result, runtime shim

@@ -1,0 +1,4 @@
+// Conformance case e2001-close-paren-as-expression: a closing parenthesis where an expression should start
+// kind: reject - the compile reports E2001 and no module is run.
+let x = )
+print(x)

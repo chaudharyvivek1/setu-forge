@@ -1,0 +1,5 @@
+// Conformance case e2005-if-expression-comparison: an if expression whose condition is a comparison and which has no else
+// kind: reject - the compile reports E2005 and no module is run.
+let a = 1
+let y = if a > 1 { 2 }
+print(y)

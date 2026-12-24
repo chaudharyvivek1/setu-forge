@@ -1,0 +1,5 @@
+// Conformance case e2006-fn-with-params-no-return-type: a function with typed parameters and no return type
+// kind: reject - the compile reports E2006 and no module is run.
+fn h(a: int) {
+  print(a)
+}

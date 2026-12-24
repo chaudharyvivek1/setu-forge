@@ -1,0 +1,10 @@
+{
+  "id": "let01-simple",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "5",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

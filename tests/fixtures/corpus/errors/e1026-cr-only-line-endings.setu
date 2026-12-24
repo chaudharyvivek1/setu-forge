@@ -1,0 +1,1 @@
+// Conformance case e1026-cr-only-line-endings: a file that uses carriage-return-only line endings// kind: reject - the compile reports E1026 and no module is run.let x = 1let y = 2print(x)

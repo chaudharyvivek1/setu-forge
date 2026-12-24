@@ -1,0 +1,10 @@
+{
+  "id": "enm06-payload-text",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Text(\"hi\")\nNum(3)",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

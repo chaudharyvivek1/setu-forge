@@ -1,0 +1,7 @@
+// loop11-for-nested — a for loop inside a for loop.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+for a in "ab" {
+  for b in "xy" {
+    print(a + b)
+  }
+}

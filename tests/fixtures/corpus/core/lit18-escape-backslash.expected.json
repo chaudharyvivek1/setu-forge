@@ -1,0 +1,10 @@
+{
+  "id": "lit18-escape-backslash",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "a\\b",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

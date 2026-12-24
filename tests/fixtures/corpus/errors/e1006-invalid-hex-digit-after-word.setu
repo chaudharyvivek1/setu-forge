@@ -1,0 +1,4 @@
+// Conformance case e1006-invalid-hex-digit-after-word: a hex literal with a non-hex suffix letter
+// kind: reject - the compile reports E1006 and no module is run.
+let x = 0xdeadbeefx
+print(x)

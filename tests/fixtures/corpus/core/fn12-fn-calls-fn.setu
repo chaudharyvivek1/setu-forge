@@ -1,0 +1,9 @@
+// fn12-fn-calls-fn — one function calling another.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn one() -> int {
+  return 1
+}
+fn two() -> int {
+  return one() + one()
+}
+print(two())

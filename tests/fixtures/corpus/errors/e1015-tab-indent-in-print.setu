@@ -1,0 +1,6 @@
+// Conformance case e1015-tab-indent-in-print: a tab-indented triple-quoted string passed to print
+// kind: reject - the compile reports E1015 and no module is run.
+print("""
+ x
+	y
+""")

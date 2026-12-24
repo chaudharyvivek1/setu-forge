@@ -1,0 +1,3 @@
+// Conformance case e1017-hyphen-between-operands: a subtraction written with no spaces between two names
+// kind: reject - the compile reports E1017 and no module is run.
+print(x-y)

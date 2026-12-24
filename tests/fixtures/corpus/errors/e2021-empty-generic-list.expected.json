@@ -1,0 +1,6 @@
+{
+  "id": "e2021-empty-generic-list",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2021"]
+}

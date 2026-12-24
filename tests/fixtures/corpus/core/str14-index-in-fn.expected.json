@@ -1,0 +1,10 @@
+{
+  "id": "str14-index-in-fn",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "e",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

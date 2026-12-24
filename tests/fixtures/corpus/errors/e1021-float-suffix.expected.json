@@ -1,0 +1,6 @@
+{
+  "id": "e1021-float-suffix",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1021"]
+}

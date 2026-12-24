@@ -1,0 +1,6 @@
+{
+  "id": "e2902-missing-struct-field-name",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2002", "E2902"]
+}

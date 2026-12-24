@@ -1,0 +1,8 @@
+// let15-block-scope — a let inside a block is scoped to it.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let x = 1
+{
+  let y = 2
+  print(y)
+}
+print(x)

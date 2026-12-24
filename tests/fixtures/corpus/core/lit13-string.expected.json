@@ -1,0 +1,10 @@
+{
+  "id": "lit13-string",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "hello",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

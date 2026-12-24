@@ -1,0 +1,6 @@
+{
+  "id": "e2002-struct-field-without-colon",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2002"]
+}

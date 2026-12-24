@@ -1,0 +1,6 @@
+{
+  "id": "e1018-unterminated-interpolation-with-comma",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1018"]
+}

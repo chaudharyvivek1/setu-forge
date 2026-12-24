@@ -1,0 +1,10 @@
+{
+  "id": "opt18-some-eq-none",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "false\nfalse",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

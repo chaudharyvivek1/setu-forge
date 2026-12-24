@@ -1,0 +1,5 @@
+// let04-sub-assign — the subtract-assign operator.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mut x = 10
+x -= 3
+print(x)

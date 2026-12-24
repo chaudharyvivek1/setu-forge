@@ -1,0 +1,4 @@
+// Conformance case e1016-dollar-name-at-top-level: a $name binding at the top level of the module
+// kind: reject - the compile reports E1016 and no module is run.
+let $total = 0
+print($total)

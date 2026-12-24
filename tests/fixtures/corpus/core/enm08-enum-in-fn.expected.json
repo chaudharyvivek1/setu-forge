@@ -1,0 +1,10 @@
+{
+  "id": "enm08-enum-in-fn",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "red",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

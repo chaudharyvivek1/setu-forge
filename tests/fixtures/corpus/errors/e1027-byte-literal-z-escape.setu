@@ -1,0 +1,4 @@
+// Conformance case e1027-byte-literal-z-escape: a z escape in a byte literal
+// kind: reject - the compile reports E1027 and no module is run.
+let s = b'\z'
+print(s)

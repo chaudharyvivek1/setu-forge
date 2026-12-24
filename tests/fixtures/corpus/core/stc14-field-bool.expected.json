@@ -1,0 +1,10 @@
+{
+  "id": "stc14-field-bool",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "on",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

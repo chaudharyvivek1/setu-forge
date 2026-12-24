@@ -1,0 +1,6 @@
+{
+  "id": "e2021-generic-bound-missing",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2021"]
+}

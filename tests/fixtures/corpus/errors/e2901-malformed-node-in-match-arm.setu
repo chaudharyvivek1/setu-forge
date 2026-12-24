@@ -1,0 +1,5 @@
+// Conformance case e2901-malformed-node-in-match-arm: the recovery nodes of a match arm with no pattern; the cascade is pinned
+// kind: reject - the compile reports E2009, E2901, E2901, E2902, E2902 and no module is run.
+let x = match n {
+  , => 1
+}

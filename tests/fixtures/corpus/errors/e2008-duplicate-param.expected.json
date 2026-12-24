@@ -1,0 +1,6 @@
+{
+  "id": "e2008-duplicate-param",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2008"]
+}

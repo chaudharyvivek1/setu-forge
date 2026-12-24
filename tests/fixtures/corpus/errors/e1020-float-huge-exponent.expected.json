@@ -1,0 +1,6 @@
+{
+  "id": "e1020-float-huge-exponent",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1020"]
+}

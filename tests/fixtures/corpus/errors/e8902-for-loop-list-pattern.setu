@@ -1,0 +1,5 @@
+// Conformance case e8902-for-loop-list-pattern: a for loop whose binding is a list pattern the backend cannot emit
+// kind: reject - the compile reports E8902 and no module is run.
+for [a, b] in xs {
+  print(a)
+}

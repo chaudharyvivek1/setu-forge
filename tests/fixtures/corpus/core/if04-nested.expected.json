@@ -1,0 +1,10 @@
+{
+  "id": "if04-nested",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "both",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

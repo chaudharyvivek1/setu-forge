@@ -1,0 +1,3 @@
+// Conformance case e1003-invalid-escape-in-string: an escape sequence that is not a defined escape
+// kind: reject - the compile reports E1003 and no module is run.
+print("a\qb")

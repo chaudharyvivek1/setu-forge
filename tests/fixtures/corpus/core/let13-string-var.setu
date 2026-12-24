@@ -1,0 +1,5 @@
+// let13-string-var — a string binding concatenated.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let a = "setu"
+let b = "forge"
+print(a + " " + b)

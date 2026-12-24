@@ -1,0 +1,4 @@
+// Conformance case e1020-float-huge-exponent: a float with an exponent far past the double maximum
+// kind: reject - the compile reports E1020 and no module is run.
+let x = 1e999
+print(x)

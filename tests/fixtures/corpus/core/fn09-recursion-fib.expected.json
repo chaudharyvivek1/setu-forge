@@ -1,0 +1,10 @@
+{
+  "id": "fn09-recursion-fib",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "144",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,3 @@
+// Conformance case e2003-unclosed-nested-paren: an inner parenthesis left open inside a call
+// kind: reject - the compile reports E2003 and no module is run.
+print(a, (b

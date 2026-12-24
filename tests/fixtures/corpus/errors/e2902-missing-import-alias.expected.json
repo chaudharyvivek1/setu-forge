@@ -1,0 +1,6 @@
+{
+  "id": "e2902-missing-import-alias",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2002", "E2902"]
+}

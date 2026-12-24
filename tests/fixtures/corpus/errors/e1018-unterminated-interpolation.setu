@@ -1,0 +1,3 @@
+// Conformance case e1018-unterminated-interpolation: an interpolation brace that is never closed
+// kind: reject - the compile reports E1018 and no module is run.
+print("a{b")

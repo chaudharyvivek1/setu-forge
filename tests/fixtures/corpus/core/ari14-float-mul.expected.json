@@ -1,0 +1,10 @@
+{
+  "id": "ari14-float-mul",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "10",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

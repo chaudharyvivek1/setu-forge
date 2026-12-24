@@ -1,0 +1,6 @@
+{
+  "id": "e1001-unterminated-multiline-string",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1001"]
+}

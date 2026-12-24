@@ -1,0 +1,10 @@
+{
+  "id": "loop15-while-collatz",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "111",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,10 @@
+{
+  "id": "stc04-many-fields",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Person { age: 30, name: \"setu\", active: true, score: 1.5 }\nsetu",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

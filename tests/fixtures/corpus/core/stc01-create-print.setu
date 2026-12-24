@@ -1,0 +1,8 @@
+// stc01-create-print — a struct value and its printed form.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+struct Point {
+  x: int,
+  y: int
+}
+let p = Point(1, 2)
+print(p)

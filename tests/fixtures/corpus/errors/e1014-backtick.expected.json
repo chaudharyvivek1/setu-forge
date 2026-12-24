@@ -1,0 +1,6 @@
+{
+  "id": "e1014-backtick",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1014"]
+}

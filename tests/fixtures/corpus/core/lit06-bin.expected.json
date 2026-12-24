@@ -1,0 +1,10 @@
+{
+  "id": "lit06-bin",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "11",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

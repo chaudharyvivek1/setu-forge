@@ -1,0 +1,5 @@
+// Two fields of one struct share a name: E3013.
+struct Point {
+  x: int
+  x: int
+}

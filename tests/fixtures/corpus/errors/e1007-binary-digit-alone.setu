@@ -1,0 +1,4 @@
+// Conformance case e1007-binary-digit-alone: a 2 directly after the only binary digit of a 0b literal
+// kind: reject - the compile reports E1007 and no module is run.
+let x = 0b0_2
+print(x)

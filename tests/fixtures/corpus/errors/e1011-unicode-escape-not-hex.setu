@@ -1,0 +1,4 @@
+// Conformance case e1011-unicode-escape-not-hex: a \u{...} escape with non-hex digits
+// kind: reject - the compile reports E1011 and no module is run.
+let s = "\u{xyz}"
+print(s)

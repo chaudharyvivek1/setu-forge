@@ -1,0 +1,10 @@
+{
+  "id": "opt15-result-from-fn",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "5\ntrue",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

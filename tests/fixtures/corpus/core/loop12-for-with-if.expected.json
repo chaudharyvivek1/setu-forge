@@ -1,0 +1,10 @@
+{
+  "id": "loop12-for-with-if",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "n\nn",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

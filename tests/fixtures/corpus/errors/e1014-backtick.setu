@@ -1,0 +1,4 @@
+// Conformance case e1014-backtick: a backtick around an identifier
+// kind: reject - the compile reports E1014 and no module is run.
+let x = `a`
+print(x)

@@ -1,0 +1,6 @@
+// if12-if-no-else — an if with no else, condition false.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+if false {
+  print("never")
+}
+print("after")

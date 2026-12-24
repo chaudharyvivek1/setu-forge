@@ -1,0 +1,10 @@
+{
+  "id": "if02-false-branch",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "else",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

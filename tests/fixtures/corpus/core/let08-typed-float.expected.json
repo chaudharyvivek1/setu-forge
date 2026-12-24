@@ -1,0 +1,10 @@
+{
+  "id": "let08-typed-float",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "1.5",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,9 @@
+// blk01-block-in-fn — a block inside a function.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn run() -> int {
+  {
+    print("inside")
+  }
+  return 1
+}
+print(run())

@@ -1,0 +1,6 @@
+{
+  "id": "e1025-replacement-char-after-statement",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1025"]
+}

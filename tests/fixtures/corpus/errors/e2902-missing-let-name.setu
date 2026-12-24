@@ -1,0 +1,5 @@
+// Conformance case e2902-missing-let-name: a let binding with no name, so the statement has no required clause; cascade pinned
+// kind: reject - the compile reports E2002, E2902 and no module is run.
+let x = 1
+let = 2
+print(x)

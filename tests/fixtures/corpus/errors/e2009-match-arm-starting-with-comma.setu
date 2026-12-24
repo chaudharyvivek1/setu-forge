@@ -1,0 +1,5 @@
+// Conformance case e2009-match-arm-starting-with-comma: a match arm whose first token is a comma
+// kind: reject - the compile reports E2009 and no module is run.
+let x = match n {
+  , => 1
+}

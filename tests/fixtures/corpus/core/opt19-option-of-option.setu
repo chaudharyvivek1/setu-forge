@@ -1,0 +1,5 @@
+// opt19-option-of-option — an Option of an Option.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let o = Some(Some(1))
+print(o.isSome())
+print(o.unwrap().unwrap())

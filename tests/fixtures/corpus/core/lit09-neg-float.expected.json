@@ -1,0 +1,10 @@
+{
+  "id": "lit09-neg-float",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "-2.25",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

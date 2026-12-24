@@ -1,0 +1,10 @@
+{
+  "id": "loop13-for-build-string",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "a-b-c-",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

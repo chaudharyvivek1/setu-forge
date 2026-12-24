@@ -1,0 +1,10 @@
+{
+  "id": "str06-index-loop",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "s\ne\nt\nu",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

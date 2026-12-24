@@ -1,0 +1,4 @@
+// fn17-lambda-two-args — a lambda with two parameters.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mul = fn(x, y) x * y
+print(mul(6, 7))

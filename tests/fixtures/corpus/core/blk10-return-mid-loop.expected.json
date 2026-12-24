@@ -1,0 +1,10 @@
+{
+  "id": "blk10-return-mid-loop",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "3",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

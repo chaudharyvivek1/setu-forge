@@ -1,0 +1,4 @@
+// misc03-coalesce-none — the default operator on a None.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let o = None
+print(o ?? 7)

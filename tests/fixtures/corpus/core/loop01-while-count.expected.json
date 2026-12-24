@@ -1,0 +1,10 @@
+{
+  "id": "loop01-while-count",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "0\n1\n2",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,10 @@
+{
+  "id": "lit17-escape-quote",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "say \"hi\"",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

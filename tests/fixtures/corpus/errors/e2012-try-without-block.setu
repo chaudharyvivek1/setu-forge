@@ -1,0 +1,3 @@
+// Conformance case e2012-try-without-block: a try followed by an expression instead of a block
+// kind: reject - the compile reports E2012 and no module is run.
+try print(1)

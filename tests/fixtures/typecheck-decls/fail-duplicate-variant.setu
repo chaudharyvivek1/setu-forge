@@ -1,0 +1,6 @@
+// Two cases of one enum share a name: E3015.
+enum Colour {
+  Red
+  Red
+  Blue
+}

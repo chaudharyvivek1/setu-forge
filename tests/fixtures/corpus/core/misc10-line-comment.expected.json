@@ -1,0 +1,10 @@
+{
+  "id": "misc10-line-comment",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "1\n2",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

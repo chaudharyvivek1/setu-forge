@@ -1,0 +1,4 @@
+// Conformance case e1017-hyphen-in-let-name: a hyphen inside a binding name
+// kind: reject - the compile reports E1017 and no module is run.
+let foo-bar = 1
+print(foo-bar)

@@ -1,0 +1,6 @@
+{
+  "id": "e1026-cr-only-in-fn",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1026"]
+}

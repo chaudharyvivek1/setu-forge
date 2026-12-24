@@ -1,0 +1,10 @@
+{
+  "id": "let03-add-assign",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "10",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

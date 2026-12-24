@@ -1,0 +1,6 @@
+// Conformance case e2011-empty-match: a match with no arms
+// kind: reject - the compile reports E2011 and no module is run.
+fn f(n: int) -> int {
+  let x = match n { }
+  return x
+}

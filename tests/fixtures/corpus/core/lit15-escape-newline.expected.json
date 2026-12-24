@@ -1,0 +1,10 @@
+{
+  "id": "lit15-escape-newline",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "a\nb",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

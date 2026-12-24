@@ -1,0 +1,10 @@
+{
+  "id": "enm12-enum-in-option",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Red\ntrue",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

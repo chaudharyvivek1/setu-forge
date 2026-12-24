@@ -1,0 +1,3 @@
+// lit07-oct — an octal literal.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(0o777)

@@ -1,0 +1,4 @@
+// Conformance case e2011-empty-match-in-let: an arm-less match as a let initialiser
+// kind: reject - the compile reports E2011 and no module is run.
+let x = match 1 { }
+print(x)

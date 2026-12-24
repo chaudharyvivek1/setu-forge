@@ -1,0 +1,4 @@
+// Conformance case e1004-empty-hex-literal: a 0x prefix with no digits after it
+// kind: reject - the compile reports E1004 and no module is run.
+let x = 0x
+print(x)

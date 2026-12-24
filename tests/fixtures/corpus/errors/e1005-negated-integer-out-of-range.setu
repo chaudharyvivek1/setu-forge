@@ -1,0 +1,4 @@
+// Conformance case e1005-negated-integer-out-of-range: a negated literal below the signed 64-bit minimum
+// kind: reject - the compile reports E1005 and no module is run.
+let x = -9223372036854775809
+print(x)

@@ -1,0 +1,10 @@
+{
+  "id": "opt13-print-ok",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Ok(1)\nErr(\"bad\")",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

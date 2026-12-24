@@ -1,0 +1,10 @@
+{
+  "id": "opt10-unwrapErr",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "bad",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

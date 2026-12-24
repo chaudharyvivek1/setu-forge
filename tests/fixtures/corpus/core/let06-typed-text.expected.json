@@ -1,0 +1,10 @@
+{
+  "id": "let06-typed-text",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "setu",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,10 @@
+// misc07-guard-fail — a guard whose condition fails.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn check(n: int) -> int {
+  guard n > 0 else {
+    return -1
+  }
+  return n * 2
+}
+print(check(4))
+print(check(-4))

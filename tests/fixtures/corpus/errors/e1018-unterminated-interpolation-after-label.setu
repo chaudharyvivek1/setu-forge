@@ -1,0 +1,3 @@
+// Conformance case e1018-unterminated-interpolation-after-label: a labelled string whose interpolation is not closed
+// kind: reject - the compile reports E1018 and no module is run.
+print("count: {n")

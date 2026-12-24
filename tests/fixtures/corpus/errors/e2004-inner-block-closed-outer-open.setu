@@ -1,0 +1,6 @@
+// Conformance case e2004-inner-block-closed-outer-open: a closed inner block inside a function body that is never closed
+// kind: reject - the compile reports E2004 and no module is run.
+fn f() -> int {
+  if true {
+    return 1
+  }

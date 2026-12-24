@@ -1,0 +1,21 @@
+// WP-028 fixture: the entry module of a three-module package.
+// main imports billing/invoice, which imports billing/money.
+module main
+
+import "billing/invoice" as invoice
+import "billing/money" as money
+
+pub fn total() -> int {
+  invoice.total() + money.amount()
+}
+
+pub fn describe() -> string {
+  if total() > 50 {
+    return "large"
+  } else {
+    return "small"
+  }
+}
+
+print(total())
+print(describe())

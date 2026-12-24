@@ -1,0 +1,6 @@
+{
+  "id": "e2006-fn-with-params-no-return-type",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2006"]
+}

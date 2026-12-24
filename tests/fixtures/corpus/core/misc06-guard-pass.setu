@@ -1,0 +1,6 @@
+// misc06-guard-pass — a guard whose condition holds.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+guard true else {
+  print("no")
+}
+print("yes")

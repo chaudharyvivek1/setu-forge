@@ -1,0 +1,10 @@
+{
+  "id": "opt04-isSome-isNone",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "true\nfalse\nfalse\ntrue",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

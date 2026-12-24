@@ -1,0 +1,6 @@
+{
+  "id": "e8901-trait-declaration",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8901"]
+}

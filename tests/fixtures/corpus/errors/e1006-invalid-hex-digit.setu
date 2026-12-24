@@ -1,0 +1,4 @@
+// Conformance case e1006-invalid-hex-digit: a letter that is not a hex digit in a 0x literal
+// kind: reject - the compile reports E1006 and no module is run.
+let x = 0x1g
+print(x)

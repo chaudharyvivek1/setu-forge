@@ -1,0 +1,6 @@
+{
+  "id": "e2004-inner-block-closed-outer-open",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2004"]
+}

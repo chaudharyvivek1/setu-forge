@@ -1,0 +1,4 @@
+// Conformance case e2002-member-name-missing: a dot with no member name after it
+// kind: reject - the compile reports E2002 and no module is run.
+let x = 1.
+print(x)

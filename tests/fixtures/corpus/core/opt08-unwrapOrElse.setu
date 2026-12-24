@@ -1,0 +1,4 @@
+// opt08-unwrapOrElse — unwrapOrElse takes a thunk.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(Some(1).unwrapOrElse(fn() 9))
+print(None.unwrapOrElse(fn() 9))

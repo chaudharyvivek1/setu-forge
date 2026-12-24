@@ -1,0 +1,6 @@
+// fn18-lambda-block — a lambda with a block body.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let inc = fn(x) {
+  return x + 1
+}
+print(inc(1))

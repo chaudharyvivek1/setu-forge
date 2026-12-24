@@ -1,0 +1,4 @@
+// Conformance case e2001-missing-left-operand: a multiplication sign with no left operand
+// kind: reject - the compile reports E2001 and no module is run.
+let x = * 2
+print(x)

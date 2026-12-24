@@ -1,0 +1,5 @@
+// Conformance case e1025-replacement-char-in-block: a replacement character inside a block
+// kind: reject - the compile reports E1025 and no module is run.
+if true {
+  �
+}

@@ -1,0 +1,4 @@
+// Conformance case e1001-unterminated-multiline-string: a triple-quoted string that is never closed
+// kind: reject - the compile reports E1001 and no module is run.
+let s = """abc
+print(1)

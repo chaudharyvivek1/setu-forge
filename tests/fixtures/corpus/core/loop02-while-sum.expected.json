@@ -1,0 +1,10 @@
+{
+  "id": "loop02-while-sum",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "55",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

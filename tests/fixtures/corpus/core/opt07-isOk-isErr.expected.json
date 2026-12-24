@@ -1,0 +1,10 @@
+{
+  "id": "opt07-isOk-isErr",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "true\nfalse\nfalse\ntrue",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

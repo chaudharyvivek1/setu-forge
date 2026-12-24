@@ -1,0 +1,6 @@
+// fn19-lambda-passed — a lambda passed to a function.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn apply(f: fn(int) -> int, x: int) -> int {
+  return f(x)
+}
+print(apply(fn(n) n * 3, 5))

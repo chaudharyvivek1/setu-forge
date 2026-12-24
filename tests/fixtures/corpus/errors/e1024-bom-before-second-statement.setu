@@ -1,0 +1,5 @@
+// Conformance case e1024-bom-before-second-statement: a byte order mark in the middle of the file
+// kind: reject - the compile reports E1024 and no module is run.
+let x = 1
+﻿let y = 2
+print(x + y)

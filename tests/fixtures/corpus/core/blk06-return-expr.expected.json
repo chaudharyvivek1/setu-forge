@@ -1,0 +1,10 @@
+{
+  "id": "blk06-return-expr",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "13",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

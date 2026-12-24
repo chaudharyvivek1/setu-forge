@@ -1,0 +1,6 @@
+{
+  "id": "e2022-let-without-a-type",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2022"]
+}

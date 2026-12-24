@@ -1,0 +1,7 @@
+// if06-if-expr-else — the else arm of an if expression.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(if 2 > 3 {
+  1
+} else {
+  2
+})

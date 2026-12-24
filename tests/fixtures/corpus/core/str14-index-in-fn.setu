@@ -1,0 +1,6 @@
+// str14-index-in-fn — indexing inside a function.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn second(text: Text) -> Text {
+  return text[1]
+}
+print(second("setu"))

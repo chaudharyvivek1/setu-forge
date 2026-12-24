@@ -1,0 +1,5 @@
+// let03-add-assign — the add-assign operator.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mut x = 4
+x += 6
+print(x)

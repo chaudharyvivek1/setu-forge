@@ -1,0 +1,6 @@
+// if09-if-and — an if whose condition uses and.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let x = 3
+if x > 1 and x < 5 {
+  print("inside")
+}

@@ -1,0 +1,8 @@
+// stc03-field-write — writing a struct field.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+struct Point {
+  x: int
+}
+let p = Point(1)
+p.x = 9
+print(p.x)

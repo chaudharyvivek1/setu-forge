@@ -1,0 +1,6 @@
+// Conformance case e1009-empty-char-before-a-valid-char: an empty character literal next to a well-formed one
+// kind: reject - the compile reports E1009 and no module is run.
+let c = ''
+let d = 'a'
+print(c)
+print(d)

@@ -1,0 +1,6 @@
+// let12-bool-var — a bool binding used in a condition.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let ready = true
+if ready {
+  print("go")
+}

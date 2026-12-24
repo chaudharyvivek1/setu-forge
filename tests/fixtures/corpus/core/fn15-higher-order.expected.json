@@ -1,0 +1,10 @@
+{
+  "id": "fn15-higher-order",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "49",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

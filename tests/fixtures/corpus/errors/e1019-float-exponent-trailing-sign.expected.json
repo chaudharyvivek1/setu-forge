@@ -1,0 +1,6 @@
+{
+  "id": "e1019-float-exponent-trailing-sign",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1019"]
+}

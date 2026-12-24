@@ -1,0 +1,10 @@
+{
+  "id": "ari18-big-mul",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "1000000000",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

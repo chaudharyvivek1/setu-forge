@@ -1,0 +1,6 @@
+{
+  "id": "e8901-trait-and-impl",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8901", "E8901"]
+}

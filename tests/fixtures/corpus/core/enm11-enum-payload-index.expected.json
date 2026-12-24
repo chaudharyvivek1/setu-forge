@@ -1,0 +1,10 @@
+{
+  "id": "enm11-enum-payload-index",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "3\n4",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

@@ -1,0 +1,3 @@
+// Conformance case e1009-empty-char-in-print: an empty character literal passed to print
+// kind: reject - the compile reports E1009 and no module is run.
+print('')

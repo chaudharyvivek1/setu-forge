@@ -1,0 +1,5 @@
+// Conformance case e2007-first-param-without-type: the first of two parameters has no type
+// kind: reject - the compile reports E2007 and no module is run.
+fn f(a, b: int) -> int {
+  return b
+}

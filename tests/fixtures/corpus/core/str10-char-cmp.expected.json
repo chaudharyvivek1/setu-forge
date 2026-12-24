@@ -1,0 +1,10 @@
+{
+  "id": "str10-char-cmp",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "true",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

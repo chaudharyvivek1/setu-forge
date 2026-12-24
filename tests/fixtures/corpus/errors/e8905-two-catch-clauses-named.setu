@@ -1,0 +1,9 @@
+// Conformance case e8905-two-catch-clauses-named: a try with two named catch clauses
+// kind: reject - the compile reports E8905 and no module is run.
+try {
+  print(1)
+} catch e {
+  print(e)
+} catch e2 {
+  print(e2)
+}

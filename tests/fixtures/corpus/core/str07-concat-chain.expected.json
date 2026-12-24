@@ -1,0 +1,10 @@
+{
+  "id": "str07-concat-chain",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "abc",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

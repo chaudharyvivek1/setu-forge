@@ -1,0 +1,8 @@
+// Conformance case e2010-match-arm-without-arrow: a match arm with a pattern and no arrow before the body
+// kind: reject - the compile reports E2010 and no module is run.
+fn f(n: int) -> int {
+  let x = match n {
+    0 1
+  }
+  return x
+}

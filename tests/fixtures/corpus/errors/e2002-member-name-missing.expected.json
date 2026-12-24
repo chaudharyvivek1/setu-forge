@@ -1,0 +1,6 @@
+{
+  "id": "e2002-member-name-missing",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2002"]
+}

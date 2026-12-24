@@ -1,0 +1,10 @@
+{
+  "id": "fn22-gcd",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "6",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

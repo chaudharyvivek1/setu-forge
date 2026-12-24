@@ -1,0 +1,10 @@
+{
+  "id": "enm01-unit-print",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Red",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

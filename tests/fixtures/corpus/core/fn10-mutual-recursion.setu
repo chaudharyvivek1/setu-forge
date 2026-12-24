@@ -1,0 +1,16 @@
+// fn10-mutual-recursion — two functions that call each other.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn even(n: int) -> bool {
+  if n == 0 {
+    return true
+  }
+  return odd(n - 1)
+}
+fn odd(n: int) -> bool {
+  if n == 0 {
+    return false
+  }
+  return even(n - 1)
+}
+print(even(6))
+print(odd(6))

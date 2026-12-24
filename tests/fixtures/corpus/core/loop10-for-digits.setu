@@ -1,0 +1,9 @@
+// loop10-for-digits — counting the digits of a string.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mut n = 0
+for ch in "a1b2c3" {
+  if ch == "1" or ch == "2" or ch == "3" {
+    n += 1
+  }
+}
+print(n)

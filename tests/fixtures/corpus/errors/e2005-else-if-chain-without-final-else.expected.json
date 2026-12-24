@@ -1,0 +1,6 @@
+{
+  "id": "e2005-else-if-chain-without-final-else",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2005"]
+}

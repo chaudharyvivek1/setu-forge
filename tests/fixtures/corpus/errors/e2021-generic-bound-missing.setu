@@ -1,0 +1,5 @@
+// Conformance case e2021-generic-bound-missing: a generic parameter with a colon and no bound
+// kind: reject - the compile reports E2021 and no module is run.
+struct S[T: ] {
+  x: int
+}

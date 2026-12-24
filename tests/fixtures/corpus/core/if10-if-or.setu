@@ -1,0 +1,6 @@
+// if10-if-or — an if whose condition uses or.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let x = 9
+if x == 1 or x == 9 {
+  print("hit")
+}

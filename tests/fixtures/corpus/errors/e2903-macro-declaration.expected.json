@@ -1,0 +1,6 @@
+{
+  "id": "e2903-macro-declaration",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2903"]
+}

@@ -1,0 +1,4 @@
+// Conformance case e1013-empty-interpolation-after-text: an empty interpolation after a label
+// kind: reject - the compile reports E1013 and no module is run.
+let s = "n={} items"
+print(s)

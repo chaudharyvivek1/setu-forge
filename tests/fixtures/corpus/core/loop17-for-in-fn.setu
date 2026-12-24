@@ -1,0 +1,11 @@
+// loop17-for-in-fn — a for loop inside a function.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn length(text: Text) -> int {
+  let mut n = 0
+  for ch in text {
+    n += 1
+  }
+  return n
+}
+print(length("setu"))
+print(length("forge"))

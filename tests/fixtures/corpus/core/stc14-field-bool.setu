@@ -1,0 +1,9 @@
+// stc14-field-bool — a bool field in a condition.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+struct Flag {
+  on: bool
+}
+let f = Flag(true)
+if f.on {
+  print("on")
+}

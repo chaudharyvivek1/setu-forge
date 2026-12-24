@@ -1,0 +1,4 @@
+// Conformance case e1003-backslash-space: a backslash followed by a space inside a string
+// kind: reject - the compile reports E1003 and no module is run.
+let s = "a\ b"
+print(s)

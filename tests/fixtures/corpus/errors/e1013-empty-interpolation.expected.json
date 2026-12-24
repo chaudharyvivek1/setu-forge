@@ -1,0 +1,6 @@
+{
+  "id": "e1013-empty-interpolation",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1013"]
+}

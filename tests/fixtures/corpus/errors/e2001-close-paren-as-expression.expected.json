@@ -1,0 +1,6 @@
+{
+  "id": "e2001-close-paren-as-expression",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2001"]
+}

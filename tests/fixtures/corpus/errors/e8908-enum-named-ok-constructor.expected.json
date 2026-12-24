@@ -1,0 +1,6 @@
+{
+  "id": "e8908-enum-named-ok-constructor",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E8908"]
+}

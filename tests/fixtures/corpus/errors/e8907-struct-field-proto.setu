@@ -1,0 +1,6 @@
+// Conformance case e8907-struct-field-proto: a struct field named __proto__
+// kind: reject - the compile reports E8907 and no module is run.
+struct S {
+  __proto__: int
+}
+print(1)
