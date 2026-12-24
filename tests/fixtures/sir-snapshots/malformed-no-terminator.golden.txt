@@ -1,0 +1,4 @@
+fn missing_terminator(%a: int) -> int {
+  entry:
+      const %0 = 1 : int
+}

@@ -1,0 +1,5 @@
+fn bad_operand_shape(%a: int) -> int {
+  entry:
+      add %0 = %a + : int
+      return %0
+}

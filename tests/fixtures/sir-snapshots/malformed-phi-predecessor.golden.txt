@@ -1,0 +1,11 @@
+fn phi_not_predecessor(%c: bool, %a: int, %b: int) -> int {
+  entry:
+      branch %c ? left : right
+  left:
+      jump join
+  right:
+      jump join
+  join:
+      phi %0 = [left: %a, entry: %b]
+      return %0
+}

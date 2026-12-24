@@ -1,0 +1,12 @@
+fn no_dominance(%c: bool, %b: int) -> int {
+  entry:
+      branch %c ? left : right
+  left:
+      add %0 = %b + %b : int
+      jump join
+  right:
+      jump join
+  join:
+      add %1 = %0 + %b : int
+      return %1
+}

@@ -1,0 +1,5 @@
+fn bad_operand_type(%a: string, %b: int) -> int {
+  entry:
+      add %0 = %a + %b : int
+      return %0
+}

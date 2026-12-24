@@ -1,0 +1,5 @@
+fn bad_result_type(%a: int, %b: int) -> float {
+  entry:
+      add %0 = %a + %b : float
+      return %0
+}
