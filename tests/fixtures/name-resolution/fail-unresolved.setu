@@ -1,0 +1,4 @@
+// E3001 -- no declaration in scope has the name `missing`.
+fn main() -> int {
+  return missing
+}

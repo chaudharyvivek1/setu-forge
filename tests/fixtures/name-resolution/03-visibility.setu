@@ -1,0 +1,6 @@
+// T-008 -- visibility: a pub item is reachable through the import alias.
+import "billing/invoice" as invoice
+
+fn main() -> int {
+  return invoice.total()
+}

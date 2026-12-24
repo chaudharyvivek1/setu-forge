@@ -1,0 +1,10 @@
+// T-008 -- hoisting: a module-level item may be named before it is declared.
+fn main() -> int {
+  return double(seed) + Rate.percent
+}
+
+fn double(n: int) -> int { n + n }
+
+const seed = 21
+
+struct Rate { percent: int }

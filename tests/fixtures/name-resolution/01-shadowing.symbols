@@ -1,0 +1,40 @@
+# symbols: id name kind visibility scope-kind
+sym 1 int builtinType public prelude
+sym 2 float builtinType public prelude
+sym 3 string builtinType public prelude
+sym 4 bool builtinType public prelude
+sym 5 bytes builtinType public prelude
+sym 6 unit builtinType public prelude
+sym 7 Option preludeItem public prelude
+sym 8 Result preludeItem public prelude
+sym 9 list preludeItem public prelude
+sym 10 map preludeItem public prelude
+sym 11 print preludeItem public prelude
+sym 12 panic preludeItem public prelude
+sym 13 assert preludeItem public prelude
+sym 14 limit const private module
+sym 15 clamp fn private module
+sym 16 n param private function
+sym 17 value local private block
+sym 18 n local private block
+sym 19 value local private block
+sym 20 limit local private block
+# bindings: span name -> symbol role scope
+bind 64-80 limit -> 14 declaration 1
+bind 82-246 clamp -> 15 declaration 1
+bind 91-97 n -> 16 declaration 2
+bind 94-97 int -> 1 use 2
+bind 102-105 int -> 1 use 2
+bind 110-123 value -> 17 declaration 3
+bind 122-123 n -> 16 use 3
+bind 126-143 n -> 18 declaration 3
+bind 134-139 value -> 17 use 3
+bind 149-154 value -> 17 use 3
+bind 157-162 limit -> 14 use 3
+bind 169-186 value -> 19 declaration 4
+bind 181-186 limit -> 14 use 4
+bind 191-204 limit -> 20 declaration 4
+bind 216-221 value -> 19 use 4
+bind 224-229 limit -> 20 use 4
+bind 243-244 n -> 18 use 3
+# diagnostics: code span detail

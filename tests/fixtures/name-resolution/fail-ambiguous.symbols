@@ -1,0 +1,28 @@
+# symbols: id name kind visibility scope-kind
+sym 1 int builtinType public prelude
+sym 2 float builtinType public prelude
+sym 3 string builtinType public prelude
+sym 4 bool builtinType public prelude
+sym 5 bytes builtinType public prelude
+sym 6 unit builtinType public prelude
+sym 7 Option preludeItem public prelude
+sym 8 Result preludeItem public prelude
+sym 9 list preludeItem public prelude
+sym 10 map preludeItem public prelude
+sym 11 print preludeItem public prelude
+sym 12 panic preludeItem public prelude
+sym 13 assert preludeItem public prelude
+sym 14 invoice import private module
+sym 15 total fn public block
+sym 16 secret fn private block
+sym 17 shared fn crate block
+sym 18 invoice import private module
+sym 19 total fn public block
+sym 20 main fn private module
+# bindings: span name -> symbol role scope
+bind 61-96 invoice -> 14 declaration 1
+bind 97-132 invoice -> 18 declaration 1
+bind 134-156 main -> 20 declaration 1
+bind 147-150 int -> 1 use 4
+# diagnostics: code span detail
+diag E3002 97-132 two imports bring `invoice` into scope

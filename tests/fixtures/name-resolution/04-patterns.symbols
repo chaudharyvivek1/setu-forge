@@ -1,0 +1,41 @@
+# symbols: id name kind visibility scope-kind
+sym 1 int builtinType public prelude
+sym 2 float builtinType public prelude
+sym 3 string builtinType public prelude
+sym 4 bool builtinType public prelude
+sym 5 bytes builtinType public prelude
+sym 6 unit builtinType public prelude
+sym 7 Option preludeItem public prelude
+sym 8 Result preludeItem public prelude
+sym 9 list preludeItem public prelude
+sym 10 map preludeItem public prelude
+sym 11 print preludeItem public prelude
+sym 12 panic preludeItem public prelude
+sym 13 assert preludeItem public prelude
+sym 14 Point struct private module
+sym 15 first fn private module
+sym 16 x field private block
+sym 17 y field private block
+sym 18 points param private function
+sym 19 i local private block
+sym 20 total local private block
+sym 21 x local private block
+# bindings: span name -> symbol role scope
+bind 55-86 Point -> 14 declaration 1
+bind 70-76 x -> 16 declaration 2
+bind 73-76 int -> 1 use 2
+bind 78-84 y -> 17 declaration 2
+bind 81-84 int -> 1 use 2
+bind 88-217 first -> 15 declaration 1
+bind 97-110 points -> 18 declaration 3
+bind 105-110 Point -> 14 use 3
+bind 115-118 int -> 1 use 3
+bind 127-128 i -> 19 declaration 5
+bind 132-138 points -> 18 use 4
+bind 145-158 total -> 20 declaration 6
+bind 157-158 i -> 19 use 6
+bind 171-177 points -> 18 use 4
+bind 184-195 Point -> 14 use 7
+bind 192-193 x -> 21 declaration 7
+bind 199-200 x -> 21 use 7
+# diagnostics: code span detail

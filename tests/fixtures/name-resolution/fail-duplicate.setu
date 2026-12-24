@@ -1,0 +1,4 @@
+// E3003 -- two items in one scope have the same name.
+fn total() -> int { 1 }
+
+fn total() -> int { 2 }

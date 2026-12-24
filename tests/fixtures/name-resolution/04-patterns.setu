@@ -1,0 +1,12 @@
+// Scopes inside patterns, loops, catches and lambdas.
+struct Point { x: int, y: int }
+
+fn first(points: Point) -> int {
+  for i in points {
+    let total = i
+  }
+  match points {
+    Point { x } => x
+    _ => 0
+  }
+}

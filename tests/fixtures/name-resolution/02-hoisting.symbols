@@ -1,0 +1,37 @@
+# symbols: id name kind visibility scope-kind
+sym 1 int builtinType public prelude
+sym 2 float builtinType public prelude
+sym 3 string builtinType public prelude
+sym 4 bool builtinType public prelude
+sym 5 bytes builtinType public prelude
+sym 6 unit builtinType public prelude
+sym 7 Option preludeItem public prelude
+sym 8 Result preludeItem public prelude
+sym 9 list preludeItem public prelude
+sym 10 map preludeItem public prelude
+sym 11 print preludeItem public prelude
+sym 12 panic preludeItem public prelude
+sym 13 assert preludeItem public prelude
+sym 14 main fn private module
+sym 15 double fn private module
+sym 16 seed const private module
+sym 17 Rate struct private module
+sym 18 n param private function
+sym 19 percent field private block
+# bindings: span name -> symbol role scope
+bind 78-135 main -> 14 declaration 1
+bind 91-94 int -> 1 use 2
+bind 106-112 double -> 15 use 3
+bind 113-117 seed -> 16 use 3
+bind 121-125 Rate -> 17 use 3
+bind 137-171 double -> 15 declaration 1
+bind 147-153 n -> 18 declaration 4
+bind 150-153 int -> 1 use 4
+bind 158-161 int -> 1 use 4
+bind 164-165 n -> 18 use 5
+bind 168-169 n -> 18 use 5
+bind 173-188 seed -> 16 declaration 1
+bind 190-218 Rate -> 17 declaration 1
+bind 204-216 percent -> 19 declaration 6
+bind 213-216 int -> 1 use 6
+# diagnostics: code span detail
