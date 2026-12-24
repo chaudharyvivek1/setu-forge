@@ -2,8 +2,14 @@
  *
  * The corpus under `tests/fixtures/conformance/cases/` is seven cases in the format
  * `src/conformance/corpus.ts` defines: one `<id>.setu` and one `<id>.expected.json` per case.
- * The test loads it, runs it through the compiler that exists today (lex, parse, lower to an
- * AST, lower to HIR, emit JavaScript) and executes the emitted JavaScript under node.
+ * The test loads it, runs it through the whole pipeline the compiler has (lex, parse, lower to
+ * an AST, resolve names, type check, lower to HIR, emit JavaScript) and executes the emitted
+ * JavaScript under node.
+ *
+ * A `run` case is judged on the module the backend emitted, so an analysis diagnostic (E30xx
+ * from name resolution, E40xx from the type checker) is reported but never fails a run case; a
+ * `reject` case is judged on the diagnostics of every pass, which is what lets it pin an E30xx
+ * or E40xx code as its primary diagnostic.
  *
  * Sections of the test:
  *   1. the fixture inventory and the loader: the cases load in id order with no issue;
@@ -92,6 +98,7 @@ function targetResult(overrides: Partial<TargetResult> & { target: string }): Ta
     stdout: "",
     exitCode: 0,
     diagnosticCodes: [],
+    emissionDiagnosticCodes: [],
     ...overrides,
   };
 }
@@ -170,7 +177,14 @@ test("conformance: runner and corpus format", async (t) => {
     assert.equal(target.outcome, "ran");
     assert.equal(target.stdout, "45\nnegative\nzero\npositive");
     assert.equal(target.exitCode, 0);
-    assert.deepEqual(target.diagnosticCodes, []);
+    assert.deepEqual(target.emissionDiagnosticCodes, [], "no pass that gates emission reported");
+    // The analysis passes do run on a run case and their codes are reported here; this fixture
+    // predates them, so the codes are pinned only as "analysis only, never a failure".
+    assert.deepEqual(
+      target.diagnosticCodes.filter((code) => !/^E[34]/.test(code)),
+      [],
+      "only the analysis passes report on the run fixture",
+    );
 
     const thrown = report.results.find((result) => result.id === "04-uncaught-throw");
     assert.ok(thrown !== undefined);
@@ -433,6 +447,23 @@ test("conformance: the compile step is the pipeline the compiler has today", () 
   const syntax = compileToJs(fixtureCase("06-reject-syntax").source);
   assert.equal(syntax.ok, false);
   assert.equal(syntax.diagnosticCodes[0], "E2002");
+
+  // The analysis passes run between the CST lowering and the HIR lowering: a source the lexer,
+  // the parser and the lowering accept reports the name-resolution or type-checker code as its
+  // primary diagnostic, and the backend still emits a module (the analysis does not gate
+  // emission — see the module comment in `src/conformance/runner.ts`).
+  const unresolved = compileToJs("let total = missing\nprint(total)\n");
+  assert.equal(unresolved.ok, false);
+  assert.deepEqual(unresolved.diagnosticCodes, ["E3001"]);
+  assert.deepEqual(unresolved.emissionDiagnosticCodes, [], "nothing gated emission");
+  assert.equal(unresolved.emitted, true, "the backend still emitted a module");
+
+  const mistyped = compileToJs('fn main() -> int {\n  let count: int = "three"\n  count\n}\n');
+  assert.equal(mistyped.ok, false);
+  assert.deepEqual(mistyped.diagnosticCodes, ["E4001"]);
+  assert.deepEqual(mistyped.analysisDiagnosticCodes, ["E4001"]);
+  assert.deepEqual(mistyped.emissionDiagnosticCodes, []);
+  assert.equal(mistyped.emitted, true);
 
   const twice = compileToJs("print(1 + 2)\n");
   assert.deepEqual(twice, clean, "the compile is a pure function of the source");

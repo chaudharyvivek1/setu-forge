@@ -1,0 +1,9 @@
+// Conformance case e4004-argument-type-mismatch: a call that passes a string where the parameter is an int
+// kind: reject - the compile reports E4004 and no module is run.
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn main() -> int {
+  add(1, "two")
+}

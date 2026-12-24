@@ -6,7 +6,8 @@
  * carries meaning is kept as a field of the node that owns it.
  * Plan: PASS-004 (CST to AST lowering), PASS-003 (parser), GRAM-002 (types), GRAM-003
  * (expressions), GRAM-004 (statements), GRAM-005 (declarations), GRAM-006 (patterns),
- * GRAM-009 (agents), GRAM-010 (macros).
+ * GRAM-009 (agents), GRAM-010 (macros), LANG-020 (optional types: `if let`), LANG-068 (the `?`
+ * propagation operator).
  *
  * Spans are UTF-8 byte offsets into the source text, 0-based and half-open `[start, end)`; they
  * are the spans of the CST node the AST node was lowered from, so trivia is excluded.
@@ -87,6 +88,8 @@ export const AST_NODE_KINDS = [
   "binary",
   "unary",
   "ifExpr",
+  "ifLetExpr",
+  "tryExpr",
   "matchExpr",
   "matchArm",
   "lambda",
@@ -579,6 +582,29 @@ export interface IfExpr extends AstNodeBase {
   readonly else: Block | IfExpr;
 }
 
+/** `ifLetExpr = 'if' 'let' pat '=' expr block ['else' (block | ifExpr | ifLetExpr)]` (LANG-020).
+ *  The pattern is tried against `value`: when it matches, the pattern's bindings are in scope in
+ *  the `then` block. Unlike an `if` expression the `else` branch is optional — an `if let`
+ *  without one is a statement that runs its block on a match — so `else` is `null` when it is
+ *  absent, and the branch is a block, the `if` of an `else if` or the `if let` of an
+ *  `else if let`. */
+export interface IfLetExpr extends AstNodeBase {
+  readonly kind: "ifLetExpr";
+  readonly pattern: Pattern;
+  readonly value: Expr;
+  readonly then: Block;
+  readonly else: Block | IfExpr | IfLetExpr | null;
+}
+
+/** `expr '?'` — the propagation postfix operator (LANG-068): the operand's value is unwrapped,
+ *  and an absent (None/Err) value returns from the enclosing function early. The early return is
+ *  flow the later passes add; the AST keeps the operator over its operand. `?` binds tighter
+ *  than every binary operator and sits in the postfix chain, after a call or member access. */
+export interface TryExpr extends AstNodeBase {
+  readonly kind: "tryExpr";
+  readonly operand: Expr;
+}
+
 /** `matchExpr = 'match' expr '{' { matchArm } '}'`. At least one arm is required (E2011). */
 export interface MatchExpr extends AstNodeBase {
   readonly kind: "matchExpr";
@@ -658,6 +684,8 @@ export type Expr =
   | Binary
   | Unary
   | IfExpr
+  | IfLetExpr
+  | TryExpr
   | MatchExpr
   | Lambda
   | Pipe

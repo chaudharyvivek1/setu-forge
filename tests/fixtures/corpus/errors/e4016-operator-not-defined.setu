@@ -1,0 +1,6 @@
+// Conformance case e4016-operator-not-defined: a `+` with an int on the left and a string on the right
+// kind: reject - the compile reports E4016 and no module is run.
+fn main() -> int {
+  let total = 1 + "two"
+  total
+}

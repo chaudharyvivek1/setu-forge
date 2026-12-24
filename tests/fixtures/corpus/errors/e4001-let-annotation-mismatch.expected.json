@@ -1,0 +1,6 @@
+{
+  "id": "e4001-let-annotation-mismatch",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4001"]
+}

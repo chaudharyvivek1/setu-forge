@@ -596,6 +596,20 @@ class Resolver {
     }
   }
 
+  /** `if let pat = value { then } [else ...]`: the value is resolved in the enclosing scope, the
+   *  pattern's bindings live in a scope of their own around the `then` block (so `if let n = n`
+   *  reads the outer `n`, as a `let` does), and the `else` branch is resolved in the enclosing
+   *  scope: its names are not the pattern's. */
+  private ifLetExpr(node: Expr & { readonly kind: "ifLetExpr" }, scope: ScopeId): void {
+    this.visit(node.value, scope);
+    const thenScope = this.table.createScope("block", scope, node.then.span);
+    this.bindPattern(node.pattern, thenScope);
+    this.block(node.then, thenScope);
+    if (node.else === null) return;
+    if (node.else.kind === "block") this.block(node.else, scope);
+    else this.visit(node.else, scope);
+  }
+
   private matchExpr(node: Expr & { readonly kind: "matchExpr" }, scope: ScopeId): void {
     this.visit(node.subject, scope);
     for (const arm of node.arms) {
@@ -850,6 +864,12 @@ class Resolver {
         return;
       case "matchExpr":
         this.matchExpr(node, scope);
+        return;
+      case "ifLetExpr":
+        this.ifLetExpr(node, scope);
+        return;
+      case "tryExpr":
+        this.visit(node.operand, scope);
         return;
       case "matchArm":
         this.bindPattern(node.pattern, scope);

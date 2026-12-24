@@ -1,0 +1,5 @@
+// the `if let` expression: `if let <pat> = <expr> { .. } [else ..]` is an ifLetExpr
+let label = if let n = count { "some" } else { "none" }
+if let n = count { log(n) }
+let chain = if let a = x { 1 } else if let b = y { 2 } else { 3 }
+let plain = if let c = z { 4 } else if ready { 5 } else { 6 }

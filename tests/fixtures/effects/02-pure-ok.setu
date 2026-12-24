@@ -1,0 +1,8 @@
+// A pure function has no effect clause: arithmetic and a call to another pure function.
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn twice(a: int) -> int {
+  add(a, a)
+}

@@ -1,0 +1,4 @@
+// `async fn` performs the `async` effect; the clause declares it.
+async fn load(path: string) -> int effect[async] {
+  0
+}

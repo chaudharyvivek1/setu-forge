@@ -29,6 +29,12 @@ export type CstNodeKind =
   | "binary"
   | "unary"
   | "ifExpr"
+  /** `'if' 'let' pat '=' expr block ['else' (block | ifExpr)]`: the `if let` expression. */
+  | "ifLetExpr"
+  /** `expr '?'`: the propagation (try) postfix operator (LANG-068). It binds tighter than every
+   *  binary operator and sits in the postfix chain, after a call or member access. A `?` that
+   *  follows a *type* is `typeOptional` (GRAM-002), a different production. */
+  | "tryExpr"
   | "elseClause"
   | "matchExpr"
   | "matchArm"

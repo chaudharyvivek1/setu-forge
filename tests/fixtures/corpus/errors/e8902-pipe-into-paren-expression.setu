@@ -1,4 +1,4 @@
-// Conformance case e8902-pipe-into-paren-expression: a pipe into a parenthesised expression, which is not a callable form
-// kind: reject - the compile reports E8902 and no module is run.
+// Conformance case e8902-pipe-into-paren-expression: a pipe into a parenthesised expression: the type checker refuses the call, then the backend
+// kind: reject - the compile reports E4018, E8902 and no module is run.
 let y = (1 + 2) |> 3
 print(y)

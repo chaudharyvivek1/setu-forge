@@ -1,0 +1,4 @@
+// `async fn` performs the `async` effect; the clause does not declare it.
+async fn load(path: string) -> int effect[io] {
+  0
+}

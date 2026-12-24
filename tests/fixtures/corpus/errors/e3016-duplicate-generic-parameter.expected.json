@@ -1,0 +1,6 @@
+{
+  "id": "e3016-duplicate-generic-parameter",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E3003", "E3016"]
+}

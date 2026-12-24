@@ -1,0 +1,6 @@
+{
+  "id": "e3001-unknown-name-in-binding",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E3001"]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "e4002-assignment-mismatch",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4002"]
+}

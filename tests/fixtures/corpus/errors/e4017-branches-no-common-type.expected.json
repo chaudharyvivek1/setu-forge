@@ -1,0 +1,6 @@
+{
+  "id": "e4017-branches-no-common-type",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4017"]
+}

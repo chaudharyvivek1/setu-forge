@@ -1,0 +1,6 @@
+{
+  "id": "e4010-wrong-type-argument-count",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4010"]
+}

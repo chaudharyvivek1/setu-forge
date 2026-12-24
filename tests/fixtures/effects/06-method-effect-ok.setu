@@ -1,0 +1,15 @@
+// An impl method with an effect clause, reached through a member call.
+struct Counter {
+  n: int
+}
+
+impl Counter {
+  fn bump(self: Counter) -> int effect[io] {
+    print(self.n)
+    self.n + 1
+  }
+}
+
+fn main(c: Counter) -> int effect[io] {
+  c.bump()
+}

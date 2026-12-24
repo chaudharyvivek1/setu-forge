@@ -297,8 +297,8 @@ test("parser: declarations, types and patterns", () => {
 
   // `ident '@' pat` (atPat) cannot be written in a .setu fixture: the lexer has no `@` token.
   assert.ok(
-    lex("let x = @").diagnostics.some((d) => d.code === "E1014"),
-    "the lexer still rejects '@', so no fixture can spell the atPat production",
+    lex("let x = @").tokens.some((t) => t.text === "@"),
+    "the lexer emits '@', so a fixture can spell the atPat production",
   );
   // The parser matches the binding on the token's text, so a hand-built stream carrying '@' parses.
   const atSource = "match x { n q r => n }";

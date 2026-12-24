@@ -1,0 +1,6 @@
+{
+  "id": "e3003-duplicate-let-in-one-block",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E3003"]
+}

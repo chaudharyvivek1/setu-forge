@@ -325,10 +325,10 @@
    "area": "frontend",
    "title": "WP-033 - Effect declarations and inference",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "gap fix: effect checker (E5001-E5004, E5008)"
   },
   "WP-034": {
    "phase": 2,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T14:34:17Z",
+ "updated_at": "2026-12-24T15:11:30Z",
  "order": [
   "WP-001",
   "WP-002",

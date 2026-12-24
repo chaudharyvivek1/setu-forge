@@ -1,0 +1,4 @@
+// A function that declares the effect it uses: `print` is `io`, and the clause lists `io`.
+fn greet(name: string) -> unit effect[io] {
+  print(name)
+}

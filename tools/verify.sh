@@ -76,6 +76,14 @@ else
   echo "no dist/tests yet"; fail=1
 fi
 
+step "diagnostic docs (style guide + generated catalogue in sync)"
+node tools/check-diagnostic-style.mjs
+check $? "diagnostic message style (docs/diagnostics/style-guide.md)"
+node tools/gen-diagnostic-catalogue.mjs --check
+check $? "catalogue E10xx/E20xx in sync with the code"
+node tools/gen-diagnostic-catalogue-e3-e4.mjs --check
+check $? "catalogue E30xx/E40xx in sync with the code"
+
 step "determinism (build twice, compare)"
 first=$(cd "$ROOT" && find dist -type f | sort | xargs sha256sum | sha256sum | cut -d' ' -f1)
 rm -rf dist && npm run --silent build >/dev/null 2>&1

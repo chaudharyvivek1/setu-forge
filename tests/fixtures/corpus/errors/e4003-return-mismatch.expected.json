@@ -1,0 +1,6 @@
+{
+  "id": "e4003-return-mismatch",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4003"]
+}

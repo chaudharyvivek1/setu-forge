@@ -1,0 +1,6 @@
+// Conformance case e4014-index-non-indexable: an index applied to an int, which cannot be indexed
+// kind: reject - the compile reports E4014 and no module is run.
+fn main() -> int {
+  let n = 1
+  n[0]
+}

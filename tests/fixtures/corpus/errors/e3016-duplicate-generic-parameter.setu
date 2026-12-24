@@ -1,0 +1,5 @@
+// Conformance case e3016-duplicate-generic-parameter: a type parameter list that repeats a name: the resolver reports the duplicate E3003 first, then the declaration checker reports the plan's E3016
+// kind: reject - the compile reports E3003, E3016 and no module is run.
+fn first[T, T](x: T) -> T {
+  x
+}

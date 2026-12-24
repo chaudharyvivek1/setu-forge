@@ -1,0 +1,7 @@
+// Conformance case e4002-assignment-mismatch: a string assigned to a binding that holds an int
+// kind: reject - the compile reports E4002 and no module is run.
+fn main() -> int {
+  let mut count = 1
+  count = "one"
+  count
+}

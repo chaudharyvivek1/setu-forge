@@ -1,0 +1,13 @@
+// The effect reaches a caller through two levels of calls, and both declare it.
+fn leaf(n: int) -> int effect[io] {
+  print(n)
+  n
+}
+
+fn middle(n: int) -> int effect[io] {
+  leaf(n)
+}
+
+fn top(n: int) -> int effect[io] {
+  middle(n)
+}

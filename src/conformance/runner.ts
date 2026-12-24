@@ -3,15 +3,38 @@
  * The runner takes a corpus (a list of cases from `src/conformance/corpus.ts`) and, for every
  * case and every target the case names, does what a user would do by hand:
  *
- *     lex -> parse -> lower to an AST -> lower to HIR -> emit JavaScript
+ *     lex -> parse -> lower to an AST -> resolve names -> type check -> lower to HIR -> emit JS
  *     write the emitted JavaScript to a temporary `.mjs` file
  *     run it under node with child_process
  *     compare stdout and exit code with the expectation
  *
- * The pipeline is the one that exists today. The lowest representation the compiler produces is
- * the HIR (there is no `hir-to-sir` pass yet) and the only backend is JavaScript, so the only
- * registered target is `js`. A case that names a target with no backend is a *failure*, not a
- * skip: the corpus is not allowed to pass on the strength of a target nobody ran.
+ * The pipeline is the whole front end the compiler has today: the lexer, the parser, the CST to
+ * AST lowering, name resolution (PASS-006, `src/frontend/name-resolution.ts`), the type checker
+ * (PASS-010, the declaration pass of `src/typecheck/decls.ts` and the expression pass of
+ * `src/typecheck/check.ts`) and then the HIR lowering and the JavaScript backend. The lowest
+ * representation the compiler produces is the HIR (there is no `hir-to-sir` pass yet) and the
+ * only backend is JavaScript, so the only registered target is `js`. A case that names a target
+ * with no backend is a *failure*, not a skip: the corpus is not allowed to pass on the strength
+ * of a target nobody ran.
+ *
+ * ## Two kinds of diagnostic: emission and analysis
+ *
+ * The diagnostics of the pipeline fall in two groups, and the runner treats them differently.
+ *
+ *   - *Emission* — the passes that decide whether a module can be emitted: lex, parse, the CST
+ *     to AST lowering, the HIR lowering and the backend. An error here means there is no module
+ *     to run, so a `run` case cannot be judged at all.
+ *   - *Analysis* — name resolution (E30xx) and the type checker (E40xx). They report on a module
+ *     the backend can already emit.
+ *
+ * Every diagnostic of both groups is reported, in pipeline order, on `CompileResult.diagnostics`
+ * and on `TargetResult.diagnosticCodes`, so a reject case can pin an E30xx or E40xx code as its
+ * primary diagnostic. Emission is gated on the emission group only (`CompileResult.emitted`):
+ * the type checker of this build is still incomplete against the core corpus (it does not widen
+ * `int` to `float`, iterate a string, or model the prelude's `Some`/`None`/`Ok`/`Err`, for
+ * example), so an analysis error must not turn a `run` case that emits and prints what it
+ * expects into a failure. `CompileResult.ok` keeps its plain meaning — the pipeline reported no
+ * error diagnostic of any kind — and a `reject` case is judged on it.
  *
  * ## What a target reports
  *
@@ -54,9 +77,13 @@ import { join } from "node:path";
 import { emitJsModule } from "../backend/js/emit.js";
 import { lower as lowerCstToAst } from "../frontend/cst-to-ast.js";
 import { lex } from "../frontend/lexer.js";
+import { resolveNames } from "../frontend/name-resolution.js";
 import { parse } from "../frontend/parser.js";
 import type { Diagnostic } from "../frontend/token.js";
 import { lowerAst } from "../hir/lower.js";
+import { checkExpressions } from "../typecheck/check.js";
+import { checkDeclarations } from "../typecheck/decls.js";
+import { compareTypeCheckDiagnostics } from "../typecheck/diagnostics.js";
 import {
   loadCorpus,
   type ConformanceCase,
@@ -68,42 +95,102 @@ import {
 /** The default time one emitted module may run, in milliseconds. */
 export const DEFAULT_TIMEOUT_MS = 10_000;
 
-/** The result of compiling one source text through the pipeline that exists today. */
+/** The result of compiling one source text through the whole pipeline the compiler has. */
 export interface CompileResult {
   /** The emitted JavaScript, verbatim. */
   readonly code: string;
-  /** Every diagnostic the pipeline reported, in pass order. */
+  /** Every diagnostic the pipeline reported, in pass order: lex, parse, ast, name resolution,
+   *  typecheck, hir, emit. */
   readonly diagnostics: readonly Diagnostic[];
   /** The codes of those diagnostics, in pass order. */
   readonly diagnosticCodes: readonly string[];
-  /** True when the pipeline reported no diagnostic of severity "error". */
+  /** The diagnostics of the passes that gate emission: lex, parse, ast, hir, emit. */
+  readonly emissionDiagnostics: readonly Diagnostic[];
+  /** The codes of `emissionDiagnostics`, in pass order. */
+  readonly emissionDiagnosticCodes: readonly string[];
+  /** The diagnostics of the two analysis passes: name resolution and the type checker. */
+  readonly analysisDiagnostics: readonly Diagnostic[];
+  /** The codes of `analysisDiagnostics`, in pass order. */
+  readonly analysisDiagnosticCodes: readonly string[];
+  /** True when no error diagnostic came from a pass that gates emission, so a module exists to
+   *  run. An analysis error does not clear this: see the module comment. */
+  readonly emitted: boolean;
+  /** True when the pipeline reported no diagnostic of severity "error" in any pass. */
   readonly ok: boolean;
 }
 
-/** The result of compiling one source text through the pipeline that exists today.
+/** True when any diagnostic of `diagnostics` has severity "error". */
+function hasError(diagnostics: readonly Diagnostic[]): boolean {
+  return diagnostics.some((diagnostic) => diagnostic.severity === "error");
+}
+
+/** The codes of `diagnostics`, in order. */
+function codesOf(diagnostics: readonly Diagnostic[]): string[] {
+  return diagnostics.map((diagnostic) => diagnostic.code);
+}
+
+/** The result of compiling one source text through the whole pipeline the compiler has.
  *
- * The steps are the compiler's own: `lex`, `parse`, `lower` (CST to AST), `lowerAst` (AST to HIR)
- * and `emitJsModule` (HIR to JavaScript). A diagnostic from any step is kept, in the order the
- * steps ran, so the report shows the primary diagnostic first.
+ * The steps are the compiler's own, in this order:
+ *
+ *     lex -> parse -> lower (CST to AST) -> resolveNames -> checkDeclarations + checkExpressions
+ *         -> lowerAst (AST to HIR) -> emitJsModule (HIR to JavaScript)
+ *
+ * Name resolution runs on the AST the CST lowering produced and the two type-checking passes run
+ * on the resolved tree, sharing the one resolution the way `typeCheckProgram` shares it; their
+ * diagnostics are merged and sorted by span, then code, then detail — the order
+ * `compareTypeCheckDiagnostics` gives and `typeCheckProgram` returns. A diagnostic from any step
+ * is kept, in the order the steps ran, so the report shows the primary diagnostic first: a
+ * source whose lexer, parser and lowering are clean but whose names do not resolve reports the
+ * E30xx code as its primary diagnostic, and a well-named but ill-typed source reports the E40xx
+ * code.
+ *
+ * The pipeline never stops at the first failing pass: every pass runs on what the one before it
+ * produced, so the report holds the whole cascade.
  */
 export function compileToJs(source: string): CompileResult {
   const lexed = lex(source);
   const parsed = parse(lexed.tokens);
   const ast = lowerCstToAst(parsed.tree);
+
+  // PASS-006 then PASS-010 on the same AST.
+  const resolution = resolveNames(ast.ast);
+  const declarations = checkDeclarations(resolution.ast, resolution);
+  const expressions = checkExpressions(resolution.ast, resolution);
+  const typeCheck = [...declarations.diagnostics, ...expressions.diagnostics].sort(
+    compareTypeCheckDiagnostics,
+  );
+
   const hir = lowerAst(ast.ast);
   const emitted = emitJsModule(hir.hir);
-  const diagnostics: Diagnostic[] = [
+
+  const emissionDiagnostics: Diagnostic[] = [
     ...lexed.diagnostics,
     ...parsed.diagnostics,
     ...ast.diagnostics,
     ...hir.diagnostics,
     ...emitted.diagnostics,
   ];
+  const analysisDiagnostics: Diagnostic[] = [...resolution.diagnostics, ...typeCheck];
+  const diagnostics: Diagnostic[] = [
+    ...lexed.diagnostics,
+    ...parsed.diagnostics,
+    ...ast.diagnostics,
+    ...resolution.diagnostics,
+    ...typeCheck,
+    ...hir.diagnostics,
+    ...emitted.diagnostics,
+  ];
   return {
     code: emitted.code,
     diagnostics,
-    diagnosticCodes: diagnostics.map((diagnostic) => diagnostic.code),
-    ok: !diagnostics.some((diagnostic) => diagnostic.severity === "error"),
+    diagnosticCodes: codesOf(diagnostics),
+    emissionDiagnostics,
+    emissionDiagnosticCodes: codesOf(emissionDiagnostics),
+    analysisDiagnostics,
+    analysisDiagnosticCodes: codesOf(analysisDiagnostics),
+    emitted: !hasError(emissionDiagnostics),
+    ok: !hasError(diagnostics),
   };
 }
 
@@ -142,8 +229,11 @@ export interface TargetResult {
   readonly stdout: string;
   /** The exit code of the run; `null` when the module did not run. */
   readonly exitCode: number | null;
-  /** The diagnostic codes the compile reported, in pass order. */
+  /** The diagnostic codes the compile reported, in pass order: emission and analysis together. */
   readonly diagnosticCodes: readonly string[];
+  /** The codes of the diagnostics that gated emission (lex, parse, ast, hir, emit). Empty when
+   *  the backend produced a module to run. */
+  readonly emissionDiagnosticCodes: readonly string[];
 }
 
 /** The result of one case: every target it names. */
@@ -303,6 +393,7 @@ function unsupportedTarget(target: string): TargetResult {
     stdout: "",
     exitCode: null,
     diagnosticCodes: [],
+    emissionDiagnosticCodes: [],
   };
 }
 
@@ -341,9 +432,12 @@ export function evaluateTarget(
 
   const compiled = backend.compile(entry.source);
   const codes = compiled.diagnosticCodes;
+  const emissionCodes = compiled.emissionDiagnosticCodes;
 
-  if (!compiled.ok) {
-    if (entry.kind === "reject") {
+  // A `reject` case is judged on whether the compile reported an error of any kind, from any
+  // pass: an E30xx or an E40xx code is as much a refusal as an E10xx or an E89xx one.
+  if (entry.kind === "reject") {
+    if (!compiled.ok) {
       const failures = checkRejectDiagnostics(entry, codes);
       return {
         target,
@@ -353,20 +447,9 @@ export function evaluateTarget(
         stdout: "",
         exitCode: null,
         diagnosticCodes: codes,
+        emissionDiagnosticCodes: emissionCodes,
       };
     }
-    return {
-      target,
-      outcome: "compile-error",
-      status: "fail",
-      failures: [`the compile failed with diagnostics [${codes.join(", ")}]`],
-      stdout: "",
-      exitCode: null,
-      diagnosticCodes: codes,
-    };
-  }
-
-  if (entry.kind === "reject") {
     return {
       target,
       outcome: "ran",
@@ -375,6 +458,23 @@ export function evaluateTarget(
       stdout: "",
       exitCode: null,
       diagnosticCodes: codes,
+      emissionDiagnosticCodes: emissionCodes,
+    };
+  }
+
+  // A `run` case is judged on the module the backend produced: only a diagnostic from a pass
+  // that gates emission stops it. An analysis diagnostic is reported but does not stop the run
+  // (see the module comment).
+  if (!compiled.emitted) {
+    return {
+      target,
+      outcome: "compile-error",
+      status: "fail",
+      failures: [`the compile failed with diagnostics [${emissionCodes.join(", ")}]`],
+      stdout: "",
+      exitCode: null,
+      diagnosticCodes: codes,
+      emissionDiagnosticCodes: emissionCodes,
     };
   }
 
@@ -412,6 +512,7 @@ export function evaluateTarget(
     stdout: normalizeStdout(execution.stdout),
     exitCode: execution.exitCode,
     diagnosticCodes: codes,
+    emissionDiagnosticCodes: emissionCodes,
   };
 }
 

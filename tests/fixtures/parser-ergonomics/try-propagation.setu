@@ -1,0 +1,17 @@
+// The `?` propagation postfix operator (LANG-068): `expr?` unwraps an Ok/Some value and
+// returns early on Err/None. It binds tighter than every binary operator and sits in the
+// postfix chain, after a call, a member access or an index.
+
+fn load(p: string) -> Result[Config, AppError] {
+  let text = read(p)?
+  let config = parse(text)?
+  let name = config.name?
+  let first = items[0]?
+  let total = len(text)? + 1
+  let flagged = a? and b?
+  let chained = read(p)?.len?
+  let grouped = (read(p)?)?
+  let fallback = read(p)? ?? default
+  read(p)?
+  config
+}

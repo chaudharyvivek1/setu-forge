@@ -1,0 +1,6 @@
+{
+  "id": "e4004-argument-type-mismatch",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4004"]
+}

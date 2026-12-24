@@ -1,0 +1,4 @@
+// A function with no effect clause is pure; `print` is an effect.
+fn shout(s: string) -> unit {
+  print(s)
+}

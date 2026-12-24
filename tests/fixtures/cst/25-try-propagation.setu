@@ -1,0 +1,7 @@
+// the `?` propagation postfix operator (LANG-068): `expr?` is a tryExpr over its operand
+let text = read(p)?
+let name = user.name?
+let first = items[0]?
+let total = len(text)? + 1
+let chained = read(p)?.len?
+let nested = (read(p)?)?

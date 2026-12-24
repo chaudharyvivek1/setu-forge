@@ -1,0 +1,9 @@
+// Conformance case e4005-argument-count-mismatch: a call with fewer arguments than the function declares
+// kind: reject - the compile reports E4005 and no module is run.
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn main() -> int {
+  add(1)
+}

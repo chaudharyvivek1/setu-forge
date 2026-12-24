@@ -1,0 +1,6 @@
+// A task has no effect clause, so it is pure; this one performs no effect.
+agent Greeter {
+  task twice(n: int) -> int {
+    n + n
+  }
+}

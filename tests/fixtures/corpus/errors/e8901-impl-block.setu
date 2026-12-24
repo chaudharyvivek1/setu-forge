@@ -1,5 +1,5 @@
-// Conformance case e8901-impl-block: an impl block, which the JavaScript backend does not emit
-// kind: reject - the compile reports E8901 and no module is run.
+// Conformance case e8901-impl-block: an impl block: its trait and type are not types in scope, then the backend does not emit it
+// kind: reject - the compile reports E3008, E8901 and no module is run.
 impl T for S {
   fn f(self: S) -> int {
     return 1

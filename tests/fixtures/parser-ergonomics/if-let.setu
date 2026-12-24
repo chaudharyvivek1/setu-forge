@@ -1,0 +1,29 @@
+// The `if let` expression: `if let <pattern> = <expr> { ... } [else { ... }]`.
+// The pattern is the GRAM-006 pattern grammar; the `else` branch is optional.
+
+fn describe(count: int?) -> string {
+  if let n = count { "some" } else { "none" }
+}
+
+fn nameOf(color: Color) -> string {
+  if let Color.Red = color { "red" } else { "other" }
+}
+
+fn payload(o: Options) -> int {
+  if let Some { value } = o {
+    value
+  } else if let None = o {
+    0
+  } else {
+    -1
+  }
+}
+
+fn bare(o: int?) -> unit {
+  if let n = o { log(n) }
+}
+
+fn value(o: int?) -> int {
+  let v = if let n = o { n } else { 0 }
+  v
+}

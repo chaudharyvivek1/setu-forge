@@ -1,0 +1,4 @@
+// Conformance case e3001-unknown-name-in-binding: a binding whose initialiser names nothing in scope
+// kind: reject - the compile reports E3001 and no module is run.
+let total = missing
+print(total)
