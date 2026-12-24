@@ -1,0 +1,39 @@
+module geometry
+
+import "std/math"
+import "std/io" as io
+
+const LIMIT = 10
+
+type Name = Text | Ident
+type MaybeInt = int?
+type Handler = fn(int, Text) -> bool
+
+struct Point[T: Num] {
+  x: T
+  y: T
+}
+
+enum Shape[T] {
+  Circle(T)
+  Empty
+}
+
+trait Show {
+  fn show() -> Text
+  fn debug(self: Self, depth: int) -> Text effect[io]
+}
+
+impl Show for Point {
+  fn show() -> Text {
+    "point"
+  }
+}
+
+pub async fn fetch(url: Text, limit: int) -> Response effect[net, io] {
+  send(url)
+}
+
+fn pure_add(a: int, b: int) -> int {
+  a + b
+}

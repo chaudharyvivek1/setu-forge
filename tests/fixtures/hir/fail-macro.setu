@@ -1,0 +1,7 @@
+macro twice(body) {
+  body
+}
+
+fn main() -> int {
+  1
+}
