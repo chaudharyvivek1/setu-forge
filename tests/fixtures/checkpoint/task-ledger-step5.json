@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "taskId": "long-task-200",
+  "step": 5,
+  "nextStep": "6: write the fixtures",
+  "ledger": [
+    {
+      "check": "npm test",
+      "file": "src/checkpoint/schema.ts",
+      "line": 1,
+      "span": "1-120",
+      "status": "verified"
+    },
+    {
+      "check": "npm test",
+      "file": "src/checkpoint/writer.ts",
+      "line": 2,
+      "span": "1-90",
+      "status": "verified"
+    },
+    {
+      "check": "npm test",
+      "file": "tests/checkpoint/checkpoint.test.ts",
+      "line": 3,
+      "span": "1-40",
+      "status": "applied"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/checkpoint/schema.ts",
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "path": "src/checkpoint/writer.ts",
+      "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "path": "tests/checkpoint/checkpoint.test.ts",
+      "hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "effects": {
+    "clock": [
+      {
+        "step": 1,
+        "instant": "2026-01-31T09:00:00Z"
+      },
+      {
+        "step": 4,
+        "instant": "2026-01-31T09:04:30.250Z"
+      }
+    ],
+    "randomness": [
+      {
+        "step": 2,
+        "value": 0.5
+      },
+      {
+        "step": 4,
+        "value": {
+          "draw": 0.25,
+          "seed": "abc"
+        }
+      }
+    ],
+    "tools": [
+      {
+        "step": 3,
+        "tool": "run_tests",
+        "answer": {
+          "failed": 0,
+          "passed": 533
+        }
+      },
+      {
+        "step": 5,
+        "tool": "read_file",
+        "answer": {
+          "bytes": 12,
+          "lines": 1,
+          "text": "hello world\n"
+        }
+      }
+    ]
+  }
+}

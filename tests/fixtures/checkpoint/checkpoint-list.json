@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "checkpoints": [
+    {
+      "schemaVersion": 1,
+      "taskId": "long-task-200",
+      "step": 3,
+      "nextStep": "4: add the checkpoint writer",
+      "lastGreenTest": {
+        "step": 3,
+        "command": "npm test",
+        "ok": true
+      },
+      "ledger": [
+        {
+          "check": "npm test",
+          "file": "src/checkpoint/schema.ts",
+          "line": 1,
+          "span": "1-120",
+          "status": "verified"
+        },
+        {
+          "check": "npm test",
+          "file": "src/checkpoint/writer.ts",
+          "line": 2,
+          "span": "1-90",
+          "status": "applied"
+        }
+      ],
+      "assumptions": [
+        {
+          "expiresAtStep": 12,
+          "id": "A-1",
+          "text": "node --test keeps the suite under 60s"
+        }
+      ],
+      "files": [
+        {
+          "path": "src/checkpoint/schema.ts",
+          "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "path": "src/checkpoint/writer.ts",
+          "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "effects": {
+        "clock": [
+          {
+            "step": 1,
+            "instant": "2026-01-31T09:00:00Z"
+          }
+        ],
+        "randomness": [
+          {
+            "step": 2,
+            "value": 0.5
+          }
+        ],
+        "tools": [
+          {
+            "step": 3,
+            "tool": "run_tests",
+            "answer": {
+              "failed": 0,
+              "passed": 533
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "taskId": "long-task-200",
+      "step": 5,
+      "nextStep": "6: write the fixtures",
+      "ledger": [
+        {
+          "check": "npm test",
+          "file": "src/checkpoint/schema.ts",
+          "line": 1,
+          "span": "1-120",
+          "status": "verified"
+        },
+        {
+          "check": "npm test",
+          "file": "src/checkpoint/writer.ts",
+          "line": 2,
+          "span": "1-90",
+          "status": "verified"
+        },
+        {
+          "check": "npm test",
+          "file": "tests/checkpoint/checkpoint.test.ts",
+          "line": 3,
+          "span": "1-40",
+          "status": "applied"
+        }
+      ],
+      "files": [
+        {
+          "path": "src/checkpoint/schema.ts",
+          "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "path": "src/checkpoint/writer.ts",
+          "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        {
+          "path": "tests/checkpoint/checkpoint.test.ts",
+          "hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ],
+      "effects": {
+        "clock": [
+          {
+            "step": 1,
+            "instant": "2026-01-31T09:00:00Z"
+          },
+          {
+            "step": 4,
+            "instant": "2026-01-31T09:04:30.250Z"
+          }
+        ],
+        "randomness": [
+          {
+            "step": 2,
+            "value": 0.5
+          },
+          {
+            "step": 4,
+            "value": {
+              "draw": 0.25,
+              "seed": "abc"
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 3,
+            "tool": "run_tests",
+            "answer": {
+              "failed": 0,
+              "passed": 533
+            }
+          },
+          {
+            "step": 5,
+            "tool": "read_file",
+            "answer": {
+              "bytes": 12,
+              "lines": 1,
+              "text": "hello world\n"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "taskId": "long-task-201",
+      "step": 4,
+      "nextStep": null,
+      "ledger": [
+        {
+          "check": "none",
+          "file": "README.md",
+          "line": 1,
+          "span": "1-1",
+          "status": "planned"
+        }
+      ],
+      "files": [],
+      "effects": {
+        "clock": [],
+        "randomness": [],
+        "tools": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "taskId": "long-task-200",
+      "step": 5,
+      "nextStep": "6: write the fixtures",
+      "lastGreenTest": {
+        "step": 5,
+        "command": "npm test",
+        "ok": true
+      },
+      "ledger": [
+        {
+          "check": "npm test",
+          "file": "src/checkpoint/schema.ts",
+          "line": 1,
+          "span": "1-120",
+          "status": "verified"
+        },
+        {
+          "check": "npm test",
+          "file": "src/checkpoint/writer.ts",
+          "line": 2,
+          "span": "1-90",
+          "status": "verified"
+        },
+        {
+          "check": "npm test",
+          "file": "tests/checkpoint/checkpoint.test.ts",
+          "line": 3,
+          "span": "1-40",
+          "status": "applied"
+        },
+        {
+          "check": "npm test",
+          "file": "tests/fixtures/checkpoint/",
+          "line": 4,
+          "span": "1-1",
+          "status": "planned"
+        }
+      ],
+      "files": [
+        {
+          "path": "src/checkpoint/schema.ts",
+          "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "path": "src/checkpoint/writer.ts",
+          "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        {
+          "path": "tests/checkpoint/checkpoint.test.ts",
+          "hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ],
+      "effects": {
+        "clock": [
+          {
+            "step": 1,
+            "instant": "2026-01-31T09:00:00Z"
+          },
+          {
+            "step": 4,
+            "instant": "2026-01-31T09:04:30.250Z"
+          },
+          {
+            "step": 5,
+            "instant": "2026-01-31T09:06:00Z"
+          }
+        ],
+        "randomness": [
+          {
+            "step": 2,
+            "value": 0.5
+          },
+          {
+            "step": 4,
+            "value": {
+              "draw": 0.25,
+              "seed": "abc"
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 3,
+            "tool": "run_tests",
+            "answer": {
+              "failed": 0,
+              "passed": 533
+            }
+          },
+          {
+            "step": 5,
+            "tool": "read_file",
+            "answer": {
+              "bytes": 12,
+              "lines": 1,
+              "text": "hello world\n"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
