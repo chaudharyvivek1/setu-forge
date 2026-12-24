@@ -1,0 +1,4 @@
+// WP-048 fixture: a missing closing brace, which the parser reports as E2004.
+// `setuc fmt` reports the syntax error and leaves the file alone.
+fn broken() -> int {
+  1

@@ -1,12 +1,14 @@
 /** setuc — the Setu compiler.
  *
  * One binary, three jobs (plan: `docs/setu-plan/00-overview/architecture.md`): compile, check and
- * explain. This module is the command surface of WP-047, "CLI: check, build, run, doc":
+ * explain. This module is the command surface of WP-047, "CLI: check, build, run, doc", and of
+ * the `fmt` command of WP-048, "Formatter CLI and editor config":
  *
  *     setuc check <file.setu> [--format text|json|sarif]
  *     setuc build <file.setu> --target js|py|ts [--out <path>]
  *     setuc run   <file.setu>
  *     setuc explain <file.setu>
+ *     setuc fmt   <file.setu> [--check] [--write]
  *     setuc --version
  *     setuc --help
  *
@@ -31,6 +33,13 @@
  * `build` runs the same front end and then `lowerAst` (AST to HIR) and the target's backend:
  * `js` (`src/backend/js/emit.ts`), `py` (`src/backend/py/emit.ts`) or `ts`
  * (`src/backend/ts/emit.ts`). `run` builds JavaScript and runs it with node.
+ *
+ * `fmt` (WP-048, "Formatter CLI and editor config") is the one command that is not a build: it
+ * runs the formatter of `src/frontend/formatter.ts` over the file and lays the source out in the
+ * canonical style. It prints the formatted source by default, `--check` reports whether the file
+ * is already formatted (a unified diff and exit 1 when it is not) and `--write` rewrites the file
+ * in place. A file the parser cannot read is not formatted: the syntax diagnostics are printed
+ * and the command exits 1, because a tree the parser recovered from has no canonical layout.
  *
  * ## Emission diagnostics and analysis diagnostics
  *
@@ -75,6 +84,7 @@ import { renderDiagnostics } from "./diagnostics/text.js";
 import { checkEffects } from "./effects/check.js";
 import type { GenericParam, Item, Param, SourceFile, Type } from "./frontend/ast.js";
 import { lower as lowerCstToAst } from "./frontend/cst-to-ast.js";
+import { format } from "./frontend/formatter.js";
 import { lex } from "./frontend/lexer.js";
 import { resolveNames } from "./frontend/name-resolution.js";
 import { parse } from "./frontend/parser.js";
@@ -96,6 +106,7 @@ Usage:
   setuc build <file.setu> --target js|py|ts [--out <path>]
   setuc run <file.setu>
   setuc explain <file.setu>
+  setuc fmt <file.setu> [--check] [--write]
 
 Commands:
   check    Run the front end (lex, parse, lower, name resolution, type check, effects) and print
@@ -106,6 +117,8 @@ Commands:
   run      Build JavaScript and run it with node. The program's stdout and stderr are forwarded
            and the command exits with the program's exit code.
   explain  Print a compact JSON description of the module: its items and their types.
+  fmt      Lay the file out in the canonical Setu style and print the result. --check prints a
+           diff and exits 1 when the file is not formatted; --write rewrites the file in place.
 
 Exit codes:
   0  success
@@ -796,6 +809,178 @@ function runExplain(argv: readonly string[], io: CliIo): CliResult {
   return { code: 0, stdout: `${JSON.stringify(description, null, 2)}\n`, stderr: "" };
 }
 
+// ---- fmt: the canonical layout of one file ----------------------------------------------------
+
+/** One line of a line-level diff. */
+type DiffLine =
+  | { readonly kind: "same"; readonly text: string }
+  | { readonly kind: "del"; readonly text: string }
+  | { readonly kind: "add"; readonly text: string };
+
+/** How many unchanged lines a `--check` hunk prints around a change. */
+const DIFF_CONTEXT = 3;
+
+/** The lines of a file, without the empty string a final newline would leave behind. */
+function diffLines(text: string): string[] {
+  if (text === "") return [];
+  const lines = text.split("\n");
+  if (lines[lines.length - 1] === "") lines.pop();
+  return lines;
+}
+
+/** The shortest edit script of two line lists, from the longest common subsequence table. */
+function lineDiff(before: readonly string[], after: readonly string[]): DiffLine[] {
+  const rows = before.length;
+  const columns = after.length;
+  const width = columns + 1;
+  const table = new Int32Array((rows + 1) * width);
+  const at = (row: number, column: number): number => table[row * width + column] ?? 0;
+  for (let row = rows - 1; row >= 0; row -= 1) {
+    for (let column = columns - 1; column >= 0; column -= 1) {
+      const beforeLine = before[row];
+      const afterLine = after[column];
+      table[row * width + column] =
+        beforeLine === afterLine ? at(row + 1, column + 1) + 1 : Math.max(at(row + 1, column), at(row, column + 1));
+    }
+  }
+  const ops: DiffLine[] = [];
+  let row = 0;
+  let column = 0;
+  while (row < rows && column < columns) {
+    const beforeLine = before[row] ?? "";
+    if (beforeLine === after[column]) {
+      ops.push({ kind: "same", text: beforeLine });
+      row += 1;
+      column += 1;
+    } else if (at(row + 1, column) >= at(row, column + 1)) {
+      ops.push({ kind: "del", text: beforeLine });
+      row += 1;
+    } else {
+      ops.push({ kind: "add", text: after[column] ?? "" });
+      column += 1;
+    }
+  }
+  for (; row < rows; row += 1) ops.push({ kind: "del", text: before[row] ?? "" });
+  for (; column < columns; column += 1) ops.push({ kind: "add", text: after[column] ?? "" });
+  return ops;
+}
+
+/** A unified diff of the formatted source against the file as it stands, with three lines of
+ *  context per hunk. The empty string when the two are the same. */
+export function renderFormatDiff(file: string, before: string, after: string): string {
+  const ops = lineDiff(diffLines(before), diffLines(after));
+  const changed: number[] = [];
+  ops.forEach((op, index) => {
+    if (op.kind !== "same") changed.push(index);
+  });
+  if (changed.length === 0) return "";
+
+  const hunks: { start: number; end: number }[] = [];
+  for (const index of changed) {
+    const start = Math.max(0, index - DIFF_CONTEXT);
+    const end = Math.min(ops.length - 1, index + DIFF_CONTEXT);
+    const last = hunks[hunks.length - 1];
+    if (last !== undefined && start <= last.end + 1) last.end = Math.max(last.end, end);
+    else hunks.push({ start, end });
+  }
+
+  const out: string[] = [`--- ${file}`, `+++ ${file} (formatted)`];
+  for (const hunk of hunks) {
+    let beforeLine = 1;
+    let afterLine = 1;
+    for (let index = 0; index < hunk.start; index += 1) {
+      const op = ops[index];
+      if (op === undefined) continue;
+      if (op.kind !== "add") beforeLine += 1;
+      if (op.kind !== "del") afterLine += 1;
+    }
+    let beforeCount = 0;
+    let afterCount = 0;
+    const body: string[] = [];
+    for (let index = hunk.start; index <= hunk.end; index += 1) {
+      const op = ops[index];
+      if (op === undefined) continue;
+      if (op.kind === "same") {
+        body.push(` ${op.text}`);
+        beforeCount += 1;
+        afterCount += 1;
+      } else if (op.kind === "del") {
+        body.push(`-${op.text}`);
+        beforeCount += 1;
+      } else {
+        body.push(`+${op.text}`);
+        afterCount += 1;
+      }
+    }
+    out.push(`@@ -${beforeLine},${beforeCount} +${afterLine},${afterCount} @@`, ...body);
+  }
+  return `${out.join("\n")}\n`;
+}
+
+/** `setuc fmt <file.setu> [--check] [--write]`. Prints the canonical layout of the file, reports
+ *  whether it is already formatted, or rewrites it in place. A file with a syntax error is left
+ *  alone: the parser recovered from the error, so the tree has no canonical layout. */
+function runFormat(argv: readonly string[], io: CliIo): CliResult {
+  const parsed = parseArgs(argv, [
+    { name: "check", takesValue: false },
+    { name: "write", takesValue: false },
+  ]);
+  if (!parsed.ok) return usageError(`setuc fmt: ${parsed.message}`);
+  const file = singleFile("fmt", parsed.positional);
+  if (typeof file !== "string") return usageError(file.error);
+
+  const check = parsed.options.has("check");
+  const write = parsed.options.has("write");
+  if (check && write) {
+    return usageError("setuc fmt: --check and --write cannot be combined");
+  }
+
+  const source = readSource("fmt", file, io);
+  if (isErrorResult(source)) return usageError(source.error);
+
+  const lexed = lex(source);
+  const parsedSource = parse(lexed.tokens);
+  const syntaxErrors = [...lexed.diagnostics, ...parsedSource.diagnostics].filter(
+    (diagnostic) => diagnostic.severity === "error",
+  );
+  if (syntaxErrors.length > 0) {
+    const records = toRecords(syntaxErrors, file, source);
+    return {
+      code: 1,
+      stdout: "",
+      stderr: `${renderDiagnostics(records, { [file]: source })}setuc fmt: ${file}: ${syntaxErrors.length} syntax error(s); the file was not formatted\n`,
+    };
+  }
+
+  const formatted = format(source);
+
+  if (check) {
+    if (formatted === source) {
+      return { code: 0, stdout: `setuc fmt: ${file}: ok (formatted)\n`, stderr: "" };
+    }
+    return {
+      code: 1,
+      stdout: renderFormatDiff(file, source, formatted),
+      stderr: `setuc fmt: ${file}: not formatted (run 'setuc fmt --write ${file}' to fix it)\n`,
+    };
+  }
+
+  if (write) {
+    if (formatted === source) {
+      return { code: 0, stdout: `setuc fmt: ${file}: unchanged\n`, stderr: "" };
+    }
+    try {
+      io.writeFile(file, formatted);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      return { code: 1, stdout: "", stderr: `setuc fmt: cannot write '${file}': ${reason}\n` };
+    }
+    return { code: 0, stdout: `setuc fmt: ${file}: written\n`, stderr: "" };
+  }
+
+  return { code: 0, stdout: formatted, stderr: "" };
+}
+
 // ---- the entry point --------------------------------------------------------------------------
 
 /** Run the CLI over argv (without the node binary and script name). Pure: no process exit, no
@@ -809,13 +994,20 @@ export function run(argv: readonly string[], io: CliIo = defaultIo): CliResult {
   if (command === "--version" || command === "-v") {
     return { code: 0, stdout: `setuc ${SETUC_VERSION}\n`, stderr: "" };
   }
-  if (command === "check" || command === "build" || command === "run" || command === "explain") {
+  if (
+    command === "check" ||
+    command === "build" ||
+    command === "run" ||
+    command === "explain" ||
+    command === "fmt"
+  ) {
     if (rest.includes("--help") || rest.includes("-h")) {
       return { code: 0, stdout: USAGE, stderr: "" };
     }
     if (command === "check") return runCheck(rest, io);
     if (command === "build") return runBuild(rest, io);
     if (command === "run") return runProgram(rest, io);
+    if (command === "fmt") return runFormat(rest, io);
     return runExplain(rest, io);
   }
   return usageError(`setuc: unknown command '${command}'`);

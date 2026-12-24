@@ -1,0 +1,34 @@
+# Editor configuration for Setu Forge (WP-048).
+#
+# The repository is one language on one line ending: TypeScript sources, JSON, Markdown and
+# `.setu` files all use two-space indentation, LF line endings, UTF-8 and a final newline. This
+# file is what every editor that speaks EditorConfig reads; `editors/README.md` lists the same
+# settings for editors that do not, and the `setuc fmt` command lays `.setu` files out in the
+# canonical style the formatter of `src/frontend/formatter.ts` defines.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.setu]
+# Setu source: the formatter's own defaults are indent 2 and width 80 (src/frontend/formatter.ts).
+indent_style = space
+indent_size = 2
+
+[*.md]
+# Markdown keeps the two trailing spaces that force a line break, and the plan pages are long.
+trim_trailing_whitespace = false
+indent_size = 2
+
+[*.{json,yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[Makefile]
+indent_style = tab
