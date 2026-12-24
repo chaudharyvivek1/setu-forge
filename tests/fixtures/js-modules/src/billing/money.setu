@@ -1,0 +1,10 @@
+// WP-028 fixture: a leaf module with no imports.
+module money
+
+pub fn amount() -> int {
+  21
+}
+
+fn secret() -> int {
+  0
+}

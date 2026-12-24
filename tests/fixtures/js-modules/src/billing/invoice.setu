@@ -1,0 +1,16 @@
+// WP-028 fixture: an inner module. It exports two items and keeps one private.
+module invoice
+
+import "billing/money" as money
+
+pub fn total() -> int {
+  money.amount() * 2
+}
+
+pub fn label() -> string {
+  "invoice"
+}
+
+fn helper() -> int {
+  1
+}
