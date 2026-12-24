@@ -1,0 +1,5 @@
+// E4013: an if condition has type int.
+fn main() -> int {
+  let n = 1
+  if n { 1 } else { 0 }
+}

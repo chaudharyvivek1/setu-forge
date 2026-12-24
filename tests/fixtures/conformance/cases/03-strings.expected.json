@@ -1,0 +1,8 @@
+{
+  "id": "03-strings",
+  "kind": "run",
+  "targets": ["js"],
+  "expectStdout": "a\\b\nsetu forge\ne\n3\n-2\ntrue",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

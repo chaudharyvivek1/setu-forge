@@ -1,0 +1,13 @@
+// Conformance case 07: a case written for one target only — `targets: ["js"]` is the
+// target-specific flag, and the runner does not run this case on any other target.
+// kind: run.
+fn count(text: Text) -> int {
+  let mut n = 0
+  for ch in text {
+    n += 1
+  }
+  return n
+}
+
+print(count("abc"))
+print("setu"[1])

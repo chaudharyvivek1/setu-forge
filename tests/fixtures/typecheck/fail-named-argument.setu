@@ -1,0 +1,8 @@
+// E4005: the call names a parameter add does not have.
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn main() -> int {
+  add(c: 1, a: 2)
+}

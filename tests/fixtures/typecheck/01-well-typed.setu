@@ -1,0 +1,47 @@
+// A well-typed expression fixture: every expression form WP-011 checks, with no diagnostic.
+struct Point {
+  x: int
+  y: int
+}
+
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn area(p: Point) -> int {
+  p.x * p.y
+}
+
+fn head(xs: list[int]) -> int {
+  xs[0]
+}
+
+fn label(n: int) -> string {
+  match n {
+    0 => "zero"
+    _ => "many"
+  }
+}
+
+fn fallback(name: string?) -> string {
+  name ?? "anonymous"
+}
+
+fn sum(p: Point) -> int {
+  let total = p.x + p.y
+  let scaled = total * 2
+  let neg = -scaled
+  neg + total
+}
+
+fn main() -> int {
+  let total = add(1, 2)
+  let inc = fn(n: int) { n + 1 }
+  let piped = total |> inc
+  let maybe: int? = none
+  let safe = maybe ?? 0
+  let flag = total > 0 and safe == 0
+  let text = label(total)
+  let both = if flag { total } else { safe }
+  both + piped
+}

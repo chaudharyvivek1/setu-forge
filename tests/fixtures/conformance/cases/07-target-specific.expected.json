@@ -1,0 +1,8 @@
+{
+  "id": "07-target-specific",
+  "kind": "run",
+  "targets": ["js"],
+  "expectStdout": "3\ne",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

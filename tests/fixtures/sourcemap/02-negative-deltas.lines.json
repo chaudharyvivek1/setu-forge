@@ -1,0 +1,11 @@
+{
+  "file": "02-negative-deltas.js",
+  "sources": [{ "path": "02-negative-deltas.setu", "contentFile": "02-negative-deltas.setu" }],
+  "mappings": [
+    { "generatedLine": 3, "originalLine": 7, "name": "total" },
+    { "generatedLine": 4, "originalLine": 8, "name": "label" },
+    { "generatedLine": 5, "originalLine": 3, "name": "sum" },
+    { "generatedLine": 6, "originalLine": 4 },
+    { "generatedLine": 7, "originalLine": 4 }
+  ]
+}

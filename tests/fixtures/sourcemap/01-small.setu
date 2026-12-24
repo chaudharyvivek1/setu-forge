@@ -1,0 +1,12 @@
+// WP-029 fixture: a small Setu module whose emitted JavaScript is mapped back line by line.
+fn double(n: int) -> int {
+  return n * 2
+}
+
+fn greet(name: Text) -> Text {
+  return "hello, " + name
+}
+
+let answer = double(21)
+print(greet("setu"))
+print(answer)

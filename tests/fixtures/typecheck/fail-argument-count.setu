@@ -1,0 +1,8 @@
+// E4005: add takes two arguments and is called with one.
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn main() -> int {
+  add(1)
+}

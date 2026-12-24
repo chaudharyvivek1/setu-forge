@@ -1,0 +1,1082 @@
+/** Setu compiler — the type checker for expressions (WP-011, PASS-010).
+ *
+ * `checkExpressions(ast, resolution)` infers the type of every expression of a resolved file and
+ * reports the E4xxx diagnostics the plan gives for the checks PASS-010 lists: a type mismatch, a
+ * missing field and an argument count mismatch, plus the operator, index, call, condition and
+ * branch checks an expression needs.
+ *
+ * What is checked (the expression subset of WP-011):
+ *   - literals — `int`, `float`, `string` (plain, raw, multiline and character), `bytes`, `bool`
+ *     and `none` (LANG-015, GRAM-011);
+ *   - identifiers, through the symbol table: the name is looked up in the resolution's bindings
+ *     (PASS-006) and its type is the type bound to that symbol;
+ *   - calls — the callee must be a function (E4018), the argument count must match (E4005) and
+ *     each argument must match its parameter (E4004); named arguments are matched by parameter
+ *     name, a generic callee is instantiated at the call;
+ *   - binary and unary operators, typed by precedence: arithmetic, comparison, equality, logic
+ *     and `??` (E4016 when no operator exists for the operand types, E4021 for `??` on a value
+ *     that is not optional);
+ *   - member access on a struct (a field or a method), a tuple element (E4007 for a name the
+ *     struct does not have, E4019 for `.` on a value that is not a struct);
+ *   - indexing a list, a map or a string (E4014 when the value cannot be indexed, E4015 when the
+ *     index has the wrong type);
+ *   - `if` and `match` expressions (E4013 for a non-bool condition, E4017 when the branches have
+ *     no common type), lambdas, pipes, blocks and `let` bindings (E4001, E4012).
+ *
+ * What is not in this work package: declarations, generics (WP-012) and flow analysis. The
+ * checker reads the declaration facts an expression needs — function signatures, struct fields,
+ * impl methods, type aliases, `const` values — through `src/typecheck/env.ts`, and it does not
+ * check a declaration. Generics are read but not inferred: a generic parameter is a rigid type,
+ * and a call instantiates it. See summary.md for the gaps this leaves.
+ *
+ * The result is a typed view (span → type, `src/typecheck/view.ts`) plus the diagnostics, and
+ * the pass is a pure function of its input: the same AST and resolution give the same view and
+ * the same diagnostics in the same order.
+ *
+ * Plan: PASS-010, LANG-016 (local inference), LANG-020 (optional types), LANG-029 (never),
+ * GRAM-003 (expressions), PROC-017 (diagnostic style), WP-011.
+ */
+
+import type {
+  Arg,
+  Assign,
+  Binary,
+  Block,
+  Call,
+  Expr,
+  FnDecl,
+  Ident,
+  IfExpr,
+  Index,
+  Item,
+  Lambda,
+  LetStmt,
+  Literal,
+  MatchExpr,
+  Member,
+  Pattern,
+  Pipe,
+  SourceFile,
+  Stmt,
+  TaskDecl,
+  Unary,
+} from "../frontend/ast.js";
+import { lower } from "../frontend/cst-to-ast.js";
+import { lex } from "../frontend/lexer.js";
+import { bindingAt, resolveNames, type ResolveOptions, type ResolveResult } from "../frontend/name-resolution.js";
+import { parse } from "../frontend/parser.js";
+import type { SymbolId } from "../frontend/symbols.js";
+import type { Diagnostic, Span } from "../frontend/token.js";
+import {
+  BOOL,
+  BYTES,
+  EMPTY_SUBSTITUTION,
+  FLOAT,
+  INT,
+  NEVER,
+  STRING,
+  UNIT,
+  createVarSupply,
+  fnOf,
+  freshVar,
+  optionalOf,
+  renderType,
+  resolve,
+  type FunctionType,
+  type Substitution,
+  type Type as SType,
+  type VarSupply,
+} from "../types/types.js";
+import { unify } from "../types/unify.js";
+import {
+  compareTypeCheckDiagnostics,
+  typeCheckDiagnostic,
+  type TypeCheckDiagnostic,
+  type TypeCheckDiagnosticCode,
+} from "./diagnostics.js";
+import {
+  buildDeclEnv,
+  instantiate,
+  signatureOf,
+  typeFromAst,
+  type BuiltinFn,
+  type DeclEnv,
+  type StructInfo,
+} from "./env.js";
+import { makeTypedView, type TypedEntry, type TypedView } from "./view.js";
+
+/** The type of an expression and the diagnostics of one file. */
+export interface TypeCheckResult {
+  /** The AST that was checked (the resolved tree, unchanged). */
+  readonly ast: SourceFile;
+  /** Every checked node with its type, in source order. */
+  readonly types: TypedView;
+  /** The type bound to each symbol the checker typed (locals, parameters, functions). This is
+   *  the map the typed HIR of a later work package reads. */
+  readonly symbolTypes: ReadonlyMap<SymbolId, SType>;
+  /** The diagnostics, sorted by span, then code, then detail. */
+  readonly diagnostics: readonly TypeCheckDiagnostic[];
+}
+
+/** The result of the whole front end plus the expression check, for a source text. */
+export interface SourceCheckResult extends TypeCheckResult {
+  readonly resolution: ResolveResult;
+  /** The diagnostics of the passes before the checker (lexer, parser, lowering, name
+   *  resolution), so a caller sees the whole picture in one place. */
+  readonly frontendDiagnostics: readonly Diagnostic[];
+}
+
+/** The context an expression is checked in: the declared return type of the function whose body
+ *  it appears in, or `null` at module level and inside a lambda body (a `return` there has no
+ *  declared type to check against in this pass). */
+interface Ctx {
+  readonly returnType: SType | null;
+}
+
+const TOP_LEVEL: Ctx = { returnType: null };
+
+const ARITHMETIC_OPS: ReadonlySet<string> = new Set(["+", "-", "*", "/", "%"]);
+const ORDER_OPS: ReadonlySet<string> = new Set(["<", ">", "<=", ">="]);
+const EQUALITY_OPS: ReadonlySet<string> = new Set(["==", "!="]);
+const LOGIC_OPS: ReadonlySet<string> = new Set(["and", "or", "&&", "||"]);
+const NEGATION_OPS: ReadonlySet<string> = new Set(["!", "not"]);
+const SIGN_OPS: ReadonlySet<string> = new Set(["-", "+"]);
+
+/** True when a type is one of the two numeric primitives (LANG-015: there is no implicit
+ *  conversion, so `int` and `float` do not mix). */
+function isNumeric(type: SType): boolean {
+  return type.kind === "prim" && (type.name === "int" || type.name === "float");
+}
+
+/** True when both types are the same numeric primitive. */
+function sameNumeric(a: SType, b: SType): boolean {
+  return isNumeric(a) && isNumeric(b) && a.kind === "prim" && b.kind === "prim" && a.name === b.name;
+}
+
+/** True when a type is `bool`. */
+function isBool(type: SType): boolean {
+  return type.kind === "prim" && type.name === "bool";
+}
+
+/** True when a type is `string`. */
+function isString(type: SType): boolean {
+  return type.kind === "prim" && type.name === "string";
+}
+
+/** True when a type is `int`, `float` or `string`: the operand types `<`, `>` and `+` accept. */
+function isNumericOrString(type: SType): boolean {
+  return isNumeric(type) || isString(type);
+}
+
+/** The type of an `if` or `match` arm given the types of its branches: the one they unify to,
+ *  and the other one when one of them is `never` (LANG-029: a branch of type `never` is
+ *  compatible with every other branch type). */
+function commonType(a: SType, b: SType, substitution: Substitution): SType {
+  const left = resolve(a, substitution);
+  const right = resolve(b, substitution);
+  if (left.kind === "never") return right;
+  if (right.kind === "never") return left;
+  return left;
+}
+
+/** True when a node is a statement rather than a declaration (the module level holds both). */
+function isStmt(node: Item): node is Stmt {
+  switch (node.kind) {
+    case "letStmt":
+    case "exprStmt":
+    case "ifStmt":
+    case "forStmt":
+    case "whileStmt":
+    case "returnStmt":
+    case "tryStmt":
+    case "throwStmt":
+    case "deferStmt":
+    case "guardStmt":
+    case "block":
+      return true;
+    default:
+      return false;
+  }
+}
+
+/** The type checker of one file. One instance per call; it holds the maps it fills. */
+class Checker {
+  private readonly env: DeclEnv;
+  private readonly symbolTypes = new Map<SymbolId, SType>();
+  private readonly entries: TypedEntry[] = [];
+  private readonly diagnostics: TypeCheckDiagnostic[] = [];
+  private readonly supply: VarSupply;
+
+  constructor(
+    private readonly ast: SourceFile,
+    private readonly resolution: ResolveResult,
+    supply: VarSupply,
+  ) {
+    this.supply = supply;
+    this.env = buildDeclEnv(ast, supply);
+  }
+
+  /** Run the check: bind the signatures, check the bodies, sort the diagnostics. */
+  run(): TypeCheckResult {
+    this.bindSignatures();
+    this.checkItems();
+    this.diagnostics.sort(compareTypeCheckDiagnostics);
+    return {
+      ast: this.ast,
+      types: makeTypedView(this.entries),
+      symbolTypes: new Map(this.symbolTypes),
+      diagnostics: this.diagnostics,
+    };
+  }
+
+  // ---- bookkeeping ---------------------------------------------------------------------------
+
+  private record(node: { readonly span: Span; readonly kind: TypedEntry["kind"] }, type: SType): void {
+    this.entries.push({ span: node.span, kind: node.kind, type });
+  }
+
+  /** Bind the type of the symbol declared at `span`, when the resolution has one there. */
+  private bindSymbolAt(span: Span, type: SType): void {
+    const binding = bindingAt(this.resolution, span);
+    if (binding !== null) this.symbolTypes.set(binding.symbol, type);
+  }
+
+  /** Bind a name that the resolution declares at `span` or, when the node's span covers more
+   *  than the name, at its tail (the convention PASS-006 uses for a name inside a node). */
+  private bindName(name: string, span: Span, type: SType): void {
+    const tail: Span = { start: span.end - name.length, end: span.end };
+    const binding = bindingAt(this.resolution, span) ?? bindingAt(this.resolution, tail);
+    if (binding !== null) this.symbolTypes.set(binding.symbol, type);
+  }
+
+  private report(code: TypeCheckDiagnosticCode, span: Span, detail: string): void {
+    this.diagnostics.push(typeCheckDiagnostic(code, span, detail));
+  }
+
+  /** Report a failed unification of `found` against `expected` with the pass's code for the
+   *  position, in the family's wording: what you have first, what the position wants second. */
+  private reportMismatch(
+    code: TypeCheckDiagnosticCode,
+    span: Span,
+    found: SType,
+    expected: SType,
+  ): void {
+    this.report(code, span, `Found \`${renderType(found)}\`, expected \`${renderType(expected)}\`.`);
+  }
+
+  /** Unify an argument with its parameter type, reporting E4004 on a mismatch. The substitution
+   *  is returned either way: a failed unification leaves it unchanged (`unify` is pure). */
+  private unifyArgument(
+    found: SType,
+    expected: SType,
+    span: Span,
+    substitution: Substitution,
+  ): Substitution {
+    const result = unify(found, expected, substitution);
+    if (result.ok) return result.substitution;
+    this.reportMismatch("E4004", span, found, expected);
+    return substitution;
+  }
+
+  // ---- pass 1: the signatures ----------------------------------------------------------------
+
+  /** Bind every function symbol and parameter symbol to its type, and record them in the view.
+   *  Done for the whole file before any body is checked, so a function may call one declared
+   *  later (hoisting) and may call itself. */
+  private bindSignatures(): void {
+    for (const item of this.ast.items) {
+      if (item.kind === "fnDecl") this.bindSignature(item);
+      else if (item.kind === "implDecl") for (const method of item.methods) this.bindSignature(method);
+      else if (item.kind === "agentDecl") {
+        for (const member of item.items) {
+          if (member.kind === "fnDecl" || member.kind === "taskDecl") this.bindSignature(member);
+        }
+      }
+    }
+  }
+
+  private bindSignature(decl: FnDecl | TaskDecl): void {
+    const signature = signatureOf(decl, this.env);
+    this.bindSymbolAt(decl.span, signature.type);
+    this.record(decl, signature.type);
+    decl.params.forEach((param, index) => {
+      const type = signature.paramTypes[index];
+      if (type === undefined) return;
+      this.bindSymbolAt(param.span, type);
+      this.record(param, type);
+    });
+  }
+
+  // ---- pass 2: the bodies --------------------------------------------------------------------
+
+  private checkItems(): void {
+    for (const item of this.ast.items) {
+      switch (item.kind) {
+        case "fnDecl":
+          this.checkFunction(item);
+          break;
+        case "implDecl":
+          for (const method of item.methods) this.checkFunction(method);
+          break;
+        case "agentDecl":
+          for (const member of item.items) {
+            if (member.kind === "fnDecl" || member.kind === "taskDecl") this.checkFunction(member);
+          }
+          break;
+        case "constDecl": {
+          // `const NAME = expr`: the binding's type is the initialiser's (LANG-016).
+          const type = this.typeOf(item.value, TOP_LEVEL);
+          this.bindSymbolAt(item.span, type);
+          this.record(item, type);
+          break;
+        }
+        default:
+          if (isStmt(item)) this.checkStmt(item, TOP_LEVEL);
+          break;
+      }
+    }
+  }
+
+  /** Check one function body against its declared return type. */
+  private checkFunction(decl: FnDecl | TaskDecl): void {
+    const signature = signatureOf(decl, this.env);
+    const ctx: Ctx = { returnType: signature.returnType };
+    const bodyType = this.checkBlock(decl.body, ctx);
+    // The block's last expression is the function's value; when the body has none, the return
+    // comes from a statement (`return`, or an `if`/`match` the lowering kept as a statement) and
+    // is left to flow analysis (see summary.md).
+    if (decl.body.value !== null) {
+      const result = unify(bodyType, signature.returnType);
+      if (!result.ok) {
+        this.reportMismatch("E4003", decl.body.value.span, bodyType, signature.returnType);
+      }
+    }
+  }
+
+  // ---- statements ----------------------------------------------------------------------------
+
+  /** The type of a block: the type of its last expression, or `unit` when it has none. */
+  private checkBlock(block: Block, ctx: Ctx): SType {
+    for (const stmt of block.statements) this.checkStmt(stmt, ctx);
+    const type = block.value === null ? UNIT : this.typeOf(block.value, ctx);
+    this.record(block, type);
+    return type;
+  }
+
+  private checkStmt(stmt: Stmt, ctx: Ctx): void {
+    switch (stmt.kind) {
+      case "letStmt":
+        this.checkLet(stmt, ctx);
+        return;
+      case "exprStmt":
+        this.typeOf(stmt.expression, ctx);
+        return;
+      case "ifStmt": {
+        this.checkCondition(stmt.condition, ctx);
+        this.checkBlock(stmt.then, ctx);
+        if (stmt.else !== null) {
+          if (stmt.else.kind === "ifStmt") this.checkStmt(stmt.else, ctx);
+          else this.checkBlock(stmt.else, ctx);
+        }
+        return;
+      }
+      case "forStmt": {
+        const iterable = this.typeOf(stmt.iterable, ctx);
+        const element = this.elementType(iterable, stmt.iterable.span);
+        this.bindPattern(stmt.pattern, element, ctx);
+        this.checkBlock(stmt.body, ctx);
+        return;
+      }
+      case "whileStmt":
+        this.checkCondition(stmt.condition, ctx);
+        this.checkBlock(stmt.body, ctx);
+        return;
+      case "returnStmt": {
+        if (ctx.returnType === null) {
+          if (stmt.value !== null) this.typeOf(stmt.value, ctx);
+          return;
+        }
+        const valueType = stmt.value === null ? UNIT : this.typeOf(stmt.value, ctx);
+        const result = unify(valueType, ctx.returnType);
+        if (!result.ok) {
+          const span = stmt.value === null ? stmt.span : stmt.value.span;
+          this.reportMismatch("E4003", span, valueType, ctx.returnType);
+        }
+        return;
+      }
+      case "tryStmt":
+        this.checkBlock(stmt.body, ctx);
+        for (const clause of stmt.catches) {
+          if (clause.name !== null) this.bindName(clause.name, clause.span, freshVar(this.supply, clause.name));
+          this.checkBlock(clause.body, ctx);
+        }
+        return;
+      case "throwStmt":
+        this.typeOf(stmt.value, ctx);
+        return;
+      case "deferStmt":
+        if (stmt.body.kind === "block") this.checkBlock(stmt.body, ctx);
+        else this.checkStmt(stmt.body, ctx);
+        return;
+      case "guardStmt":
+        this.checkCondition(stmt.condition, ctx);
+        this.checkBlock(stmt.body, ctx);
+        return;
+      case "block":
+        this.checkBlock(stmt, ctx);
+        return;
+    }
+  }
+
+  /** `let name [: T] [= init]`: the initialiser is typed, checked against the annotation when
+   *  there is one (E4001), and the binding takes the annotated type or the inferred one. */
+  private checkLet(stmt: LetStmt, ctx: Ctx): void {
+    const annotation = stmt.type === null ? null : typeFromAst(stmt.type, this.env);
+    let binding: SType;
+    if (stmt.initializer !== null) {
+      const initial = this.typeOf(stmt.initializer, ctx);
+      if (annotation === null) {
+        binding = initial;
+      } else {
+        const result = unify(initial, annotation);
+        if (!result.ok) {
+          this.reportMismatch("E4001", stmt.initializer.span, initial, annotation);
+        }
+        binding = annotation;
+      }
+    } else if (annotation !== null) {
+      binding = annotation;
+    } else {
+      this.report("E4012", stmt.span, `\`${stmt.name}\` has no initialiser and no type annotation.`);
+      binding = freshVar(this.supply, stmt.name);
+    }
+    this.bindSymbolAt(stmt.span, binding);
+    this.record(stmt, binding);
+  }
+
+  /** An `if` or `while` condition must be `bool` (E4013). A `never` condition is accepted: the
+   *  expression never produces a value, and the error that made it `never` is already reported. */
+  private checkCondition(condition: Expr, ctx: Ctx): void {
+    const type = this.typeOf(condition, ctx);
+    if (type.kind === "never") return;
+    if (!isBool(type)) {
+      this.report("E4013", condition.span, `The condition has type \`${renderType(type)}\`.`);
+    }
+  }
+
+  /** The element type of a `for` loop's iterable: `list[T]` iterates `T`; a string is not
+   *  iterable as characters here (E4030); anything else cannot be indexed (E4014). */
+  private elementType(iterable: SType, span: Span): SType {
+    if (iterable.kind === "never") return NEVER;
+    if (iterable.kind === "list") return iterable.element;
+    if (iterable.kind === "named" && iterable.name === "map") {
+      const pair = iterable.args[0];
+      if (pair !== undefined) return pair;
+    }
+    if (isString(iterable)) {
+      this.report("E4030", span, "A for loop over a string is not allowed.");
+      return NEVER;
+    }
+    this.report("E4014", span, `\`${renderType(iterable)}\` does not support [ ].`);
+    return NEVER;
+  }
+
+  /** Bind the names a pattern introduces. A name bound by a pattern has the type of the value
+   *  the pattern matched; a sub-pattern of an unknown shape binds `never`, which unifies with
+   *  every type and so never invents an error of its own. */
+  private bindPattern(pattern: Pattern, type: SType, ctx: Ctx): void {
+    switch (pattern.kind) {
+      case "wildcardPat":
+      case "literalPat":
+        return;
+      case "identPat":
+        this.bindSymbolAt(pattern.span, type);
+        return;
+      case "atPat":
+        this.bindName(pattern.name, pattern.span, type);
+        this.bindPattern(pattern.pattern, type, ctx);
+        return;
+      case "orPat":
+        this.bindPattern(pattern.left, type, ctx);
+        this.bindPattern(pattern.right, type, ctx);
+        return;
+      case "guardPat":
+        this.bindPattern(pattern.pattern, type, ctx);
+        this.typeOf(pattern.guard, ctx);
+        return;
+      case "tuplePat":
+        pattern.elements.forEach((element, index) => {
+          const elementType =
+            type.kind === "tuple" ? (type.elements[index] ?? NEVER) : NEVER;
+          this.bindPattern(element, elementType, ctx);
+        });
+        return;
+      case "listPat": {
+        const elementType = type.kind === "list" ? type.element : NEVER;
+        for (const element of pattern.elements) this.bindPattern(element, elementType, ctx);
+        return;
+      }
+      case "enumPat":
+        return;
+      case "structPat": {
+        const info = this.env.structs.get(pattern.structName);
+        for (const field of pattern.fields) {
+          const fieldType = info?.fields.get(field.name) ?? NEVER;
+          if (field.pattern === null) this.bindSymbolAt(field.span, fieldType);
+          else this.bindPattern(field.pattern, fieldType, ctx);
+        }
+        return;
+      }
+    }
+  }
+
+  // ---- expressions ---------------------------------------------------------------------------
+
+  /** The type of an expression, recorded in the typed view. */
+  private typeOf(expr: Expr, ctx: Ctx): SType {
+    const type = this.computeType(expr, ctx);
+    this.record(expr, type);
+    return type;
+  }
+
+  private computeType(expr: Expr, ctx: Ctx): SType {
+    switch (expr.kind) {
+      case "literal":
+        return this.literalType(expr);
+      case "ident":
+        return this.identType(expr);
+      case "group":
+        return this.typeOf(expr.expression, ctx);
+      case "call":
+        return this.callType(expr, ctx);
+      case "binary":
+        return this.binaryType(expr, ctx);
+      case "unary":
+        return this.unaryType(expr, ctx);
+      case "ifExpr":
+        return this.ifExprType(expr, ctx);
+      case "matchExpr":
+        return this.matchType(expr, ctx);
+      case "lambda":
+        return this.lambdaType(expr, ctx);
+      case "pipe":
+        return this.pipeType(expr, ctx);
+      case "assign":
+        return this.assignType(expr, ctx);
+      case "member":
+        return this.memberType(expr, ctx);
+      case "index":
+        return this.indexType(expr, ctx);
+    }
+  }
+
+  /** The type of a literal: `int`, `float`, `string` (a character literal included), `bytes`,
+   *  `bool`, and `none`, which is the absent value of any `T?` — typed `never?`, so it fits any
+   *  optional type (LANG-020, LANG-029). */
+  private literalType(expr: Literal): SType {
+    switch (expr.literalKind) {
+      case "int":
+        return INT;
+      case "float":
+        return FLOAT;
+      case "string":
+      case "rawString":
+      case "multilineString":
+      case "char":
+        return STRING;
+      case "byte":
+        return BYTES;
+      case "bool":
+        return BOOL;
+      case "none":
+        return optionalOf(NEVER);
+    }
+  }
+
+  /** The type of a name, through the symbol table: the identifier's binding names a symbol, and
+   *  the symbol's type is the one the checker bound to it. A name the resolution left unbound
+   *  (E3001, reported by PASS-006) gets a fresh variable, so it does not cause a second error. */
+  private identType(ident: Ident): SType {
+    const binding = bindingAt(this.resolution, ident.span);
+    if (binding === null) return freshVar(this.supply, ident.name);
+    const known = this.symbolTypes.get(binding.symbol);
+    if (known !== undefined) return known;
+    const symbol = this.resolution.symbols.symbol(binding.symbol);
+    if (symbol.kind === "preludeItem") {
+      const builtin = this.env.builtins.get(symbol.name);
+      if (builtin !== undefined) {
+        this.symbolTypes.set(symbol.id, builtin.type);
+        return builtin.type;
+      }
+    }
+    return freshVar(this.supply, ident.name);
+  }
+
+  /** The prelude function a callee names, when it is one: `print`, `panic` or `assert` and not a
+   *  local that shadows the name. */
+  private builtinFor(callee: Expr): BuiltinFn | undefined {
+    if (callee.kind !== "ident") return undefined;
+    const binding = bindingAt(this.resolution, callee.span);
+    if (binding === null) return undefined;
+    const symbol = this.resolution.symbols.symbol(binding.symbol);
+    if (symbol.kind !== "preludeItem") return undefined;
+    return this.env.builtins.get(symbol.name);
+  }
+
+  // ---- calls ---------------------------------------------------------------------------------
+
+  private callType(call: Call, ctx: Ctx): SType {
+    const builtin = this.builtinFor(call.callee);
+    if (builtin !== undefined) return this.builtinCallType(call, builtin, ctx);
+
+    const calleeType = this.typeOf(call.callee, ctx);
+    if (calleeType.kind === "never") {
+      for (const arg of call.args) this.typeOf(arg.value, ctx);
+      return NEVER;
+    }
+    if (calleeType.kind !== "fn") {
+      this.report("E4018", call.callee.span, `\`${renderType(calleeType)}\` is not a function.`);
+      for (const arg of call.args) this.typeOf(arg.value, ctx);
+      return NEVER;
+    }
+    return this.userCallType(call, instantiate(calleeType, this.supply), ctx);
+  }
+
+  /** A call to a function the program declares (or to a function value). */
+  private userCallType(call: Call, fnType: FunctionType, ctx: Ctx): SType {
+    const argumentTargets = this.argumentTargets(call, fnType);
+    let substitution: Substitution = EMPTY_SUBSTITUTION;
+
+    if (argumentTargets === null) {
+      if (call.args.length !== fnType.params.length) {
+        this.report(
+          "E4005",
+          call.span,
+          `Expected ${fnType.params.length} argument(s), found ${call.args.length}.`,
+        );
+      }
+      call.args.forEach((arg, index) => {
+        const argType = this.typeOf(arg.value, ctx);
+        const paramType = fnType.params[index];
+        if (paramType === undefined) return;
+        substitution = this.unifyArgument(argType, paramType, arg.value.span, substitution);
+      });
+    } else {
+      const targets = argumentTargets.targets;
+      const supplied = new Set(targets.filter((target) => target >= 0));
+      // A named argument that names no parameter is already reported; counting the arguments
+      // again would say the same thing twice.
+      if (!argumentTargets.unknownName && supplied.size !== fnType.params.length) {
+        this.report(
+          "E4005",
+          call.span,
+          `Expected ${fnType.params.length} argument(s), found ${supplied.size}.`,
+        );
+      }
+      call.args.forEach((arg, index) => {
+        const target = targets[index];
+        const argType = this.typeOf(arg.value, ctx);
+        const paramType = target === undefined || target < 0 ? undefined : fnType.params[target];
+        if (paramType === undefined) return;
+        substitution = this.unifyArgument(argType, paramType, arg.value.span, substitution);
+      });
+    }
+    return resolve(fnType.result, substitution);
+  }
+
+  /** For each argument, the index of the parameter it fills, when the call uses named arguments
+   *  and the callee is a function whose parameter names are known; `null` for a plain positional
+   *  call, which the caller checks in order. `unknownName` says a named argument named no
+   *  parameter, which has already been reported. */
+  private argumentTargets(
+    call: Call,
+    fnType: FunctionType,
+  ): { readonly targets: readonly number[]; readonly unknownName: boolean } | null {
+    if (!call.args.some((arg) => arg.name !== null)) return null;
+    const names = this.calleeParamNames(call.callee);
+    if (names === null) return null;
+    const targets: number[] = [];
+    const used = new Set<number>();
+    let unknownName = false;
+    let next = 0;
+    for (const arg of call.args) {
+      if (arg.name === null) {
+        while (used.has(next)) next += 1;
+        targets.push(next);
+        used.add(next);
+        next += 1;
+        continue;
+      }
+      const index = names.indexOf(arg.name);
+      if (index === -1 || index >= fnType.params.length) {
+        this.report("E4005", arg.span, `No parameter named \`${arg.name}\`.`);
+        targets.push(-1);
+        unknownName = true;
+        continue;
+      }
+      targets.push(index);
+      used.add(index);
+    }
+    return { targets, unknownName };
+  }
+
+  /** The parameter names of the function a callee names, or `null` when the callee is not a
+   *  plain name of a declared function. */
+  private calleeParamNames(callee: Expr): readonly string[] | null {
+    if (callee.kind !== "ident") return null;
+    const binding = bindingAt(this.resolution, callee.span);
+    if (binding === null) return null;
+    const symbol = this.resolution.symbols.symbol(binding.symbol);
+    if (symbol.kind !== "fn" && symbol.kind !== "task") return null;
+    return this.env.paramNames.get(symbol.name) ?? null;
+  }
+
+  /** A call to a prelude function: `print` takes one or more values of any type, `panic` one
+   *  string and returns `never`, `assert` a bool and an optional string message. */
+  private builtinCallType(call: Call, builtin: BuiltinFn, ctx: Ctx): SType {
+    const argTypes = call.args.map((arg) => this.typeOf(arg.value, ctx));
+    const count = call.args.length;
+    if (count < builtin.minArgs || (builtin.maxArgs !== null && count > builtin.maxArgs)) {
+      const expected =
+        builtin.maxArgs === null
+          ? `at least ${builtin.minArgs}`
+          : builtin.minArgs === builtin.maxArgs
+            ? `${builtin.minArgs}`
+            : `${builtin.minArgs} to ${builtin.maxArgs}`;
+      this.report("E4005", call.span, `Expected ${expected} argument(s), found ${count}.`);
+    }
+    let substitution: Substitution = EMPTY_SUBSTITUTION;
+    call.args.forEach((arg: Arg, index: number) => {
+      const paramType = builtin.params[index];
+      const argType = argTypes[index];
+      if (paramType === undefined || argType === undefined) return;
+      substitution = this.unifyArgument(argType, paramType, arg.value.span, substitution);
+    });
+    return resolve(builtin.type.result, substitution);
+  }
+
+  // ---- operators -----------------------------------------------------------------------------
+
+  /** A binary operator, typed by precedence: the operands are typed first, then the operator
+   *  rule for that operator decides the result. There is no implicit conversion (LANG-015). */
+  private binaryType(expr: Binary, ctx: Ctx): SType {
+    const left = this.typeOf(expr.left, ctx);
+    const right = this.typeOf(expr.right, ctx);
+    const op = expr.op;
+    if (left.kind === "never" || right.kind === "never") return NEVER;
+    if (op === "??") return this.coalesceType(expr, left, right);
+    if (LOGIC_OPS.has(op)) {
+      if (isBool(left) && isBool(right)) return BOOL;
+      if (this.inferredOperand(left, right, isBool) !== null) return BOOL;
+      return this.operatorError(expr.span, op, left, right);
+    }
+    if (EQUALITY_OPS.has(op)) {
+      const result = unify(left, right);
+      if (result.ok) return BOOL;
+      return this.operatorError(expr.span, op, left, right);
+    }
+    if (ORDER_OPS.has(op)) {
+      if (sameNumeric(left, right) || (isString(left) && isString(right))) return BOOL;
+      if (this.inferredOperand(left, right, isNumericOrString) !== null) return BOOL;
+      return this.operatorError(expr.span, op, left, right);
+    }
+    if (ARITHMETIC_OPS.has(op)) {
+      if (op === "+" && isString(left) && isString(right)) return STRING;
+      if (sameNumeric(left, right)) return left;
+      // An unannotated lambda parameter is still a variable: arithmetic fixes its type, which is
+      // the local inference LANG-016 describes.
+      const inferred = this.inferredOperand(left, right, op === "+" ? isNumericOrString : isNumeric);
+      if (inferred !== null) return inferred;
+      return this.operatorError(expr.span, op, left, right);
+    }
+    return this.operatorError(expr.span, op, left, right);
+  }
+
+  /** The common type of two operands when one of them is still a variable (an unannotated
+   *  lambda parameter): the type unification gives them, when that type is one the operator
+   *  accepts. `null` when the operands do not agree or the type is not allowed. */
+  private inferredOperand(
+    left: SType,
+    right: SType,
+    allowed: (type: SType) => boolean,
+  ): SType | null {
+    if (left.kind !== "var" && right.kind !== "var") return null;
+    const result = unify(left, right);
+    if (!result.ok) return null;
+    const type = resolve(left, result.substitution);
+    if (type.kind === "var") return type;
+    return allowed(type) ? type : null;
+  }
+
+  /** `a ?? b`: the left operand must be optional (E4021 otherwise), the right must unify with
+   *  its inner type (E4016 otherwise), and the result is that inner type — or the right type
+   *  when the inner type is `never` (an `none` default). */
+  private coalesceType(expr: Binary, left: SType, right: SType): SType {
+    if (left.kind !== "optional") {
+      this.report("E4021", expr.span, `The left operand has type \`${renderType(left)}\`.`);
+      return NEVER;
+    }
+    const result = unify(left.inner, right);
+    if (!result.ok) return this.operatorError(expr.span, expr.op, left, right);
+    return commonType(left.inner, right, result.substitution);
+  }
+
+  private unaryType(expr: Unary, ctx: Ctx): SType {
+    const operand = this.typeOf(expr.operand, ctx);
+    if (operand.kind === "never") return NEVER;
+    if (NEGATION_OPS.has(expr.op)) {
+      if (isBool(operand)) return BOOL;
+      return this.unaryError(expr.span, expr.op, operand);
+    }
+    if (SIGN_OPS.has(expr.op)) {
+      if (isNumeric(operand)) return operand;
+      return this.unaryError(expr.span, expr.op, operand);
+    }
+    return this.unaryError(expr.span, expr.op, operand);
+  }
+
+  private operatorError(span: Span, op: string, left: SType, right: SType): SType {
+    this.report(
+      "E4016",
+      span,
+      `\`${op}\` is not defined for \`${renderType(left)}\` and \`${renderType(right)}\`.`,
+    );
+    return NEVER;
+  }
+
+  private unaryError(span: Span, op: string, operand: SType): SType {
+    this.report("E4016", span, `\`${op}\` is not defined for \`${renderType(operand)}\`.`);
+    return NEVER;
+  }
+
+  // ---- branches ------------------------------------------------------------------------------
+
+  private ifExprType(expr: IfExpr, ctx: Ctx): SType {
+    this.checkCondition(expr.condition, ctx);
+    const thenType = this.checkBlock(expr.then, ctx);
+    if (expr.else.kind === "ifExpr") {
+      const elseType = this.typeOf(expr.else, ctx);
+      return this.branchType(thenType, elseType, expr.else.span);
+    }
+    const elseType = this.checkBlock(expr.else, ctx);
+    return this.branchType(thenType, elseType, expr.else.span);
+  }
+
+  private matchType(expr: MatchExpr, ctx: Ctx): SType {
+    const subject = this.typeOf(expr.subject, ctx);
+    let result: SType | null = null;
+    for (const arm of expr.arms) {
+      this.bindPattern(arm.pattern, subject, ctx);
+      const armType = this.typeOf(arm.body, ctx);
+      this.record(arm, armType);
+      result = result === null ? armType : this.branchType(result, armType, arm.body.span);
+    }
+    return result ?? NEVER;
+  }
+
+  /** The type of two branches: the one they unify to, or E4017 when they have none. */
+  private branchType(a: SType, b: SType, span: Span): SType {
+    const result = unify(a, b);
+    if (!result.ok) {
+      this.report(
+        "E4017",
+        span,
+        `The branches have types \`${renderType(a)}\` and \`${renderType(b)}\`.`,
+      );
+      return NEVER;
+    }
+    return commonType(a, b, result.substitution);
+  }
+
+  // ---- lambdas, pipes, assignment, member access, indexing -----------------------------------
+
+  /** `fn (params) body`: a function type from the parameter types (annotated, or fresh
+   *  variables when a lambda leaves one out) to the type of the body. */
+  private lambdaType(expr: Lambda, ctx: Ctx): SType {
+    const params: SType[] = [];
+    for (const param of expr.params) {
+      const type = param.type === null ? freshVar(this.supply, param.name) : typeFromAst(param.type, this.env);
+      params.push(type);
+      this.bindSymbolAt(param.span, type);
+      this.record(param, type);
+    }
+    const result =
+      expr.body.kind === "block" ? this.checkBlock(expr.body, TOP_LEVEL) : this.typeOf(expr.body, ctx);
+    return fnOf(params, result);
+  }
+
+  /** `left |> right`: the left value is the first argument of the right function. The right side
+   *  is either a function value (`x |> f`) or a call that receives the value first
+   *  (`x |> f(a)`). */
+  private pipeType(expr: Pipe, ctx: Ctx): SType {
+    const left = this.typeOf(expr.left, ctx);
+    if (expr.right.kind === "call") return this.pipedCallType(expr, left, expr.right, ctx);
+    const fnType = this.typeOf(expr.right, ctx);
+    if (fnType.kind === "never") return NEVER;
+    if (fnType.kind !== "fn") {
+      this.report("E4018", expr.right.span, `\`${renderType(fnType)}\` is not a function.`);
+      return NEVER;
+    }
+    const instantiated = instantiate(fnType, this.supply);
+    const param = instantiated.params[0];
+    if (instantiated.params.length !== 1 || param === undefined) {
+      this.report(
+        "E4005",
+        expr.span,
+        `A pipe passes one argument, but the function takes ${instantiated.params.length}.`,
+      );
+      return NEVER;
+    }
+    if (left.kind === "never") return NEVER;
+    const substitution = this.unifyArgument(left, param, expr.left.span, EMPTY_SUBSTITUTION);
+    return resolve(instantiated.result, substitution);
+  }
+
+  private pipedCallType(expr: Pipe, left: SType, call: Call, ctx: Ctx): SType {
+    const calleeType = this.typeOf(call.callee, ctx);
+    const argTypes = call.args.map((arg) => this.typeOf(arg.value, ctx));
+    if (calleeType.kind === "never") return NEVER;
+    if (calleeType.kind !== "fn") {
+      this.report("E4018", call.callee.span, `\`${renderType(calleeType)}\` is not a function.`);
+      return NEVER;
+    }
+    const instantiated = instantiate(calleeType, this.supply);
+    const expected = call.args.length + 1;
+    if (instantiated.params.length !== expected) {
+      this.report(
+        "E4005",
+        expr.span,
+        `A pipe passes one argument, so the function must take ${expected}; it takes ${instantiated.params.length}.`,
+      );
+      return NEVER;
+    }
+    let substitution: Substitution = EMPTY_SUBSTITUTION;
+    const first = instantiated.params[0];
+    if (first !== undefined && left.kind !== "never") {
+      substitution = this.unifyArgument(left, first, expr.left.span, substitution);
+    }
+    call.args.forEach((arg, index) => {
+      const paramType = instantiated.params[index + 1];
+      const argType = argTypes[index];
+      if (paramType === undefined || argType === undefined) return;
+      substitution = this.unifyArgument(argType, paramType, arg.value.span, substitution);
+    });
+    const type = resolve(instantiated.result, substitution);
+    this.record(call, type);
+    return type;
+  }
+
+  /** `target = value` (E4002 when the value does not match the target) and the compound forms
+   *  `+=` and `-=`, which also need the operator to exist for the operand types (E4016). An
+   *  assignment is a statement-like expression and has type `unit`. */
+  private assignType(expr: Assign, ctx: Ctx): SType {
+    const target = this.typeOf(expr.target, ctx);
+    const value = this.typeOf(expr.value, ctx);
+    if (target.kind === "never" || value.kind === "never") return UNIT;
+    if (expr.op === "=") {
+      const result = unify(target, value);
+      if (!result.ok) this.reportMismatch("E4002", expr.span, value, target);
+      return UNIT;
+    }
+    const defined =
+      (sameNumeric(target, value) && ARITHMETIC_OPS.has(expr.op.slice(0, -1))) ||
+      (expr.op === "+=" && isString(target) && isString(value));
+    if (!defined) this.operatorError(expr.span, expr.op, target, value);
+    return UNIT;
+  }
+
+  /** `object.name`: a struct field or method, or a tuple element. A name the struct does not
+   *  have is E4007; `.` on a value that is not a struct is E4019 (which is also what reading
+   *  through an optional is: LANG-020, a field read through an optional needs `??` or `match`). */
+  private memberType(expr: Member, ctx: Ctx): SType {
+    const object = this.typeOf(expr.object, ctx);
+    if (object.kind === "never") return NEVER;
+    if (object.kind === "named") {
+      const info: StructInfo | undefined = this.env.structs.get(object.name);
+      if (info !== undefined) {
+        const field = info.fields.get(expr.name);
+        if (field !== undefined) return field;
+        const method = info.methods.get(expr.name);
+        if (method !== undefined) return method;
+        this.report("E4007", expr.span, `\`${object.name}\` has no field \`${expr.name}\`.`);
+        return NEVER;
+      }
+    }
+    if (object.kind === "tuple" && /^\d+$/.test(expr.name)) {
+      const index = Number(expr.name);
+      const element = object.elements[index];
+      if (element !== undefined) return element;
+      this.report("E4019", expr.span, `The tuple has no element \`${expr.name}\`.`);
+      return NEVER;
+    }
+    this.report(
+      "E4019",
+      expr.object.span,
+      `The value has type \`${renderType(object)}\`, which is not a struct.`,
+    );
+    return NEVER;
+  }
+
+  /** `object[index]`: a list takes an `int` and gives its element type, a string an `int` and
+   *  gives a string, a map its key type and gives its value type (E4015 for a wrong index type,
+   *  E4014 for a value that cannot be indexed). */
+  private indexType(expr: Index, ctx: Ctx): SType {
+    const object = this.typeOf(expr.object, ctx);
+    const index = this.typeOf(expr.index, ctx);
+    if (object.kind === "never") return NEVER;
+    if (object.kind === "list") {
+      this.checkIndexType(index, INT, expr.index.span);
+      return object.element;
+    }
+    if (isString(object)) {
+      this.checkIndexType(index, INT, expr.index.span);
+      return STRING;
+    }
+    if (object.kind === "named" && object.name === "map") {
+      const key = object.args[0];
+      const value = object.args[1];
+      if (key !== undefined && value !== undefined) {
+        this.checkIndexType(index, key, expr.index.span);
+        return value;
+      }
+    }
+    this.report("E4014", expr.object.span, `\`${renderType(object)}\` does not support [ ].`);
+    return NEVER;
+  }
+
+  private checkIndexType(index: SType, expected: SType, span: Span): void {
+    if (index.kind === "never") return;
+    const result = unify(index, expected);
+    if (!result.ok) this.reportMismatch("E4015", span, index, expected);
+  }
+}
+
+/** Check the expressions of a resolved file (PASS-010).
+ *
+ * `ast` is the file and `resolution` the result of PASS-006 over it (`resolveNames`): the
+ * bindings in `resolution` are what tells the checker which symbol an identifier names. Pass
+ * `resolution.ast` as `ast`; a different tree would have no bindings.
+ *
+ * The result is the typed view plus the diagnostics. The pass reports a diagnostic and gives
+ * the expression the type `never`, so one mistake gives one message instead of a cascade.
+ */
+export function checkExpressions(ast: SourceFile, resolution: ResolveResult): TypeCheckResult {
+  return new Checker(ast, resolution, createVarSupply()).run();
+}
+
+/** The whole front end plus the expression check, for a source text: lex, parse, lower, resolve
+ *  names, then check. The convenience entry point for a caller that has a file rather than an
+ *  AST; `frontendDiagnostics` holds what the earlier passes reported, so the caller can see
+ *  whether the tree it got is sound. */
+export function typeCheckSource(source: string, options: ResolveOptions = {}): SourceCheckResult {
+  const lexed = lex(source);
+  const parsed = parse(lexed.tokens);
+  const lowered = lower(parsed.tree);
+  const resolution = resolveNames(lowered.ast, options);
+  const result = checkExpressions(resolution.ast, resolution);
+  return {
+    ...result,
+    resolution,
+    frontendDiagnostics: [...lexed.diagnostics, ...parsed.diagnostics, ...lowered.diagnostics, ...resolution.diagnostics],
+  };
+}

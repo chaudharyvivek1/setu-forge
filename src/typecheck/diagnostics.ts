@@ -1,0 +1,204 @@
+/** Setu compiler — the type checker's diagnostics (WP-011, PASS-010).
+ *
+ * The records are copied verbatim from the plan's "Compiler record" blocks, one page per code
+ * (docs/setu-plan/02-compiler/diagnostics/E4xxx.md). A record is never reworded here: the
+ * `code`, `severity`, `title`, `cause` and `fix` are the plan's, and the specific value the
+ * checker saw goes in `detail`, the way the name resolver (PASS-006) reports its own.
+ *
+ * Plan: PASS-010 ("Checks and failures": type mismatch, missing field, argument count mismatch),
+ * PROC-017 (diagnostic message style: title, cause, fix), WP-011.
+ */
+
+import type { Diagnostic, Span } from "../frontend/token.js";
+
+/** The diagnostic codes the type checker can report.
+ *
+ * E4001 type mismatch in let binding, E4002 type mismatch in assignment, E4003 type mismatch in
+ * return, E4004 type mismatch in argument, E4005 wrong number of arguments, E4007 unknown field,
+ * E4012 cannot infer type, E4013 condition is not bool, E4014 cannot index this type, E4015 index
+ * type mismatch, E4016 operator not defined for these types, E4017 no common type for branches,
+ * E4018 cannot call a non-function, E4019 field access on a non-struct, E4021 cannot unwrap a
+ * non-optional, E4030 string is not iterable as characters here.
+ */
+export type TypeCheckDiagnosticCode =
+  | "E4001"
+  | "E4002"
+  | "E4003"
+  | "E4004"
+  | "E4005"
+  | "E4007"
+  | "E4012"
+  | "E4013"
+  | "E4014"
+  | "E4015"
+  | "E4016"
+  | "E4017"
+  | "E4018"
+  | "E4019"
+  | "E4021"
+  | "E4030";
+
+/** The fixed fields of one diagnostic record, in the shape the frontend's code tables use
+ *  (`src/frontend/lexer.ts`: `DiagnosticRecord`). */
+export interface TypeCheckDiagnosticRecord {
+  readonly code: string;
+  readonly severity: "error";
+  readonly title: string;
+  readonly cause: string;
+  readonly fix: string;
+}
+
+/** The diagnostic records of this pass, verbatim from the plan's "Compiler record" blocks
+ *  (docs/setu-plan/02-compiler/diagnostics/E4xxx.md). */
+export const DIAGNOSTIC_RECORDS: Readonly<Record<TypeCheckDiagnosticCode, TypeCheckDiagnosticRecord>> =
+  {
+    E4001: {
+      code: "E4001",
+      severity: "error",
+      title: "Type mismatch in let binding",
+      cause: "The initialiser type differs from the annotation.",
+      fix: "Change the annotation, or convert the value.",
+    },
+    E4002: {
+      code: "E4002",
+      severity: "error",
+      title: "Type mismatch in assignment",
+      cause: "The value type differs from the binding type.",
+      fix: "Convert the value or change the binding's type.",
+    },
+    E4003: {
+      code: "E4003",
+      severity: "error",
+      title: "Type mismatch in return",
+      cause: "The returned expression does not match the declared return type.",
+      fix: "Convert the value, or change the return type.",
+    },
+    E4004: {
+      code: "E4004",
+      severity: "error",
+      title: "Type mismatch in argument",
+      cause: "An argument does not match the parameter type.",
+      fix: "Convert the argument or fix the parameter type.",
+    },
+    E4005: {
+      code: "E4005",
+      severity: "error",
+      title: "Wrong number of arguments",
+      cause: "The call has fewer or more arguments than the function takes.",
+      fix: "Add or remove arguments; check the named arguments too.",
+    },
+    E4007: {
+      code: "E4007",
+      severity: "error",
+      title: "Unknown field in struct literal",
+      cause: "A struct literal names a field the struct does not have.",
+      fix: "Remove the field or fix its spelling.",
+    },
+    E4012: {
+      code: "E4012",
+      severity: "error",
+      title: "Cannot infer type",
+      cause: "The type of a binding cannot be inferred from its use.",
+      fix: "Add a type annotation.",
+    },
+    E4013: {
+      code: "E4013",
+      severity: "error",
+      title: "Condition is not bool",
+      cause: "An if or while condition has a non-boolean type.",
+      fix: "Compare the value explicitly, or call a bool-returning method.",
+    },
+    E4014: {
+      code: "E4014",
+      severity: "error",
+      title: "Cannot index this type",
+      cause: "The value does not support [ ].",
+      fix: "Use a list, map or string, or implement the Index trait.",
+    },
+    E4015: {
+      code: "E4015",
+      severity: "error",
+      title: "Index type mismatch",
+      cause: "The index expression has the wrong type for the container.",
+      fix: "Use int for a list and the key type for a map.",
+    },
+    E4016: {
+      code: "E4016",
+      severity: "error",
+      title: "Operator not defined for these types",
+      cause: "No operator impl exists for the operand types.",
+      fix: "Convert the operands or define an operator impl.",
+    },
+    E4017: {
+      code: "E4017",
+      severity: "error",
+      title: "No common type for branches",
+      cause: "The branches of an if or match have different types.",
+      fix: "Convert the branches to one type.",
+    },
+    E4018: {
+      code: "E4018",
+      severity: "error",
+      title: "Cannot call a non-function",
+      cause: "The callee is not a function or a value with a call operator.",
+      fix: "Check the name; a struct needs a method call.",
+    },
+    E4019: {
+      code: "E4019",
+      severity: "error",
+      title: "Field access on a non-struct",
+      cause: "The value before . is not a struct, tuple or module.",
+      fix: "Check the expression type.",
+    },
+    E4021: {
+      code: "E4021",
+      severity: "error",
+      title: "Cannot unwrap a non-optional",
+      cause: "The value is not T?, so there is nothing to unwrap.",
+      fix: "Remove the ? or the ?? default.",
+    },
+    E4030: {
+      code: "E4030",
+      severity: "error",
+      title: "String is not iterable as characters here",
+      cause: "A for loop over a string is not allowed.",
+      fix: "Use text.graphemes(s) or string.chars(s).",
+    },
+  };
+
+/** A diagnostic of the type checker: the plan's record, the span, and the specific cause as
+ *  text. The same shape the name resolver's diagnostics have (`ResolutionDiagnostic`). */
+export interface TypeCheckDiagnostic extends Diagnostic {
+  readonly code: TypeCheckDiagnosticCode;
+  readonly detail: string;
+}
+
+/** Build a diagnostic from the code table. The record's fields are copied unchanged; the detail
+ *  is carried beside them. */
+export function typeCheckDiagnostic(
+  code: TypeCheckDiagnosticCode,
+  span: Span,
+  detail: string,
+): TypeCheckDiagnostic {
+  const record = DIAGNOSTIC_RECORDS[code];
+  return {
+    code: record.code as TypeCheckDiagnosticCode,
+    severity: record.severity,
+    title: record.title,
+    cause: record.cause,
+    fix: record.fix,
+    span,
+    detail,
+  };
+}
+
+/** The order the checker reports its diagnostics in: by span start, then span end, then code,
+ *  then detail, so the list is the same on every run (PASS-010: "the pass is a pure function of
+ *  its input"). */
+export function compareTypeCheckDiagnostics(a: TypeCheckDiagnostic, b: TypeCheckDiagnostic): number {
+  if (a.span.start !== b.span.start) return a.span.start - b.span.start;
+  if (a.span.end !== b.span.end) return a.span.end - b.span.end;
+  if (a.code !== b.code) return a.code < b.code ? -1 : 1;
+  if (a.detail === b.detail) return 0;
+  return a.detail < b.detail ? -1 : 1;
+}

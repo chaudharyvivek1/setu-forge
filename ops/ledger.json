@@ -105,10 +105,10 @@
    "area": "frontend",
    "title": "WP-011 - Type checker for expressions",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 3"
   },
   "WP-012": {
    "phase": 1,
@@ -265,10 +265,10 @@
    "area": "backend",
    "title": "WP-027 - JS backend: types and runtime shim",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 3"
   },
   "WP-028": {
    "phase": 1,
@@ -285,20 +285,20 @@
    "area": "backend",
    "title": "WP-029 - Source map writer",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 3"
   },
   "WP-030": {
    "phase": 1,
    "area": "testing",
    "title": "WP-030 - Conformance runner and corpus format",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 3"
   },
   "WP-031": {
    "phase": 1,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T12:28:52Z",
+ "updated_at": "2026-12-24T13:35:21Z",
  "order": [
   "WP-001",
   "WP-002",

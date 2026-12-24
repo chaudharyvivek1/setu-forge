@@ -1,0 +1,8 @@
+{
+  "id": "02-option-result",
+  "kind": "run",
+  "targets": ["js"],
+  "expectStdout": "5\n-1\ntrue\n2\n7\ntrue\n9\ntrue",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

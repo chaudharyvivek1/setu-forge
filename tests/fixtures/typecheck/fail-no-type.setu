@@ -1,0 +1,5 @@
+// E4012: a binding with no initialiser and no type annotation.
+fn main() -> int {
+  let count
+  0
+}

@@ -1,0 +1,28 @@
+// WP-027 fixture: generics are erased and a type alias is a comment.
+type UserId = string
+type MaybeInt = int?
+
+struct Box[T] {
+  value: T
+}
+
+enum Either[L, R] {
+  Left(L)
+  Right(R)
+}
+
+fn wrap[T](v: T) -> Box[T] {
+  return Box(v)
+}
+
+fn describe(id: UserId) -> string {
+  return "user " + id
+}
+
+print(describe("u1"))
+print(wrap(42).value)
+print(wrap("hi"))
+let left = Either.Left(7)
+print(left)
+print(left.tag)
+print(Either.Right("no"))

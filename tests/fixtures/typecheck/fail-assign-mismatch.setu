@@ -1,0 +1,6 @@
+// E4002: the binding is an int and the value assigned is a string.
+fn main() -> int {
+  let mut count = 1
+  count = "one"
+  count
+}

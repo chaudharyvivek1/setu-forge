@@ -1,0 +1,4 @@
+// E4015: a list is indexed by an int, not by a string.
+fn head(xs: list[int]) -> int {
+  xs["zero"]
+}

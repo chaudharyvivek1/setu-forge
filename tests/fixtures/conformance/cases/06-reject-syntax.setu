@@ -1,0 +1,5 @@
+// Conformance case 06: a syntax error in a function signature.
+// kind: reject — the parser reports E2002 first and the cascade behind it is not pinned.
+fn broken(n: int -> int {
+  return n
+}

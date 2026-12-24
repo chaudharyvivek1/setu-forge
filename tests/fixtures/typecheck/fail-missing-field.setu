@@ -1,0 +1,9 @@
+// E4007: Point has no field named z.
+struct Point {
+  x: int
+  y: int
+}
+
+fn depth(p: Point) -> int {
+  p.z
+}

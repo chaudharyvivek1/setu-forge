@@ -1,0 +1,8 @@
+// E4030: a string is not iterable as characters in a for loop.
+fn main() -> int {
+  let text = "abc"
+  for c in text {
+    0
+  }
+  0
+}

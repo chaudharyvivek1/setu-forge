@@ -1,0 +1,16 @@
+{
+  "version": 3,
+  "file": "02-negative-deltas.js",
+  "sources": [
+    "02-negative-deltas.setu"
+  ],
+  "sourcesContent": [
+    "// WP-029 fixture: the declarations sit in the middle of the Setu file and first in the\n// generated JavaScript, so the original line goes backwards as the map is written.\nfn sum(a: int, b: int) -> int {\n  return a + b\n}\n\nlet total = sum(1, 2)\nlet label = \"sum\"\n"
+  ],
+  "names": [
+    "total",
+    "label",
+    "sum"
+  ],
+  "mappings": ";;AAMAA;AACAC;AALAC;AACA;AAAA"
+}

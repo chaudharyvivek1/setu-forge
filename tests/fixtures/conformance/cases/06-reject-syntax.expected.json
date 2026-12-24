@@ -1,0 +1,6 @@
+{
+  "id": "06-reject-syntax",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E2002"]
+}

@@ -1,0 +1,5 @@
+// E4017: the two branches of an if expression have different types.
+fn main() -> int {
+  let value = if true { 1 } else { "one" }
+  0
+}

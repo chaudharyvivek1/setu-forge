@@ -1,0 +1,4 @@
+// Conformance case 04: an uncaught throw at the top level.
+// kind: run — the module compiles clean, prints nothing and exits non-zero.
+print("before")
+throw "boom"
