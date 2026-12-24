@@ -311,6 +311,7 @@ const SINGLE_CHAR_OPERATORS: ReadonlySet<string> = new Set([
   "}",
   ",",
   ":",
+  "@",
   ";",
   "|",
 ]);

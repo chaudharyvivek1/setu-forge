@@ -248,16 +248,36 @@ test("cst: losslessness (T-006)", () => {
   }
 
   // --- 5. the corpus reaches every node kind the CST declares -------------------------------
-  // One kind cannot come out of a fixture yet: `atPat` (ident '@' pat) needs an '@' token and
-  // the WP-002 lexer does not emit one yet (it reports E1014 and drops it). The parser matches
-  // the form on token text, so the kind exists but no source file can reach it. Listed here so
-  // the gap is visible and the assertion still fails for any new uncovered kind.
-  const KNOWN_GAP: readonly CstNodeKind[] = ["atPat"];
+  // No gap left: the lexer emits '@', so `atPat` (ident '@' pat) comes out of
+  // 24-pattern-at.setu like every other kind. A new kind still fails this until a fixture
+  // spells it.
   assert.deepEqual(
     [...kinds].sort(),
-    ALL_KINDS.filter((k) => !KNOWN_GAP.includes(k)),
-    "the cst corpus must build every CstNodeKind at least once (except the known gap)",
+    [...ALL_KINDS].sort(),
+    "the cst corpus must build every CstNodeKind at least once",
   );
+});
+
+test("cst: the binding pattern ident '@' pat is reachable from source", () => {
+  // GRAM-006: `ident '@' pat`. The lexer emits '@', the parser matches it, and the CST keeps
+  // the name, the '@' leaf and the inner pattern in source order.
+  const source = readFixture("24-pattern-at.setu");
+  const { tree, codes } = parseSource(source);
+  assert.deepEqual(codes, [], "the binding pattern parses with no diagnostic");
+
+  const atPats = collectNodes(tree).filter((n) => n.kind === "atPat");
+  assert.equal(atPats.length, 1, "the fixture's one arm is an atPat");
+  const atPat = atPats[0];
+  assert.ok(atPat !== undefined);
+  assert.deepEqual(
+    atPat.children.map((c) => (isCstNode(c) ? c.kind : c.token.text)),
+    ["n", "@", "literalPat"],
+    "ident '@' pat keeps the name (a leaf), the '@' and the inner pattern",
+  );
+  assert.equal(cstText(tree), source, "the '@' leaf round-trips into the source text");
+  const atLeaf = cstLeaves(atPat).find((leaf) => leaf.token.kind === "@");
+  assert.ok(atLeaf !== undefined, "the '@' is a leaf of the atPat");
+  assert.equal(atLeaf.token.text, "@");
 });
 
 test("cst: the corpus is lossless under CRLF and with non-ASCII text", () => {
@@ -474,7 +494,7 @@ test("cst: known lexer gap — trailing trivia at EOF never reaches the CST", ()
     "a leading BOM is dropped by the lexer (known gap, WP-002)",
   );
 
-  const badChar = "let x = @\n";
+  const badChar = "let x = ~\n";
   assert.equal(
     cstText(parse(lex(badChar).tokens).tree),
     "let x =\n",

@@ -169,6 +169,38 @@ test("lexer: tokens, spans and trivia", async (t) => {
     }
   });
 
+  await t.test("'@' is a token: the binding pattern ident '@' pat needs it (GRAM-006)", () => {
+    // GRAM-006 spells the binding pattern `ident '@' pat` and grammar/setu.ebnf lists '@' as
+    // punctuation, so '@' must reach the parser as a token instead of failing as E1014.
+    const { tokens, diagnostics } = lex("n @ 1");
+
+    assert.deepEqual(diagnostics, [], "'@' is a valid token, so nothing is reported");
+    assert.deepEqual(
+      tokens.map((token) => token.kind),
+      ["ident", "@", "int"],
+      "'@' is a token of its own kind, spelled as its own source text",
+    );
+    assert.deepEqual(tokens.map((token) => token.text), ["n", "@", "1"]);
+    assert.deepEqual(tokenAt(tokens, 1).span, { start: 2, end: 3 }, "'@' is one byte wide");
+
+    // It is a single-character punctuation token, like ':' and ';', not a two-character operator.
+    const inSource = lex("match x { n @ 1 => n }");
+    assert.deepEqual(inSource.diagnostics, []);
+    assert.equal(inSource.tokens.filter((token) => token.kind === "@").length, 1);
+
+    // '@' alone is no longer an unexpected character; a character that cannot start a token is.
+    assert.deepEqual(
+      lex("let x = @").diagnostics,
+      [],
+      "'@' no longer falls through to E1014",
+    );
+    assert.deepEqual(
+      lex("let x = ~").diagnostics.map((diagnostic) => diagnostic.code),
+      ["E1014"],
+      "a tilde still cannot start any token",
+    );
+  });
+
   await t.test("lexing the same input twice gives deeply equal output", () => {
     const first = lex(SOURCE);
     const second = lex(SOURCE);
