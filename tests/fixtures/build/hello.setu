@@ -1,0 +1,12 @@
+// WP-046 fixture: a small module every target backend can emit (js, py, ts).
+const base = 7
+
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn scaled(n: int) -> int {
+  add(n, base)
+}
+
+print(scaled(5))

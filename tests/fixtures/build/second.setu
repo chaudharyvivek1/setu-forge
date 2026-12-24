@@ -1,0 +1,7 @@
+// WP-046 fixture: a second module of the same build, so the driver emits more than one file
+// per target. Every target backend can emit it.
+fn twice(n: int) -> int {
+  n * 2
+}
+
+print(twice(21))

@@ -1,0 +1,8 @@
+// WP-046 fixture: a function that returns a string from a function declared `-> int`. The type
+// checker reports E4003 — an analysis error, so the driver reports it and still emits the module
+// on every target (the same rule the CLI's build follows).
+fn wrong() -> int {
+  "not an int"
+}
+
+print(wrong())

@@ -1,0 +1,4 @@
+// WP-046 fixture: a function body with no closing brace, so the parser reports E2004 and the
+// driver blocks the module (no output for any target).
+fn broken() -> int {
+  1 + 1
