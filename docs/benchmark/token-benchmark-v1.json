@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "kind": "setu-token-benchmark-report",
+  "taskSet": {
+    "name": "setu-token-benchmark",
+    "description": "The fixed tasks the token benchmark measures: each task names a Setu module, the prompt an agent is given, and the outcome the grader checks. The answers under answers/ are the correct and the wrong answer the grader's acceptance test reads.",
+    "schemaVersion": 1
+  },
+  "method": {
+    "estimator": {
+      "name": "estimateTokens",
+      "formula": "ceil(codePoints / 4)",
+      "charsPerToken": 4
+    },
+    "baseline": "The task's input files as an agent reads them by hand, one estimate per file, summed",
+    "candidate": "The module summary the compiler emits from the typed AST (src/summary), rendered with renderSummary",
+    "fixtureDirectory": "tests/fixtures/benchmark",
+    "taskSet": {
+      "name": "setu-token-benchmark",
+      "description": "The fixed tasks the token benchmark measures: each task names a Setu module, the prompt an agent is given, and the outcome the grader checks. The answers under answers/ are the correct and the wrong answer the grader's acceptance test reads.",
+      "schemaVersion": 1,
+      "tasks": 3
+    }
+  },
+  "tasks": [
+    {
+      "taskId": "add-line-total",
+      "kind": "add-function",
+      "title": "Add lineTotal and use it in subtotal",
+      "modulePath": "src/billing/invoice.setu",
+      "files": 1,
+      "fullSourceTokens": 1871,
+      "fullSourceLines": 366,
+      "fullSourceBytes": 7484,
+      "summaryTokens": 1071,
+      "summaryLines": 44,
+      "savedTokens": 800,
+      "savedPercent": 42.8,
+      "savingPositive": true
+    },
+    {
+      "taskId": "fix-tax-divisor",
+      "kind": "fix-bug",
+      "title": "Fix the tax divisor in taxOn",
+      "modulePath": "src/billing/tax.setu",
+      "files": 1,
+      "fullSourceTokens": 1317,
+      "fullSourceLines": 260,
+      "fullSourceBytes": 5270,
+      "summaryTokens": 728,
+      "summaryLines": 35,
+      "savedTokens": 589,
+      "savedPercent": 44.7,
+      "savingPositive": true
+    },
+    {
+      "taskId": "rename-discount",
+      "kind": "rename-item",
+      "title": "Rename discount to credit",
+      "modulePath": "src/billing/adjustment.setu",
+      "files": 1,
+      "fullSourceTokens": 1254,
+      "fullSourceLines": 232,
+      "fullSourceBytes": 5018,
+      "summaryTokens": 707,
+      "summaryLines": 31,
+      "savedTokens": 547,
+      "savedPercent": 43.6,
+      "savingPositive": true
+    }
+  ],
+  "aggregate": {
+    "tasks": 3,
+    "fullSourceTokens": 4442,
+    "fullSourceLines": 858,
+    "fullSourceBytes": 17772,
+    "summaryTokens": 2506,
+    "summaryLines": 110,
+    "savedTokens": 1936,
+    "savedPercent": 43.6,
+    "lowestSavedPercent": 42.8,
+    "highestSavedPercent": 44.7,
+    "tasksSavingTokens": 3
+  },
+  "verdict": {
+    "claimPercent": 55,
+    "claimText": "Token saving on a 40-turn task: 55% fewer tokens than writing 3 targets by hand",
+    "claimSource": "docs/setu-plan/00-overview/success-metrics.md",
+    "measuredPercent": 43.6,
+    "status": "below-claim",
+    "meetsClaim": false,
+    "statement": "Measured 43.6% fewer tokens; the plan claims 55%. The measured saving is 11.4 percentage points below the claim.",
+    "scopeNote": "The claim is about a whole 40-turn task (OVR-009: add a field to a type, update three services, add a test) that uses all five token-economy mechanisms. Report v1 measures one of them — the module summary — on the fixture task set, one summary read per task, so the two figures are not like for like."
+  }
+}
