@@ -1,0 +1,20 @@
+let a = 1
+let b = 2.5
+let s = "hi"
+let c = 'x'
+let ok = true
+let nothing = none
+let sum1 = a + b * 2
+let neg = -a
+let inv = !ok
+let grouped = (a + b)
+let res = add(a, step: 2)
+let field = point.x
+let item = xs[0]
+let piped = a |> double
+a = 3
+a += 1
+let block = fn(n: int) {
+  n + 1
+}
+let short = fn(n) n * 2

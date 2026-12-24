@@ -1,0 +1,95 @@
+sourceFile
+  letStmt mutable=false name="total" type=null
+    literal literalKind="int" text="0"
+  forStmt
+    identPat name="x"
+    ident name="xs"
+    block statements=[]
+      assign op="+="
+        ident name="total"
+        ident name="x"
+  whileStmt
+    binary op=">"
+      ident name="total"
+      literal literalKind="int" text="0"
+    block statements=[]
+      assign op="-="
+        ident name="total"
+        literal literalKind="int" text="1"
+  ifStmt
+    binary op="=="
+      ident name="total"
+      literal literalKind="int" text="0"
+    block statements=[]
+      call
+        ident name="show"
+        arg name=null
+          literal literalKind="string" text="\"done\""
+    ifStmt
+      binary op=">"
+        ident name="total"
+        literal literalKind="int" text="10"
+      block statements=[]
+        call
+          ident name="show"
+          arg name=null
+            literal literalKind="string" text="\"big\""
+      block statements=[]
+        call
+          ident name="show"
+          arg name=null
+            literal literalKind="string" text="\"small\""
+  fnDecl async=false effects=[] exported=false generics=[] name="check"
+    param name="n"
+      typeRef args=[] name="int"
+    typeRef args=[] name="int"
+    block value=null
+      guardStmt
+        binary op=">"
+          ident name="n"
+          literal literalKind="int" text="0"
+        block value=null
+          returnStmt
+            literal literalKind="int" text="0"
+      tryStmt
+        block statements=[]
+          call
+            ident name="risky"
+            arg name=null
+              ident name="n"
+        catchClause name="err"
+          block statements=[]
+            call
+              ident name="log"
+              arg name=null
+                ident name="err"
+        catchClause name=null
+          block statements=[]
+            call
+              ident name="log"
+              arg name=null
+                literal literalKind="string" text="\"other\""
+      deferStmt
+        exprStmt
+          call args=[]
+            ident name="cleanup"
+      ifStmt else=null
+        binary op=">"
+          ident name="n"
+          literal literalKind="int" text="5"
+        block value=null
+          throwStmt
+            call
+              ident name="fail"
+              arg name=null
+                literal literalKind="string" text="\"big\""
+      returnStmt
+        ident name="n"
+  fnDecl async=false effects=[] exported=false generics=[] name="value" params=[]
+    typeRef args=[] name="int"
+    block
+      letStmt mutable=false name="base" type=null
+        literal literalKind="int" text="1"
+      binary op="+"
+        ident name="base"
+        literal literalKind="int" text="1"

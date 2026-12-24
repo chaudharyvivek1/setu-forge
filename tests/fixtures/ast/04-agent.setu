@@ -1,0 +1,10 @@
+agent reviewer {
+  tools: ["read", "grep"]
+  budget: { steps: 10, time: 60 }
+  fn helper(x: int) -> int {
+    x + 1
+  }
+  task review(diff: Text) -> Verdict {
+    check(diff)
+  }
+}

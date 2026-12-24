@@ -1,0 +1,6 @@
+sourceFile
+  macroDecl name="twice" params=["first","second"]
+    block
+      exprStmt
+        ident name="first"
+      ident name="second"

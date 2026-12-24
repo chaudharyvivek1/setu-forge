@@ -1,0 +1,25 @@
+sourceFile
+  typeAlias name="Names"
+    typeRef name="list"
+      typeRef args=[] name="Text"
+  typeAlias name="Maybe"
+    typeOptional
+      typeRef args=[] name="Text"
+  typeAlias name="Both"
+    typeUnion
+      typeOptional
+        typeRef args=[] name="Text"
+      typeRef args=[] name="Nothing"
+  typeAlias name="Handler"
+    fnType
+      typeRef args=[] name="int"
+      typeRef args=[] name="Text"
+      typeRef args=[] name="bool"
+  typeAlias name="Nested"
+    typeRef name="Map"
+      typeRef args=[] name="Text"
+      typeRef name="list"
+        typeRef args=[] name="int"
+  typeAlias name="Callback"
+    fnType params=[]
+      typeRef args=[] name="unit"

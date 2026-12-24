@@ -1,0 +1,48 @@
+sourceFile
+  moduleDecl name="std"
+  importDecl alias="io" path="\"std/io\""
+  importDecl alias=null path="\"std/text\""
+  constDecl name="LIMIT"
+    literal literalKind="int" text="10"
+  typeAlias name="Name"
+    typeUnion
+      typeRef args=[] name="Text"
+      typeRef args=[] name="Ident"
+  structDecl name="Point"
+    genericParam bound="Num" name="T"
+    fieldDecl name="x"
+      typeRef args=[] name="T"
+    fieldDecl name="y"
+      typeRef args=[] name="T"
+  enumDecl name="Shape"
+    genericParam bound=null name="T"
+    variantDecl name="Circle"
+      typeRef args=[] name="T"
+    variantDecl name="Empty" payload=[]
+  traitDecl generics=[] name="Show"
+    fnSig effects=[] name="show" params=[]
+      typeRef args=[] name="Text"
+    fnSig effects=[] name="debug"
+      param name="self"
+        typeRef args=[] name="Self"
+      param name="depth"
+        typeRef args=[] name="int"
+      typeRef args=[] name="Text"
+  implDecl name="Show"
+    typeRef args=[] name="Point"
+    fnDecl async=false effects=[] exported=false generics=[] name="show" params=[]
+      typeRef args=[] name="Text"
+      block statements=[]
+        literal literalKind="string" text="\"point\""
+  fnDecl async=true effects=["net","io"] exported=true generics=[] name="fetch"
+    param name="url"
+      typeRef args=[] name="Text"
+    typeRef args=[] name="Response"
+    block statements=[]
+      call
+        ident name="send"
+        arg name=null
+          ident name="url"
+  macroDecl name="twice" params=["body"]
+    block statements=[]
+      ident name="body"

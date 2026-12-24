@@ -1,0 +1,6 @@
+type Names = list[Text]
+type Maybe = Text?
+type Both = Text? | Nothing
+type Handler = fn(int, Text) -> bool
+type Nested = Map[Text, list[int]]
+type Callback = fn() -> unit

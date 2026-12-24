@@ -1,0 +1,70 @@
+sourceFile
+  letStmt mutable=false name="a" type=null
+    literal literalKind="int" text="1"
+  letStmt mutable=false name="b" type=null
+    literal literalKind="float" text="2.5"
+  letStmt mutable=false name="s" type=null
+    literal literalKind="string" text="\"hi\""
+  letStmt mutable=false name="c" type=null
+    literal literalKind="char" text="'x'"
+  letStmt mutable=false name="ok" type=null
+    literal literalKind="bool" text="true"
+  letStmt mutable=false name="nothing" type=null
+    literal literalKind="none" text="none"
+  letStmt mutable=false name="sum1" type=null
+    binary op="+"
+      ident name="a"
+      binary op="*"
+        ident name="b"
+        literal literalKind="int" text="2"
+  letStmt mutable=false name="neg" type=null
+    unary op="-"
+      ident name="a"
+  letStmt mutable=false name="inv" type=null
+    unary op="!"
+      ident name="ok"
+  letStmt mutable=false name="grouped" type=null
+    group
+      binary op="+"
+        ident name="a"
+        ident name="b"
+  letStmt mutable=false name="res" type=null
+    call
+      ident name="add"
+      arg name=null
+        ident name="a"
+      arg name="step"
+        literal literalKind="int" text="2"
+  letStmt mutable=false name="field" type=null
+    member name="x"
+      ident name="point"
+  letStmt mutable=false name="item" type=null
+    index
+      ident name="xs"
+      literal literalKind="int" text="0"
+  letStmt mutable=false name="piped" type=null
+    pipe
+      ident name="a"
+      ident name="double"
+  exprStmt
+    assign op="="
+      ident name="a"
+      literal literalKind="int" text="3"
+  exprStmt
+    assign op="+="
+      ident name="a"
+      literal literalKind="int" text="1"
+  letStmt mutable=false name="block" type=null
+    lambda
+      param name="n"
+        typeRef args=[] name="int"
+      block statements=[]
+        binary op="+"
+          ident name="n"
+          literal literalKind="int" text="1"
+  letStmt mutable=false name="short" type=null
+    lambda
+      param name="n" type=null
+      binary op="*"
+        ident name="n"
+        literal literalKind="int" text="2"
