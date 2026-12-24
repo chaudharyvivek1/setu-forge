@@ -1,0 +1,5 @@
+// `if let`-style use: the then branch binds the payload, the else branch runs on
+// the empty value. The two branches must have a common type (E4017).
+fn describe(count: int?) -> string {
+  if let Some(n) = count { "some" } else { "none" }
+}

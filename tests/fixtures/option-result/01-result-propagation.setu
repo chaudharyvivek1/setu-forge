@@ -1,0 +1,7 @@
+// LANG-068: the ? operator on a Result, inside a function that returns a Result.
+// The Ok value is the type of the expression; Err returns early. The error type
+// converts into the function's error type through a declared From impl (E4023).
+fn load(p: string) -> Result[Config, AppError] {
+  let text = read(p)?
+  parse(text)
+}

@@ -1,0 +1,7 @@
+// LANG-020: ? on a T?, inside a function that returns a T?.
+// `none` returns early with none; any other value is the inner value.
+fn greet(name: string?) -> string? {
+  let who = name?
+  let n = name ?? "anonymous"
+  who
+}

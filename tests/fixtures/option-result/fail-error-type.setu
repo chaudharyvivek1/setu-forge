@@ -1,0 +1,7 @@
+// E4023: the error type of the ? operand does not convert to the function's error type.
+// read returns Result[string, IoError]; the function returns Result[Config, AppError],
+// and there is no From[IoError] impl for AppError.
+fn load(p: string) -> Result[Config, AppError] {
+  let text: string = read(p)?
+  parse(text)
+}
