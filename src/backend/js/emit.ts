@@ -1,0 +1,734 @@
+/** Setu compiler — the JavaScript backend: expressions and statements (WP-026).
+ *
+ * `emitJsModule(hir)` lowers one HIR module to JavaScript source text: the constructs this work
+ * package covers are literals, identifiers, binary and unary operators, calls, member access and
+ * indexing, `if`/`else` (statement and expression), `while`, `for`, blocks, `let` bindings,
+ * `return`, `throw`/`try`/`catch`, `guard`, function declarations, arrows (a Setu lambda), the
+ * pipe operator, string literals (including triple-quoted strings as template literals) and the
+ * Option/Result basics (constructors and the accessor methods of the runtime shim).
+ *
+ * ## Input: the HIR
+ *
+ * The input is a `HirModule` from `src/hir/lower.ts`, not a SIR module. The SIR instruction set
+ * (`src/sir/instructions.ts`) is a flat, register-based form and there is no `hir-to-sir` pass
+ * yet, so SIR cannot be built from a source file today; the HIR is the lowest representation the
+ * pipeline actually produces. Choosing the HIR also keeps this package independent of the
+ * passes that have not landed: the emitter is a pure function `HirModule -> string`, and when
+ * `hir-to-sir` and the backend IR exist, the mapping below is the table they lower into.
+ *
+ * ## Determinism
+ *
+ * The emitter holds no state outside one instance, reads no clock, no environment and no
+ * filesystem, and iterates only arrays in their given order. The same HIR module always yields
+ * byte-identical text (the acceptance test asserts it by emitting twice and comparing).
+ *
+ * ## What is emitted
+ *
+ *   - the runtime shim (`src/backend/js/runtime.ts`) at the top, unless `runtime: "none"`;
+ *   - a comment for every Setu import (imports are not mapped yet); `HirImport.path` keeps the
+ *     source spelling of the path, quotes included, so it is emitted as written;
+ *   - every function declaration, exported ones as `export function`;
+ *   - every module-level `const` as a JS `const`;
+ *   - the module initialiser (the top-level statements) last, so it can call what is declared;
+ *   - types, generics and effect annotations are erased (the JS target erases generics);
+ *   - `let` becomes `const` when the binding is immutable and has an initialiser, `let` otherwise;
+ *   - `==`/`!=` become `===`/`!==`, `and`/`or` become `&&`/`||`, the rest keep their spelling;
+ *   - `x[i]` becomes a bounds-checked `__setu.index(x, i)` read, and `x[i] = v` becomes
+ *     `__setu.indexSet(x, i, v)`;
+ *   - `Some`/`Ok`/`Err`/`None` and `.unwrap`/`.unwrapOr`/`.expect`/`.isOk`/`.isErr`/`.isSome`/
+ *     `.isNone` map to the runtime shim;
+ *   - a `guard c else { body }` becomes `if (!(c)) { body }`;
+ *   - a Setu lambda becomes a JS arrow, a block-bodied arrow when its body has statements;
+ *   - a block used as an expression (an `if` expression branch) becomes an arrow IIFE;
+ *   - a triple-quoted string becomes a JS template literal; a raw string becomes a JS string
+ *     with its raw escapes decoded.
+ *
+ * ## What is not emitted (each reported, never silent)
+ *
+ * A construct outside this work package's scope is left out of the JavaScript and reported with
+ * a stable E89xx diagnostic, so the caller can see that the output is incomplete:
+ *
+ *   E8901  a declaration this package does not emit (struct, enum, trait, impl, type alias, agent)
+ *   E8902  an expression or statement this package does not emit (`match`, `defer`, a for-loop
+ *          pattern other than a name or `_`, an assignment to a non-place, a pipe whose right
+ *          side is not callable)
+ *   E8903  a named call argument (JavaScript has no named arguments; the value is emitted in
+ *          place, the name is dropped)
+ *   E8904  an operator with no JavaScript mapping
+ *   E8905  a second and later `catch` clause of one `try` (JavaScript has one catch binding;
+ *          only the first clause is emitted)
+ *   E8906  an import (the standard library is not mapped to modules yet)
+ *
+ * Plan: BACK-001 (JavaScript backend), PASS-036 (code emitter), WP-026.
+ */
+
+import type { DiagnosticSpec } from "../../diagnostics/record.js";
+import type { Diagnostic, Span } from "../../frontend/token.js";
+import type {
+  HirArg,
+  HirAssign,
+  HirBinary,
+  HirBlock,
+  HirCall,
+  HirDeclaration,
+  HirExpr,
+  HirFunction,
+  HirIfExpr,
+  HirIfStmt,
+  HirLambda,
+  HirLiteral,
+  HirMember,
+  HirModule,
+  HirPattern,
+  HirPipe,
+  HirStmt,
+  HirTryStmt,
+  HirUnary,
+} from "../../hir/hir.js";
+import { RUNTIME_NAME, runtimeLines } from "./runtime.js";
+
+/** The diagnostic codes the JavaScript emitter reports. E8xxx is the range `js.md` reserves for
+ *  a construct the target cannot express. */
+export type JsBackendDiagnosticCode = "E8901" | "E8902" | "E8903" | "E8904" | "E8905" | "E8906";
+
+/** The stable records of those codes. Title, cause and fix follow the diagnostic style guide:
+ *  what is wrong, why, and what to do about it. */
+export const JS_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
+  Record<JsBackendDiagnosticCode, DiagnosticSpec>
+> = {
+  E8901: {
+    code: "E8901",
+    severity: "error",
+    title: "Declaration not emitted by the JavaScript backend yet",
+    cause: "This work package emits functions and module-level constants only.",
+    fix: "Keep the declaration in a module this backend does not have to emit yet, or wait for the work package that emits it.",
+  },
+  E8902: {
+    code: "E8902",
+    severity: "error",
+    title: "Construct not emitted by the JavaScript backend yet",
+    cause: "The construct is outside the expressions and statements this work package covers.",
+    fix: "Rewrite the construct with the forms this backend emits, or wait for the work package that covers it.",
+  },
+  E8903: {
+    code: "E8903",
+    severity: "error",
+    title: "Named argument dropped by the JavaScript backend",
+    cause: "JavaScript has no named arguments, so the argument is passed positionally and its name is lost.",
+    fix: "Pass the argument positionally at the call site.",
+  },
+  E8904: {
+    code: "E8904",
+    severity: "error",
+    title: "Operator has no JavaScript mapping",
+    cause: "The operator is not one of the operators this backend maps.",
+    fix: "Use an operator from the precedence table that the JavaScript target maps.",
+  },
+  E8905: {
+    code: "E8905",
+    severity: "error",
+    title: "Only the first catch clause is emitted",
+    cause: "JavaScript has one catch binding per try, so the later catch clauses of this try are dropped.",
+    fix: "Use a single catch clause and dispatch on the error inside it.",
+  },
+  E8906: {
+    code: "E8906",
+    severity: "error",
+    title: "Import not mapped by the JavaScript backend",
+    cause: "The standard library is not lowered to JavaScript modules yet, so the import is kept as a comment only.",
+    fix: "Call the module's functions from a module this backend can emit, or wait for the work package that maps the standard library.",
+  },
+};
+
+/** Options of one emit run. */
+export interface JsEmitOptions {
+  /** `"inline"` (the default) puts the runtime shim at the top of the module, so the emitted
+   *  file runs on its own; `"none"` omits it, for a caller that provides the runtime itself. */
+  readonly runtime?: "inline" | "none";
+}
+
+/** The result of emitting one module: the JavaScript text and the pass's own diagnostics. */
+export interface JsEmitResult {
+  readonly code: string;
+  readonly diagnostics: readonly Diagnostic[];
+}
+
+// ---- precedence ---------------------------------------------------------------------------------
+
+/** JavaScript operator precedence, higher binds tighter. The values are this emitter's own
+ *  ranking; only their order matters. */
+const PREC = {
+  primary: 100,
+  postfix: 90,
+  unary: 80,
+  mul: 70,
+  add: 60,
+  rel: 50,
+  eq: 40,
+  and: 30,
+  or: 20,
+  nullish: 15,
+  conditional: 10,
+  assign: 5,
+} as const;
+
+/** A binary operator: its JavaScript spelling and its precedence. */
+interface BinaryOp {
+  readonly js: string;
+  readonly prec: number;
+}
+
+/** Setu binary operators (GRAM-012) mapped to JavaScript. `==` and `!=` are Setu's structural
+ *  equality; the JavaScript target compares primitives strictly and compound values by identity
+ *  until the equality impl is lowered. */
+const BINARY_OPS: Readonly<Record<string, BinaryOp>> = {
+  "??": { js: "??", prec: PREC.nullish },
+  or: { js: "||", prec: PREC.or },
+  and: { js: "&&", prec: PREC.and },
+  "==": { js: "===", prec: PREC.eq },
+  "!=": { js: "!==", prec: PREC.eq },
+  "<": { js: "<", prec: PREC.rel },
+  "<=": { js: "<=", prec: PREC.rel },
+  ">": { js: ">", prec: PREC.rel },
+  ">=": { js: ">=", prec: PREC.rel },
+  "+": { js: "+", prec: PREC.add },
+  "-": { js: "-", prec: PREC.add },
+  "*": { js: "*", prec: PREC.mul },
+  "/": { js: "/", prec: PREC.mul },
+  "%": { js: "%", prec: PREC.mul },
+};
+
+/** The unary operators, which keep their spelling in JavaScript. */
+const UNARY_OPS: ReadonlySet<string> = new Set(["-", "+", "!"]);
+
+/** The assignment operators, which keep their spelling in JavaScript. */
+const ASSIGN_OPS: ReadonlySet<string> = new Set(["=", "+=", "-="]);
+
+/** The Option/Result constructors that map to the runtime shim. */
+const OPTION_CTORS: Readonly<Record<string, string>> = {
+  Some: "some",
+  Ok: "ok",
+  Err: "err",
+};
+
+/** The Option/Result accessor methods that map to the runtime shim. */
+const RESULT_METHODS: Readonly<Record<string, string>> = {
+  unwrap: "unwrap",
+  unwrapOr: "unwrapOr",
+  expect: "expect",
+  isOk: "isOk",
+  isErr: "isErr",
+  isSome: "isSome",
+  isNone: "isNone",
+};
+
+const INDENT = "  ";
+
+/** One rendered expression: its text and the JavaScript precedence of that text. */
+interface Rendered {
+  readonly text: string;
+  readonly prec: number;
+}
+
+/** The emitter of one module. One instance per call: no state is shared between runs. */
+class JsEmitter {
+  readonly diagnostics: Diagnostic[] = [];
+
+  private lines: string[] = [];
+
+  constructor(private readonly inlineRuntime: boolean) {}
+
+  // ---- the module ---------------------------------------------------------------------------
+
+  emitModule(module: HirModule): string {
+    this.line("// Generated by the Setu JS backend (WP-026). Do not edit.");
+    if (module.name !== null) this.line(`// Setu module: ${module.name}`);
+    if (this.inlineRuntime) {
+      this.line("");
+      this.line("// ---- Setu runtime shim (src/backend/js/runtime.ts) ----");
+      for (const runtimeLine of runtimeLines()) this.line(runtimeLine);
+    }
+    if (module.imports.length > 0) {
+      this.line("");
+      for (const imported of module.imports) {
+        this.report("E8906", imported.span, `import ${imported.path}`);
+        this.line(`// import ${imported.path} is not mapped by the JS backend yet.`);
+      }
+    }
+    if (module.declarations.length > 0) {
+      this.line("");
+      this.line("// ---- declarations ----");
+      for (const declaration of module.declarations) this.emitDeclaration(declaration);
+    }
+    if (module.init.statements.length > 0 || module.init.value !== null) {
+      this.line("");
+      this.line("// ---- module initialiser ----");
+      this.emitBlockBody(module.init, 0, "discard");
+    }
+    const body = [...this.lines];
+    while (body.length > 0 && body[body.length - 1] === "") body.pop();
+    return `${body.join("\n")}\n`;
+  }
+
+  // ---- declarations -------------------------------------------------------------------------
+
+  private emitDeclaration(declaration: HirDeclaration): void {
+    switch (declaration.kind) {
+      case "function":
+        this.emitFunction(declaration);
+        return;
+      case "const":
+        this.line(`const ${declaration.name} = ${this.expr(declaration.value, 0)};`);
+        return;
+      default:
+        this.report("E8901", declaration.span, `${declaration.kind} '${declaration.name}'`);
+        this.line(`// ${declaration.kind} '${declaration.name}' is not emitted by the JS backend yet.`);
+        return;
+    }
+  }
+
+  private emitFunction(fn: HirFunction): void {
+    const params = fn.params.map((param) => param.name).join(", ");
+    const prefix = `${fn.exported ? "export " : ""}${fn.async ? "async " : ""}`;
+    this.line(`${prefix}function ${fn.name}(${params}) {`);
+    this.emitBlockBody(fn.body, 1, "return");
+    this.line("}");
+  }
+
+  // ---- statements ---------------------------------------------------------------------------
+
+  /** The body of a function, a loop, a branch or a block: its statements, then the block's value
+   *  — as `return value;` when the block is a function body (`mode: "return"`), as an expression
+   *  statement when the block is a control-flow body or a plain block (`mode: "discard"`). */
+  private emitBlockBody(block: HirBlock, depth: number, mode: "return" | "discard"): void {
+    for (const statement of block.statements) this.emitStmt(statement, depth);
+    if (block.value === null) return;
+    const value = this.expr(block.value, 0);
+    this.line(mode === "return" ? `return ${value};` : `${value};`, depth);
+  }
+
+  private emitStmt(stmt: HirStmt, depth: number): void {
+    switch (stmt.kind) {
+      case "letStmt": {
+        const keyword = stmt.mutable || stmt.initializer === null ? "let" : "const";
+        const init = stmt.initializer === null ? "" : ` = ${this.expr(stmt.initializer, 0)}`;
+        this.line(`${keyword} ${stmt.name}${init};`, depth);
+        return;
+      }
+      case "exprStmt":
+        this.line(`${this.expr(stmt.expression, 0)};`, depth);
+        return;
+      case "ifStmt":
+        this.emitIfStmt(stmt, depth);
+        return;
+      case "whileStmt":
+        this.line(`while (${this.expr(stmt.condition, 0)}) {`, depth);
+        this.emitBlockBody(stmt.body, depth + 1, "discard");
+        this.line("}", depth);
+        return;
+      case "forStmt": {
+        const binding = this.forBinding(stmt.pattern);
+        this.line(`for (const ${binding} of ${this.expr(stmt.iterable, 0)}) {`, depth);
+        this.emitBlockBody(stmt.body, depth + 1, "discard");
+        this.line("}", depth);
+        return;
+      }
+      case "returnStmt":
+        this.line(
+          stmt.value === null ? "return;" : `return ${this.expr(stmt.value, 0)};`,
+          depth,
+        );
+        return;
+      case "tryStmt":
+        this.emitTryStmt(stmt, depth);
+        return;
+      case "throwStmt":
+        this.line(`throw ${this.expr(stmt.value, 0)};`, depth);
+        return;
+      case "deferStmt":
+        this.report("E8902", stmt.span, "'defer'");
+        this.line("// defer is not emitted by the JS backend yet.", depth);
+        return;
+      case "guardStmt":
+        this.line(`if (!(${this.expr(stmt.condition, 0)})) {`, depth);
+        this.emitBlockBody(stmt.body, depth + 1, "discard");
+        this.line("}", depth);
+        return;
+      case "block":
+        this.line("{", depth);
+        this.emitBlockBody(stmt, depth + 1, "discard");
+        this.line("}", depth);
+        return;
+    }
+  }
+
+  /** `if` with its `else if` chain, each branch a block. */
+  private emitIfStmt(stmt: HirIfStmt, depth: number): void {
+    let current: HirIfStmt = stmt;
+    this.line(`if (${this.expr(current.condition, 0)}) {`, depth);
+    this.emitBlockBody(current.then, depth + 1, "discard");
+    for (;;) {
+      const otherwise = current.else;
+      if (otherwise === null) {
+        this.line("}", depth);
+        return;
+      }
+      if (otherwise.kind === "ifStmt") {
+        current = otherwise;
+        this.line(`} else if (${this.expr(current.condition, 0)}) {`, depth);
+        this.emitBlockBody(current.then, depth + 1, "discard");
+        continue;
+      }
+      this.line("} else {", depth);
+      this.emitBlockBody(otherwise, depth + 1, "discard");
+      this.line("}", depth);
+      return;
+    }
+  }
+
+  /** The loop binding of a `for` pattern: a name, or `_` for the wildcard. */
+  private forBinding(pattern: HirPattern): string {
+    if (pattern.kind === "identPat") return pattern.name;
+    if (pattern.kind === "wildcardPat") return "_";
+    this.report("E8902", pattern.span, `for-loop pattern '${pattern.kind}'`);
+    return "__item";
+  }
+
+  /** `try { ... } catch (name) { ... }`: the first catch clause only (see E8905). */
+  private emitTryStmt(stmt: HirTryStmt, depth: number): void {
+    this.line("try {", depth);
+    this.emitBlockBody(stmt.body, depth + 1, "discard");
+    const first = stmt.catches[0];
+    if (first === undefined) {
+      this.line("} catch {", depth);
+      this.line("}", depth);
+      return;
+    }
+    if (stmt.catches.length > 1) {
+      this.report("E8905", stmt.span, `${stmt.catches.length} catch clauses`);
+    }
+    this.line(first.name === null ? "} catch {" : `} catch (${first.name}) {`, depth);
+    this.emitBlockBody(first.body, depth + 1, "discard");
+    this.line("}", depth);
+  }
+
+  // ---- expressions --------------------------------------------------------------------------
+
+  /** Render `node`, parenthesised when its precedence is below `parentPrec`. */
+  private expr(node: HirExpr, parentPrec: number): string {
+    const rendered = this.exprPrec(node);
+    return rendered.prec < parentPrec ? `(${rendered.text})` : rendered.text;
+  }
+
+  private exprPrec(node: HirExpr): Rendered {
+    switch (node.kind) {
+      case "literal":
+        return this.literal(node);
+      case "ident":
+        // A bare `None` is the runtime's empty Option, the same value the literal `none` gives.
+        if (node.name === "None") return { text: `${RUNTIME_NAME}.none`, prec: PREC.postfix };
+        return { text: node.name, prec: PREC.primary };
+      case "call":
+        return this.call(node);
+      case "binary":
+        return this.binary(node);
+      case "unary":
+        return this.unary(node);
+      case "ifExpr":
+        return this.ifExpr(node);
+      case "lambda":
+        return this.lambda(node);
+      case "pipe":
+        return this.pipe(node);
+      case "assign":
+        return this.assign(node);
+      case "member":
+        return this.member(node);
+      case "index": {
+        const object = this.expr(node.object, 0);
+        const index = this.expr(node.index, 0);
+        return { text: `${RUNTIME_NAME}.index(${object}, ${index})`, prec: PREC.postfix };
+      }
+      case "matchExpr":
+        this.report("E8902", node.span, "'match'");
+        return { text: "undefined", prec: PREC.primary };
+    }
+  }
+
+  /** A literal keeps its source spelling, except where the target spells it differently:
+   *  `none` is the runtime's empty Option, a raw string loses its `r` prefix, a triple-quoted
+   *  string becomes a template literal, and a byte literal becomes its numeric value. */
+  private literal(node: HirLiteral): Rendered {
+    switch (node.literalKind) {
+      case "none":
+        return { text: `${RUNTIME_NAME}.NONE`, prec: PREC.postfix };
+      case "rawString":
+        return { text: JSON.stringify(decodeRawString(node.text)), prec: PREC.primary };
+      case "multilineString":
+        return { text: templateLiteral(node.text), prec: PREC.primary };
+      case "byte": {
+        const value = decodeByte(node.text);
+        if (value === null) {
+          this.report("E8902", node.span, `byte literal ${node.text}`);
+          return { text: "undefined", prec: PREC.primary };
+        }
+        return { text: String(value), prec: PREC.primary };
+      }
+      case "int":
+      case "float":
+      case "string":
+      case "char":
+      case "bool":
+        return { text: node.text, prec: PREC.primary };
+    }
+  }
+
+  private member(node: HirMember): Rendered {
+    const object = node.object;
+    // `1.x` is a syntax error in JavaScript: a numeric literal needs parentheses as an object.
+    const numeric =
+      object.kind === "literal" && (object.literalKind === "int" || object.literalKind === "float");
+    const text = numeric
+      ? `(${this.expr(object, 0)})`
+      : this.expr(object, PREC.postfix);
+    return { text: `${text}.${node.name}`, prec: PREC.postfix };
+  }
+
+  private call(node: HirCall): Rendered {
+    const args = this.callArgs(node.args, []);
+    if (node.callee.kind === "ident") {
+      const ctor = OPTION_CTORS[node.callee.name];
+      if (ctor !== undefined) {
+        return { text: `${RUNTIME_NAME}.${ctor}(${args.join(", ")})`, prec: PREC.postfix };
+      }
+      if (node.callee.name === "None") {
+        return { text: `${RUNTIME_NAME}.none`, prec: PREC.postfix };
+      }
+    }
+    if (node.callee.kind === "member") {
+      const method = RESULT_METHODS[node.callee.name];
+      if (method !== undefined) {
+        const receiver = this.expr(node.callee.object, 0);
+        return {
+          text: `${RUNTIME_NAME}.${method}(${[receiver, ...args].join(", ")})`,
+          prec: PREC.postfix,
+        };
+      }
+    }
+    const callee = this.expr(node.callee, PREC.postfix);
+    return { text: `${callee}(${args.join(", ")})`, prec: PREC.postfix };
+  }
+
+  /** Render the arguments of a call, after `prefix` (the piped value, when there is one).
+   *  A named argument loses its name: JavaScript has no named arguments (E8903). */
+  private callArgs(args: readonly HirArg[], prefix: readonly string[]): string[] {
+    const rendered = [...prefix];
+    for (const arg of args) {
+      if (arg.name !== null) this.report("E8903", arg.span, `argument '${arg.name}'`);
+      rendered.push(this.expr(arg.value, 0));
+    }
+    return rendered;
+  }
+
+  private binary(node: HirBinary): Rendered {
+    const op = BINARY_OPS[node.op];
+    if (op === undefined) {
+      this.report("E8904", node.span, `operator '${node.op}'`);
+      return { text: "undefined", prec: PREC.primary };
+    }
+    // JavaScript refuses to mix `??` with `&&` or `||` without parentheses, so a nullish
+    // operand is parenthesised unless it binds tighter than `||`.
+    const leftPrec = op.js === "??" ? PREC.or + 1 : op.prec;
+    const rightPrec = op.js === "??" ? PREC.or + 1 : op.prec + 1;
+    const left = this.expr(node.left, leftPrec);
+    const right = this.expr(node.right, rightPrec);
+    return { text: `${left} ${op.js} ${right}`, prec: op.prec };
+  }
+
+  private unary(node: HirUnary): Rendered {
+    if (!UNARY_OPS.has(node.op)) {
+      this.report("E8904", node.span, `operator '${node.op}'`);
+      return { text: "undefined", prec: PREC.primary };
+    }
+    const operand = this.expr(node.operand, PREC.unary);
+    // `- -x` must not glue into `--x`.
+    const glue = (node.op === "-" || node.op === "+") && operand.startsWith(node.op) ? " " : "";
+    return { text: `${node.op}${glue}${operand}`, prec: PREC.unary };
+  }
+
+  private ifExpr(node: HirIfExpr): Rendered {
+    const condition = this.expr(node.condition, PREC.conditional + 1);
+    const thenText = this.blockAsExpr(node.then);
+    const elseText =
+      node.else.kind === "ifExpr"
+        ? this.expr(node.else, PREC.conditional)
+        : this.blockAsExpr(node.else);
+    return { text: `${condition} ? ${thenText} : ${elseText}`, prec: PREC.conditional };
+  }
+
+  private lambda(node: HirLambda): Rendered {
+    const params = node.params.map((param) => param.name).join(", ");
+    const body = node.body;
+    if (body.kind !== "block") {
+      return { text: `(${params}) => ${this.expr(body, PREC.assign)}`, prec: PREC.assign };
+    }
+    if (body.statements.length === 0) {
+      const value = body.value === null ? "undefined" : this.expr(body.value, 0);
+      return { text: `(${params}) => ${value}`, prec: PREC.assign };
+    }
+    const statements = this.blockStatements(body, "return");
+    return { text: `(${params}) => { ${statements.join(" ")} }`, prec: PREC.assign };
+  }
+
+  /** `left |> right`: `right(left)`, or `right(left, args...)` when the right side is a call.
+   *  The desugaring belongs to `hir-to-sir` in the plan; this is its direct form. */
+  private pipe(node: HirPipe): Rendered {
+    const left = this.expr(node.left, 0);
+    const right = node.right;
+    if (right.kind === "call") {
+      const args = this.callArgs(right.args, [left]);
+      const callee = this.expr(right.callee, PREC.postfix);
+      return { text: `${callee}(${args.join(", ")})`, prec: PREC.postfix };
+    }
+    if (right.kind === "ident" || right.kind === "member") {
+      const callee = this.expr(right, PREC.postfix);
+      return { text: `${callee}(${left})`, prec: PREC.postfix };
+    }
+    this.report("E8902", node.span, "pipe into a non-callable expression");
+    return { text: "undefined", prec: PREC.primary };
+  }
+
+  private assign(node: HirAssign): Rendered {
+    if (!ASSIGN_OPS.has(node.op)) {
+      this.report("E8904", node.span, `operator '${node.op}'`);
+      return { text: "undefined", prec: PREC.primary };
+    }
+    const value = this.expr(node.value, PREC.assign);
+    if (node.target.kind === "index") {
+      const object = this.expr(node.target.object, 0);
+      const index = this.expr(node.target.index, 0);
+      if (node.op === "=") {
+        return {
+          text: `${RUNTIME_NAME}.indexSet(${object}, ${index}, ${value})`,
+          prec: PREC.assign,
+        };
+      }
+      const read = `${RUNTIME_NAME}.index(${object}, ${index})`;
+      const op = node.op.slice(0, 1);
+      return {
+        text: `${RUNTIME_NAME}.indexSet(${object}, ${index}, ${read} ${op} ${value})`,
+        prec: PREC.assign,
+      };
+    }
+    if (node.target.kind === "ident" || node.target.kind === "member") {
+      const target = this.expr(node.target, PREC.postfix);
+      return { text: `${target} ${node.op} ${value}`, prec: PREC.assign };
+    }
+    this.report("E8902", node.span, "assignment to a non-place expression");
+    return { text: "undefined", prec: PREC.primary };
+  }
+
+  /** A block in expression position: its value when it has no statements, else an arrow IIFE
+   *  that returns the value. */
+  private blockAsExpr(block: HirBlock): string {
+    if (block.statements.length === 0) {
+      return block.value === null ? "undefined" : this.expr(block.value, 0);
+    }
+    const statements = this.blockStatements(block, "return");
+    return `(() => { ${statements.join(" ")} })()`;
+  }
+
+  /** The statements of a block, one line each, and then its value: `return value;` when the
+   *  block is a function or arrow body (`mode: "return"`), an expression statement otherwise.
+   *  Rendered into a scratch buffer, so the result can be joined onto one line. */
+  private blockStatements(block: HirBlock, mode: "return" | "discard"): string[] {
+    const saved = this.lines;
+    this.lines = [];
+    try {
+      for (const statement of block.statements) this.emitStmt(statement, 0);
+      if (block.value !== null) {
+        const value = this.expr(block.value, 0);
+        this.line(mode === "return" ? `return ${value};` : `${value};`, 0);
+      }
+      return this.lines;
+    } finally {
+      this.lines = saved;
+    }
+  }
+
+  // ---- output -------------------------------------------------------------------------------
+
+  private line(text: string, depth = 0): void {
+    this.lines.push(text.length === 0 ? "" : `${INDENT.repeat(depth)}${text}`);
+  }
+
+  private report(code: JsBackendDiagnosticCode, span: Span, detail: string): void {
+    const record = JS_BACKEND_DIAGNOSTIC_RECORDS[code];
+    this.diagnostics.push({
+      code: record.code,
+      severity: record.severity,
+      title: record.title,
+      cause: `${record.cause} (${detail})`,
+      fix: record.fix,
+      span,
+    });
+  }
+}
+
+/** Emit one HIR module as JavaScript source text.
+ *
+ * Pure: the same module and options always give the same text and the same diagnostics. The
+ * text ends in one newline. See the module comment for what is emitted and what is reported. */
+export function emitJsModule(module: HirModule, options: JsEmitOptions = {}): JsEmitResult {
+  const emitter = new JsEmitter((options.runtime ?? "inline") === "inline");
+  const code = emitter.emitModule(module);
+  return { code, diagnostics: emitter.diagnostics };
+}
+
+// ---- literal helpers --------------------------------------------------------------------------
+
+/** Decode a raw string (`r"..."`, `r'...'`): only `\"` and `\\` are escapes; every other
+ *  backslash is literal. Returns the text between the quotes. */
+function decodeRawString(text: string): string {
+  const quote = text.charAt(1);
+  const content = text.slice(2, text.endsWith(quote) ? text.length - 1 : text.length);
+  let out = "";
+  for (let i = 0; i < content.length; i++) {
+    const ch = content.charAt(i);
+    if (ch === "\\" && i + 1 < content.length) {
+      const next = content.charAt(i + 1);
+      if (next === quote || next === "\\") {
+        out += next;
+        i += 1;
+        continue;
+      }
+    }
+    out += ch;
+  }
+  return out;
+}
+
+/** A triple-quoted string (`"""..."""`) as a JavaScript template literal. The content is kept
+ *  verbatim (no indentation stripping, which belongs to the string's own lowering); a backtick
+ *  and a `${` are escaped so the template stays a template. */
+function templateLiteral(text: string): string {
+  const content = text.startsWith('"""') ? text.slice(3) : text;
+  const inner = content.endsWith('"""') ? content.slice(0, content.length - 3) : content;
+  const escaped = inner.replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
+  return `\`${escaped}\``;
+}
+
+/** The numeric value of a byte literal (`b'a'`, `b'\x7f'`), or `null` when it cannot be read. */
+function decodeByte(text: string): number | null {
+  if (!text.startsWith("b'")) return null;
+  const inner = text.endsWith("'") ? text.slice(2, text.length - 1) : text.slice(2);
+  if (inner === "\\\\" || inner === "\\'") return inner.charCodeAt(1);
+  if (inner === "\\0") return 0;
+  const hex = /^\\x([0-9a-fA-F]{2})$/.exec(inner);
+  if (hex !== null) {
+    const digits = hex[1];
+    return digits === undefined ? null : Number.parseInt(digits, 16);
+  }
+  if (inner.length === 1) return inner.charCodeAt(0);
+  return null;
+}
