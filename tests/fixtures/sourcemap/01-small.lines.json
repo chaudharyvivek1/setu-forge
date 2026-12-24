@@ -1,0 +1,15 @@
+{
+  "file": "01-small.js",
+  "sources": [{ "path": "01-small.setu", "contentFile": "01-small.setu" }],
+  "mappings": [
+    { "generatedLine": 4, "originalLine": 2, "name": "double" },
+    { "generatedLine": 5, "originalLine": 3 },
+    { "generatedLine": 6, "originalLine": 3 },
+    { "generatedLine": 7, "originalLine": 6, "name": "greet" },
+    { "generatedLine": 8, "originalLine": 7 },
+    { "generatedLine": 9, "originalLine": 7 },
+    { "generatedLine": 12, "originalLine": 10, "name": "answer" },
+    { "generatedLine": 13, "originalLine": 11 },
+    { "generatedLine": 14, "originalLine": 12 }
+  ]
+}

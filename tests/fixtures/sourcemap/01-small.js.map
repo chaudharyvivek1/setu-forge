@@ -1,0 +1,16 @@
+{
+  "version": 3,
+  "file": "01-small.js",
+  "sources": [
+    "01-small.setu"
+  ],
+  "sourcesContent": [
+    "// WP-029 fixture: a small Setu module whose emitted JavaScript is mapped back line by line.\nfn double(n: int) -> int {\n  return n * 2\n}\n\nfn greet(name: Text) -> Text {\n  return \"hello, \" + name\n}\n\nlet answer = double(21)\nprint(greet(\"setu\"))\nprint(answer)\n"
+  ],
+  "names": [
+    "double",
+    "greet",
+    "answer"
+  ],
+  "mappings": ";;;AACAA;AACA;AAAA;AAGAC;AACA;AAAA;;;AAGAC;AACA;AACA"
+}

@@ -1,0 +1,8 @@
+// WP-029 fixture: the declarations sit in the middle of the Setu file and first in the
+// generated JavaScript, so the original line goes backwards as the map is written.
+fn sum(a: int, b: int) -> int {
+  return a + b
+}
+
+let total = sum(1, 2)
+let label = "sum"
