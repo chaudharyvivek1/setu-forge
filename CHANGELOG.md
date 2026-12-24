@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-025: SIR textual snapshot helper and goldens
+- WP-021: diagnostic catalogue E30xx and E40xx (41 pages, generated)
+- WP-020: diagnostic catalogue E10xx and E20xx (70 pages, generated)
+- WP-019: diagnostic message style guide, style checker, message catalogue
 - WP-016: Option/Result ergonomics (`?`, `??`, unwrap_or, if let)
 - WP-015: trait resolution and bounds
 - WP-014: pattern matrix and exhaustiveness (W1006, E4031)
