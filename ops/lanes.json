@@ -1,0 +1,102 @@
+{
+ "project": "setu-forge",
+ "model": "lanes",
+ "note": "One scheduled task per lane. A round is one pass through all eight lanes in this order (ops/CYCLE.md).",
+ "lanes": [
+  {
+   "id": "research",
+   "cron_name": "Setu Forge · research",
+   "schedule": "0-59/15 * * * *",
+   "minute": 0,
+   "reads": [
+    "pending"
+   ],
+   "writes": "briefed",
+   "runbook": "ops/lanes/research.md",
+   "cron_id": ""
+  },
+  {
+   "id": "implement",
+   "cron_name": "Setu Forge · implement",
+   "schedule": "2-59/15 * * * *",
+   "minute": 2,
+   "reads": [
+    "briefed",
+    "in-progress"
+   ],
+   "writes": "implemented",
+   "runbook": "ops/lanes/implement.md",
+   "cron_id": ""
+  },
+  {
+   "id": "verify",
+   "cron_name": "Setu Forge · verify",
+   "schedule": "5-59/15 * * * *",
+   "minute": 5,
+   "reads": [
+    "implemented"
+   ],
+   "writes": "verified | needs-fix",
+   "runbook": "ops/lanes/verify.md",
+   "cron_id": ""
+  },
+  {
+   "id": "review",
+   "cron_name": "Setu Forge · review",
+   "schedule": "7-59/15 * * * *",
+   "minute": 7,
+   "reads": [
+    "verified"
+   ],
+   "writes": "reviewed | needs-fix",
+   "runbook": "ops/lanes/review.md",
+   "cron_id": ""
+  },
+  {
+   "id": "bugfix",
+   "cron_name": "Setu Forge · bug-fix",
+   "schedule": "9-59/15 * * * *",
+   "minute": 9,
+   "reads": [
+    "needs-fix"
+   ],
+   "writes": "implemented | blocked",
+   "runbook": "ops/lanes/bugfix.md",
+   "cron_id": ""
+  },
+  {
+   "id": "integrate",
+   "cron_name": "Setu Forge · integrate",
+   "schedule": "11-59/15 * * * *",
+   "minute": 11,
+   "reads": [
+    "reviewed"
+   ],
+   "writes": "merged | blocked",
+   "runbook": "ops/lanes/integrate.md",
+   "cron_id": ""
+  },
+  {
+   "id": "docs",
+   "cron_name": "Setu Forge · docs",
+   "schedule": "13-59/15 * * * *",
+   "minute": 13,
+   "reads": [
+    "merged (no changelog line)"
+   ],
+   "writes": "-",
+   "runbook": "ops/lanes/docs.md",
+   "cron_id": ""
+  },
+  {
+   "id": "report",
+   "cron_name": "Setu Forge · report",
+   "schedule": "14-59/15 * * * *",
+   "minute": 14,
+   "reads": [],
+   "writes": "bumps the round",
+   "runbook": "ops/lanes/report.md",
+   "cron_id": ""
+  }
+ ]
+}
