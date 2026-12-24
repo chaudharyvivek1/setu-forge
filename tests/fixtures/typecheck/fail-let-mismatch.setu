@@ -1,0 +1,5 @@
+// E4001: the initialiser is a string where the annotation says int.
+fn main() -> int {
+  let count: int = "three"
+  count
+}

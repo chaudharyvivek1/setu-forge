@@ -1,0 +1,4 @@
+// E4003: the body's value is a string where the function returns int.
+fn main() -> int {
+  "one"
+}

@@ -1,0 +1,5 @@
+// E4019: the value before `.` is an int, not a struct.
+fn main() -> int {
+  let n = 1
+  n.value
+}

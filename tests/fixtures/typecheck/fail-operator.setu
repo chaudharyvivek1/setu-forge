@@ -1,0 +1,5 @@
+// E4016: there is no `+` for an int and a string.
+fn main() -> int {
+  let total = 1 + "two"
+  total
+}

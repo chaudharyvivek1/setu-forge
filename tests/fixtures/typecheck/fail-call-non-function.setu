@@ -1,0 +1,5 @@
+// E4018: `total` is an int and cannot be called.
+fn main() -> int {
+  let total = 1
+  total(2)
+}

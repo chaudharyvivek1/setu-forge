@@ -1,0 +1,47 @@
+// A well-typed fixture for the rest of the expression subset: impl methods, a generic function
+// instantiated at a call, named arguments, a function-typed parameter, a lambda passed to it,
+// a pipe into a function value and a pipe into a call.
+struct Point {
+  x: int
+  y: int
+}
+
+impl Point {
+  fn doubled_x(self: Point) -> int {
+    self.x * 2
+  }
+
+  fn plus(self: Point, n: int) -> int {
+    self.x + n
+  }
+}
+
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn identity[T](value: T) -> T {
+  value
+}
+
+fn apply(f: fn(int) -> int, value: int) -> int {
+  f(value)
+}
+
+fn measure(p: Point) -> int {
+  let a = p.doubled_x()
+  let b = p.plus(2)
+  a + b
+}
+
+fn main() -> int {
+  let doubled = add(b: 2, a: 1)
+  let total = identity(doubled)
+  let inc = fn(n: int) { n + 1 }
+  let chained = total |> inc
+  let stepped = 1 |> add(2)
+  let applied = apply(fn(n: int) { n * 2 }, stepped)
+  let flag = !(chained == 0)
+  let text = if flag { "yes" } else { "no" }
+  chained + applied
+}

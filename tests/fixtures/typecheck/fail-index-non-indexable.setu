@@ -1,0 +1,5 @@
+// E4014: an int cannot be indexed.
+fn main() -> int {
+  let n = 1
+  n[0]
+}
