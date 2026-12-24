@@ -82,6 +82,10 @@ Spawn them with the `delegate_task` tool, as many at once as the platform allows
 (work package × role). The role definitions are in `agents/roles/`. Each delegation must be
 self-contained: the sub-agent has no memory of this conversation.
 
+Keep the fan-out at the platform's concurrent cap (a refused delegation means the cap is
+reached — wait for one to return and reuse the slot). Every sub-agent gets: the brief path,
+the branch name, the exact files it owns, and the sentence "return files, do not push".
+
 | Role | `agents/roles/` | What it returns |
 |---|---|---|
 | Researcher | `researcher.md` | a brief: scope, files, spec quotes, acceptance test plan |
