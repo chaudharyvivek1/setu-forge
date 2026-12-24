@@ -1,0 +1,5 @@
+// `print` is `io`; the manifest grants `io`, so the program is within its capabilities.
+fn main() -> int effect[io] {
+  print("hello")
+  0
+}

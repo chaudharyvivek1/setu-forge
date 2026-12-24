@@ -1,0 +1,5 @@
+// The program prints and does nothing else; a grant of `net` as well is too broad (E5006).
+fn main() -> int effect[io] {
+  print("hello")
+  0
+}

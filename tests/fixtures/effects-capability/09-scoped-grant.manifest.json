@@ -1,0 +1,4 @@
+{
+  "capabilities": ["fs:read:/data"],
+  "targets": ["js"]
+}

@@ -1,0 +1,45 @@
+{
+  "description": "requires is_valid(x) is an expression the checker does not model: the obligation needs a proof.",
+  "functions": [
+    {
+      "name": "sqrt",
+      "params": [
+        "x"
+      ],
+      "requires": [
+        {
+          "text": "is_valid(x)",
+          "line": 2,
+          "column": 3,
+          "span": [
+            24,
+            35
+          ],
+          "expr": {
+            "opaque": "is_valid(x)"
+          }
+        }
+      ],
+      "ensures": []
+    }
+  ],
+  "calls": [
+    {
+      "callee": "sqrt",
+      "inFunction": "main",
+      "line": 8,
+      "column": 11,
+      "span": [
+        110,
+        119
+      ],
+      "args": [
+        {
+          "name": "x",
+          "value": 4.0
+        }
+      ]
+    }
+  ],
+  "returns": []
+}

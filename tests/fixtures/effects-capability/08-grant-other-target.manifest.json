@@ -1,0 +1,4 @@
+{
+  "capabilities": [{ "capability": "net", "targets": ["js"] }],
+  "targets": ["js", "py"]
+}

@@ -1,0 +1,29 @@
+// WP-036 fixture: the constructs this work package does not emit. Each one is reported with a
+// stable E89xx diagnostic, and the rest of the module is still emitted.
+import "std/io"
+
+struct Point {
+  x: int
+  y: int
+}
+
+enum Colour {
+  Red,
+  Blue
+}
+
+fn unsupported(a: int) -> int {
+  defer cleanup()
+  let picked = match a {
+    0 => 1
+    _ => 2
+  }
+  try {
+    risky()
+  } catch first {
+    log(first)
+  } catch {
+    log("other")
+  }
+  return a + 1
+}

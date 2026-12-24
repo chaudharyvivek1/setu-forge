@@ -1,0 +1,59 @@
+{
+  "description": "add has no clauses and nothing is known about unknown_name: no obligation arises.",
+  "functions": [
+    {
+      "name": "add",
+      "params": [
+        "a",
+        "b"
+      ],
+      "requires": [],
+      "ensures": []
+    }
+  ],
+  "calls": [
+    {
+      "callee": "add",
+      "inFunction": "main",
+      "line": 6,
+      "column": 5,
+      "span": [
+        80,
+        92
+      ],
+      "args": [
+        {
+          "name": "a",
+          "value": 1
+        },
+        {
+          "name": "b",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "callee": "unknown_name",
+      "inFunction": "main",
+      "line": 7,
+      "column": 5,
+      "span": [
+        95,
+        110
+      ],
+      "args": []
+    }
+  ],
+  "returns": [
+    {
+      "function": "main",
+      "line": 8,
+      "column": 3,
+      "span": [
+        115,
+        121
+      ],
+      "value": 3
+    }
+  ]
+}

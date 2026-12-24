@@ -1,0 +1,4 @@
+# The dotted key `capabilities.<target>` grants for that target only (GRAM-015: ident { '.' ident }).
+capabilities = []
+capabilities.js = ["io"]
+targets = ["js", "sql"]

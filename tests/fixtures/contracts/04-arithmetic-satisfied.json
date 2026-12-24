@@ -1,0 +1,84 @@
+{
+  "description": "scale requires x * 2 + 1 > 0 and not (x < 0); the call passes x = 3, so both hold.",
+  "functions": [
+    {
+      "name": "scale",
+      "params": [
+        "x"
+      ],
+      "requires": [
+        {
+          "text": "x * 2 + 1 > 0",
+          "line": 2,
+          "column": 3,
+          "span": [
+            26,
+            41
+          ],
+          "expr": {
+            "op": ">",
+            "left": {
+              "op": "+",
+              "left": {
+                "op": "*",
+                "left": {
+                  "var": "x"
+                },
+                "right": {
+                  "lit": 2
+                }
+              },
+              "right": {
+                "lit": 1
+              }
+            },
+            "right": {
+              "lit": 0
+            }
+          }
+        },
+        {
+          "text": "not (x < 0)",
+          "line": 3,
+          "column": 3,
+          "span": [
+            50,
+            62
+          ],
+          "expr": {
+            "un": "not",
+            "operand": {
+              "op": "<",
+              "left": {
+                "var": "x"
+              },
+              "right": {
+                "lit": 0
+              }
+            }
+          }
+        }
+      ],
+      "ensures": []
+    }
+  ],
+  "calls": [
+    {
+      "callee": "scale",
+      "inFunction": "main",
+      "line": 9,
+      "column": 9,
+      "span": [
+        130,
+        142
+      ],
+      "args": [
+        {
+          "name": "x",
+          "value": 3
+        }
+      ]
+    }
+  ],
+  "returns": []
+}

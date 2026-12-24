@@ -1,0 +1,8 @@
+// `main` performs `fs`, and the manifest builds for `sql`, which has no filesystem (E5018).
+fn readConfig(path: string) -> int effect[fs] {
+  0
+}
+
+fn main() -> int effect[fs] {
+  readConfig("/etc/setu")
+}

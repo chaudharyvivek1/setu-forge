@@ -1,0 +1,61 @@
+{
+  "description": "requires true is always true: W1029, and the obligation is discharged as a tautology.",
+  "functions": [
+    {
+      "name": "sqrt",
+      "params": [
+        "x"
+      ],
+      "requires": [
+        {
+          "text": "true",
+          "line": 2,
+          "column": 3,
+          "span": [
+            24,
+            28
+          ],
+          "expr": {
+            "lit": true
+          }
+        }
+      ],
+      "ensures": []
+    }
+  ],
+  "calls": [
+    {
+      "callee": "sqrt",
+      "inFunction": "main",
+      "line": 8,
+      "column": 11,
+      "span": [
+        110,
+        119
+      ],
+      "args": [
+        {
+          "name": "x",
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "callee": "sqrt",
+      "inFunction": "main",
+      "line": 9,
+      "column": 11,
+      "span": [
+        125,
+        134
+      ],
+      "args": [
+        {
+          "name": "x",
+          "value": -1.0
+        }
+      ]
+    }
+  ],
+  "returns": []
+}

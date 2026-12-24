@@ -1,0 +1,56 @@
+{
+  "description": "sqrt ensures result * result ~= x; the return value is not a literal, so result is unknown.",
+  "functions": [
+    {
+      "name": "sqrt",
+      "params": [
+        "x"
+      ],
+      "requires": [],
+      "ensures": [
+        {
+          "text": "result * result ~= x",
+          "line": 3,
+          "column": 3,
+          "span": [
+            42,
+            62
+          ],
+          "expr": {
+            "op": "~=",
+            "left": {
+              "op": "*",
+              "left": {
+                "var": "result"
+              },
+              "right": {
+                "var": "result"
+              }
+            },
+            "right": {
+              "var": "x"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "calls": [],
+  "returns": [
+    {
+      "function": "sqrt",
+      "line": 4,
+      "column": 3,
+      "span": [
+        70,
+        82
+      ],
+      "params": [
+        {
+          "name": "x",
+          "value": 4.0
+        }
+      ]
+    }
+  ]
+}

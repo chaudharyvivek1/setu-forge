@@ -1,0 +1,57 @@
+{
+  "description": "sqrt ensures result * result ~= x; the return gives result = 2.0 with x = 4.0.",
+  "functions": [
+    {
+      "name": "sqrt",
+      "params": [
+        "x"
+      ],
+      "requires": [],
+      "ensures": [
+        {
+          "text": "result * result ~= x",
+          "line": 3,
+          "column": 3,
+          "span": [
+            42,
+            62
+          ],
+          "expr": {
+            "op": "~=",
+            "left": {
+              "op": "*",
+              "left": {
+                "var": "result"
+              },
+              "right": {
+                "var": "result"
+              }
+            },
+            "right": {
+              "var": "x"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "calls": [],
+  "returns": [
+    {
+      "function": "sqrt",
+      "line": 4,
+      "column": 3,
+      "span": [
+        70,
+        82
+      ],
+      "value": 2.0,
+      "params": [
+        {
+          "name": "x",
+          "value": 4.0
+        }
+      ]
+    }
+  ]
+}
