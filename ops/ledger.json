@@ -335,30 +335,30 @@
    "area": "frontend",
    "title": "WP-034 - Effect checker and capability check",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 1"
   },
   "WP-035": {
    "phase": 2,
    "area": "frontend",
    "title": "WP-035 - Contract checker and proof obligations",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 1"
   },
   "WP-036": {
    "phase": 2,
    "area": "backend",
    "title": "WP-036 - Python backend: emitter",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 1"
   },
   "WP-037": {
    "phase": 2,
@@ -375,10 +375,10 @@
    "area": "backend",
    "title": "WP-038 - TypeScript backend: emitter",
    "estimate": "7 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 2 batch 1"
   },
   "WP-039": {
    "phase": 2,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T15:11:30Z",
+ "updated_at": "2026-12-24T15:38:42Z",
  "order": [
   "WP-001",
   "WP-002",

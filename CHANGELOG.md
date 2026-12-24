@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-038: TypeScript backend emitter (typed output, tsc-checked)
+- WP-036: Python backend emitter (runs Python 3)
+- WP-035: contract checker and proof obligations
+- WP-034: capability check on the effect checker
 - WP-033: effect checker — effect sets and declared effects (gap fix)
 - Gap fixes: conformance pipeline runs name resolution + typecheck; lexer `@`; parser `?` and `if let`; diagnostic docs in the gate
 - WP-025: SIR textual snapshot helper and goldens
