@@ -1,0 +1,182 @@
+(* grammar/setu.ebnf — the Setu grammar, v0.1
+   ------------------------------------------------------------------
+   The single source: parser tables, the formatter and syntax highlighting are
+   generated from this file (docs/setu-plan/01-language/grammar/grammar-change.md,
+   ADR-057).  Generated consumer: src/frontend/grammar.ts, via tools/gen_grammar.py.
+
+   Dialect (tools/gen_grammar.py docstring):
+     terminals are quoted 'like this';  nonterminals are lowercase
+     { x }  repetition     [ x ]  optional     a | b  alternation
+     ( x )  grouping       x+     one or more  ? ... ?  opaque special sequence
+
+   Sections are delimited by a page label; the body of a page section is the
+   ebnf block of that page, copied verbatim.  A page label is a comment line that opens
+   with the directive @page followed by the page file name and its Doc ID.
+*)
+
+(* @page lexical.md — GRAM-001 *)
+ident   = (letter | '_') { letter | digit | '_' }
+int     = digit { digit | '_' } | '0x' hex+ | '0b' bin+ | '0o' oct+
+string  = '"' { char | escape | '{' expr '}' } '"'
+comment = '//' ... newline | '/*' ... '*/'
+
+(* @page types.md — GRAM-002 *)
+type   = name [ '[' type { ',' type } ']' ] | type '?' | type '|' type
+fnType = 'fn' '(' [type {',' type}] ')' '->' type
+union  = type { '|' type }
+
+(* @page expressions.md — GRAM-003 *)
+expr  = literal | ident | call | binary | unary | ifExpr | matchExpr | lambda | pipe
+call  = expr '(' [arg {',' arg}] ')'
+arg   = [ident ':'] expr
+pipe  = expr '|>' expr
+
+(* @page statements.md — GRAM-004 *)
+stmt  = letStmt | exprStmt | ifStmt | forStmt | whileStmt | returnStmt
+      | tryStmt | throwStmt | deferStmt | guardStmt | block
+block = '{' { stmt } [expr] '}'
+
+(* @page declarations.md — GRAM-005 *)
+decl  = moduleDecl | importDecl | fnDecl | structDecl | enumDecl
+      | traitDecl | implDecl | typeAlias | constDecl | agentDecl | macroDecl
+fnDecl = ['pub'] ['async'] 'fn' ident [generic] '(' params ')' ['->' type] [effects] block
+
+(* @page patterns.md — GRAM-006 *)
+pat   = '_' | ident | literal | enumPat | structPat | tuplePat | listPat
+      | pat '|' pat | ident '@' pat | pat 'if' expr
+
+(* @page generics.md — GRAM-007 *)
+generic = '[' ident { ':' bound } { ',' ident { ':' bound } } ']'
+
+(* @page effects.md — GRAM-008 *)
+effects = 'effect' '[' effectName { ',' effectName } ']'
+effectDecl = 'effect' ident '{' { fnSig } '}'
+handle = 'handle' effectName 'with' expr block
+
+(* @page agents.md — GRAM-009 *)
+agentDecl = 'agent' ident '{' { agentItem } '}'
+agentItem = 'tools' ':' list | 'budget' ':' record | fnDecl | taskDecl
+taskDecl = 'task' ident '(' params ')' '->' type block
+
+(* @page macros.md — GRAM-010 *)
+macroDecl = 'macro' ident '(' macroParams ')' block
+quote     = 'quote' block
+expand    = '$' ident | '$' '(' expr ')'
+
+(* @page literals.md — GRAM-011 *)
+literal = int | float | string | bool | 'none' | list | map | set | tuple | range
+
+(* @page operators.md — GRAM-012 — precedence table, read by the generator as the operator table *)
+(* @prec *)
+prec 1  . ? ! (postfix)
+prec 2  - ! (unary)
+prec 3  * / %
+prec 4  + -
+prec 5  < <= > >= == !=
+prec 6  and
+prec 7  or
+prec 8  |> |>
+prec 9  ??
+prec 10 = += -= (right associative)
+(* @end *)
+
+(* @page attributes.md — GRAM-013 *)
+attribute = '@' ident [ '(' attrArgs ')' ]
+
+(* @page comments.md — GRAM-014 *)
+lineComment = '//' text
+docComment  = '///' text
+blockComment = '/*' text '*/'
+
+(* @page packages.md — GRAM-015 *)
+manifest = { key '=' value newline }
+key      = ident { '.' ident }
+value    = string | int | bool | list | inlineTable
+
+(* @page concurrency.md — GRAM-016 *)
+spawnExpr = 'spawn' block
+selectExpr = 'select' '{' { arm } '}'
+arm = pat 'from' expr '=>' expr | 'after' duration '=>' expr | 'default' '=>' expr
+
+(* @page error-handling.md — GRAM-017 *)
+tryStmt = 'try' block { catchClause }
+catchClause = 'catch' ident ':' type block
+throwStmt = 'throw' expr
+
+(* @page ambiguities.md — GRAM-018 — not a production block; kept verbatim for the record *)
+(* @text *)
+a < b > c        // parsed as (a < b) > c, not a generic
+{ x }             // block, not a map literal
+f(x) { y }        // call then block, not two statements
+(* @end *)
+
+(* @page grammar-change.md — GRAM-019 — not a production block; kept verbatim for the record *)
+(* @text *)
+1. proposal in 07-engineering/adr
+2. grammar file update + parser test
+3. formatter round-trip test
+4. migration note in the release notes
+(* @end *)
+
+(* @support *)
+(* supporting rules: nonterminals the page blocks reference but do not define.
+   Minimal v0.1 bodies; WP-002/WP-003/WP-004 own their refinement. *)
+name = ident
+params = [ param { ',' param } ]
+param = ident [ ':' type ]
+fnSig = 'fn' ident '(' params ')' [ '->' type ] [ effects ]
+attrArgs = expr { ',' expr }
+bound = ident
+effectName = ident
+duration = int [ unit ]
+unit = ? a duration unit: ms, s, m, h, d ?
+letter = ? ASCII letter a-z or A-Z ?
+digit = ? ASCII digit 0-9 ?
+hex = ? ASCII hex digit 0-9 a-f A-F ?
+bin = ? the digit 0 or 1 ?
+oct = ? ASCII octal digit 0-7 ?
+char = ? any character except a double quote or a backslash ?
+escape = ? a backslash escape sequence ?
+text = ? any character except newline ?
+newline = ? end of line ?
+bool = 'true' | 'false'
+float = digit { digit | '_' } '.' digit { digit | '_' }
+list = '[' [ literal { ',' literal } ] ']'
+map = '{' [ mapEntry { ',' mapEntry } ] '}'
+record = '{' [ key ':' value { ',' key ':' value } ] '}'
+mapEntry = expr ':' expr
+set = '{' [ expr { ',' expr } ] '}'
+tuple = '(' [ expr { ',' expr } ] ')'
+range = expr '..' expr
+operator = ? an operator terminal from the precedence table, GRAM-012 ?
+binary = expr operator expr
+unary = operator expr
+ifExpr = 'if' expr block [ 'else' block ]
+matchExpr = 'match' expr '{' { matchArm } '}'
+matchArm = pat '=>' expr
+lambda = '|' params '|' expr
+moduleDecl = 'module' ident
+importDecl = 'import' string [ 'as' ident ]
+structDecl = 'struct' ident [ generic ] '{' { fieldDecl } '}'
+fieldDecl = ident ':' type
+enumDecl = 'enum' ident [ generic ] '{' { variantDecl } '}'
+variantDecl = ident [ '(' [ type { ',' type } ] ')' ]
+traitDecl = 'trait' ident [ generic ] '{' { fnSig } '}'
+implDecl = 'impl' ident [ 'for' type ] '{' { fnDecl } '}'
+typeAlias = 'type' ident '=' type
+constDecl = 'const' ident '=' expr
+letStmt = 'let' ident [ ':' type ] '=' expr
+exprStmt = expr
+ifStmt = 'if' expr block [ 'else' ( block | ifStmt ) ]
+forStmt = 'for' pat 'in' expr block
+whileStmt = 'while' expr block
+returnStmt = 'return' [ expr ]
+deferStmt = 'defer' block
+guardStmt = 'guard' expr 'else' block
+enumPat = ident '.' ident
+structPat = ident '{' [ patField { ',' patField } ] '}'
+patField = ident [ ':' pat ]
+tuplePat = '(' [ pat { ',' pat } ] ')'
+listPat = '[' [ pat { ',' pat } ] ']'
+inlineTable = '{' [ key '=' value { ',' key '=' value } ] '}'
+macroParams = [ ident { ',' ident } ]

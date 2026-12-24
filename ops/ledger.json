@@ -5,30 +5,30 @@
    "area": "frontend",
    "title": "WP-001 - Grammar file v0.1 and its generator",
    "estimate": "5 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "round/000/WP-001-grammar-file",
    "cycle": 0,
-   "note": "review: SHIP"
+   "note": "merged in phase0/frontend"
   },
   "WP-002": {
    "phase": 0,
    "area": "frontend",
    "title": "WP-002 - Lexer: tokens, spans and E10xx diagnostics",
    "estimate": "5 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "round/000/wp-002-lexer",
    "cycle": 0,
-   "note": "review: SHIP"
+   "note": "merged in phase0/frontend"
   },
   "WP-003": {
    "phase": 0,
    "area": "frontend",
    "title": "WP-003 - Parser: expressions and statements",
    "estimate": "6 engineer-days",
-   "status": "briefed",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": "brief written"
+   "note": "merged in phase0/frontend"
   },
   "WP-004": {
    "phase": 0,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T11:10:44Z",
+ "updated_at": "2026-12-24T11:12:24Z",
  "order": [
   "WP-001",
   "WP-002",
