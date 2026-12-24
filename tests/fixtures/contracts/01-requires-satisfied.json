@@ -1,0 +1,51 @@
+{
+  "description": "sqrt requires x >= 0.0 and the call passes x = 4.0: the precondition is discharged.",
+  "functions": [
+    {
+      "name": "sqrt",
+      "params": [
+        "x"
+      ],
+      "requires": [
+        {
+          "text": "x >= 0.0",
+          "line": 2,
+          "column": 3,
+          "span": [
+            24,
+            32
+          ],
+          "expr": {
+            "op": ">=",
+            "left": {
+              "var": "x"
+            },
+            "right": {
+              "lit": 0.0
+            }
+          }
+        }
+      ],
+      "ensures": []
+    }
+  ],
+  "calls": [
+    {
+      "callee": "sqrt",
+      "inFunction": "main",
+      "line": 8,
+      "column": 11,
+      "span": [
+        110,
+        119
+      ],
+      "args": [
+        {
+          "name": "x",
+          "value": 4.0
+        }
+      ]
+    }
+  ],
+  "returns": []
+}
