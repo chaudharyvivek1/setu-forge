@@ -1,0 +1,3 @@
+// WP-047 fixture: a missing closing brace, which the parser reports as a syntax error.
+fn broken() -> int {
+  1

@@ -1,0 +1,6 @@
+// WP-047 fixture: a type error the type checker reports as E4003.
+fn wrong() -> int {
+  "not an int"
+}
+
+print(wrong())
