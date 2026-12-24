@@ -1,0 +1,6 @@
+fn after_terminator(%a: int) -> int {
+  entry:
+      return %a
+      const %0 = 1 : int
+      return %0
+}

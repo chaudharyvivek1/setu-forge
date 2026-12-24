@@ -1,0 +1,5 @@
+fn undefined_value(%b: int) -> int {
+  entry:
+      add %0 = %9 + %b : int
+      return %0
+}

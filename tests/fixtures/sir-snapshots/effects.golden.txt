@@ -1,0 +1,11 @@
+fn fetch(%url: string, %b: int) -> string {
+  entry:
+      alloc %0 = new T
+      field_set %0.0 = %b
+      call %1 = %f(%url, %b) : T
+      effect_op %2 = net.get(%url)
+      llm_call %3 = llm[T](prompt: %1, budget: %b)
+      tool_call %4 = tool(%name, %args)
+      trace_span %name { ... }
+      return %2
+}

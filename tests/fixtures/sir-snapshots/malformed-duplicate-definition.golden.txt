@@ -1,0 +1,6 @@
+fn defined_twice(%a: int, %b: int) -> int {
+  entry:
+      add %0 = %a + %b : int
+      add %0 = %0 + %b : int
+      return %0
+}

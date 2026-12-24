@@ -185,30 +185,30 @@
    "area": "docs",
    "title": "WP-019 - Diagnostic message style guide and 100 messages",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 6"
   },
   "WP-020": {
    "phase": 1,
    "area": "docs",
    "title": "WP-020 - Diagnostic catalogue: E10xx and E20xx pages",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 6"
   },
   "WP-021": {
    "phase": 1,
    "area": "docs",
    "title": "WP-021 - Diagnostic catalogue: E30xx and E40xx pages",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 6"
   },
   "WP-022": {
    "phase": 1,
@@ -245,10 +245,10 @@
    "area": "middle",
    "title": "WP-025 - SIR textual printer and parser for tests",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 batch 6"
   },
   "WP-026": {
    "phase": 1,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T14:20:38Z",
+ "updated_at": "2026-12-24T14:34:17Z",
  "order": [
   "WP-001",
   "WP-002",

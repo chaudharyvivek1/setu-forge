@@ -1,0 +1,9 @@
+fn duplicate_label(%a: int, %b: int) -> int {
+  entry:
+      add %0 = %a + %b : int
+      jump done
+  done:
+      return %0
+  done:
+      return %0
+}
