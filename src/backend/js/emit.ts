@@ -1,11 +1,14 @@
-/** Setu compiler — the JavaScript backend: expressions and statements (WP-026).
+/** Setu compiler — the JavaScript backend: expressions, statements and types (WP-026, WP-027).
  *
- * `emitJsModule(hir)` lowers one HIR module to JavaScript source text: the constructs this work
- * package covers are literals, identifiers, binary and unary operators, calls, member access and
- * indexing, `if`/`else` (statement and expression), `while`, `for`, blocks, `let` bindings,
- * `return`, `throw`/`try`/`catch`, `guard`, function declarations, arrows (a Setu lambda), the
- * pipe operator, string literals (including triple-quoted strings as template literals) and the
- * Option/Result basics (constructors and the accessor methods of the runtime shim).
+ * `emitJsModule(hir)` lowers one HIR module to JavaScript source text. WP-026 covers the
+ * expressions and statements: literals, identifiers, binary and unary operators, calls, member
+ * access and indexing, `if`/`else` (statement and expression), `while`, `for`, blocks, `let`
+ * bindings, `return`, `throw`/`try`/`catch`, `guard`, function declarations, arrows (a Setu
+ * lambda), the pipe operator, string literals (including triple-quoted strings as template
+ * literals) and the Option/Result basics (constructors and the accessor methods of the runtime
+ * shim). WP-027 adds the type-level constructs: structs, enums with payload variants, type
+ * aliases, erased generics, the `Option`/`Result` type forms, structural equality and the
+ * `??` default.
  *
  * ## Input: the HIR
  *
@@ -29,14 +32,32 @@
  *     source spelling of the path, quotes included, so it is emitted as written;
  *   - every function declaration, exported ones as `export function`;
  *   - every module-level `const` as a JS `const`;
+ *   - every `struct Name { f: T, ... }` as the factory of a plain record,
+ *     `const Name = __setu.structType("Name", ["f", ...]);` — one parameter per field, in field
+ *     order, because field order is the layout contract (`struct-type.md`). A struct value is
+ *     `{ f: ..., ... }` with a non-enumerable `__type` holding the name, so `Name(1, 2)` in Setu
+ *     emits `Name(1, 2)` and `p.f` emits `p.f` unchanged;
+ *   - every `enum Name { A, B(T, U) }` as the namespace of a tagged union,
+ *     `const Name = __setu.enumType("Name", { A: 0, B: 2 });` — the number is the payload arity.
+ *     A variant with a payload is a function returning `{ tag, payload }`, a unit variant is a
+ *     frozen singleton with an empty payload; both carry a non-enumerable `enum` with the
+ *     enum's name. `Name.B(1, 2)` and `Name.A` therefore emit as written;
+ *   - every `type Name = T` as a comment only: a type alias is not a distinct type and the plan
+ *     erases it in codegen, keeping it in the generated doc comment;
  *   - the module initialiser (the top-level statements) last, so it can call what is declared;
- *   - types, generics and effect annotations are erased (the JS target erases generics);
+ *   - types, generics and effect annotations are erased (the JS target erases generics). A
+ *     generic struct or enum keeps its name and loses its parameters; `Option[T]`, `Result[T, E]`
+ *     and the `T?` sugar are type-level only and vanish with the annotation they appear in;
  *   - `let` becomes `const` when the binding is immutable and has an initialiser, `let` otherwise;
- *   - `==`/`!=` become `===`/`!==`, `and`/`or` become `&&`/`||`, the rest keep their spelling;
+ *   - `==`/`!=` become `__setu.eq(a, b)` / `!__setu.eq(a, b)`, because Setu equality is
+ *     structural and two struct, enum, Option or Result values with the same shape are equal;
+ *     `and`/`or` become `&&`/`||`, the rest keep their spelling;
+ *   - `a ?? b` becomes `__setu.unwrapOr(a, b)`: in Setu `??` supplies the default of an absent
+ *     `Option` (there is no untyped null to coalesce);
  *   - `x[i]` becomes a bounds-checked `__setu.index(x, i)` read, and `x[i] = v` becomes
  *     `__setu.indexSet(x, i, v)`;
- *   - `Some`/`Ok`/`Err`/`None` and `.unwrap`/`.unwrapOr`/`.expect`/`.isOk`/`.isErr`/`.isSome`/
- *     `.isNone` map to the runtime shim;
+ *   - `Some`/`Ok`/`Err`/`None` and `.unwrap`/`.unwrapOr`/`.unwrapOrElse`/`.unwrapErr`/`.expect`/
+ *     `.isOk`/`.isErr`/`.isSome`/`.isNone` map to the runtime shim;
  *   - a `guard c else { body }` becomes `if (!(c)) { body }`;
  *   - a Setu lambda becomes a JS arrow, a block-bodied arrow when its body has statements;
  *   - a block used as an expression (an `if` expression branch) becomes an arrow IIFE;
@@ -48,7 +69,7 @@
  * A construct outside this work package's scope is left out of the JavaScript and reported with
  * a stable E89xx diagnostic, so the caller can see that the output is incomplete:
  *
- *   E8901  a declaration this package does not emit (struct, enum, trait, impl, type alias, agent)
+ *   E8901  a declaration this package does not emit (trait, impl, agent)
  *   E8902  an expression or statement this package does not emit (`match`, `defer`, a for-loop
  *          pattern other than a name or `_`, an assignment to a non-place, a pipe whose right
  *          side is not callable)
@@ -58,8 +79,24 @@
  *   E8905  a second and later `catch` clause of one `try` (JavaScript has one catch binding;
  *          only the first clause is emitted)
  *   E8906  an import (the standard library is not mapped to modules yet)
+ *   E8907  a struct field or enum variant whose name the emitted JavaScript reserves (`__type`,
+ *          `__proto__`); the declaration is still emitted, the name is still the Setu name
+ *   E8908  a struct or enum whose name the emitted JavaScript cannot bind (a JavaScript reserved
+ *          word, `print` or the runtime namespace); the declaration is left out as a comment
  *
- * Plan: BACK-001 (JavaScript backend), PASS-036 (code emitter), WP-026.
+ * ## Gaps (what a reader of the emitted file should know)
+ *
+ *   - `match` is still E8902, so an enum payload can be built and compared but not destructured:
+ *     the payload is reachable as `.payload` and the tag as `.tag` on the emitted object;
+ *   - a `?` propagation operator is not parsed by the front end yet, so it is not lowered;
+ *   - `.map`/`.andThen`-style Option methods are deliberately not mapped: on a list `.map` is
+ *     the JavaScript array method, and a receiver's type is not known here;
+ *   - a struct is a plain record, not a class, so it carries no methods and no `instanceof`
+ *     check; `impl` blocks stay E8901;
+ *   - equality recurses without a visited set, so a cyclic value would not terminate (no Setu
+ *     construct can build one yet).
+ *
+ * Plan: BACK-001 (JavaScript backend), PASS-036 (code emitter), WP-026, WP-027.
  */
 
 import type { DiagnosticSpec } from "../../diagnostics/record.js";
@@ -71,6 +108,7 @@ import type {
   HirBlock,
   HirCall,
   HirDeclaration,
+  HirEnum,
   HirExpr,
   HirFunction,
   HirIfExpr,
@@ -82,14 +120,25 @@ import type {
   HirPattern,
   HirPipe,
   HirStmt,
+  HirStruct,
   HirTryStmt,
+  HirType,
+  HirTypeAlias,
   HirUnary,
 } from "../../hir/hir.js";
 import { RUNTIME_NAME, runtimeLines } from "./runtime.js";
 
 /** The diagnostic codes the JavaScript emitter reports. E8xxx is the range `js.md` reserves for
  *  a construct the target cannot express. */
-export type JsBackendDiagnosticCode = "E8901" | "E8902" | "E8903" | "E8904" | "E8905" | "E8906";
+export type JsBackendDiagnosticCode =
+  | "E8901"
+  | "E8902"
+  | "E8903"
+  | "E8904"
+  | "E8905"
+  | "E8906"
+  | "E8907"
+  | "E8908";
 
 /** The stable records of those codes. Title, cause and fix follow the diagnostic style guide:
  *  what is wrong, why, and what to do about it. */
@@ -100,7 +149,7 @@ export const JS_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     code: "E8901",
     severity: "error",
     title: "Declaration not emitted by the JavaScript backend yet",
-    cause: "This work package emits functions and module-level constants only.",
+    cause: "This work package emits functions, constants, structs, enums and type aliases only.",
     fix: "Keep the declaration in a module this backend does not have to emit yet, or wait for the work package that emits it.",
   },
   E8902: {
@@ -137,6 +186,20 @@ export const JS_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     title: "Import not mapped by the JavaScript backend",
     cause: "The standard library is not lowered to JavaScript modules yet, so the import is kept as a comment only.",
     fix: "Call the module's functions from a module this backend can emit, or wait for the work package that maps the standard library.",
+  },
+  E8907: {
+    code: "E8907",
+    severity: "error",
+    title: "Name reserved by the JavaScript backend",
+    cause: "The emitted JavaScript keeps its own tag in this name, so a Setu declaration using it would collide with the tag and not with the value.",
+    fix: "Rename the field or variant: `__type` and `__proto__` are the two names the backend reserves.",
+  },
+  E8908: {
+    code: "E8908",
+    severity: "error",
+    title: "Type name cannot be bound in JavaScript",
+    cause: "The name is a JavaScript reserved word, or the name of a binding the emitted module already declares.",
+    fix: "Rename the struct or enum so that its name is a free JavaScript identifier.",
   },
 };
 
@@ -178,15 +241,11 @@ interface BinaryOp {
   readonly prec: number;
 }
 
-/** Setu binary operators (GRAM-012) mapped to JavaScript. `==` and `!=` are Setu's structural
- *  equality; the JavaScript target compares primitives strictly and compound values by identity
- *  until the equality impl is lowered. */
+/** Setu binary operators (GRAM-012) mapped to JavaScript. `==`, `!=` and `??` are handled by
+ *  `binary` itself: they lower to the runtime shim's structural equality and Option default. */
 const BINARY_OPS: Readonly<Record<string, BinaryOp>> = {
-  "??": { js: "??", prec: PREC.nullish },
   or: { js: "||", prec: PREC.or },
   and: { js: "&&", prec: PREC.and },
-  "==": { js: "===", prec: PREC.eq },
-  "!=": { js: "!==", prec: PREC.eq },
   "<": { js: "<", prec: PREC.rel },
   "<=": { js: "<=", prec: PREC.rel },
   ">": { js: ">", prec: PREC.rel },
@@ -211,16 +270,85 @@ const OPTION_CTORS: Readonly<Record<string, string>> = {
   Err: "err",
 };
 
-/** The Option/Result accessor methods that map to the runtime shim. */
+/** The Option/Result accessor methods that map to the runtime shim. The names are the Option and
+ *  Result ones only: `map` and `andThen` are left alone, because on a list they are the
+ *  JavaScript array methods and the emitter does not know a receiver's type. */
 const RESULT_METHODS: Readonly<Record<string, string>> = {
   unwrap: "unwrap",
   unwrapOr: "unwrapOr",
+  unwrapOrElse: "unwrapOrElse",
+  unwrapErr: "unwrapErr",
   expect: "expect",
   isOk: "isOk",
   isErr: "isErr",
   isSome: "isSome",
   isNone: "isNone",
 };
+
+/** The names the emitted JavaScript reserves for its own tags: a struct field or an enum variant
+ *  with one of these names would collide with the tag that carries the type, not with a value
+ *  (E8907). */
+const RESERVED_FIELD_NAMES: ReadonlySet<string> = new Set(["__type", "__proto__"]);
+
+/** The names a struct or enum cannot take in the emitted module: the JavaScript reserved words,
+ *  the bindings the module itself declares at top level (`print`, the runtime namespace), and the
+ *  Option/Result constructors a call site lowers to the shim (E8908). */
+const RESERVED_TYPE_NAMES: ReadonlySet<string> = new Set([
+  "await",
+  "break",
+  "case",
+  "catch",
+  "class",
+  "const",
+  "continue",
+  "debugger",
+  "default",
+  "delete",
+  "do",
+  "else",
+  "enum",
+  "export",
+  "extends",
+  "false",
+  "finally",
+  "for",
+  "function",
+  "if",
+  "implements",
+  "import",
+  "in",
+  "instanceof",
+  "interface",
+  "let",
+  "new",
+  "null",
+  "package",
+  "private",
+  "protected",
+  "public",
+  "return",
+  "static",
+  "super",
+  "switch",
+  "this",
+  "throw",
+  "true",
+  "try",
+  "typeof",
+  "var",
+  "void",
+  "while",
+  "with",
+  "yield",
+  "print",
+  RUNTIME_NAME,
+  // The Option and Result constructors: a call to one of these names lowers to the runtime shim
+  // at every call site, so a struct or enum with the same name would be mis-lowered.
+  "Some",
+  "Ok",
+  "Err",
+  "None",
+]);
 
 const INDENT = "  ";
 
@@ -280,11 +408,93 @@ class JsEmitter {
       case "const":
         this.line(`const ${declaration.name} = ${this.expr(declaration.value, 0)};`);
         return;
+      case "struct":
+        this.emitStruct(declaration);
+        return;
+      case "enum":
+        this.emitEnum(declaration);
+        return;
+      case "typeAlias":
+        this.emitTypeAlias(declaration);
+        return;
       default:
         this.report("E8901", declaration.span, `${declaration.kind} '${declaration.name}'`);
         this.line(`// ${declaration.kind} '${declaration.name}' is not emitted by the JS backend yet.`);
         return;
     }
+  }
+
+  /** A struct is a factory over a plain record: one parameter per field, in field order (the
+   *  layout contract). `Point(1, 2)` in Setu then emits as `Point(1, 2)` and `p.x` as `p.x`. */
+  private emitStruct(declaration: HirStruct): void {
+    const fields = declaration.fields.map((field) => field.name);
+    const signature = declaration.fields
+      .map((field) => `${field.name}: ${typeText(field.type)}`)
+      .join(", ");
+    const body = signature.length === 0 ? "{ }" : `{ ${signature} }`;
+    const head = `// struct ${declaration.name}${genericSuffix(declaration.generics)} ${body}`;
+    if (!this.checkTypeName(declaration.name, declaration.span, "struct")) return;
+    this.line(head);
+    for (const field of declaration.fields) {
+      if (RESERVED_FIELD_NAMES.has(field.name)) {
+        this.report("E8907", field.span, `field '${field.name}' of struct '${declaration.name}'`);
+        this.line(
+          `// field '${field.name}' of struct '${declaration.name}' is a name the emitted JavaScript reserves.`,
+        );
+      }
+    }
+    const fieldList = fields.map((field) => JSON.stringify(field)).join(", ");
+    this.line(
+      `const ${declaration.name} = ${RUNTIME_NAME}.structType(${JSON.stringify(declaration.name)}, [${fieldList}]);`,
+    );
+  }
+
+  /** An enum is the namespace of a tagged union: one property per variant, a function when the
+   *  variant carries a payload and a frozen singleton when it does not. The number in the
+   *  emitted table is the payload arity. */
+  private emitEnum(declaration: HirEnum): void {
+    const variants = declaration.variants
+      .map((variant) =>
+        variant.payload.length === 0
+          ? variant.name
+          : `${variant.name}(${variant.payload.map(typeText).join(", ")})`,
+      )
+      .join(" | ");
+    const body = variants.length === 0 ? "{ }" : `{ ${variants} }`;
+    const head = `// enum ${declaration.name}${genericSuffix(declaration.generics)} ${body}`;
+    if (!this.checkTypeName(declaration.name, declaration.span, "enum")) return;
+    this.line(head);
+    for (const variant of declaration.variants) {
+      if (RESERVED_FIELD_NAMES.has(variant.name)) {
+        this.report("E8907", variant.span, `variant '${variant.name}' of enum '${declaration.name}'`);
+        this.line(
+          `// variant '${variant.name}' of enum '${declaration.name}' is a name the emitted JavaScript reserves.`,
+        );
+      }
+    }
+    const arities = declaration.variants
+      .map((variant) => `${variant.name}: ${variant.payload.length}`)
+      .join(", ");
+    this.line(
+      `const ${declaration.name} = ${RUNTIME_NAME}.enumType(${JSON.stringify(declaration.name)}, { ${arities} });`,
+    );
+  }
+
+  /** A type alias is not a distinct type: the plan erases it in codegen and keeps it in the
+   *  generated doc comment, which is all that is emitted here. */
+  private emitTypeAlias(declaration: HirTypeAlias): void {
+    this.line(
+      `// type ${declaration.name} = ${typeText(declaration.type)} — erased; a type alias is not a distinct type.`,
+    );
+  }
+
+  /** A struct or enum name that the emitted module cannot bind is reported (E8908) and the
+   *  declaration is left out as a comment: emitting `const class = ...` would be a syntax error. */
+  private checkTypeName(name: string, span: Span, kind: string): boolean {
+    if (!RESERVED_TYPE_NAMES.has(name)) return true;
+    this.report("E8908", span, `${kind} '${name}'`);
+    this.line(`// ${kind} '${name}' cannot be emitted: '${name}' is reserved in the emitted JavaScript.`);
+    return false;
   }
 
   private emitFunction(fn: HirFunction): void {
@@ -531,17 +741,28 @@ class JsEmitter {
   }
 
   private binary(node: HirBinary): Rendered {
+    // `a ?? b`: in Setu `??` supplies the default of an absent Option (there is no untyped null),
+    // so it is the shim's unwrapOr rather than JavaScript's nullish coalescing.
+    if (node.op === "??") {
+      const left = this.expr(node.left, 0);
+      const right = this.expr(node.right, 0);
+      return { text: `${RUNTIME_NAME}.unwrapOr(${left}, ${right})`, prec: PREC.eq };
+    }
+    // `==`/`!=` are Setu's structural equality: the shim compares structs, enums, Options and
+    // Results by shape, and primitives strictly.
+    if (node.op === "==" || node.op === "!=") {
+      const left = this.expr(node.left, 0);
+      const right = this.expr(node.right, 0);
+      const call = `${RUNTIME_NAME}.eq(${left}, ${right})`;
+      return { text: node.op === "==" ? call : `!${call}`, prec: PREC.eq };
+    }
     const op = BINARY_OPS[node.op];
     if (op === undefined) {
       this.report("E8904", node.span, `operator '${node.op}'`);
       return { text: "undefined", prec: PREC.primary };
     }
-    // JavaScript refuses to mix `??` with `&&` or `||` without parentheses, so a nullish
-    // operand is parenthesised unless it binds tighter than `||`.
-    const leftPrec = op.js === "??" ? PREC.or + 1 : op.prec;
-    const rightPrec = op.js === "??" ? PREC.or + 1 : op.prec + 1;
-    const left = this.expr(node.left, leftPrec);
-    const right = this.expr(node.right, rightPrec);
+    const left = this.expr(node.left, op.prec);
+    const right = this.expr(node.right, op.prec + 1);
     return { text: `${left} ${op.js} ${right}`, prec: op.prec };
   }
 
@@ -683,6 +904,32 @@ export function emitJsModule(module: HirModule, options: JsEmitOptions = {}): Js
   const emitter = new JsEmitter((options.runtime ?? "inline") === "inline");
   const code = emitter.emitModule(module);
   return { code, diagnostics: emitter.diagnostics };
+}
+
+// ---- type helpers -----------------------------------------------------------------------------
+
+/** The bracket suffix of a generic declaration in a comment: `[T, U]`, or the empty string when
+ *  the declaration is not generic. The emitted JavaScript erases the parameters. */
+function genericSuffix(generics: readonly { readonly name: string }[]): string {
+  if (generics.length === 0) return "";
+  return `[${generics.map((generic) => generic.name).join(", ")}]`;
+}
+
+/** A type annotation as Setu wrote it, for the comments the emitter writes above a declaration.
+ *  The annotation itself is erased: nothing in the emitted JavaScript depends on this text. */
+function typeText(type: HirType): string {
+  switch (type.kind) {
+    case "typeRef":
+      return type.args.length === 0
+        ? type.name
+        : `${type.name}[${type.args.map(typeText).join(", ")}]`;
+    case "typeUnion":
+      return `${typeText(type.left)} | ${typeText(type.right)}`;
+    case "typeOptional":
+      return `${typeText(type.inner)}?`;
+    case "fnType":
+      return `fn(${type.params.map(typeText).join(", ")}) -> ${typeText(type.result)}`;
+  }
 }
 
 // ---- literal helpers --------------------------------------------------------------------------

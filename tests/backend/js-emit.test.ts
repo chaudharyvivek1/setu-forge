@@ -75,7 +75,8 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     "while (i < n) {",
     "total += i;",
     "if (n < 0) {",
-    "} else if (n === 0) {",
+    // WP-027: Setu `==` is structural equality, so it lowers to the runtime shim's `eq`.
+    "} else if (__setu.eq(n, 0)) {",
     'return "negative";',
   ],
   "02-expressions.setu": [
@@ -115,7 +116,8 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
   ],
   "06-unsupported.setu": [
     '// import "std/io" is not mapped by the JS backend yet.',
-    "// struct 'Point' is not emitted by the JS backend yet.",
+    // WP-027 emits structs: the declaration of 06 is now a factory, not a diagnostic.
+    'const Point = __setu.structType("Point", ["x", "y"]);',
     'const named = call(1, "x");',
     "// defer is not emitted by the JS backend yet.",
     "return a + 1;",
@@ -279,7 +281,8 @@ test("js backend: the runtime option", () => {
 test("js backend: constructs it does not emit are reported, never dropped silently", () => {
   const result = emitFixture("06-unsupported.setu");
   const codes = result.diagnostics.map((diagnostic) => diagnostic.code).sort();
-  assert.deepEqual(codes, ["E8901", "E8902", "E8902", "E8903", "E8905", "E8906"]);
+  // WP-027 emits structs, so the E8901 of this fixture is gone; trait, impl and agent stay.
+  assert.deepEqual(codes, ["E8902", "E8902", "E8903", "E8905", "E8906"]);
   for (const diagnostic of result.diagnostics) {
     assert.equal(diagnostic.severity, "error");
     assert.ok(diagnostic.title.length > 0);

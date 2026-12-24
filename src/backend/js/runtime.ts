@@ -1,20 +1,22 @@
-/** Setu compiler — the JavaScript runtime shim (WP-026).
+/** Setu compiler — the JavaScript runtime shim (WP-026, extended by WP-027).
  *
  * The emitted JavaScript calls a handful of helpers that the target does not have natively: the
- * Option and Result constructors, their small accessor set, and the bounds-checked index read
- * and write. This module is those helpers, as one self-contained piece of JavaScript source that
- * the emitter can place at the top of a module (option `runtime: "inline"`, the default) so the
- * emitted file runs on its own with nothing else to install.
+ * Option and Result constructors and their accessors, the struct and enum factories, structural
+ * equality, the bounds-checked index read and write, and the provisional `print`. This module is
+ * those helpers, as one self-contained piece of JavaScript source that the emitter places at the
+ * top of a module (option `runtime: "inline"`, the default) so the emitted file runs on its own
+ * with nothing else to install.
  *
  * Why a string and not TypeScript. The shim is *emitted text*, not compiler code: the compiler
  * never imports it, the emitted module does. Keeping it as a string keeps the emitted module a
  * single file and keeps the shim free of any dependency on the compiler's own module graph.
- * The shim is deliberately tiny: only the helpers the constructs of WP-026 need, no stdlib, no
- * formatting library, no reflection. Its behaviour is covered by the acceptance test, which
- * runs the emitted JavaScript under node.
+ * The shim is deliberately tiny: only the helpers the constructs of WP-026 and WP-027 need, no
+ * stdlib, no formatting library, no reflection. Its behaviour is covered by the acceptance tests,
+ * which run the emitted JavaScript under node.
  *
  * Shape. One frozen namespace object, `__setu` (`RUNTIME_NAME`), holds every helper:
  *
+ *   -- Option and Result (WP-026) --
  *   __setu.NONE                 the empty Option, a frozen singleton
  *   __setu.none                 an alias of NONE (what a bare `None` expression emits)
  *   __setu.some(value)          Option with a value
@@ -23,20 +25,54 @@
  *   __setu.isSome/isNone/isOk/isErr(value)
  *   __setu.unwrap(value)        the value, or a throw when empty
  *   __setu.unwrapOr(value, fallback)
+ *   __setu.unwrapOrElse(value, fallback)  the fallback is a thunk, called only when empty (WP-027)
+ *   __setu.unwrapErr(value)     the error of an Err, or a throw (WP-027)
  *   __setu.expect(value, message)
+ *
+ *   -- types (WP-027) --
+ *   __setu.structType(name, fields)     the factory of one struct type
+ *   __setu.enumType(name, arities)      the namespace of one enum type
+ *   __setu.eq(a, b)                     structural equality (what Setu `==` lowers to)
+ *
+ *   -- sequences and output (WP-026) --
  *   __setu.index(target, i)     bounds-checked read; a RangeError when out of bounds
  *   __setu.indexSet(target, i, value)  bounds-checked write
+ *   __setu.show(value, nested)  the printable form of a value (what `print` writes)
  *   print(value)                a provisional stand-in for the stdlib print
  *
  * The `print` binding is emitted alongside the namespace, at module top level, only so that an
  * emitted module can be run by the acceptance test before the standard library is lowered. It
  * is not part of the namespace and it is not a language guarantee.
  *
+ * ## The value model
+ *
  * Option and Result are plain tagged records (`{ tag, value }` / `{ tag, error }`) rather than
  * classes: the JS backend erases generics, and a tag plus a field is what the plan's feature
  * matrix calls "dynamic dispatch: object plus tag".
  *
- * Plan: BACK-001 (JavaScript backend), WP-026.
+ * A struct value is a plain object whose own enumerable keys are exactly its fields, in field
+ * order, plus one non-enumerable `__type` holding the struct's name. A struct is therefore made
+ * by calling its factory — `Point(1, 2)` in Setu emits `Point(1, 2)` in JavaScript, where
+ * `Point` is the `const Point = __setu.structType("Point", ["x", "y"])` the emitter wrote above
+ * it. Field order is the layout contract (`struct-type.md`), so the factory is positional.
+ *
+ * An enum value is `{ tag, payload }` with a non-enumerable `enum` holding the enum's name; a
+ * unit variant is a frozen singleton with an empty frozen payload. `Shape.Circle(2.5)` in Setu
+ * emits `Shape.Circle(2.5)`, where `Shape` is the `const Shape = __setu.enumType(...)` the
+ * emitter wrote, and a unit variant is the value `Color.Red` rather than a call.
+ *
+ * `__type` and `enum` are non-enumerable on purpose: `Object.keys` of a struct value is its
+ * field list, so equality and printing walk fields without special cases for the tag.
+ *
+ * ## Equality
+ *
+ * Setu `==` is structural, so it lowers to `__setu.eq`, never to `===`: two struct values with
+ * the same type and the same fields are equal, two enum values with the same variant and equal
+ * payloads are equal, and `Some(1) == Some(1)` is true. Primitives compare strictly (`1` is not
+ * `"1"`), lists compare element-wise, and two values of different types are never equal. This is
+ * the equality impl that WP-026's emitter left to a later package.
+ *
+ * Plan: BACK-001 (JavaScript backend), PASS-035 (runtime shim selector), WP-026, WP-027.
  */
 
 /** The name of the runtime namespace in emitted code. Emitted identifiers never start with an
@@ -61,9 +97,87 @@ export const JS_RUNTIME_SOURCE: string = [
   `    throw new Error("unwrap of " + value.tag);`,
   `  };`,
   `  const unwrapOr = (value, fallback) => (present(value) ? value.value : fallback);`,
+  `  const unwrapOrElse = (value, fallback) => (present(value) ? value.value : fallback());`,
+  `  const unwrapErr = (value) => {`,
+  `    if (value.tag === "err") return value.error;`,
+  `    throw new Error("unwrapErr of " + value.tag);`,
+  `  };`,
   `  const expect = (value, message) => {`,
   `    if (present(value)) return value.value;`,
   `    throw new Error(message);`,
+  `  };`,
+  `  const tag = (record, key, value) => {`,
+  `    Object.defineProperty(record, key, { value, enumerable: false, writable: true, configurable: true });`,
+  `    return record;`,
+  `  };`,
+  `  const structType = (name, fields) => {`,
+  `    const make = (...values) => {`,
+  `      const record = tag({}, "__type", name);`,
+  `      for (let i = 0; i < fields.length; i += 1) record[fields[i]] = values[i];`,
+  `      return record;`,
+  `    };`,
+  `    Object.defineProperty(make, "name", { value: name });`,
+  `    return make;`,
+  `  };`,
+  `  const variant = (name, tagName, payload) => tag({ tag: tagName, payload }, "enum", name);`,
+  `  const enumType = (name, arities) => {`,
+  `    const type = {};`,
+  `    for (const variantName of Object.keys(arities)) {`,
+  `      const arity = arities[variantName];`,
+  `      const make = arity === 0`,
+  `        ? Object.freeze(variant(name, variantName, Object.freeze([])))`,
+  `        : (...payload) => variant(name, variantName, payload);`,
+  `      Object.defineProperty(type, variantName, { value: make, enumerable: true });`,
+  `    }`,
+  `    return Object.freeze(type);`,
+  `  };`,
+  `  const kindOf = (value) => {`,
+  `    if (value.__type !== undefined) return value.__type;`,
+  `    if (value.enum !== undefined) return value.enum;`,
+  `    if (value.tag === "some" || value.tag === "none") return "Option";`,
+  `    if (value.tag === "ok" || value.tag === "err") return "Result";`,
+  `    return "";`,
+  `  };`,
+  `  const eq = (a, b) => {`,
+  `    if (a === b) return true;`,
+  `    if (typeof a !== "object" || typeof b !== "object") return false;`,
+  `    if (a === null || b === null) return false;`,
+  `    if (Array.isArray(a) || Array.isArray(b)) {`,
+  `      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;`,
+  `      return a.every((item, i) => eq(item, b[i]));`,
+  `    }`,
+  `    if (kindOf(a) !== kindOf(b)) return false;`,
+  `    const keys = Object.keys(a);`,
+  `    if (keys.length !== Object.keys(b).length) return false;`,
+  `    return keys.every((key) => Object.prototype.hasOwnProperty.call(b, key) && eq(a[key], b[key]));`,
+  `  };`,
+  `  const show = (value, nested, depth) => {`,
+  `    const level = depth === undefined ? 0 : depth;`,
+  `    if (typeof value === "string") return nested ? JSON.stringify(value) : value;`,
+  `    if (typeof value === "number" || typeof value === "boolean") return String(value);`,
+  `    if (typeof value === "bigint") return String(value);`,
+  `    if (value === null) return "null";`,
+  `    if (value === undefined) return "undefined";`,
+  `    if (typeof value === "function") return "<fn " + (value.name || "anonymous") + ">";`,
+  `    if (level > 8) return "...";`,
+  `    if (Array.isArray(value)) return "[" + value.map((item) => show(item, true, level + 1)).join(", ") + "]";`,
+  `    if (value.__type !== undefined) {`,
+  `      const fields = Object.keys(value);`,
+  `      const body = fields.map((key) => key + ": " + show(value[key], true, level + 1)).join(", ");`,
+  `      return fields.length === 0 ? value.__type : value.__type + " { " + body + " }";`,
+  `    }`,
+  `    if (value.enum !== undefined) {`,
+  `      const payload = value.payload || [];`,
+  `      const body = payload.map((item) => show(item, true, level + 1)).join(", ");`,
+  `      return payload.length === 0 ? value.tag : value.tag + "(" + body + ")";`,
+  `    }`,
+  `    if (value.tag === "none") return "None";`,
+  `    if (value.tag === "some") return "Some(" + show(value.value, true, level + 1) + ")";`,
+  `    if (value.tag === "ok") return "Ok(" + show(value.value, true, level + 1) + ")";`,
+  `    if (value.tag === "err") return "Err(" + show(value.error, true, level + 1) + ")";`,
+  `    const keys = Object.keys(value);`,
+  `    if (keys.length === 0) return "{}";`,
+  `    return "{ " + keys.map((key) => key + ": " + show(value[key], true, level + 1)).join(", ") + " }";`,
   `  };`,
   `  const index = (target, i) => {`,
   `    if (!Number.isInteger(i) || i < 0 || i >= target.length) {`,
@@ -76,9 +190,9 @@ export const JS_RUNTIME_SOURCE: string = [
   `    target[i] = value;`,
   `    return value;`,
   `  };`,
-  `  return { NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, expect, index, indexSet };`,
+  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, enumType, eq, show, index, indexSet });`,
   `})();`,
-  `const print = (value) => console.log(typeof value === "string" ? value : String(value));`,
+  `const print = (value) => console.log(__setu.show(value, false));`,
 ].join("\n");
 
 /** The runtime shim's source as a list of lines, without the trailing newline. */

@@ -1,0 +1,24 @@
+// WP-027 fixture: an enum lowers to a namespace of tagged objects.
+enum Shape {
+  Circle(float)
+  Rect(float, float)
+  Empty
+}
+
+enum Color {
+  Red
+  Green
+}
+
+let circle = Shape.Circle(2.5)
+print(circle)
+print(Shape.Rect(1.5, 2.5))
+print(Shape.Empty)
+print(circle.tag)
+print(circle.payload)
+print(Shape.Circle(2.5) == Shape.Circle(2.5))
+print(Shape.Circle(2.5) == Shape.Circle(3.5))
+print(Shape.Circle(2.5) == Shape.Rect(2.5, 0.0))
+print(Color.Red == Color.Red)
+print(Color.Red == Color.Green)
+print(Shape.Empty == Shape.Empty)

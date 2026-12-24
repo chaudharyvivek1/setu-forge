@@ -1,0 +1,41 @@
+// WP-027 fixture: what the types package does not emit, one E89xx diagnostic each. The rest of
+// the module is still emitted.
+trait Show {
+  fn show(self: Self) -> string
+}
+
+struct Point {
+  x: int
+  y: int
+}
+
+impl Show for Point {
+  fn show(self: Self) -> string {
+    return "point"
+  }
+}
+
+struct Weird {
+  __type: string
+  ok: int
+}
+
+struct class {
+  x: int
+}
+
+enum Shape {
+  Circle(float)
+  Empty
+}
+
+fn area(s: Shape) -> int {
+  return match s {
+    Shape.Empty => 0
+    Shape.Circle => 1
+  }
+}
+
+let p = Point(1, 2)
+print(p.x)
+print(area(Shape.Empty))

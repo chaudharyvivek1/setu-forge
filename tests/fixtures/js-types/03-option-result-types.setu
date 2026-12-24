@@ -1,0 +1,38 @@
+// WP-027 fixture: the Option and Result types in a struct, the `??` default and the new
+// accessors.
+struct Holder {
+  name: string
+  age: Option[int]
+}
+
+fn find(id: int) -> Option[string] {
+  if id == 1 {
+    return Some("one")
+  }
+  return None
+}
+
+fn divide(a: int, b: int) -> Result[int, string] {
+  if b == 0 {
+    return Err("divide by zero")
+  }
+  return Ok(a / b)
+}
+
+let h = Holder("ada", Some(36))
+print(h.name)
+print(h.age)
+print(h.age.unwrapOr(0))
+print(find(1) ?? "missing")
+print(find(2) ?? "missing")
+print(Some(1) == Some(1))
+print(Some(1) == Some(2))
+print(None == None)
+print(Some(1))
+print(None)
+print(Ok(3))
+print(Err("boom"))
+print(Ok(1) == Ok(1))
+print(Ok(1) == Err(1))
+print(divide(1, 0).unwrapErr())
+print(divide(9, 3).unwrapOrElse(fn(n: int) { n + 1 }))
