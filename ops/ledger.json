@@ -85,10 +85,10 @@
    "area": "frontend",
    "title": "WP-009 - Name resolution and symbol table",
    "estimate": "6 engineer-days",
-   "status": "briefed",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": "brief written"
+   "note": "phase 1 manual run"
   },
   "WP-010": {
    "phase": 1,
@@ -165,10 +165,10 @@
    "area": "infra",
    "title": "WP-017 - Diagnostic record and text renderer",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 manual run"
   },
   "WP-018": {
    "phase": 1,
@@ -215,20 +215,20 @@
    "area": "middle",
    "title": "WP-022 - HIR design and lowering from AST",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 manual run"
   },
   "WP-023": {
    "phase": 1,
    "area": "middle",
    "title": "WP-023 - SIR instruction set and textual form",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 1 manual run"
   },
   "WP-024": {
    "phase": 1,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T11:48:53Z",
+ "updated_at": "2026-12-24T12:09:48Z",
  "order": [
   "WP-001",
   "WP-002",

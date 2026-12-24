@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-023: SIR instruction set (84 opcodes) and textual printer/parser
+- WP-022: HIR node set and lowering from the AST
+- WP-017: shared diagnostic record and text renderer
+- WP-009: name resolution and symbol table (E3001–E3003)
 - WP-008: module graph and import resolver (E3004, E3005, E3006, E3007)
 - WP-007: typed AST node set and CST→AST lowering
 - WP-006: formatter with round-trip property (T-007)
