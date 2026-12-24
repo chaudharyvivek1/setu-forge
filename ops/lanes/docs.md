@@ -4,6 +4,8 @@
 **Input:** `merged` work packages whose changelog line is missing
 **Writes:** `CHANGELOG.md`, `ops/ledger.json` (`--note "docs: ok"`), `ops/runs/round-<NNN>/docs.md`
 
+**Before you commit:** `bash tools/git-identity.sh` (once per clone). Every commit is authored as the owner in `ops/owner.json` — never as a lane-specific identity.
+
 ## Do
 
 1. Find the gap:

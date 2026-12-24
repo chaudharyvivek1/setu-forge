@@ -5,6 +5,8 @@
 **Output status:** `merged` (or `blocked` when the merge breaks `main`)
 **Writes:** `main`, the ledger, `ops/runs/round-<NNN>/integrate.md`
 
+**Before you commit:** `bash tools/git-identity.sh` (once per clone). Every commit is authored as the owner in `ops/owner.json` — never as a lane-specific identity.
+
 ## Do
 
 1. First: is `main` green? `git checkout main && git pull && bash tools/verify.sh`.

@@ -21,6 +21,21 @@ step "plan docs (links, index counts, owners)"
 python3 tools/check_docs.py
 check $? "docs/setu-plan is internally consistent"
 
+step "commit identity (the owner's, not a lane's)"
+if [ -n "${GITHUB_ACTIONS:-}" ]; then
+  echo "skipped in CI (GitHub authors the merge commit)"
+else
+  python3 - <<'PY'
+import json, subprocess, sys
+owner = json.load(open("ops/owner.json"))["email"]
+out = subprocess.run(["git", "log", "-1", "--format=%ae %ce"], capture_output=True, text=True).stdout.split()
+bad = [e for e in out if e != owner]
+print("owner:", owner, "| HEAD:", " ".join(out))
+sys.exit(1 if bad else 0)
+PY
+  check $? "HEAD commit is authored and committed as $(python3 -c 'import json;print(json.load(open(\"ops/owner.json\"))[\"email\"])')"
+fi
+
 step "ledger valid"
 python3 - <<'PY'
 import importlib.util, json, sys, pathlib

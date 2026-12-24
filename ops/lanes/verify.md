@@ -5,6 +5,8 @@
 **Output status:** `verified` or `needs-fix`
 **Writes:** `ops/verifies/<wp-id>.md`, `ops/ledger.json`, `ops/runs/round-<NNN>/verify.md`
 
+**Before you commit:** `bash tools/git-identity.sh` (once per clone). Every commit is authored as the owner in `ops/owner.json` — never as a lane-specific identity.
+
 ## Do
 
 1. `python3 tools/ledger.py next --status implemented --limit 3`

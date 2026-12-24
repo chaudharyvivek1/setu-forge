@@ -39,6 +39,10 @@ expressions are in `ops/lanes.json`. A round is one pass through all eight lanes
 - **A lane with no work says so and stops.** Never invent work to look busy.
 - **No lane edits the plan** (`docs/setu-plan/**`). The plan is the spec.
 - **Sub-agents do not push or merge.** They return files; the lane commits.
+- **Every commit is authored as the owner** in `ops/owner.json`: Vivek Chaudhary
+  <vivekchaudhary.b@gmail.com>. Run `bash tools/git-identity.sh` once per clone (it sets
+  `user.name`/`user.email` and installs the pre-commit guard, which blocks any other
+  identity). Never set a lane-specific identity such as `setu-forge research <...>`.
 - **A run must fit in its 2-minute slot.** Leave the branch pushed, set the status you got to,
   and stop — the next round continues from there.
 - **Deadline**: `ops/state.json` has `deadline` (UTC). `python3 tools/cycle.py deadline`
@@ -51,6 +55,7 @@ expressions are in `ops/lanes.json`. A round is one pass through all eight lanes
 ```bash
 git clone https://github.com/chaudharyvivek1/setu-forge.git /scratch/work/setu-forge
 cd /scratch/work/setu-forge
+bash tools/git-identity.sh               # commits are authored as the owner — run this first
 cat ops/state.json                       # status, deadline, round
 cat ops/lanes.json                       # this lane's schedule and cron id
 python3 tools/ledger.py status

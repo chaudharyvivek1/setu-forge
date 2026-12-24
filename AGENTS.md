@@ -24,6 +24,8 @@ Setu Forge builds the Setu language and the `setuc` compiler from the plan in
 - **Sub-agents do not push or merge.** They return work to the orchestrator, who commits.
 - **Conventional commits**, work package id in the footer:
   `feat(frontend): grammar file v0.1` + `WP: WP-001`.
+- **The commit identity is the owner's** (`ops/owner.json`): run `bash tools/git-identity.sh`
+  once per clone. The pre-commit hook blocks any other `user.email`. Never a lane identity.
 - **Budgets**: 30k tokens and 10 minutes for a role sub-agent; one cycle fits in 15 minutes.
 - **Handoff is a payload, not a chat.** Files changed, test evidence, open question.
 

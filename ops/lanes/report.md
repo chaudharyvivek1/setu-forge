@@ -4,6 +4,8 @@
 **Reads:** `ops/state.json`, `ops/ledger.json`, `ops/runs/round-<NNN>/*.md`
 **Writes:** `ops/runs/round-<NNN>.md`, `ops/state.json`, the Drive store
 
+**Before you commit:** `bash tools/git-identity.sh` (once per clone). Every commit is authored as the owner in `ops/owner.json` — never as a lane-specific identity.
+
 ## Do
 
 1. `python3 tools/cycle.py round` → the round number NNN.
