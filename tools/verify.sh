@@ -23,13 +23,14 @@ check $? "docs/setu-plan is internally consistent"
 
 step "ledger valid"
 python3 - <<'PY'
-import json, sys, pathlib
+import importlib.util, json, sys, pathlib
+spec = importlib.util.spec_from_file_location("ledger", "tools/ledger.py")
+mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
 led = json.loads(pathlib.Path("ops/ledger.json").read_text())
 idx = json.loads(pathlib.Path("ops/workpackages.json").read_text())
 ids = [w["id"] for w in idx["workpackages"]]
 missing = [i for i in ids if i not in led["workpackages"]]
-bad = [k for k, v in led["workpackages"].items()
-       if v["status"] not in ("pending", "in-progress", "verified", "merged", "blocked")]
+bad = [k for k, v in led["workpackages"].items() if v["status"] not in mod.STATUSES]
 print(f"ledger: {len(led['workpackages'])} entries, {len(missing)} missing, {len(bad)} invalid status")
 sys.exit(1 if (missing or bad) else 0)
 PY

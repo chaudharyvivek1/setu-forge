@@ -23,7 +23,19 @@ ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "ops" / "ledger.json"
 INDEX = ROOT / "ops" / "workpackages.json"
 
-STATUSES = ["pending", "in-progress", "verified", "merged", "blocked"]
+# The lane pipeline. Each lane moves a package from one status to the next
+# (ops/CYCLE.md has the table).
+STATUSES = [
+    "pending",      # research lane picks it up
+    "briefed",      # implement lane picks it up
+    "in-progress",  # a branch exists, work not finished
+    "implemented",  # verify lane picks it up
+    "verified",     # review lane picks it up
+    "reviewed",     # integrate lane picks it up
+    "needs-fix",    # bug-fix lane picks it up
+    "merged",       # in main
+    "blocked",      # three fix rounds failed; branch kept
+]
 
 
 def load() -> dict:
@@ -74,21 +86,17 @@ def cmd_status(ledger: dict) -> int:
     return 0
 
 
-def next_wps(ledger: dict, limit: int) -> list[str]:
+def next_wps(ledger: dict, limit: int, statuses: list[str]) -> list[str]:
+    """The next packages in the given statuses, in phase order then id."""
     wps = ledger["workpackages"]
     order = ledger.get("order") or sorted(wps)
-    # in-progress first (continue the branch), then pending, in phase order then id
-    def key(wp_id: str):
-        wp = wps[wp_id]
-        return (0 if wp["status"] == "in-progress" else 1, wp["phase"], wp_id)
-
-    picked = [w for w in order if wps[w]["status"] in ("in-progress", "pending")]
-    picked.sort(key=key)
+    picked = [w for w in order if wps[w]["status"] in statuses]
+    picked.sort(key=lambda wp_id: (wps[wp_id]["phase"], wp_id))
     return picked[:limit]
 
 
-def cmd_next(ledger: dict, limit: int) -> int:
-    picked = next_wps(ledger, limit)
+def cmd_next(ledger: dict, limit: int, statuses: list[str]) -> int:
+    picked = next_wps(ledger, limit, statuses)
     out = []
     for wp_id in picked:
         wp = ledger["workpackages"][wp_id]
@@ -125,6 +133,8 @@ def main() -> int:
     sub.add_parser("status")
     p_next = sub.add_parser("next")
     p_next.add_argument("--limit", type=int, default=3)
+    p_next.add_argument("--status", default="pending",
+                        help="comma separated statuses, e.g. briefed,in-progress")
     p_set = sub.add_parser("set")
     p_set.add_argument("wp")
     p_set.add_argument("status")
@@ -138,7 +148,7 @@ def main() -> int:
     if args.cmd == "status":
         return cmd_status(ledger)
     if args.cmd == "next":
-        return cmd_next(ledger, args.limit)
+        return cmd_next(ledger, args.limit, [s.strip() for s in args.status.split(",") if s.strip()])
     if args.cmd == "set":
         return cmd_set(ledger, args)
     if args.cmd == "sync":

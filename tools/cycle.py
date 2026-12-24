@@ -43,11 +43,24 @@ def main() -> int:
     p_end.add_argument("--merged", type=int, default=0)
     p_end.add_argument("--blocked", type=int, default=0)
     sub.add_parser("deadline")
+    sub.add_parser("round")
+    sub.add_parser("round-next")
     p_cron = sub.add_parser("set-cron")
     p_cron.add_argument("cron_id")
     args = ap.parse_args()
 
     state = load()
+
+    if args.cmd == "round":
+        print(int(state.get("round", 0)))
+        return 0
+
+    if args.cmd == "round-next":
+        state["round"] = int(state.get("round", 0)) + 1
+        state["last_round"] = {"round": state["round"] - 1, "ended_at": z(now())}
+        save(state)
+        print(state["round"])
+        return 0
 
     if args.cmd == "deadline":
         left = (datetime.strptime(state["deadline"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) - now()).total_seconds()

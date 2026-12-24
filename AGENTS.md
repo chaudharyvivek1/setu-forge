@@ -7,8 +7,8 @@ Setu Forge builds the Setu language and the `setuc` compiler from the plan in
 
 1. `docs/setu-plan/00-overview/architecture.md` — what the compiler is.
 2. `docs/setu-plan/00-overview/roadmap.md` — the six phases and their gates.
-3. `ops/CYCLE.md` — the runbook the scheduled cycle follows.
-4. `ops/ledger.json` — which work package is next.
+3. `ops/CYCLE.md` — the eight scheduled lanes and the status each one owns.
+4. `ops/ledger.json` — which work package is at which stage.
 
 ## The rules
 
@@ -35,21 +35,25 @@ Setu Forge builds the Setu language and the `setuc` compiler from the plan in
 | `docs/Setu_Master_Plan.pdf` | the 25-page master plan |
 | `agents/registry.json` | the fleet: 1,017 sub-agents generated from the plan docs |
 | `agents/roles/` | the seven roles a cycle uses (researcher, implementer, verifier, reviewer, bug-fixer, documentarian, integrator) |
-| `ops/CYCLE.md` | the cycle runbook |
-| `ops/state.json` | cycle number, deadline, cron id, Drive folder ids |
-| `ops/ledger.json` | one entry per work package: status, branch, cycle |
+| `ops/CYCLE.md` | the eight scheduled lanes and the pipeline |
+| `ops/lanes.json` | one scheduled task per lane: schedule, cron id, runbook |
+| `ops/lanes/` | the runbook for each lane (research, implement, verify, review, bugfix, integrate, docs, report) |
+| `ops/state.json` | round number, deadline, Drive folder ids |
+| `ops/ledger.json` | one entry per work package: status, branch, round |
+| `ops/briefs/`, `ops/verifies/`, `ops/reviews/` | the evidence each lane writes for a work package |
 | `ops/targets.json` | the numbers the plan is measured against |
-| `ops/runs/` | one report per cycle |
-| `ops/briefs/` | the researcher's brief per work package |
+| `ops/runs/` | one report per round |
 | `tools/` | the generator, the ledger, the doc check, the verification gate |
 | `src/`, `tests/` | the `setuc` compiler in TypeScript (Node 20) |
 
 ## Tools you will use
 
 ```bash
-python3 tools/ledger.py status                  # where the project is
-python3 tools/ledger.py next --limit 3          # what to do next
-python3 tools/gen_registry.py --check           # registry is in sync with the docs
-python3 tools/check_docs.py                     # plan links, index counts, owners
-bash tools/verify.sh                            # the gate — exit 0 only when green
+python3 tools/ledger.py status                      # where the project is
+python3 tools/ledger.py next --status pending       # what your lane picks up
+python3 tools/cycle.py round                        # the current round number
+python3 tools/cycle.py deadline                     # seconds left (exit 3 = over)
+python3 tools/gen_registry.py --check               # registry is in sync with the docs
+python3 tools/check_docs.py                         # plan links, index counts, owners
+bash tools/verify.sh                                # the gate — exit 0 only when green
 ```
