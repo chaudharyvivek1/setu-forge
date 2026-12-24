@@ -15,10 +15,10 @@
    "area": "frontend",
    "title": "WP-002 - Lexer: tokens, spans and E10xx diagnostics",
    "estimate": "5 engineer-days",
-   "status": "briefed",
-   "branch": null,
-   "cycle": null,
-   "note": "brief written"
+   "status": "implemented",
+   "branch": "round/000/wp-002-lexer",
+   "cycle": 0,
+   "note": "gate green on branch; lexer + E10xx, 30 fixtures"
   },
   "WP-003": {
    "phase": 0,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T10:40:36Z",
+ "updated_at": "2026-12-24T10:45:54Z",
  "order": [
   "WP-001",
   "WP-002",
