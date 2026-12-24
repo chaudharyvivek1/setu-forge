@@ -1,0 +1,15 @@
+fn classify(%c: bool, %v: int) -> int {
+  entry:
+      branch %c ? yes : no
+  yes:
+      const %0 = 1 : int
+      jump done
+  no:
+      switch_val %v { 1 => one, _ => done }
+  one:
+      const %1 = 2 : int
+      jump done
+  done:
+      phi %2 = [yes: %0, no: %1]
+      return %2
+}
