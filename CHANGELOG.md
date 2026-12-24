@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-048: setuc fmt command and editor config
+- WP-046: build driver and target selection
+- WP-044: incremental query graph (content-hash invalidation, early cutoff)
+- WP-041: module summary cache and content hash
 - WP-047: setuc CLI — check, build, run, explain (text/json/sarif)
 - WP-040: module summary format and emitter
 - WP-039: TypeScript type emission and tsc check
