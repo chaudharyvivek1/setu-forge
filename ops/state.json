@@ -5,8 +5,8 @@
  "status": "running",
  "started_at": "2026-12-24T10:09:23Z",
  "deadline": "2026-12-24T19:09:23Z",
- "cron_schedule": "*/15 * * * *",
- "cron_id": "01MAKRJZPMQ58J9FQYJH0DCPSG",
+ "cron_schedule": "8 lanes, staggered minutes 0,2,5,7,9,11,13,14 of every 15-minute round",
+ "cron_id": "",
  "cron_timezone": "Asia/Kolkata",
  "last_cycle": {
   "cycle": 1,
@@ -27,5 +27,8 @@
   "ledger_folder_id": "1-_ifHFuuFjSCrfmcjLQMQa7e-aUkrFSC",
   "reports_folder_id": "1A_Fvb1306IqjcU-wFUPiojP9NEFTg_Yu",
   "plan_docs_folder_id": "1V8f50ePp3WqVPTMkL2xRrwLTZ_1s5EFR"
- }
+ },
+ "model": "lanes",
+ "lanes_file": "ops/lanes.json",
+ "round": 0
 }
