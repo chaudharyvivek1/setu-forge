@@ -35,50 +35,50 @@
    "area": "frontend",
    "title": "WP-004 - Parser: declarations, types and patterns",
    "estimate": "6 engineer-days",
-   "status": "briefed",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": "brief written"
+   "note": "phase 0 manual run"
   },
   "WP-005": {
    "phase": 0,
    "area": "frontend",
    "title": "WP-005 - CST and lossless tree representation",
    "estimate": "4 engineer-days",
-   "status": "briefed",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": "brief written"
+   "note": "phase 0 manual run"
   },
   "WP-006": {
    "phase": 0,
    "area": "frontend",
    "title": "WP-006 - Formatter with round-trip test",
    "estimate": "5 engineer-days",
-   "status": "briefed",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": "brief written"
+   "note": "phase 0 manual run"
   },
   "WP-007": {
    "phase": 0,
    "area": "frontend",
    "title": "WP-007 - AST node set and CST lowering",
    "estimate": "4 engineer-days",
-   "status": "briefed",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": "brief written"
+   "note": "phase 0 manual run"
   },
   "WP-008": {
    "phase": 0,
    "area": "frontend",
    "title": "WP-008 - Module graph and import resolver",
    "estimate": "4 engineer-days",
-   "status": "briefed",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": "brief written"
+   "note": "phase 0 manual run"
   },
   "WP-009": {
    "phase": 1,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T11:12:24Z",
+ "updated_at": "2026-12-24T11:48:53Z",
  "order": [
   "WP-001",
   "WP-002",
