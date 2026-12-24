@@ -1,0 +1,39 @@
+// WP-039 fixture: generic parameters, type aliases and the function type in a signature.
+struct Pair[A, B] {
+  left: A
+  right: B
+}
+
+type UserId = string
+type Handler = fn(int) -> bool
+type Thunk = fn() -> int
+type Mapper = fn(int) -> fn(int) -> int
+type Names = list[string]
+type Index = map[string, int]
+type Numbers = set[int]
+type Choice = int | string
+type Nested = list[Option[int]]
+
+fn identity[T](value: T) -> T {
+  return value
+}
+
+fn pair_of[A, B](a: A, b: B) -> Pair[A, B] {
+  return Pair(a, b)
+}
+
+fn apply(h: Handler, n: int) -> bool {
+  return h(n)
+}
+
+fn to_string(id: UserId) -> string {
+  return id
+}
+
+let p = pair_of(1, "one")
+let h: Handler = fn(n: int) { n > 0 }
+print(p.left)
+print(p.right)
+print(apply(h, 5))
+print(identity(42))
+print(to_string("u-1"))

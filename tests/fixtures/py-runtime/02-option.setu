@@ -1,0 +1,31 @@
+// WP-037 fixture: Option[T] through the runtime shim — Some/None, the accessors, the
+// combinators, `??`, structural equality and the printed form.
+fn find(id: int) -> Option[string] {
+  if id == 1 {
+    return Some("one")
+  }
+  return None
+}
+
+fn longer(s: string) -> Option[string] {
+  return Some(s + "?")
+}
+
+print(find(1))
+print(find(2))
+print(find(1).isSome())
+print(find(2).isNone())
+print(find(1).unwrap())
+print(find(2).unwrapOr("missing"))
+print(find(2) ?? "default")
+print(find(1) == Some("one"))
+print(find(2) == None)
+print(Some(1) == Some(2))
+print(None == None)
+print(find(1).map(fn(s: string) { s + "!" }))
+print(find(2).map(fn(s: string) { s + "!" }))
+print(find(1).andThen(longer))
+print(find(2).andThen(longer))
+print(find(1).okOr("not found"))
+print(find(2).okOr("not found"))
+print(find(1).expect("must find"))

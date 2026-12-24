@@ -1,0 +1,36 @@
+// WP-037 fixture: Result[T, E] through the runtime shim — construction, the accessors, the
+// combinators, structural equality and the printed form.
+fn safe_div(a: int, b: int) -> Result[int, Text] {
+  if b == 0 {
+    return Err("divide by zero")
+  }
+  return Ok(a / b)
+}
+
+fn double_ok(n: int) -> Result[int, Text] {
+  return Ok(n * 2)
+}
+
+fn recover(err: Text) -> Result[int, Text] {
+  return Ok(0)
+}
+
+print(safe_div(10, 2))
+print(safe_div(1, 0))
+print(safe_div(10, 2).isOk())
+print(safe_div(1, 0).isErr())
+print(safe_div(10, 2).unwrap())
+print(safe_div(1, 0).unwrapOr(-1))
+print(safe_div(1, 0).unwrapOrElse(fn() { -2 }))
+print(safe_div(1, 0).unwrapErr())
+print(safe_div(10, 2).expect("must divide"))
+print(safe_div(10, 2) == Ok(5))
+print(safe_div(1, 0) == Err("divide by zero"))
+print(Ok(1) == Err(1))
+print(safe_div(10, 2).map(fn(n: int) { n + 1 }))
+print(safe_div(1, 0).map(fn(n: int) { n + 1 }))
+print(safe_div(1, 0).mapErr(fn(e: Text) { e + "!" }))
+print(safe_div(10, 2).andThen(double_ok))
+print(safe_div(1, 0).andThen(double_ok))
+print(safe_div(1, 0).orElse(recover))
+print(safe_div(10, 2).orElse(recover))

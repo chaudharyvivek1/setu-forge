@@ -1,0 +1,12 @@
+// WP-047 fixture: functions and a constant only, so every backend (js, py, ts) can emit it.
+const base = 10
+
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn twice(n: int) -> int {
+  add(n, n)
+}
+
+print(twice(base))

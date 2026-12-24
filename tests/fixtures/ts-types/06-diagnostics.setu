@@ -1,0 +1,24 @@
+// WP-039 fixture: the type-level diagnostics — a type name the emitted TypeScript cannot bind
+// (E8958) and a built-in type constructor applied to the wrong number of type arguments (E8959).
+// `Map`, `Promise` and `Set` are the globals the emitted type text names; `Record` is one the
+// runtime shim's own text names, so a struct of that name breaks the shim's type annotations.
+struct Map {
+  size: int
+}
+
+struct Record {
+  key: string
+}
+
+enum Promise {
+  Pending
+  Done
+}
+
+type Set = int
+
+fn wrong_arity(a: Option[int, string], b: Result[int], c: list[int, int]) -> int {
+  return 1
+}
+
+print(0)

@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-047: setuc CLI — check, build, run, explain (text/json/sarif)
+- WP-040: module summary format and emitter
+- WP-039: TypeScript type emission and tsc check
+- WP-037: Python runtime shim — Result/Option
 - WP-038: TypeScript backend emitter (typed output, tsc-checked)
 - WP-036: Python backend emitter (runs Python 3)
 - WP-035: contract checker and proof obligations

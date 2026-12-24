@@ -1,4 +1,5 @@
-/** Setu compiler — the Python 3 backend: expressions, statements and declarations (WP-036).
+/** Setu compiler — the Python 3 backend: expressions, statements and declarations (WP-036,
+ * extended by WP-037 with the Result/Option combinators).
  *
  * `emitPyModule(hir)` lowers one HIR module to Python 3 source text. The input is the same
  * `HirModule` the JavaScript backend (`src/backend/js/emit.ts`) takes from `src/hir/lower.ts`,
@@ -52,9 +53,11 @@
  *   - `x[i]` as the bounds-checked `__setu.index(x, i)`, and `x[i] = v` as
  *     `__setu.index_set(x, i, v)` (an assignment to a name or an attribute is a Python
  *     assignment statement);
- *   - `Some`/`Ok`/`Err` as `__setu.some`/`__setu.ok`/`__setu.err`, and
- *     `.unwrap`/`.unwrapOr`/`.unwrapOrElse`/`.unwrapErr`/`.expect`/`.isOk`/`.isErr`/`.isSome`/
- *     `.isNone` as the shim's accessors (`__setu.unwrap_or(recv, d)` and so on);
+ *   - `Some`/`Ok`/`Err` as `__setu.some`/`__setu.ok`/`__setu.err`; the accessors
+ *     `.unwrap`/`.unwrapOr`/`.unwrapOrElse`/`.unwrapErr`/`.expect`/`.expectErr`/`.isOk`/`.isErr`/
+ *     `.isSome`/`.isNone` and the combinators `.map`/`.mapErr`/`.andThen`/`.orElse`/`.okOr`/
+ *     `.okOrElse` (WP-037) as the shim's functions (`__setu.unwrap_or(recv, d)` and so on). The
+ *     shim is a tag plus a field, so a combinator keeps the tag and transforms the contents;
  *   - a named call argument as a Python keyword argument (`call(1, label: "x")` becomes
  *     `call(1, label="x")`): Python has keyword arguments, so the name is kept, not dropped.
  *     A positional argument written after a named one is E8972, because Python forbids it;
@@ -85,9 +88,17 @@
  * ## Gaps (what a reader of the emitted file should know)
  *
  *   - a struct or enum is E8971, so a field is reachable as an attribute only on a value the
- *     module was handed from elsewhere; `p.x` still emits `p.x`;
- *   - `match` is E8972: an Option or Result can be built, compared and unwrapped but not
- *     destructured;
+ *     module was handed from elsewhere; `p.x` still emits `p.x`. The plan's feature matrix
+ *     (BACK-003) says this target emits dataclasses; that lowering is not in WP-036 or WP-037,
+ *     and WP-036's own test pins E8971 for a struct and an enum, so the diagnostic stays until
+ *     the work package that emits them;
+ *   - the Option/Result combinators are `__setu` functions, not methods on the value: the
+ *     emitter maps the method names listed above and nothing else. `__setu.ok_or`,
+ *     `__setu.ok_or_else`, `__setu.expect_err`, `__setu.tag` and the rest of the shim are
+ *     reachable from emitted code only through the namespace, because the table is keyed by
+ *     method name and a name it does not list is an ordinary attribute call;
+ *   - `match` is E8972: an Option or Result can be built, compared, unwrapped, mapped and
+ *     chained but not destructured;
  *   - a nested block emits its statements at the enclosing indentation, because Python has no
  *     block scope: a name declared inside the block is visible after it;
  *   - a `try`/`catch` binds the *Setu* value, not the Python exception: the emitter writes
@@ -107,7 +118,7 @@
  *   - types, generics and effects are erased: no `typing` annotation is emitted yet, and
  *     `dataclasses` for structs arrive with the package that emits them.
  *
- * Plan: BACK-003 (Python backend), PASS-036 (code emitter), WP-036.
+ * Plan: BACK-003 (Python backend), PASS-036 (code emitter), WP-036, WP-037.
  */
 
 import type { DiagnosticSpec } from "../../diagnostics/record.js";
@@ -251,19 +262,28 @@ const OPTION_CTORS: Readonly<Record<string, string>> = {
   Err: "err",
 };
 
-/** The Option/Result accessor methods that map to the runtime shim. The names are the Option and
- *  Result ones only: `map` and `andThen` are left alone, because on a list they are methods of
- *  the Python object and the emitter does not know a receiver's type. */
+/** The Option/Result methods that map to the runtime shim: the accessors of WP-036 and the
+ *  combinators of WP-037. Unlike the JavaScript backend, this table also maps `map` and
+ *  `andThen`: a Python `list` has no `.map` method, so the name can only mean the Option/Result
+ *  combinator here, and the shim raises a clear error when the receiver is not a tag. Every
+ *  other method name is left alone and emitted as an attribute call on the Python object. */
 const RESULT_METHODS: Readonly<Record<string, string>> = {
   unwrap: "unwrap",
   unwrapOr: "unwrap_or",
   unwrapOrElse: "unwrap_or_else",
   unwrapErr: "unwrap_err",
   expect: "expect",
+  expectErr: "expect_err",
   isOk: "is_ok",
   isErr: "is_err",
   isSome: "is_some",
   isNone: "is_none",
+  map: "map",
+  mapErr: "map_err",
+  andThen: "and_then",
+  orElse: "or_else",
+  okOr: "ok_or",
+  okOrElse: "ok_or_else",
 };
 
 /** The Python keywords: a Setu name spelled like one of these is emitted with a trailing

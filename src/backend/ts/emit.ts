@@ -1,5 +1,5 @@
 /** Setu compiler — the TypeScript backend: expressions, statements, types and declarations
- *  (WP-038).
+ *  (WP-038, WP-039).
  *
  * `emitTsModule(hir)` lowers one HIR module to TypeScript source text. The TypeScript target is
  * the JavaScript target with the types kept: the emitted code is the JavaScript the JS backend
@@ -25,10 +25,11 @@
  *     `function wrap<T>(...)`) and erased in the *values*, which is the plan's "generics: erased,
  *     types kept";
  *   - annotations: a parameter's type (`x: number`), a function's return type (`: number`, or
- *     `: void` for `unit`), a `let`'s type when the source wrote one, a struct field's type, an
- *     enum variant's payload types, and a lambda parameter's type when the source wrote one. A
- *     place the source left to inference gets no annotation, so the TypeScript compiler infers
- *     it exactly as the Setu type checker would;
+ *     `: void` for `unit`; `: Promise<T>` for an `async` function, because TypeScript requires
+ *     an async function to return a promise — WP-039), a `let`'s type when the source wrote one,
+ *     a struct field's type, an enum variant's payload types, and a lambda parameter's type when
+ *     the source wrote one. A place the source left to inference gets no annotation, so the
+ *     TypeScript compiler infers it exactly as the Setu type checker would;
  *   - the type mapping: `int` and `float` to `number`, `string` to `string`, `bool` to
  *     `boolean`, `bytes` to `number` (the byte literal emits its numeric value, as on the JS
  *     backend), `unit` to `void`, `T?` to `Option<T>`, `A | B` to `A | B`, `fn(A) -> B` to
@@ -36,7 +37,8 @@
  *     `Option[T]`/`Result[T, E]` to `Option<T>`/`Result<T, E>`, and the collection constructors
  *     `list[T]`, `map[K, V]`, `set[T]`, `queue[T]`, `deque[T]` to `Array<T>`, `Map<K, V>`,
  *     `Set<T>`, `Array<T>`, `Array<T>`. Any other name is written through as the Setu name, which
- *     is what a declared struct, enum, alias or generic parameter is;
+ *     is what a declared struct, enum, alias or generic parameter is. The mapping itself is
+ *     `src/backend/ts/types.ts` (WP-039), where `emitTsType` renders one type on its own;
  *   - expressions and statements: the same mapping the JS backend uses — `==`/`!=` to the
  *     shim's structural `eq`, `??` to the shim's `unwrapOr`, `x[i]` to the bounds-checked
  *     `__setu.index`, `Some`/`Ok`/`Err`/`None` and the accessor methods to the shim, `guard` to
@@ -65,7 +67,9 @@
  *          `__proto__`); the declaration is still emitted, the name is still the Setu name
  *   E8958  a struct, enum or type alias whose name the emitted TypeScript cannot bind (a
  *          TypeScript keyword, `print`, the runtime namespace, `Option`, `Result`, `Some`, `Ok`,
- *          `Err`, `None`); the declaration is left out as a comment
+ *          `Err`, `None`, and the globals the emitted module's own text refers to: `Array`,
+ *          `Map`, `Set`, `Promise`, `Record`, `Readonly`, `Object`, `Number`, `String`, `Error`,
+ *          `RangeError`, `JSON`, `console`); the declaration is left out as a comment
  *   E8959  a type constructor applied to the wrong number of type arguments for the target
  *          (`Option[int, int]`); the type is emitted as `unknown`
  *   E8960  a generic parameter bound (`T: Ord`); the bound names a trait, and traits are not
@@ -89,9 +93,15 @@
  *     backend), not as `Uint8Array`;
  *   - the collection types are emitted as `Array`/`Map`/`Set`, but the runtime shim has no
  *     collection helpers, so a program that builds or indexes a map or a set has nothing to run
- *     against yet.
+ *     against yet;
+ *   - an `async` function's return type is written `Promise<T>`; the body's value is returned
+ *     as written, and `await` is not mapped yet.
  *
- * Plan: BACK-002 (TypeScript backend), PASS-036 (code emitter), WP-038.
+ * The emitted text is checked by `typeCheckTsSource` in `src/backend/ts/tscheck.ts` (WP-039),
+ * which type-checks one emitted module in memory with the TypeScript compiler API and reports
+ * the compiler's diagnostics in the compiler's own shape.
+ *
+ * Plan: BACK-002 (TypeScript backend), PASS-036 (code emitter), WP-038, WP-039.
  */
 
 import type { DiagnosticSpec } from "../../diagnostics/record.js";
@@ -120,110 +130,15 @@ import type {
   HirTryStmt,
   HirType,
   HirTypeAlias,
-  HirTypeRef,
   HirUnary,
   HirVariant,
 } from "../../hir/hir.js";
+import { TS_BACKEND_DIAGNOSTIC_RECORDS, type TsBackendDiagnosticCode } from "./diagnostics.js";
 import { RUNTIME_NAME, runtimeLines } from "./runtime.js";
+import { TsTypeWriter } from "./types.js";
 
-/** The diagnostic codes the TypeScript emitter reports. E8xxx is the range `ts.md` reserves for
- *  a construct the target cannot express. */
-export type TsBackendDiagnosticCode =
-  | "E8951"
-  | "E8952"
-  | "E8953"
-  | "E8954"
-  | "E8955"
-  | "E8956"
-  | "E8957"
-  | "E8958"
-  | "E8959"
-  | "E8960";
-
-/** The stable records of those codes. Title, cause and fix follow the diagnostic style guide:
- *  what is wrong, why, and what to do about it. */
-export const TS_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
-  Record<TsBackendDiagnosticCode, DiagnosticSpec>
-> = {
-  E8951: {
-    code: "E8951",
-    severity: "error",
-    title: "Declaration not emitted by the TypeScript backend yet",
-    cause:
-      "The declaration kind is outside the functions, constants, structs, enums and type aliases this work package emits.",
-    fix: "Keep the declaration in a module this backend does not have to emit yet, or wait for the work package that emits it.",
-  },
-  E8952: {
-    code: "E8952",
-    severity: "error",
-    title: "Construct not emitted by the TypeScript backend yet",
-    cause: "The construct is outside the expressions and statements this work package covers.",
-    fix: "Rewrite the construct with the forms this backend emits, or wait for the work package that covers it.",
-  },
-  E8953: {
-    code: "E8953",
-    severity: "error",
-    title: "Named argument dropped by the TypeScript backend",
-    cause:
-      "TypeScript has no named arguments, so the argument is passed positionally and its name is lost.",
-    fix: "Pass the argument positionally at the call site.",
-  },
-  E8954: {
-    code: "E8954",
-    severity: "error",
-    title: "Operator has no TypeScript mapping",
-    cause: "The operator is not one of the operators this backend maps.",
-    fix: "Use an operator from the precedence table that the TypeScript target maps.",
-  },
-  E8955: {
-    code: "E8955",
-    severity: "error",
-    title: "Only the first catch clause is emitted",
-    cause:
-      "TypeScript has one catch binding per try, so the later catch clauses of this try are dropped.",
-    fix: "Use a single catch clause and dispatch on the error inside it.",
-  },
-  E8956: {
-    code: "E8956",
-    severity: "error",
-    title: "Import not mapped by the TypeScript backend",
-    cause:
-      "The standard library and the program modules are not lowered to TypeScript modules yet, so the import is kept as a comment only.",
-    fix: "Call the module's functions from a module this backend can emit, or wait for the work package that maps modules.",
-  },
-  E8957: {
-    code: "E8957",
-    severity: "error",
-    title: "Name reserved by the TypeScript backend",
-    cause:
-      "The emitted TypeScript keeps its own tag in this name, so a Setu declaration using it would collide with the tag and not with the value.",
-    fix: "Rename the field or variant: `__type` and `__proto__` are the two names the backend reserves.",
-  },
-  E8958: {
-    code: "E8958",
-    severity: "error",
-    title: "Type name cannot be bound in TypeScript",
-    cause:
-      "The name is a TypeScript keyword, or the name of a type or binding the emitted module already declares.",
-    fix: "Rename the declaration so that its name is a free TypeScript identifier.",
-  },
-  E8959: {
-    code: "E8959",
-    severity: "error",
-    title: "Type application has no TypeScript form",
-    cause:
-      "The type constructor is applied to a number of type arguments the TypeScript target does not have for it.",
-    fix: "Apply the type constructor to its own arity: Option[T], Result[T, E], list[T] or map[K, V].",
-  },
-  E8960: {
-    code: "E8960",
-    severity: "error",
-    title: "Generic parameter bound cannot be expressed in TypeScript",
-    cause:
-      "The bound names a trait, and traits are not emitted as TypeScript types in this package, so the bound is dropped from the type parameter.",
-    fix: "Drop the bound, or wait for the work package that emits traits as TypeScript types.",
-  },
-};
+export type { TsBackendDiagnosticCode } from "./diagnostics.js";
+export { TS_BACKEND_DIAGNOSTIC_RECORDS } from "./diagnostics.js";
 
 /** Options of one emit run. */
 export interface TsEmitOptions {
@@ -306,36 +221,6 @@ const RESULT_METHODS: Readonly<Record<string, string>> = {
   isErr: "isErr",
   isSome: "isSome",
   isNone: "isNone",
-};
-
-/** The primitive types (LANG-015) and the TypeScript type each is written as. */
-const PRIMITIVE_TYPES: Readonly<Record<string, string>> = {
-  int: "number",
-  float: "number",
-  string: "string",
-  bool: "boolean",
-  bytes: "number",
-  unit: "void",
-};
-
-/** The built-in type constructors, with the arity the target has for each and the TypeScript
- *  type name they are written as. A constructor applied to another arity is E8959. */
-interface TypeConstructor {
-  readonly arity: number;
-  readonly ts: string;
-}
-
-const TYPE_CONSTRUCTORS: Readonly<Record<string, TypeConstructor>> = {
-  Option: { arity: 1, ts: "Option" },
-  Result: { arity: 2, ts: "Result" },
-  list: { arity: 1, ts: "Array" },
-  List: { arity: 1, ts: "Array" },
-  map: { arity: 2, ts: "Map" },
-  Map: { arity: 2, ts: "Map" },
-  set: { arity: 1, ts: "Set" },
-  Set: { arity: 1, ts: "Set" },
-  queue: { arity: 1, ts: "Array" },
-  deque: { arity: 1, ts: "Array" },
 };
 
 /** The names the emitted TypeScript reserves for its own tags: a struct field or an enum variant
@@ -432,6 +317,26 @@ const RESERVED_TYPE_NAMES: ReadonlySet<string> = new Set([
   "Ok",
   "Err",
   "None",
+  // The globals the emitted module's own text refers to (WP-039). The type text names `Array`,
+  // `Map` and `Set` for the collection constructors and `Promise<T>` for an async function's
+  // result; the runtime shim's text names `Record` and `Readonly` in its type annotations and
+  // `Object`, `Number`, `String`, `Error`, `RangeError`, `JSON` and `console` in its values. A
+  // declaration of one of these names shadows the global for the whole module, the shim
+  // included, and the module stops type-checking: `struct Record { ... }` makes every
+  // `Record<string, unknown>` in the shim "Type 'Record' is not generic".
+  "Array",
+  "Map",
+  "Set",
+  "Promise",
+  "Record",
+  "Readonly",
+  "Object",
+  "Number",
+  "String",
+  "Error",
+  "RangeError",
+  "JSON",
+  "console",
 ]);
 
 const INDENT = "  ";
@@ -459,7 +364,12 @@ class TsEmitter {
    *  shadows the DOM's `print(): void` global instead of colliding with it. */
   private exported = false;
 
-  constructor(private readonly inlineRuntime: boolean) {}
+  /** The type writer, bound to this emitter's own diagnostic sink. */
+  private readonly types: TsTypeWriter;
+
+  constructor(private readonly inlineRuntime: boolean) {
+    this.types = new TsTypeWriter((code, span, detail) => this.report(code, span, detail));
+  }
 
   // ---- the module ---------------------------------------------------------------------------
 
@@ -537,7 +447,7 @@ class TsEmitter {
     this.checkBounds(declaration.generics);
     const suffix = typeParamList(declaration.generics);
     const applied = appliedType(declaration.name, declaration.generics);
-    const fields = declaration.fields.map((field) => ({ field, type: this.typeText(field.type) }));
+    const fields = declaration.fields.map((field) => ({ field, type: this.types.text(field.type) }));
     if (fields.length === 0) {
       this.line(`interface ${declaration.name}${suffix} { }`);
     } else {
@@ -584,7 +494,7 @@ class TsEmitter {
           `// variant '${variant.name}' of enum '${declaration.name}' is a name the emitted TypeScript reserves.`,
         );
       }
-      return { variant, payload: variant.payload.map((type) => this.typeText(type)) };
+      return { variant, payload: variant.payload.map((type) => this.types.text(type)) };
     });
     const union = members.map(
       ({ variant, payload }) =>
@@ -637,7 +547,7 @@ class TsEmitter {
    *  backend can only comment it out, TypeScript has `type`. */
   private emitTypeAlias(declaration: HirTypeAlias): void {
     if (!this.checkTypeName(declaration.name, declaration.span, "type alias")) return;
-    this.line(`type ${declaration.name} = ${this.typeText(declaration.type)};`);
+    this.line(`type ${declaration.name} = ${this.types.text(declaration.type)};`);
   }
 
   /** A struct, enum or type alias name that the emitted module cannot bind is reported (E8958)
@@ -666,7 +576,9 @@ class TsEmitter {
     const generics = typeParamList(fn.generics);
     const prefix = `${fn.exported ? "export " : ""}${fn.async ? "async " : ""}`;
     if (fn.exported) this.exported = true;
-    const result = this.typeText(fn.returnType);
+    const result = fn.async
+      ? `Promise<${this.types.text(fn.returnType)}>`
+      : this.types.text(fn.returnType);
     this.line(`${prefix}function ${fn.name}${generics}(${params}): ${result} {`);
     this.emitBlockBody(fn.body, 1, "return");
     this.line("}");
@@ -675,7 +587,7 @@ class TsEmitter {
   /** `name: T` when the source wrote a type for the parameter, `name` when it left it to
    *  inference (a lambda parameter): the target then infers it, as the Setu type checker would. */
   private paramText(name: string, type: HirType | null): string {
-    return type === null ? name : `${name}: ${this.typeText(type)}`;
+    return type === null ? name : `${name}: ${this.types.text(type)}`;
   }
 
   // ---- statements ---------------------------------------------------------------------------
@@ -694,7 +606,7 @@ class TsEmitter {
     switch (stmt.kind) {
       case "letStmt": {
         const keyword = stmt.mutable || stmt.initializer === null ? "let" : "const";
-        const annotation = stmt.type === null ? "" : `: ${this.typeText(stmt.type)}`;
+        const annotation = stmt.type === null ? "" : `: ${this.types.text(stmt.type)}`;
         const init = stmt.initializer === null ? "" : ` = ${this.expr(stmt.initializer, 0)}`;
         this.line(`${keyword} ${stmt.name}${annotation}${init};`, depth);
         return;
@@ -1049,56 +961,6 @@ class TsEmitter {
     } finally {
       this.lines = saved;
     }
-  }
-
-  // ---- types --------------------------------------------------------------------------------
-
-  /** A Setu type as TypeScript source. Every type the HIR carries reaches the emitted text: the
-   *  primitives are mapped (see `PRIMITIVE_TYPES`), `T?` is `Option<T>`, a union is a union, a
-   *  function type is a function type, the built-in constructors are applied, and any other name
-   *  is written through as the Setu name it is (a struct, an enum, an alias, a type parameter). */
-  private typeText(type: HirType): string {
-    switch (type.kind) {
-      case "typeRef":
-        return this.typeRefText(type);
-      case "typeUnion": {
-        const left = this.unionSide(type.left);
-        const right = this.unionSide(type.right);
-        return `${left} | ${right}`;
-      }
-      case "typeOptional":
-        return `Option<${this.typeText(type.inner)}>`;
-      case "fnType": {
-        const params = type.params.map((param, i) => `p${i}: ${this.typeText(param)}`).join(", ");
-        return `(${params}) => ${this.typeText(type.result)}`;
-      }
-    }
-  }
-
-  /** One side of a union: a function type needs parentheses inside a union, because `A => B | C`
-   *  would read as a function returning `B | C`. */
-  private unionSide(type: HirType): string {
-    const text = this.typeText(type);
-    return type.kind === "fnType" ? `(${text})` : text;
-  }
-
-  private typeRefText(type: HirTypeRef): string {
-    const primitive = PRIMITIVE_TYPES[type.name];
-    if (primitive !== undefined) return primitive;
-    const args = type.args.map((arg) => this.typeText(arg));
-    const ctor = TYPE_CONSTRUCTORS[type.name];
-    if (ctor !== undefined) {
-      if (args.length !== ctor.arity) {
-        this.report(
-          "E8959",
-          type.span,
-          `type '${type.name}' applied to ${args.length} type argument(s)`,
-        );
-        return "unknown";
-      }
-      return `${ctor.ts}<${args.join(", ")}>`;
-    }
-    return args.length === 0 ? type.name : `${type.name}<${args.join(", ")}>`;
   }
 
   // ---- output -------------------------------------------------------------------------------

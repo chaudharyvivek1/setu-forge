@@ -1,0 +1,22 @@
+// WP-037 fixture: the error helpers — unwrap, unwrapErr and expect raise a SetuError, and a
+// catch clause reads the Setu value it carries.
+try {
+  print(None.unwrap())
+} catch err {
+  print(err)
+}
+
+try {
+  print(Err("boom").expect("expected a value"))
+} catch err {
+  print(err)
+}
+
+try {
+  print(Ok(1).unwrapErr())
+} catch err {
+  print(err)
+}
+
+print(Err("bad").unwrapErr())
+print(Some(1).unwrap())

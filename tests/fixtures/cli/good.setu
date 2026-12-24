@@ -1,0 +1,25 @@
+// WP-047 fixture: a module the whole pipeline accepts and the JS backend runs.
+module demo
+
+const answer = 42
+
+struct Point {
+  x: int
+  y: int
+}
+
+enum Shape {
+  Dot
+  Line
+}
+
+pub fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn double(n: int) -> int {
+  n * 2
+}
+
+print(add(2, 3))
+print(double(answer))

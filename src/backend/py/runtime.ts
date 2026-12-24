@@ -1,16 +1,18 @@
-/** Setu compiler — the Python runtime shim (WP-036).
+/** Setu compiler — the Python runtime shim (WP-036, extended by WP-037).
  *
  * The emitted Python calls a handful of helpers the target does not have natively: the Option
- * and Result constructors and their accessors, structural equality, the bounds-checked index
- * read and write, the value a `throw` carries through a Python exception, and the printable form
- * of a value. This module is those helpers, as one self-contained piece of Python 3 source that
- * the emitter places at the top of a module (option `runtime: "inline"`, the default), so the
- * emitted file runs on its own with nothing else to install and no import of the compiler.
+ * and Result constructors and their accessors, the combinators that transform a Result or an
+ * Option without unwrapping it, structural equality, the bounds-checked index read and write,
+ * the value a `throw` carries through a Python exception, and the printable form of a value.
+ * This module is those helpers, as one self-contained piece of Python 3 source that the emitter
+ * places at the top of a module (option `runtime: "inline"`, the default), so the emitted file
+ * runs on its own with nothing else to install and no import of the compiler.
  *
  * Why a string and not Python. The shim is *emitted text*, not compiler code: the compiler never
  * imports it, the emitted module does. Keeping it as a string keeps the emitted module a single
- * file. The shim is deliberately tiny: only the helpers the constructs of WP-036 need — no
- * stdlib, no formatting library, no reflection.
+ * file. The shim is deliberately tiny: only the helpers the Option, Result, sequence and error
+ * constructs need — the standard library (`json`, `sys`) and nothing else: no formatting library,
+ * no reflection, no `dataclasses`.
  *
  * ## Names
  *
@@ -25,26 +27,88 @@
  * ## The value model
  *
  * Option and Result are one small class, `_setu_Tag`, carrying a tag (`none`, `some`, `ok`,
- * `err`) and the value or error it holds. Python has no sum type the shim could use without
- * making every emitted module import `dataclasses`, so a tag plus a field is what the plan's
- * feature matrix calls "dynamic dispatch: class plus tag".
+ * `err`) and the value or error it holds — what the plan's feature matrix calls "dynamic
+ * dispatch: class plus tag", and what `result-type.md` calls "a small Result class". A tag is
+ * what both types are: `Some(x)` is `_setu_Tag("some", x)`, `Ok(x)` is `_setu_Tag("ok", x)`,
+ * `Err(e)` is `_setu_Tag("err", e)`, and `None` is the singleton `_setu_NONE`, a
+ * `_setu_Tag("none")`. Python's own `None` is never a Setu value: it is what an uninitialised
+ * `let` is bound to and what an expression the emitter could not render becomes — a placeholder,
+ * not an Option.
  *
- * `None` in Setu is `__setu.NONE`, a `_setu_Tag("none")` — never Python's `None`. Python's
- * `None` is what an uninitialised `let` is bound to and what an expression the emitter could
- * not render becomes; it is a placeholder, not a Setu value.
+ * ## The API
+ *
+ *   -- Option and Result, construction and test --
+ *   __setu.NONE                   the empty Option, a singleton
+ *   __setu.none                   an alias of NONE (what a bare `None` expression emits)
+ *   __setu.some(value)            Some
+ *   __setu.ok(value)              Ok
+ *   __setu.err(error)             Err
+ *   __setu.is_some/is_none/is_ok/is_err(value)
+ *   __setu.tag(value)             the tag name of a tag value, or the shown value otherwise
+ *
+ *   -- extraction (a present value, or a SetuError) --
+ *   __setu.unwrap(value)              the value, or raise when absent
+ *   __setu.unwrap_or(value, fallback) the value, or the fallback value
+ *   __setu.unwrap_or_else(value, thunk)  the value, or thunk() — the thunk runs only when absent
+ *   __setu.unwrap_err(value)          the error of an Err, or raise
+ *   __setu.expect(value, message)     the value, or raise with the message
+ *   __setu.expect_err(value, message) the error of an Err, or raise with the message
+ *
+ *   -- combinators (WP-037): the tag is kept, the contents are transformed --
+ *   __setu.map(value, f)          Some(x) -> Some(f(x)), Ok(x) -> Ok(f(x)); None/Err unchanged
+ *   __setu.map_err(value, f)      Err(e) -> Err(f(e)); a present value unchanged
+ *   __setu.and_then(value, f)     Some(x) -> f(x), Ok(x) -> f(x), where f returns a tag
+ *   __setu.or_else(value, f)      a present value unchanged; Err(e) -> f(e), None -> f()
+ *   __setu.ok_or(option, error)   Some(x) -> Ok(x), None -> Err(error)
+ *   __setu.ok_or_else(option, thunk)  Some(x) -> Ok(x), None -> Err(thunk())
+ *
+ *   -- errors --
+ *   __setu.SetuError              the exception a Setu throw raises; `.value` is the thrown value
+ *   __setu.caught(exception)      the Setu value of a caught exception
+ *
+ *   -- sequences, equality and output --
+ *   __setu.eq(a, b)               structural equality (what Setu `==` lowers to)
+ *   __setu.index(target, i)       bounds-checked read; IndexError out of bounds, KeyError on a
+ *                                 dict key that is absent, SetuError for a non-integer index
+ *   __setu.index_set(target, i, value)  bounds-checked write
+ *   __setu.show(value, nested)    the printable form of a value (what `print` writes)
+ *   print(value)                  a provisional stand-in for the stdlib print
  *
  * ## Equality
  *
  * Setu `==` is structural, so it lowers to `__setu.eq`, never to Python's `==`: two Option
- * values with the same tag and equal contents are equal, lists compare element-wise, and two
- * values of different kinds are never equal. `True` is not `1` and `1` is not `"1"`.
+ * values with the same tag and equal contents are equal, two Results with different tags are
+ * not (`Ok(1) != Err(1)`), lists and tuples compare element-wise, dicts compare by key and
+ * value, and two values of different kinds are never equal. `True` is not `1` and `1` is not
+ * `"1"`.
  *
- * ## Strings
+ * ## Strings and `show`
  *
  * Setu strings are Python `str`, and Setu `Text` is Python `str`. `show` writes a string bare at
- * the top level and JSON-quoted when nested, so `print(Some("a"))` writes `Some("a")`.
+ * the top level and JSON-quoted when nested, so `print(Some("a"))` writes `Some("a")` while
+ * `print("a")` writes `a`. A float with no fractional part is written without it (`5.0` prints
+ * as `5`), because Python's `/` on two ints is true division and Setu's `/` is not.
  *
- * Plan: BACK-003 (Python backend), PASS-035 (runtime shim selector), WP-036.
+ * ## The index check
+ *
+ * Python's own indexing wraps a negative index round to the end of the sequence; Setu's does
+ * not. `__setu.index` rejects a negative index and an index at or past the length with an
+ * `IndexError` naming the index and the length, so a bounds bug is a raise and not a silent
+ * wrap. On a `dict` the index is a key, and a missing key is a `KeyError`.
+ *
+ * ## Limits (what the shim does not do)
+ *
+ *   - generics are erased: there is one tag class, not a `Result[T, E]` and an `Option[T]`;
+ *   - a struct or enum is not emitted by this backend yet (E8971), so a tag holds no named
+ *     fields and `show` writes a value that has no form of its own with `str`;
+ *   - the combinators are reachable from emitted code only for the method names the emitter
+ *     maps (`map`, `andThen`, `mapErr`, `orElse`, `okOr`, `okOrElse`, `expectErr` and the
+ *     accessors); anything else must call the namespace directly;
+ *   - `print` is provisional: it is not a language guarantee and goes away when the standard
+ *     library is lowered.
+ *
+ * Plan: BACK-003 (Python backend), LANG-020 (optional types), LANG-021 (result types),
+ * PASS-035 (runtime shim selector), WP-036, WP-037.
  */
 
 /** The name of the runtime namespace in emitted code. Emitted Setu identifiers never start with
@@ -54,7 +118,7 @@ export const RUNTIME_NAME = "__setu";
 /** The runtime shim, as Python 3 source. Emitted verbatim at the top of a module when the
  *  emitter runs with `runtime: "inline"`. */
 export const PY_RUNTIME_SOURCE: string = `
-# ---- Setu runtime shim (src/backend/py/runtime.ts, WP-036) ----
+# ---- Setu runtime shim (src/backend/py/runtime.ts, WP-036, WP-037) ----
 # The emitted module reaches these helpers through __setu. Every helper name starts with
 # _setu_, so the shim adds only __setu and print to the module namespace.
 import json as _json
@@ -70,7 +134,11 @@ class _setu_SetuError(Exception):
 
 
 class _setu_Tag:
-    """An Option or Result value: a tag plus the value or error it carries."""
+    """An Option or Result value: a tag plus the value or error it carries.
+
+    One class stands for both types, because the Python target erases generics: the tag says
+    which constructor built the value (none, some, ok, err) and the field holds its payload.
+    """
 
     __slots__ = ("tag", "value")
 
@@ -121,6 +189,11 @@ def _setu_tag_of(value):
     return value.tag if isinstance(value, _setu_Tag) else _setu_show(value)
 
 
+def _setu_tag(value):
+    """The tag name of an Option or Result, for a dispatch the emitter cannot write yet."""
+    return _setu_tag_of(value)
+
+
 def _setu_unwrap(value):
     if _setu_present(value):
         return value.value
@@ -145,6 +218,77 @@ def _setu_expect(value, message):
     if _setu_present(value):
         return value.value
     raise _setu_SetuError(message)
+
+
+def _setu_expect_err(value, message):
+    if isinstance(value, _setu_Tag) and value.tag == "err":
+        return value.value
+    raise _setu_SetuError(message)
+
+
+# ---- combinators (WP-037) ------------------------------------------------------------------
+# Each one keeps the tag and transforms the contents, so a Result stays a Result and an Option
+# stays an Option. The callback is a Setu function value, which is a Python callable.
+
+
+def _setu_map(value, f):
+    if _setu_present(value):
+        return _setu_Tag(value.tag, f(value.value))
+    if isinstance(value, _setu_Tag):
+        return value
+    raise _setu_SetuError("map of " + _setu_tag_of(value))
+
+
+def _setu_map_err(value, f):
+    if isinstance(value, _setu_Tag) and value.tag == "err":
+        return _setu_Tag("err", f(value.value))
+    if isinstance(value, _setu_Tag):
+        return value
+    raise _setu_SetuError("map_err of " + _setu_tag_of(value))
+
+
+def _setu_and_then(value, f):
+    if _setu_present(value):
+        result = f(value.value)
+        if not isinstance(result, _setu_Tag):
+            raise _setu_SetuError(
+                "and_then callback must return an Option or a Result, got " + _setu_show(result)
+            )
+        return result
+    if isinstance(value, _setu_Tag):
+        return value
+    raise _setu_SetuError("and_then of " + _setu_tag_of(value))
+
+
+def _setu_or_else(value, f):
+    if _setu_present(value):
+        return value
+    if isinstance(value, _setu_Tag):
+        # An Err hands its error to the callback, as a Result's orElse does; the empty Option has
+        # nothing to hand over, so its callback takes no argument.
+        result = f(value.value) if value.tag == "err" else f()
+        if not isinstance(result, _setu_Tag):
+            raise _setu_SetuError(
+                "or_else callback must return an Option or a Result, got " + _setu_show(result)
+            )
+        return result
+    raise _setu_SetuError("or_else of " + _setu_tag_of(value))
+
+
+def _setu_ok_or(value, error):
+    if _setu_is_some(value):
+        return _setu_Tag("ok", value.value)
+    if _setu_is_none(value):
+        return _setu_Tag("err", error)
+    raise _setu_SetuError("ok_or of " + _setu_tag_of(value))
+
+
+def _setu_ok_or_else(value, error):
+    if _setu_is_some(value):
+        return _setu_Tag("ok", value.value)
+    if _setu_is_none(value):
+        return _setu_Tag("err", error())
+    raise _setu_SetuError("ok_or_else of " + _setu_tag_of(value))
 
 
 def _setu_caught(error):
@@ -206,6 +350,12 @@ def _setu_show(value, nested=False, depth=0):
 
 
 def _setu_index(target, i):
+    if isinstance(target, dict):
+        # On a map the index is a key: a missing key is a KeyError naming the key, not a None.
+        try:
+            return target[i]
+        except KeyError:
+            raise KeyError("key " + _setu_show(i, True) + " not found")
     if isinstance(i, bool) or not isinstance(i, int):
         raise _setu_SetuError("index " + _setu_show(i) + " is not an integer")
     if i < 0 or i >= len(target):
@@ -214,6 +364,9 @@ def _setu_index(target, i):
 
 
 def _setu_index_set(target, i, value):
+    if isinstance(target, dict):
+        target[i] = value
+        return value
     _setu_index(target, i)
     target[i] = value
     return value
@@ -225,6 +378,7 @@ class _setu_Runtime:
 
 __setu = _setu_Runtime()
 __setu.NONE = _setu_NONE
+__setu.none = _setu_NONE
 __setu.some = _setu_some
 __setu.ok = _setu_ok
 __setu.err = _setu_err
@@ -232,11 +386,19 @@ __setu.is_some = _setu_is_some
 __setu.is_none = _setu_is_none
 __setu.is_ok = _setu_is_ok
 __setu.is_err = _setu_is_err
+__setu.tag = _setu_tag
 __setu.unwrap = _setu_unwrap
 __setu.unwrap_or = _setu_unwrap_or
 __setu.unwrap_or_else = _setu_unwrap_or_else
 __setu.unwrap_err = _setu_unwrap_err
 __setu.expect = _setu_expect
+__setu.expect_err = _setu_expect_err
+__setu.map = _setu_map
+__setu.map_err = _setu_map_err
+__setu.and_then = _setu_and_then
+__setu.or_else = _setu_or_else
+__setu.ok_or = _setu_ok_or
+__setu.ok_or_else = _setu_ok_or_else
 __setu.caught = _setu_caught
 __setu.eq = _setu_eq
 __setu.show = _setu_show

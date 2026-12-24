@@ -1,0 +1,39 @@
+// WP-039 fixture: Option and Result as types — in a signature, in a struct field, in a type
+// alias, and in the annotations a `let` carries.
+struct Outcome {
+  value: Result[int, string]
+  maybe: Option[int]
+}
+
+type Answer = Option[int]
+type OutcomeAlias = Result[int, string]
+
+fn safe_div(a: int, b: int) -> Result[int, string] {
+  if b == 0 {
+    return Err("divide by zero")
+  }
+  return Ok(a / b)
+}
+
+fn find(n: int) -> Answer {
+  if n > 0 {
+    return Some(n)
+  }
+  return None
+}
+
+fn describe(outcome: Outcome) -> string {
+  return "ok"
+}
+
+let maybe: Option[int] = Some(5)
+let nothing: Option[int] = None
+let outcome = Outcome(Ok(1), Some(2))
+print(safe_div(10, 2).unwrapOr(0))
+print(safe_div(1, 0).unwrapOr(-1))
+print(find(3).unwrapOr(0))
+print(find(0).isNone())
+print(describe(outcome))
+print(maybe.unwrapOr(0))
+print(nothing.unwrapOr(8))
+print(outcome.value.tag)
