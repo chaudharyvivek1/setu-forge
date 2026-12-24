@@ -1,0 +1,9 @@
+let total = 0
+
+for x in xs {
+  total += x
+}
+
+if total == 0 {
+  show("done")
+}

@@ -1,0 +1,2 @@
+entry:
+    catch_tag %e { E1 => bb1, _ => bb2 }

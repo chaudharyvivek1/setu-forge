@@ -1,0 +1,5 @@
+// E3002 -- two imports bring the name `invoice` into scope.
+import "billing/invoice" as invoice
+import "billing/receipt" as invoice
+
+fn main() -> int { 0 }

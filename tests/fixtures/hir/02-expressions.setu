@@ -1,0 +1,41 @@
+fn expressions(n: int, xs: List[int]) -> int {
+  let a = 1 + 2 * 3
+  let b = (1 + 2) * 3
+  let c = -n
+  let d = !ready
+  let e = xs[0]
+  let f = point.x
+  let g = call(n, label: "x")
+  let h = xs |> first
+  let i = if n > 0 { 1 } else if n > 5 { 2 } else { 3 }
+  let j = match n {
+    0 => "zero"
+    Shape.Empty => "empty"
+    Point { x, y: other } => "point"
+    _ => "other"
+  }
+  let k = fn(x: int) { x + 1 }
+  let m = fn(x) { x }
+  a += 1
+  b
+}
+
+fn patterns(n: int) -> int {
+  match n {
+    0 | 1 => "small"
+    other if other > 2 => "big"
+    _ => "other"
+  }
+}
+
+fn structural(pair: Pair, items: List[int]) -> int {
+  match pair {
+    (a, b) => 1
+  }
+}
+
+fn listed(items: List[int]) -> int {
+  match items {
+    [a, b] => 2
+  }
+}

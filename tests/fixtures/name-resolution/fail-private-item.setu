@@ -1,0 +1,6 @@
+// E3001 -- `secret` is private to the module that declares it.
+import "billing/invoice" as invoice
+
+fn main() -> int {
+  return invoice.secret()
+}

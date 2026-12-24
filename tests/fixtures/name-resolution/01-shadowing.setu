@@ -1,0 +1,13 @@
+// T-008 -- shadowing: an inner declaration hides an outer one.
+const limit = 10
+
+fn clamp(n: int) -> int {
+  let value = n
+  let n = value + 1
+  if value > limit {
+    let value = limit
+    let limit = 0
+    return value + limit
+  }
+  return n
+}
