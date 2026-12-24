@@ -9,13 +9,15 @@
  *   1. the corpus loads with no issue, in the WP-030 format, every case `reject`;
  *   2. the acceptance run, "conformance: type and effect error corpus": every case passes, the
  *      count meets the WP-032 target of 200, and the codes cover the families the pipeline can
- *      report today (E10xx lexer, E20xx parser, E29xx lowering, E89xx JavaScript backend);
+ *      report today (E10xx lexer, E20xx parser, E29xx lowering, E30xx name resolution, E40xx
+ *      type checker, E89xx JavaScript backend);
  *   3. the files on disk are exactly the generator's table — the corpus was not hand-edited out
  *      of step with `generate-corpus-errors.ts`.
  *
- * The pipeline the runner drives is `lex -> parse -> lower to AST -> lower to HIR -> emit JS`
- * (`compileToJs`). It does not run the name resolver (E30xx) or the type checker (E40xx), so
- * this corpus cannot pin those families yet; `summary.md` records that gap.
+ * The pipeline the runner drives is `lex -> parse -> lower to AST -> resolve names -> type check
+ * -> lower to HIR -> emit JS` (`compileToJs`), so the corpus pins the E30xx and E40xx families
+ * too: a case whose lexer, parser and lowering are clean reports the name-resolution or
+ * type-checker code as its primary diagnostic.
  */
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
@@ -30,14 +32,15 @@ import { ERROR_CASES } from "./generate-corpus-errors.js";
 const here = dirname(fileURLToPath(import.meta.url));
 const CORPUS = join(here, "..", "..", "..", "tests", "fixtures", "corpus", "errors");
 
-/** How many cases the corpus holds: the number this work package wrote. */
-const CASE_COUNT = 209;
+/** How many cases the corpus holds: the WP-032 corpus, plus the E30xx/E40xx cases the runner's
+ *  pipeline change made reachable. */
+const CASE_COUNT = 229;
 
 /** The WP-032 target the corpus must meet. */
 const TARGET_COUNT = 200;
 
 /** The diagnostic families the pipeline can report today, by the prefix of the code. */
-const FAMILIES = ["E1", "E2", "E89"];
+const FAMILIES = ["E1", "E2", "E3", "E4", "E89"];
 
 /** The family of a diagnostic code: the `E1` of `E1001`, the `E89` of `E8902`. */
 function familyOf(code: string): string {

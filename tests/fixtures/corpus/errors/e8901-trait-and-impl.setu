@@ -1,5 +1,5 @@
-// Conformance case e8901-trait-and-impl: a trait and an impl block in one module, each reported once
-// kind: reject - the compile reports E8901, E8901 and no module is run.
+// Conformance case e8901-trait-and-impl: a trait and an impl block in one module: the types are not in scope, then each block is reported once
+// kind: reject - the compile reports E3008, E8901, E8901 and no module is run.
 trait Show {
   fn show(self: Self) -> Text
 }

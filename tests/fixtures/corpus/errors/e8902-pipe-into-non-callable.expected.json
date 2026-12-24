@@ -2,5 +2,5 @@
   "id": "e8902-pipe-into-non-callable",
   "kind": "reject",
   "targets": ["js"],
-  "expectDiagnostics": ["E8902"]
+  "expectDiagnostics": ["E4018", "E8902"]
 }

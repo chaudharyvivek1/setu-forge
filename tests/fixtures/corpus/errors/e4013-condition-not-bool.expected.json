@@ -1,0 +1,6 @@
+{
+  "id": "e4013-condition-not-bool",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4013"]
+}

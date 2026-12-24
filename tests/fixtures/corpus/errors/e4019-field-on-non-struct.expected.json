@@ -1,0 +1,6 @@
+{
+  "id": "e4019-field-on-non-struct",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4019"]
+}

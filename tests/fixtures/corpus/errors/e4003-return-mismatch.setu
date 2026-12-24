@@ -1,0 +1,5 @@
+// Conformance case e4003-return-mismatch: a function body whose value is a string where it declares int
+// kind: reject - the compile reports E4003 and no module is run.
+fn main() -> int {
+  "one"
+}

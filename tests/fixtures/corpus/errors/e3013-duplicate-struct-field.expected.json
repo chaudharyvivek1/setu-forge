@@ -1,0 +1,6 @@
+{
+  "id": "e3013-duplicate-struct-field",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E3013"]
+}

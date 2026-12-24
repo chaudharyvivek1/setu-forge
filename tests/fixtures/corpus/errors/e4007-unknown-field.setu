@@ -1,0 +1,10 @@
+// Conformance case e4007-unknown-field: a field access on a struct that has no such field
+// kind: reject - the compile reports E4007 and no module is run.
+struct Point {
+  x: int
+  y: int
+}
+
+fn depth(p: Point) -> int {
+  p.z
+}

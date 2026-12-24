@@ -1,0 +1,6 @@
+{
+  "id": "e3015-duplicate-enum-case",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E3015"]
+}

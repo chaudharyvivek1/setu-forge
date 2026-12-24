@@ -1,0 +1,6 @@
+{
+  "id": "e4018-call-non-function",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4018"]
+}

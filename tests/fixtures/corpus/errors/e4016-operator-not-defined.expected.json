@@ -1,0 +1,6 @@
+{
+  "id": "e4016-operator-not-defined",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4016"]
+}

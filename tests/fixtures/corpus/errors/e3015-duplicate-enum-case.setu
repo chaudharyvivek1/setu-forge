@@ -1,0 +1,6 @@
+// Conformance case e3015-duplicate-enum-case: two cases of one enum share a name, reported by the declaration checker
+// kind: reject - the compile reports E3015 and no module is run.
+enum Shape {
+  Circle
+  Circle
+}

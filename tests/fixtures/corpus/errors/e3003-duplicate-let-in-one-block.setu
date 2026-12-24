@@ -1,0 +1,5 @@
+// Conformance case e3003-duplicate-let-in-one-block: two let bindings of one name in one block, which is a duplicate and not a shadow
+// kind: reject - the compile reports E3003 and no module is run.
+let count = 1
+let count = 2
+print(count)

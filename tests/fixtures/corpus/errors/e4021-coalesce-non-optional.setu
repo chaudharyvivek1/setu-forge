@@ -1,0 +1,6 @@
+// Conformance case e4021-coalesce-non-optional: `??` applied to an int, which is not optional
+// kind: reject - the compile reports E4021 and no module is run.
+fn main() -> int {
+  let n = 1
+  n ?? 0
+}

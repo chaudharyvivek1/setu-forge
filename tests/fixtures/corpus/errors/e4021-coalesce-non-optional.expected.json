@@ -1,0 +1,6 @@
+{
+  "id": "e4021-coalesce-non-optional",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4021"]
+}

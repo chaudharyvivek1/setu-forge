@@ -20,12 +20,15 @@
  *
  * ## What the compiler can report today
  *
- * The conformance pipeline is `lex -> parse -> lower to AST -> lower to HIR -> emit JS`
- * (`compileToJs`). It does not run the name resolver (E30xx) or the type checker (E40xx), so
- * those passes' codes cannot be reached through the runner; this corpus therefore covers the
- * four families the pipeline does report: E10xx (lexer), E20xx (parser), E29xx (CST->AST and
- * AST->HIR lowering) and E89xx (JavaScript backend). See `summary.md` for the count and the
- * gaps.
+ * The conformance pipeline is `lex -> parse -> lower to AST -> resolve names -> type check ->
+ * lower to HIR -> emit JS` (`compileToJs`), so the corpus reaches six families: E10xx (lexer),
+ * E20xx (parser), E29xx (CST->AST and AST->HIR lowering), E30xx (name resolution, and the
+ * declaration checker's E3013/E3015/E3016), E40xx (the type checker) and E89xx (JavaScript
+ * backend). The E30xx and E40xx cases are the ones at the end of the table: their lexer, parser
+ * and lowering are clean, so the analysis pass's code is the primary diagnostic. Seven cases
+ * written before those passes ran have an E30xx or E40xx code ahead of the code they used to
+ * pin; their `expect` lists the new primary first and keeps the old code behind it. See
+ * `summary.md` for the count and the gaps.
  *
  * Plan: WP-032, WP-030, PASS-042.
  */
@@ -1161,14 +1164,14 @@ export const ERROR_CASES: readonly ErrorCase[] = [
   },
   {
     id: "e2903-macro-declaration",
-    expect: ["E2903"],
-    note: "a macro declaration, which has no HIR representation in this lowering",
+    expect: ["E3001", "E2903"],
+    note: "a macro declaration: the name resolver does not know the name, then the lowering has no HIR for it",
     source: "macro m() {\n  quote { 1 }\n}\nprint(1)\n",
   },
   {
     id: "e2903-two-macro-declarations",
-    expect: ["E2903", "E2903"],
-    note: "two macro declarations, each reported once by the lowering",
+    expect: ["E3001", "E3001", "E2903", "E2903"],
+    note: "two macro declarations, each name unresolved first and each reported once by the lowering",
     source: "macro m(a) {\n  quote { 1 }\n}\nmacro n(b) {\n  quote { 2 }\n}\n",
   },
 
@@ -1181,8 +1184,8 @@ export const ERROR_CASES: readonly ErrorCase[] = [
   },
   {
     id: "e8901-impl-block",
-    expect: ["E8901"],
-    note: "an impl block, which the JavaScript backend does not emit",
+    expect: ["E3008", "E8901"],
+    note: "an impl block: its trait and type are not types in scope, then the backend does not emit it",
     source: "impl T for S {\n  fn f(self: S) -> int {\n    return 1\n  }\n}\n",
   },
   {
@@ -1199,8 +1202,8 @@ export const ERROR_CASES: readonly ErrorCase[] = [
   },
   {
     id: "e8901-trait-and-impl",
-    expect: ["E8901", "E8901"],
-    note: "a trait and an impl block in one module, each reported once",
+    expect: ["E3008", "E8901", "E8901"],
+    note: "a trait and an impl block in one module: the types are not in scope, then each block is reported once",
     source:
       'trait Show {\n  fn show(self: Self) -> Text\n}\nimpl Show for Point {\n  fn show(self: Point) -> Text {\n    return "point"\n  }\n}\n',
   },
@@ -1224,20 +1227,20 @@ export const ERROR_CASES: readonly ErrorCase[] = [
   },
   {
     id: "e8902-pipe-into-non-callable",
-    expect: ["E8902"],
-    note: "a pipe whose right side is not callable",
+    expect: ["E4018", "E8902"],
+    note: "a pipe whose right side is not callable: the type checker refuses the call, then the backend",
     source: "let y = 1 |> 2\nprint(y)\n",
   },
   {
     id: "e8902-pipe-into-paren-expression",
-    expect: ["E8902"],
-    note: "a pipe into a parenthesised expression, which is not a callable form",
+    expect: ["E4018", "E8902"],
+    note: "a pipe into a parenthesised expression: the type checker refuses the call, then the backend",
     source: "let y = (1 + 2) |> 3\nprint(y)\n",
   },
   {
     id: "e8902-for-loop-list-pattern",
-    expect: ["E8902"],
-    note: "a for loop whose binding is a list pattern the backend cannot emit",
+    expect: ["E3001", "E8902"],
+    note: "a for loop over a name that resolves to nothing, then a list pattern the backend cannot emit",
     source: "for [a, b] in xs {\n  print(a)\n}\n",
   },
   {
@@ -1361,6 +1364,135 @@ export const ERROR_CASES: readonly ErrorCase[] = [
     expect: ["E8908"],
     note: "an enum named Ok, one of the Option/Result constructors the shim binds",
     source: "enum Ok {\n  A\n}\n",
+  },
+
+  // ---- E30xx: name resolution (PASS-006) and the declaration checker's E30xx codes (WP-012) ----
+  // These cases are only reachable now that `compileToJs` runs the name resolver and the type
+  // checker: the lexer, the parser and the lowering are clean on every one of them, so the code
+  // the case pins is the primary diagnostic of the whole pipeline.
+  {
+    id: "e3001-unknown-name-in-binding",
+    expect: ["E3001"],
+    note: "a binding whose initialiser names nothing in scope",
+    source: "let total = missing\nprint(total)\n",
+  },
+  {
+    id: "e3003-duplicate-let-in-one-block",
+    expect: ["E3003"],
+    note: "two let bindings of one name in one block, which is a duplicate and not a shadow",
+    source: "let count = 1\nlet count = 2\nprint(count)\n",
+  },
+  {
+    id: "e3008-type-name-not-in-scope",
+    expect: ["E3008"],
+    note: "a type annotation that names no type declaration in scope",
+    source: 'let total: Missing = 1\nprint(total)\n',
+  },
+  {
+    id: "e3013-duplicate-struct-field",
+    expect: ["E3013"],
+    note: "two fields of one struct share a name, reported by the declaration checker",
+    source: "struct Point {\n  x: int\n  x: int\n}\n",
+  },
+  {
+    id: "e3015-duplicate-enum-case",
+    expect: ["E3015"],
+    note: "two cases of one enum share a name, reported by the declaration checker",
+    source: "enum Shape {\n  Circle\n  Circle\n}\n",
+  },
+  {
+    id: "e3016-duplicate-generic-parameter",
+    expect: ["E3003", "E3016"],
+    note: "a type parameter list that repeats a name: the resolver reports the duplicate E3003 first, then the declaration checker reports the plan's E3016",
+    source: "fn first[T, T](x: T) -> T {\n  x\n}\n",
+  },
+
+  // ---- E40xx: the expression checker (PASS-010) and the declaration checker (WP-012) ----------
+  {
+    id: "e4001-let-annotation-mismatch",
+    expect: ["E4001"],
+    note: "an initialiser whose type differs from the let annotation",
+    source: 'fn main() -> int {\n  let count: int = "three"\n  count\n}\n',
+  },
+  {
+    id: "e4002-assignment-mismatch",
+    expect: ["E4002"],
+    note: "a string assigned to a binding that holds an int",
+    source: 'fn main() -> int {\n  let mut count = 1\n  count = "one"\n  count\n}\n',
+  },
+  {
+    id: "e4003-return-mismatch",
+    expect: ["E4003"],
+    note: "a function body whose value is a string where it declares int",
+    source: 'fn main() -> int {\n  "one"\n}\n',
+  },
+  {
+    id: "e4004-argument-type-mismatch",
+    expect: ["E4004"],
+    note: "a call that passes a string where the parameter is an int",
+    source:
+      'fn add(a: int, b: int) -> int {\n  a + b\n}\n\nfn main() -> int {\n  add(1, "two")\n}\n',
+  },
+  {
+    id: "e4005-argument-count-mismatch",
+    expect: ["E4005"],
+    note: "a call with fewer arguments than the function declares",
+    source: "fn add(a: int, b: int) -> int {\n  a + b\n}\n\nfn main() -> int {\n  add(1)\n}\n",
+  },
+  {
+    id: "e4007-unknown-field",
+    expect: ["E4007"],
+    note: "a field access on a struct that has no such field",
+    source:
+      "struct Point {\n  x: int\n  y: int\n}\n\nfn depth(p: Point) -> int {\n  p.z\n}\n",
+  },
+  {
+    id: "e4010-wrong-type-argument-count",
+    expect: ["E4010"],
+    note: "a type named with type arguments it does not take, reported by the declaration checker",
+    source: "struct Point {\n  x: int\n}\n\nfn offset(p: Point[int]) -> int {\n  p.x\n}\n",
+  },
+  {
+    id: "e4013-condition-not-bool",
+    expect: ["E4013"],
+    note: "an if condition whose type is int",
+    source: "fn main() -> int {\n  let n = 1\n  if n { 1 } else { 0 }\n}\n",
+  },
+  {
+    id: "e4014-index-non-indexable",
+    expect: ["E4014"],
+    note: "an index applied to an int, which cannot be indexed",
+    source: "fn main() -> int {\n  let n = 1\n  n[0]\n}\n",
+  },
+  {
+    id: "e4016-operator-not-defined",
+    expect: ["E4016"],
+    note: "a `+` with an int on the left and a string on the right",
+    source: 'fn main() -> int {\n  let total = 1 + "two"\n  total\n}\n',
+  },
+  {
+    id: "e4017-branches-no-common-type",
+    expect: ["E4017"],
+    note: "an if expression whose branches are an int and a string, with no common type",
+    source: 'fn main() -> int {\n  let value = if true { 1 } else { "one" }\n  0\n}\n',
+  },
+  {
+    id: "e4018-call-non-function",
+    expect: ["E4018"],
+    note: "a call of a binding whose type is int",
+    source: "fn main() -> int {\n  let total = 1\n  total(2)\n}\n",
+  },
+  {
+    id: "e4019-field-on-non-struct",
+    expect: ["E4019"],
+    note: "a field access on an int, which is not a struct",
+    source: "fn main() -> int {\n  let n = 1\n  n.value\n}\n",
+  },
+  {
+    id: "e4021-coalesce-non-optional",
+    expect: ["E4021"],
+    note: "`??` applied to an int, which is not optional",
+    source: "fn main() -> int {\n  let n = 1\n  n ?? 0\n}\n",
   },
 ];
 

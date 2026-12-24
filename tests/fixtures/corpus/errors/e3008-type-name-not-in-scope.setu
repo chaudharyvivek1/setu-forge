@@ -1,0 +1,4 @@
+// Conformance case e3008-type-name-not-in-scope: a type annotation that names no type declaration in scope
+// kind: reject - the compile reports E3008 and no module is run.
+let total: Missing = 1
+print(total)

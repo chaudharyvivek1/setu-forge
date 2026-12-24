@@ -1,0 +1,6 @@
+{
+  "id": "e3008-type-name-not-in-scope",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E3008"]
+}

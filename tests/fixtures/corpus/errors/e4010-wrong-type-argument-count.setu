@@ -1,0 +1,9 @@
+// Conformance case e4010-wrong-type-argument-count: a type named with type arguments it does not take, reported by the declaration checker
+// kind: reject - the compile reports E4010 and no module is run.
+struct Point {
+  x: int
+}
+
+fn offset(p: Point[int]) -> int {
+  p.x
+}

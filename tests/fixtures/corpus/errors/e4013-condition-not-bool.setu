@@ -1,0 +1,6 @@
+// Conformance case e4013-condition-not-bool: an if condition whose type is int
+// kind: reject - the compile reports E4013 and no module is run.
+fn main() -> int {
+  let n = 1
+  if n { 1 } else { 0 }
+}

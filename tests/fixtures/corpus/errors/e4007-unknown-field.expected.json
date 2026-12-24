@@ -1,0 +1,6 @@
+{
+  "id": "e4007-unknown-field",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4007"]
+}

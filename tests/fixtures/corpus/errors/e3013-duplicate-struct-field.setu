@@ -1,0 +1,6 @@
+// Conformance case e3013-duplicate-struct-field: two fields of one struct share a name, reported by the declaration checker
+// kind: reject - the compile reports E3013 and no module is run.
+struct Point {
+  x: int
+  x: int
+}

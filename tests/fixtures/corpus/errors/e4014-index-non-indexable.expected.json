@@ -1,0 +1,6 @@
+{
+  "id": "e4014-index-non-indexable",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4014"]
+}

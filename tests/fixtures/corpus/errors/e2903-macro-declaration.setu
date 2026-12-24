@@ -1,5 +1,5 @@
-// Conformance case e2903-macro-declaration: a macro declaration, which has no HIR representation in this lowering
-// kind: reject - the compile reports E2903 and no module is run.
+// Conformance case e2903-macro-declaration: a macro declaration: the name resolver does not know the name, then the lowering has no HIR for it
+// kind: reject - the compile reports E3001, E2903 and no module is run.
 macro m() {
   quote { 1 }
 }
