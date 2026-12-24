@@ -1,0 +1,23 @@
+sourceFile
+  agentDecl name="reviewer"
+    agentItem name="tools"
+      listLiteral raw="[\"read\",\"grep\"]"
+    agentItem name="budget"
+      recordLiteral raw="{steps:10,time:60}"
+    fnDecl async=false effects=[] exported=false generics=[] name="helper"
+      param name="x"
+        typeRef args=[] name="int"
+      typeRef args=[] name="int"
+      block statements=[]
+        binary op="+"
+          ident name="x"
+          literal literalKind="int" text="1"
+    taskDecl name="review"
+      param name="diff"
+        typeRef args=[] name="Text"
+      typeRef args=[] name="Verdict"
+      block statements=[]
+        call
+          ident name="check"
+          arg name=null
+            ident name="diff"

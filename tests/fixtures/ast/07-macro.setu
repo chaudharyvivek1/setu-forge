@@ -1,0 +1,4 @@
+macro twice(first, second) {
+  first
+  second
+}

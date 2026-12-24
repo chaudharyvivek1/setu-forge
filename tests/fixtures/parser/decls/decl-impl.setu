@@ -1,0 +1,5 @@
+impl Show for Point {
+  fn show() -> Text {
+    "point"
+  }
+}

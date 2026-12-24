@@ -55,6 +55,67 @@ export type CstNodeKind =
   | "block"
   /** The last expression of a block, with no trailing semicolon: the block's value (GRAM-004). */
   | "blockValue"
+  // declarations (GRAM-005)
+  | "moduleDecl"
+  | "importDecl"
+  | "fnDecl"
+  | "structDecl"
+  | "enumDecl"
+  | "traitDecl"
+  | "implDecl"
+  | "typeAlias"
+  | "constDecl"
+  | "agentDecl"
+  | "macroDecl"
+  /** `fieldDecl = ident ':' type` inside a struct body (GRAM-005). */
+  | "fieldDecl"
+  /** `variantDecl = ident [ '(' [ type { ',' type } ] ')' ]` inside an enum body (GRAM-005). */
+  | "variantDecl"
+  /** `fnSig = 'fn' ident '(' params ')' [ '->' type ] [effects]` inside a trait body. */
+  | "fnSig"
+  /** `'tools' ':' list` or `'budget' ':' record` inside an agent body (GRAM-009). */
+  | "agentItem"
+  /** `taskDecl = 'task' ident '(' params ')' '->' type block` inside an agent body (GRAM-009). */
+  | "taskDecl"
+  /** `generic = '[' ident { ':' bound } { ',' ident { ':' bound } } ']'` (GRAM-007). */
+  | "generic"
+  /** One `ident [ ':' bound ]` of a generic parameter list. */
+  | "genericParam"
+  /** `effects = 'effect' '[' effectName { ',' effectName } ']'` (GRAM-008). */
+  | "effects"
+  // types (GRAM-002)
+  /** `type '|' type`, left-associative: the union of two types. */
+  | "typeUnion"
+  /** `type '?'`: an optional type. It binds tighter than `|`, so `A? | B` is `(A?) | B`. */
+  | "typeOptional"
+  /** `fnType = 'fn' '(' [type { ',' type }] ')' '->' type`. */
+  | "fnType"
+  // patterns (GRAM-006)
+  /** `_`: the catch-all pattern. */
+  | "wildcardPat"
+  /** A name that binds the matched value. */
+  | "identPat"
+  /** A literal pattern: a number, a string, a character, a byte, `true`, `false` or `none`. */
+  | "literalPat"
+  /** `enumPat = ident '.' ident`. */
+  | "enumPat"
+  /** `structPat = ident '{' [ patField { ',' patField } ] '}'`. */
+  | "structPat"
+  /** One `ident [ ':' pat ]` of a struct pattern. */
+  | "patField"
+  /** `tuplePat = '(' [ pat { ',' pat } ] ')'`. */
+  | "tuplePat"
+  /** `listPat = '[' [ pat { ',' pat } ] ']'`. */
+  | "listPat"
+  /** `pat '|' pat`, left-associative: an or-pattern. */
+  | "orPat"
+  /** `ident '@' pat`: bind the name and match the inner pattern (GRAM-006). */
+  | "atPat"
+  /** `pat 'if' expr`: the pattern and its guard. */
+  | "guardPat"
+  // literals (GRAM-011) kept whole by the parser, used by an agent's tools and budget items
+  | "listLiteral"
+  | "recordLiteral"
   // recovery
   /** Tokens the parser could not place in the grammar; kept so the tree stays lossless. */
   | "error";

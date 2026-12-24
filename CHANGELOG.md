@@ -4,4 +4,12 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-008: module graph and import resolver (E3004, E3005, E3006, E3007)
+- WP-007: typed AST node set and CST→AST lowering
+- WP-006: formatter with round-trip property (T-007)
+- WP-005: CST builder and losslessness property (T-006)
+- WP-004: parser for declarations, types and patterns (E2005–E2012, E2021, E2022)
+- WP-003: parser for expressions and statements, lossless CST
+- WP-002: lexer — tokens, spans and E10xx diagnostics
+- WP-001: grammar file v0.1 and its generator
 - Repo scaffold: plan docs, agent fleet registry, cycle runbook, ledger, verification gate, CI.

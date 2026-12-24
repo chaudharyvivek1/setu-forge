@@ -1,0 +1,29 @@
+let count = 0
+count = count + 1;
+if ready {
+  run()
+} else if waiting {
+  pause()
+} else {
+  wait()
+}
+for item in items {
+  show(item)
+}
+while running {
+  tick()
+}
+try {
+  risky()
+} catch err {
+  log(err)
+}
+defer close()
+guard ready else {
+  return
+}
+throw problem
+{
+  let x = 1
+  x + 1
+}

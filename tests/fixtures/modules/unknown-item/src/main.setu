@@ -1,0 +1,7 @@
+module main
+
+import "billing/invoice" as invoice
+
+pub fn main() -> int {
+  invoice.missing()
+}

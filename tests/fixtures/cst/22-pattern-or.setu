@@ -1,0 +1,6 @@
+fn f(x: int) -> int {
+  match x {
+    a | b => a
+    _ => 0
+  }
+}

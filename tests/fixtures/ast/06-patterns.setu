@@ -1,0 +1,55 @@
+fn a(x: int) -> int {
+  match x {
+    _ => 0
+  }
+}
+fn b(x: int) -> int {
+  match x {
+    n => n
+  }
+}
+fn c(x: int) -> int {
+  match x {
+    1 => 10
+    "one" => 20
+    true => 30
+    _ => 0
+  }
+}
+fn d(x: Color) -> int {
+  match x {
+    Color.Red => 1
+    _ => 0
+  }
+}
+fn e(p: Point) -> int {
+  match p {
+    Point { x: a, y: b } => a
+    Point { x, y } => y
+    _ => 0
+  }
+}
+fn f(p: Pair) -> int {
+  match p {
+    (a, b) => a
+    _ => 0
+  }
+}
+fn g(xs: list[int]) -> int {
+  match xs {
+    [a, b] => a
+    _ => 0
+  }
+}
+fn h(x: int) -> int {
+  match x {
+    1 | 2 => 3
+    _ => 0
+  }
+}
+fn i(x: int) -> int {
+  match x {
+    n if n > 2 => n
+    _ => 0
+  }
+}

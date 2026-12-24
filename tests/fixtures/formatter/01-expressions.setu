@@ -1,0 +1,13 @@
+let total = 1 + 2 * 3 - 4
+let negated = -total
+let grouped = (1 + 2) * 3
+let named = greet(name: "Setu")
+let dotted = user.profile.name
+let first = items[0]
+let doubled = fn(x: int) x * 2
+let piped = a |> f |> g
+let label = if ready { "yes" } else { "no" }
+let word = match n { 1 => "one"
+  _ => "other" }
+let flag = !ready and not_paused
+counter += 1

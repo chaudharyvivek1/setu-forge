@@ -1,0 +1,3 @@
+pub async fn fetch(url: Text) -> Response effect[net, io] {
+  send(url)
+}

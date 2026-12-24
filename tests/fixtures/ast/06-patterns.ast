@@ -1,0 +1,138 @@
+sourceFile
+  fnDecl async=false effects=[] exported=false generics=[] name="a"
+    param name="x"
+      typeRef args=[] name="int"
+    typeRef args=[] name="int"
+    block statements=[]
+      matchExpr
+        ident name="x"
+        matchArm
+          wildcardPat
+          literal literalKind="int" text="0"
+  fnDecl async=false effects=[] exported=false generics=[] name="b"
+    param name="x"
+      typeRef args=[] name="int"
+    typeRef args=[] name="int"
+    block statements=[]
+      matchExpr
+        ident name="x"
+        matchArm
+          identPat name="n"
+          ident name="n"
+  fnDecl async=false effects=[] exported=false generics=[] name="c"
+    param name="x"
+      typeRef args=[] name="int"
+    typeRef args=[] name="int"
+    block statements=[]
+      matchExpr
+        ident name="x"
+        matchArm
+          literalPat literalKind="int" text="1"
+          literal literalKind="int" text="10"
+        matchArm
+          literalPat literalKind="string" text="\"one\""
+          literal literalKind="int" text="20"
+        matchArm
+          literalPat literalKind="bool" text="true"
+          literal literalKind="int" text="30"
+        matchArm
+          wildcardPat
+          literal literalKind="int" text="0"
+  fnDecl async=false effects=[] exported=false generics=[] name="d"
+    param name="x"
+      typeRef args=[] name="Color"
+    typeRef args=[] name="int"
+    block statements=[]
+      matchExpr
+        ident name="x"
+        matchArm
+          enumPat enumName="Color" variant="Red"
+          literal literalKind="int" text="1"
+        matchArm
+          wildcardPat
+          literal literalKind="int" text="0"
+  fnDecl async=false effects=[] exported=false generics=[] name="e"
+    param name="p"
+      typeRef args=[] name="Point"
+    typeRef args=[] name="int"
+    block statements=[]
+      matchExpr
+        ident name="p"
+        matchArm
+          structPat structName="Point"
+            patField name="x"
+              identPat name="a"
+            patField name="y"
+              identPat name="b"
+          ident name="a"
+        matchArm
+          structPat structName="Point"
+            patField name="x" pattern=null
+            patField name="y" pattern=null
+          ident name="y"
+        matchArm
+          wildcardPat
+          literal literalKind="int" text="0"
+  fnDecl async=false effects=[] exported=false generics=[] name="f"
+    param name="p"
+      typeRef args=[] name="Pair"
+    typeRef args=[] name="int"
+    block statements=[]
+      matchExpr
+        ident name="p"
+        matchArm
+          tuplePat
+            identPat name="a"
+            identPat name="b"
+          ident name="a"
+        matchArm
+          wildcardPat
+          literal literalKind="int" text="0"
+  fnDecl async=false effects=[] exported=false generics=[] name="g"
+    param name="xs"
+      typeRef name="list"
+        typeRef args=[] name="int"
+    typeRef args=[] name="int"
+    block statements=[]
+      matchExpr
+        ident name="xs"
+        matchArm
+          listPat
+            identPat name="a"
+            identPat name="b"
+          ident name="a"
+        matchArm
+          wildcardPat
+          literal literalKind="int" text="0"
+  fnDecl async=false effects=[] exported=false generics=[] name="h"
+    param name="x"
+      typeRef args=[] name="int"
+    typeRef args=[] name="int"
+    block statements=[]
+      matchExpr
+        ident name="x"
+        matchArm
+          orPat
+            literalPat literalKind="int" text="1"
+            literalPat literalKind="int" text="2"
+          literal literalKind="int" text="3"
+        matchArm
+          wildcardPat
+          literal literalKind="int" text="0"
+  fnDecl async=false effects=[] exported=false generics=[] name="i"
+    param name="x"
+      typeRef args=[] name="int"
+    typeRef args=[] name="int"
+    block statements=[]
+      matchExpr
+        ident name="x"
+        matchArm
+          guardPat
+            identPat name="n"
+            binary op=">"
+              ident name="n"
+              literal literalKind="int" text="2"
+          ident name="n"
+        matchArm
+          wildcardPat
+          literal literalKind="int" text="0"

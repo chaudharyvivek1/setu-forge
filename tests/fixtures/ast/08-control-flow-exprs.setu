@@ -1,0 +1,10 @@
+let label = if ready { "yes" } else { "no" }
+let grade = if a > 10 { 1 } else if a > 5 { 2 } else { 3 }
+let v = match n {
+  1 => "one"
+  _ => "other"
+}
+let block = fn(x: int) {
+  let y = x + 1
+  y
+}

@@ -1,0 +1,5 @@
+type MaybeName = Text?
+
+fn pick(name: Text?) -> Text? {
+  name
+}

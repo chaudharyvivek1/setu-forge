@@ -1,0 +1,6 @@
+fn f(p: Point) -> int {
+  match p {
+    Point { x: a, y: b } => a
+    _ => 0
+  }
+}

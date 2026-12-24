@@ -1,0 +1,5 @@
+fn apply(f: fn(int) -> int, x: int) -> int {
+  f(x)
+}
+
+type Handler = fn(Text, int) -> Result

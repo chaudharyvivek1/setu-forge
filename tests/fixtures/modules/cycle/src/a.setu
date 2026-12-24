@@ -1,0 +1,7 @@
+module a
+
+import "b" as b
+
+pub fn a_one() -> int {
+  b.b_two()
+}

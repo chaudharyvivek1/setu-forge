@@ -1,0 +1,7 @@
+fn pick(a: int?, b: list[int]) -> int | Text {
+  a
+}
+
+fn apply(f: fn(int) -> int, x: int) -> int {
+  f(x)
+}

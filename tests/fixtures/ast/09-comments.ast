@@ -1,0 +1,11 @@
+sourceFile
+  letStmt mutable=false name="a" type=null
+    binary op="+"
+      literal literalKind="int" text="1"
+      literal literalKind="int" text="2"
+  fnDecl async=false effects=[] exported=false generics=[] name="id"
+    param name="x"
+      typeRef args=[] name="int"
+    typeRef args=[] name="int"
+    block statements=[]
+      ident name="x"

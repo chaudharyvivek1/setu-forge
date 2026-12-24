@@ -1,0 +1,5 @@
+module invoice
+
+pub fn total() -> int {
+  1
+}

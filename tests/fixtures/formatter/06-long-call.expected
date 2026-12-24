@@ -1,0 +1,28 @@
+let r = compute(
+  alpha,
+  beta,
+  gamma,
+  delta,
+  epsilon,
+  zeta,
+  eta,
+  theta,
+  iota,
+  kappa,
+  mu
+)
+let s = short(1, 2)
+let t = assemble(
+  one,
+  two,
+  three,
+  four,
+  five,
+  six,
+  seven,
+  eight,
+  nine,
+  ten,
+  eleven,
+  twelve
+)

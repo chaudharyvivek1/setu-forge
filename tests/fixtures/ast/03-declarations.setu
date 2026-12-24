@@ -1,0 +1,28 @@
+module std
+import "std/io" as io
+import "std/text"
+const LIMIT = 10
+type Name = Text | Ident
+struct Point[T: Num] {
+  x: T
+  y: T
+}
+enum Shape[T] {
+  Circle(T)
+  Empty
+}
+trait Show {
+  fn show() -> Text
+  fn debug(self: Self, depth: int) -> Text
+}
+impl Show for Point {
+  fn show() -> Text {
+    "point"
+  }
+}
+pub async fn fetch(url: Text) -> Response effect[net, io] {
+  send(url)
+}
+macro twice(body) {
+  body
+}

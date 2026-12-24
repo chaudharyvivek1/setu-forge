@@ -1,0 +1,7 @@
+agent reviewer {
+  tools: ["read", "grep"]
+  budget: { steps: 10, time: 60 }
+  task review(diff: Text) -> Verdict {
+    check(diff)
+  }
+}

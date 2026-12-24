@@ -1,0 +1,14 @@
+fn classify(n: int) -> Text {
+  if n > 0 {
+    if n > 10 {
+      match n {
+        11 => "eleven"
+        _ => "big"
+      }
+    } else {
+      "small"
+    }
+  } else {
+    "none"
+  }
+}

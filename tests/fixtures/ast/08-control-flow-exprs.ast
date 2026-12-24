@@ -1,0 +1,42 @@
+sourceFile
+  letStmt mutable=false name="label" type=null
+    ifExpr
+      ident name="ready"
+      block statements=[]
+        literal literalKind="string" text="\"yes\""
+      block statements=[]
+        literal literalKind="string" text="\"no\""
+  letStmt mutable=false name="grade" type=null
+    ifExpr
+      binary op=">"
+        ident name="a"
+        literal literalKind="int" text="10"
+      block statements=[]
+        literal literalKind="int" text="1"
+      ifExpr
+        binary op=">"
+          ident name="a"
+          literal literalKind="int" text="5"
+        block statements=[]
+          literal literalKind="int" text="2"
+        block statements=[]
+          literal literalKind="int" text="3"
+  letStmt mutable=false name="v" type=null
+    matchExpr
+      ident name="n"
+      matchArm
+        literalPat literalKind="int" text="1"
+        literal literalKind="string" text="\"one\""
+      matchArm
+        wildcardPat
+        literal literalKind="string" text="\"other\""
+  letStmt mutable=false name="block" type=null
+    lambda
+      param name="x"
+        typeRef args=[] name="int"
+      block
+        letStmt mutable=false name="y" type=null
+          binary op="+"
+            ident name="x"
+            literal literalKind="int" text="1"
+        ident name="y"
