@@ -1,0 +1,20 @@
+// The clean fixture of the compile gate (WP-118): a program the whole pipeline accepts.
+// It exercises a function, a call, a match and a let binding, so every pass has something
+// to check and reports nothing.
+
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn label(n: int) -> string {
+  match n {
+    0 => "zero"
+    _ => "many"
+  }
+}
+
+fn main() -> int {
+  let total = add(1, 2)
+  let text = label(total)
+  total
+}

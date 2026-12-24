@@ -1,0 +1,10 @@
+// A type error: the second argument of add is a string where it expects an int (E4004).
+// The compile gate must fail on this fixture with that code as its evidence.
+
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn main() -> int {
+  add(1, "two")
+}
