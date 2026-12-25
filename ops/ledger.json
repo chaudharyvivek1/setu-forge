@@ -675,60 +675,60 @@
    "area": "frontend",
    "title": "WP-068 - Borrow and ownership checker",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 1"
   },
   "WP-069": {
    "phase": 4,
    "area": "frontend",
    "title": "WP-069 - Concurrency checker: lock order, send rules",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 1"
   },
   "WP-070": {
    "phase": 4,
    "area": "middle",
    "title": "WP-070 - Async lowering to state machines",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 1"
   },
   "WP-071": {
    "phase": 4,
    "area": "middle",
    "title": "WP-071 - Effect handler lowering",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 1"
   },
   "WP-072": {
    "phase": 4,
    "area": "frontend",
    "title": "WP-072 - Agent block parsing and checking",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 1"
   },
   "WP-073": {
    "phase": 4,
    "area": "middle",
    "title": "WP-073 - Task block and pipeline lowering",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 1"
   },
   "WP-074": {
    "phase": 4,
@@ -1501,7 +1501,7 @@
    "note": "phase 3 batch 11"
   }
  },
- "updated_at": "2026-12-25T10:01:34Z",
+ "updated_at": "2026-12-25T11:03:37Z",
  "order": [
   "WP-001",
   "WP-002",

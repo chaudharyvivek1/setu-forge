@@ -4,6 +4,12 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-073: task block and pipeline lowering
+- WP-072: agent block parsing and checking
+- WP-071: effect handler lowering
+- WP-070: async lowering to state machines
+- WP-069: concurrency checker — lock order and send rules
+- WP-068: borrow and ownership checker
 - WP-150: recovery runbook
 - WP-148: self-check script — the five questions
 - WP-145: doc link and count check for the new doc dirs, in the gate
