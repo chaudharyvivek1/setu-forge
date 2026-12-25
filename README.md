@@ -54,6 +54,15 @@ is next. The ledger is the source of truth: `python3 tools/ledger.py status`.
 | support | `src/diagnostics/`, `src/sourcemap/`, `src/summary/`, `src/incremental/`, `src/build/`, `src/conformance/`, `src/benchmark/`, `src/lsp/` |
 | CLI | `src/cli.ts` — `setuc check`, `build`, `run`, `explain`, `fmt`, `ledger` |
 
+## Install
+
+```bash
+npm install -g setuc     # the `setuc` compiler on your PATH
+setuc --version
+```
+
+Or run it without installing: `npx setuc --help`.
+
 ## Quick start
 
 ```bash

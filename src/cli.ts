@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /** setuc — the Setu compiler.
  *
  * One binary, three jobs (plan: `docs/setu-plan/00-overview/architecture.md`): compile, check and
@@ -77,7 +78,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -1298,6 +1299,14 @@ export function run(argv: readonly string[], io: CliIo = defaultIo): CliResult {
 function invokedDirectly(): boolean {
   const entry = process.argv[1];
   if (entry === undefined) return false;
+  // npm installs the `bin` entry as a symlink, so process.argv[1] is the link and
+  // import.meta.url is the real file. Compare the resolved path first, otherwise
+  // `setuc` exits silently when it is run through the link.
+  try {
+    if (pathToFileURL(realpathSync(entry)).href === import.meta.url) return true;
+  } catch {
+    // entry may not exist as a path (e.g. a test harness); fall back to the raw compare
+  }
   return pathToFileURL(entry).href === import.meta.url;
 }
 

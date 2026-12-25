@@ -18,5 +18,35 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "license": "MIT",
+  "author": "Vivek Chaudhary",
+  "keywords": [
+    "compiler",
+    "language",
+    "setu",
+    "setuc",
+    "typescript",
+    "javascript",
+    "python",
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chaudharyvivek1/setu-forge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/chaudharyvivek1/setu-forge/issues"
+  },
+  "homepage": "https://chaudharyvivek1.github.io/setu-forge/",
+  "files": [
+    "dist/src",
+    "grammar",
+    "agents",
+    "ops",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "prepublishOnly": "npm run build"
 }
