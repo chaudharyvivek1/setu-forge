@@ -565,20 +565,20 @@
    "area": "middle",
    "title": "WP-057 - Drop and defer insertion",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 2"
   },
   "WP-058": {
    "phase": 3,
    "area": "middle",
    "title": "WP-058 - Match lowering to decision trees",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 2"
   },
   "WP-059": {
    "phase": 3,
@@ -595,20 +595,20 @@
    "area": "middle",
    "title": "WP-060 - Constant folding and propagation",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 2"
   },
   "WP-061": {
    "phase": 3,
    "area": "middle",
    "title": "WP-061 - CSE and DCE",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 2"
   },
   "WP-062": {
    "phase": 3,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-25T03:42:36Z",
+ "updated_at": "2026-12-25T05:03:48Z",
  "order": [
   "WP-001",
   "WP-002",
