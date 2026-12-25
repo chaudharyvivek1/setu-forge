@@ -1,0 +1,1301 @@
+/** Setu compiler — the Go 1.22 backend: expressions, statements and declarations (WP-052).
+ *
+ * `emitGoModule(hir)` lowers one HIR module to Go source text. The input is the same `HirModule`
+ * the JavaScript backend (`src/backend/js/emit.ts`) and the Python backend
+ * (`src/backend/py/emit.ts`) take from `src/hir/lower.ts`, and the set of constructs is the one
+ * those backends emit today: literals, identifiers, binary and unary operators, calls, member
+ * access and indexing, `if`/`else` (statement and expression), `while`, `for`, blocks,
+ * `let`/`const`, `return`, function declarations, closures (a Setu lambda), the pipe operator,
+ * string literals and the Option/Result constructors and accessors of the runtime shim. Structs,
+ * enums, traits, impls and agents are a later package (E8991); `match`, `defer`, `guard`,
+ * `throw` and `try` are E8992. Goroutines and channels are WP-054; error returns are WP-053.
+ *
+ * ## Input: the HIR
+ *
+ * The input is a `HirModule`, not a SIR module: there is no `hir-to-sir` pass yet, so the HIR is
+ * the lowest representation the pipeline produces. The emitter is a pure function
+ * `HirModule -> { code, diagnostics }`; the mapping below is the table the backend IR lowers
+ * into.
+ *
+ * ## Determinism
+ *
+ * The emitter holds no state outside one instance, reads no clock, no environment and no
+ * filesystem, and iterates only arrays in their given order. The same HIR module always yields
+ * byte-identical text (the acceptance test asserts it by emitting twice and comparing).
+ *
+ * ## The value model: everything is `any`
+ *
+ * Go is statically typed and the Setu type checker has not fed the backend yet (the HIR's type
+ * slots hold the annotations as written, and a lambda parameter's slot is `null`). WP-052
+ * therefore erases every Setu value to Go's `any` and lowers every operator to a helper of the
+ * runtime shim (`src/backend/go/runtime.ts`) that dispatches on the dynamic type of its
+ * operands. Every Setu binding is declared `var x any = ...`, every Setu function is
+ * `func f(a any, b any) any`, and a Go value that is a lambda keeps its Go function type so that
+ * a call to it compiles. Typed emission — a Go struct per Setu struct, a Go `int` per Setu `int`,
+ * generics for monomorphised types (BACK-005) — is the package that maps Setu types, and it
+ * replaces this erasure rather than adding to it.
+ *
+ * ## What is emitted
+ *
+ *   - the header comment, then `package main`;
+ *   - the import block (`fmt`, `reflect`, `sort`, `strconv`, `strings`), the five packages the
+ *     runtime shim uses, when the runtime is inline. A Go file that imports a package it does
+ *     not use does not compile, and the shim uses every one of them;
+ *   - the runtime shim (`src/backend/go/runtime.ts`), in the same file and the same package, so
+ *     `go run module.go` compiles the module on its own — no second directory, no `go.mod`, no
+ *     import path to resolve;
+ *   - every function declaration as a `func` with one `any` parameter per Setu parameter and
+ *     `any` as its result. Types, generics and effect annotations are erased. A function body
+ *     ends in a `return`, so the emitted function always satisfies Go's missing-return rule: the
+ *     block's value expression is the returned value, and a body with no value ends in
+ *     `return nil` (a Setu function that falls off the end of its body is a Setu type error
+ *     anyway, and WP-053 replaces this with an error return);
+ *   - every module-level `const` as a package-level `var NAME any = ...`;
+ *   - the module initialiser (the top-level statements) as the body of `func main()`, last, so it
+ *     can call what is declared above it;
+ *   - `let`/`let mut` as `var name any = init`; a `let` with no initialiser as `var name any`
+ *     (Go's zero value is `nil`, which the definite-assignment rule then guards). Immutability is
+ *     the compiler's business, not the emitted text's — Go has no `const` for a runtime value;
+ *   - `if`/`else if`/`else`, `while` as `for cond { }`, `for name in iterable` as
+ *     `for _, name := range setuIter(iterable) { }` (a wildcard pattern as `for range ...`), a
+ *     nested block as a Go block `{ ... }`, `return` as `return value` or `return nil`;
+ *   - a closure (a Setu lambda) as a Go function literal `func(x any) any { ... }`, called
+ *     directly, because the variable it is bound to keeps the function type;
+ *   - an `if` expression as an immediately-invoked function literal:
+ *     `func() any { if cond { return a } else { return b } }()`;
+ *   - a pipe `left |> right` as `right(left)` — the direct form of the plan's desugaring;
+ *   - `true`/`false` as Go's `true`/`false`; `none` and a bare `None` as `setuNoneValue`; an int
+ *     or float literal as written; a string literal re-encoded as a Go string literal, so the
+ *     value is the same whatever escapes the source used; a triple-quoted string as a Go string
+ *     literal of its decoded content; a raw string as the string its raw escapes decode to; a
+ *     char literal as a one-character Go string; a byte literal as its numeric value;
+ *   - every operator as a runtime helper: `+ - * / %` as `setuAdd/setuSub/setuMul/setuDiv/setuMod`
+ *     (`/` on two ints is Go's integer division), `< <= > >=` as `setuLt/setuLe/setuGt/setuGe`,
+ *     `==`/`!=` as `setuEq(a, b)` / `!setuEq(a, b)` because Setu equality is structural, `!` as
+ *     `setuNot`, unary `-`/`+` as `setuNeg`/`setuPos`, `and`/`or` as
+ *     `setuTruthy(a) && setuTruthy(b)` / `setuTruthy(a) || setuTruthy(b)` (short-circuiting is
+ *     preserved: Go's `&&` evaluates its right operand lazily), and `a ?? b` as
+ *     `setuUnwrapOr(a, b)`, the default of an absent Option;
+ *   - a condition that is not already a comparison or a negation is wrapped in `setuTruthy`,
+ *     because a Go `if` needs a `bool` and the erased value is an `any`;
+ *   - `x[i]` as the bounds-checked `setuIndex(x, i)`, `x[i] = v` as `setuIndexSet(x, i, v)`, and
+ *     `p.x` / `p.x = v` as `setuField(p, "x")` / `setuFieldSet(p, "x", v)`;
+ *   - `Some`/`Ok`/`Err` as `setuSome`/`setuOk`/`setuErr`; the accessors
+ *     `.unwrap`/`.unwrapOr`/`.unwrapOrElse`/`.unwrapErr`/`.expect`/`.isSome`/`.isNone`/`.isOk`/
+ *     `.isErr` as the shim's functions (`x.unwrapOr(0)` becomes `setuUnwrapOr(x, 0)`);
+ *   - `print(x)` as `setuPrint(x)`, which writes the Setu printable form;
+ *   - an expression statement as `_ = expr`, Go's discard, because Go rejects a value that is
+ *     evaluated and not used — except a `print` call, which returns nothing and stands alone;
+ *   - a Setu name that is a Go keyword, a predeclared Go name, `main` or a name the runtime shim
+ *     uses is emitted with one trailing underscore (`func` -> `func_`), at every use: a
+ *     declaration, a reference, a parameter and a `for` binding. The rule is applied
+ *     consistently, so the rename never changes what a program means.
+ *
+ * ## What is not emitted (each reported, never silent)
+ *
+ * A construct outside this work package's scope is left out of the Go and reported with a stable
+ * E89xx diagnostic, so the caller can see that the output is incomplete. E89xx is the range the
+ * backends own: the JavaScript backend holds E8901-E8911, the TypeScript backend E8951-E8960, the
+ * Python backend E8971-E8975, and the Go backend takes the next free block, E8991-E8996.
+ *
+ *   E8991  a declaration this package does not emit (struct, enum, trait, impl, agent)
+ *   E8992  an expression or statement this package does not emit (`match`, `defer`, `guard`,
+ *          `throw`, `try`, an `async fn` (WP-054), an assignment used as an expression, a
+ *          compound assignment to an index or a field, a for-loop pattern other than a name or
+ *          `_`, a pipe whose right side is not callable, a byte literal the emitter cannot read)
+ *   E8993  an operator with no Go mapping
+ *   E8994  a call target with no Go form: the callee is not a function this module declares, a
+ *          lambda binding, a runtime helper or a builtin the backend maps. The call is still
+ *          emitted as `setuUnsupported(...)`, so the arguments are evaluated and the failure is a
+ *          panic at the point of the call rather than a Go compile error somewhere else
+ *   E8995  an import emitted without a module binding (the standard library is not mapped to Go
+ *          packages yet; the import is kept as a comment)
+ *   E8996  a named call argument (Go has no named arguments; the value is emitted in positional
+ *          order, the name is dropped)
+ *
+ * ## Gaps (what a reader of the emitted file should know)
+ *
+ *   - everything is `any`, so no Go type is checked at compile time: a Setu type error surfaces as
+ *     a runtime panic from a helper, not as a Go compile error. Typed emission arrives with the
+ *     package that maps Setu types;
+ *   - a failing helper panics (`setu: ...`). BACK-005 maps Setu exceptions to error returns; that
+ *     lowering is WP-053, and `throw`/`try`/`catch` are E8992 until it lands;
+ *   - `async fn` is E8992: goroutines and channels are WP-054. The function is still emitted, as
+ *     an ordinary `func`;
+ *   - a struct or an enum is E8991, so a field is reachable only on a `map[string]any` the module
+ *     was handed from elsewhere: `p.x` emits `setuField(p, "x")`, which reads a record;
+ *   - an index read is bounds-checked by the shim (`setuIndex`), so a Go slice does not panic on
+ *     an out-of-range index — the shim's own check reports it first;
+ *   - `/` on two ints is Go's integer division (the JavaScript and Python backends divide to a
+ *     float); `%` is defined for ints only;
+ *   - a comparison of two ints is exact; a comparison of a Setu `int` with a `float64` goes
+ *     through `float64`, so two ints beyond 2^53 that differ only in the last bits compare equal;
+ *   - a `let` binding the module never mentions, a `for` binding the loop body never mentions and
+ *     a `let` with no initialiser and no use are Go's own "declared and not used" errors: the
+ *     emitter adds `_ = name` for a `let` the enclosing function never mentions and for a `for`
+ *     binding the loop body never mentions, and reports nothing for it (the emitted Go compiles);
+ *   - a Setu name that is `print` is emitted as `print_`, while a call to `print` is the standard
+ *     library's print (`setuPrint`): the two do not meet;
+ *   - a parameter the Setu source annotated as a function type keeps its Go function type
+ *     (`fn(int) -> int` becomes `func(any) any`), so a call through it compiles; a value whose
+ *     Setu type is not a function type is `any`, and a call to it is E8994 rather than a Go
+ *     compile error. A function value returned by a call is `any` for the same reason;
+ *   - `print` has no result, so a `print` call is a statement: the emitter stands it alone and
+ *     never puts it in a value position. `let x = print(1)` is therefore emitted as
+ *     `var x any = setuPrint(1)`, which Go rejects — a Setu type error in the first place;
+ *   - two `let`s of one name in one Go block are a Go redeclaration error: Setu allows a shadowing
+ *     `let` in the same block, and the emitted Go does not;
+ *   - `match` is E8992, so an Option or a Result can be built, compared, unwrapped and printed
+ *     but not destructured;
+ *   - types, generics and effects are erased: no Go type declaration is emitted yet.
+ *
+ * Plan: BACK-005 (Go backend), PASS-036 (code emitter), WP-052.
+ */
+
+import type { DiagnosticSpec } from "../../diagnostics/record.js";
+import type { Diagnostic, Span } from "../../frontend/token.js";
+import type {
+  HirArg,
+  HirAssign,
+  HirBinary,
+  HirBlock,
+  HirCall,
+  HirDeclaration,
+  HirExpr,
+  HirFunction,
+  HirIfExpr,
+  HirIfStmt,
+  HirLambda,
+  HirLiteral,
+  HirModule,
+  HirPattern,
+  HirPipe,
+  HirStmt,
+  HirType,
+  HirUnary,
+} from "../../hir/hir.js";
+import { hirChildren, type HirNode } from "../../hir/hir.js";
+import {
+  RUNTIME_IMPORTS,
+  RUNTIME_NONE,
+  RUNTIME_PREFIX,
+  runtimeLines,
+} from "./runtime.js";
+
+/** The diagnostic codes the Go emitter reports. E89xx is the range the backends own; the Go
+ *  backend takes the free block after the Python backend's E8971-E8975. */
+export type GoBackendDiagnosticCode = "E8991" | "E8992" | "E8993" | "E8994" | "E8995" | "E8996";
+
+/** The stable records of those codes. Title, cause and fix follow the diagnostic style guide:
+ *  what is wrong, why, and what to do about it. */
+export const GO_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
+  Record<GoBackendDiagnosticCode, DiagnosticSpec>
+> = {
+  E8991: {
+    code: "E8991",
+    severity: "error",
+    title: "Declaration not emitted by the Go backend yet",
+    cause:
+      "The declaration is a kind the Go backend does not emit: it emits functions and constants only.",
+    fix:
+      "Keep the declaration in a module this backend does not have to emit yet, or wait for the work package that emits it.",
+  },
+  E8992: {
+    code: "E8992",
+    severity: "error",
+    title: "Construct not emitted by the Go backend yet",
+    cause: "The construct has no Go form among the expressions and statements this backend covers.",
+    fix:
+      "Rewrite the construct with the forms this backend emits, or wait for the work package that covers it.",
+  },
+  E8993: {
+    code: "E8993",
+    severity: "error",
+    title: "Operator has no Go mapping",
+    cause: "The operator is not one of the operators the Go backend maps.",
+    fix: "Use an operator from the precedence table that the Go target maps.",
+  },
+  E8994: {
+    code: "E8994",
+    severity: "error",
+    title: "Call target has no Go form",
+    cause:
+      "The callee is not a function this module declares, a lambda binding, a runtime helper or a builtin the backend maps.",
+    fix:
+      "Call a function this module declares, or wait for the work package that maps the standard library.",
+  },
+  E8995: {
+    code: "E8995",
+    severity: "error",
+    title: "Import not mapped by the Go backend",
+    cause:
+      "The standard library is not lowered to Go packages yet, so the import is kept as a comment only.",
+    fix:
+      "Call the module's functions from a module this backend can emit, or wait for the work package that maps the standard library.",
+  },
+  E8996: {
+    code: "E8996",
+    severity: "error",
+    title: "Named argument has no Go form",
+    cause:
+      "Go has no named arguments, so the argument value is emitted in positional order and its name is dropped.",
+    fix: "Pass the argument positionally, or wait for the package that maps named arguments.",
+  },
+};
+
+/** Options of one emit run. */
+export interface GoEmitOptions {
+  /** `"inline"` (the default) puts the runtime shim and its imports in the emitted file, so
+   *  `go run module.go` compiles it on its own; `"none"` omits both, for a caller that links the
+   *  shim in as a file of the same package. */
+  readonly runtime?: "inline" | "none";
+}
+
+/** The result of emitting one module: the Go text and the pass's own diagnostics. */
+export interface GoEmitResult {
+  readonly code: string;
+  readonly diagnostics: readonly Diagnostic[];
+}
+
+// ---- operators ---------------------------------------------------------------------------------
+
+/** The binary operators that lower to one runtime helper of the same shape. */
+const BINARY_HELPERS: Readonly<Record<string, string>> = {
+  "+": "setuAdd",
+  "-": "setuSub",
+  "*": "setuMul",
+  "/": "setuDiv",
+  "%": "setuMod",
+  "<": "setuLt",
+  "<=": "setuLe",
+  ">": "setuGt",
+  ">=": "setuGe",
+};
+
+/** The comparison and logical operators whose result is already a Go `bool`, so a condition
+ *  built from one needs no `setuTruthy` wrapper. */
+const BOOL_OPS: ReadonlySet<string> = new Set(["<", "<=", ">", ">=", "==", "!=", "and", "or"]);
+
+/** The unary operators that lower to a runtime helper. */
+const UNARY_HELPERS: Readonly<Record<string, string>> = {
+  "!": "setuNot",
+  "-": "setuNeg",
+  "+": "setuPos",
+};
+
+/** The assignment operators, which the emitter maps to an assignment or a runtime helper. */
+const ASSIGN_OPS: ReadonlySet<string> = new Set(["=", "+=", "-="]);
+
+/** The Option/Result constructors that map to the runtime shim. */
+const OPTION_CTORS: Readonly<Record<string, string>> = {
+  Some: "setuSome",
+  Ok: "setuOk",
+  Err: "setuErr",
+};
+
+/** The Option/Result methods that map to the runtime shim: the accessors and the testers. Every
+ *  other method name is reported (E8994) and emitted as `setuMethodCall`, because Go has no
+ *  dynamic dispatch on an erased value. */
+const RESULT_METHODS: Readonly<Record<string, string>> = {
+  unwrap: "setuUnwrap",
+  unwrapOr: "setuUnwrapOr",
+  unwrapOrElse: "setuUnwrapOrElse",
+  unwrapErr: "setuUnwrapErr",
+  expect: "setuExpect",
+  isSome: "setuIsSome",
+  isNone: "setuIsNone",
+  isOk: "setuIsOk",
+  isErr: "setuIsErr",
+};
+
+// ---- names -------------------------------------------------------------------------------------
+
+/** The Go keywords. A Setu name spelled like one is emitted with a trailing underscore. */
+const GO_KEYWORDS: ReadonlySet<string> = new Set([
+  "break",
+  "case",
+  "chan",
+  "const",
+  "continue",
+  "default",
+  "defer",
+  "else",
+  "fallthrough",
+  "for",
+  "func",
+  "go",
+  "goto",
+  "if",
+  "import",
+  "interface",
+  "map",
+  "package",
+  "range",
+  "return",
+  "select",
+  "struct",
+  "switch",
+  "type",
+  "var",
+]);
+
+/** Go's predeclared identifiers, plus `main`: the emitter's own code and the shim's use these
+ *  names, and a Setu declaration of one would shadow a type the emitted file needs. */
+const GO_RESERVED: ReadonlySet<string> = new Set([
+  "any",
+  "append",
+  "bool",
+  "byte",
+  "cap",
+  "clear",
+  "close",
+  "comparable",
+  "complex",
+  "complex64",
+  "complex128",
+  "copy",
+  "delete",
+  "error",
+  "false",
+  "float32",
+  "float64",
+  "imag",
+  "int",
+  "int8",
+  "int16",
+  "int32",
+  "int64",
+  "iota",
+  "len",
+  "main",
+  "make",
+  "max",
+  "min",
+  "new",
+  "nil",
+  "panic",
+  "print",
+  "println",
+  "real",
+  "recover",
+  "rune",
+  "string",
+  "true",
+  "uint",
+  "uint8",
+  "uint16",
+  "uint32",
+  "uint64",
+  "uintptr",
+]);
+
+const INDENT = "\t";
+
+/** The emitter of one module. One instance per call: no state is shared between runs. */
+class GoEmitter {
+  readonly diagnostics: Diagnostic[] = [];
+
+  private lines: string[] = [];
+
+  /** The names of the module-level functions, so a call knows what it may emit by name. */
+  private readonly functions: Set<string> = new Set();
+
+  /** The scopes of the lambdas bound in the function being emitted, innermost last. */
+  private readonly scopes: Set<string>[] = [];
+
+  /** The names the body of the function being emitted mentions, so an unused `let` can be
+   *  discarded explicitly (Go rejects a local that is declared and not used). */
+  private mentioned: Set<string> | null = null;
+
+  constructor(private readonly inlineRuntime: boolean) {}
+
+  // ---- the module ---------------------------------------------------------------------------
+
+  emitModule(module: HirModule): string {
+    this.line("// Generated by the Setu Go backend (WP-052). Do not edit.");
+    if (module.name !== null) this.line(`// Setu module: ${module.name}`);
+    this.line("");
+    this.line("package main");
+    if (this.inlineRuntime) {
+      this.line("");
+      this.line("import (");
+      for (const path of RUNTIME_IMPORTS) this.line(`${INDENT}"${path}"`);
+      this.line(")");
+    }
+    for (const declaration of module.declarations) {
+      if (declaration.kind === "function") this.functions.add(declaration.name);
+    }
+    this.emitImports(module);
+    if (this.inlineRuntime) {
+      this.line("");
+      for (const runtimeLine of runtimeLines()) this.line(runtimeLine);
+    }
+    if (module.declarations.length > 0) {
+      this.line("");
+      this.line("// ---- declarations ----");
+      for (const declaration of module.declarations) this.emitDeclaration(declaration);
+    }
+    this.line("");
+    this.line("// ---- module initialiser ----");
+    this.line("func main() {");
+    this.mentioned = mentionedNames(module.init);
+    this.pushScope();
+    this.emitBlockBody(module.init, 1, "discard");
+    this.popScope();
+    this.mentioned = null;
+    this.line("}");
+    const body: string[] = [];
+    for (const text of this.lines) {
+      if (
+        text === "" &&
+        body.length >= 2 &&
+        body[body.length - 1] === "" &&
+        body[body.length - 2] === ""
+      ) {
+        continue;
+      }
+      body.push(text);
+    }
+    while (body.length > 0 && body[body.length - 1] === "") body.pop();
+    return `${body.join("\n")}\n`;
+  }
+
+  /** The import section: an import is not mapped to a Go package yet, so it is a comment and an
+   *  E8995 diagnostic. */
+  private emitImports(module: HirModule): void {
+    if (module.imports.length === 0) return;
+    this.line("");
+    for (const imported of module.imports) {
+      this.report("E8995", imported.span, `import ${imported.path}`);
+      this.line(`// import ${imported.path} is not mapped by the Go backend yet.`);
+    }
+  }
+
+  // ---- declarations -------------------------------------------------------------------------
+
+  private emitDeclaration(declaration: HirDeclaration): void {
+    switch (declaration.kind) {
+      case "function":
+        this.emitFunction(declaration);
+        return;
+      case "const": {
+        const value = declaration.value;
+        const callable = this.isCallable(value);
+        const text = this.expr(value);
+        if (callable) this.bindFunction(declaration.name);
+        this.line(
+          callable
+            ? `var ${goIdent(declaration.name)} = ${text}`
+            : `var ${goIdent(declaration.name)} any = ${text}`,
+        );
+        this.line("");
+        return;
+      }
+      case "typeAlias":
+        this.line(
+          `// type ${declaration.name} = ${typeText(declaration.type)}: erased, a type alias is not a distinct type.`,
+        );
+        this.line("");
+        return;
+      default:
+        this.report("E8991", declaration.span, `${declaration.kind} '${declaration.name}'`);
+        this.line(
+          `// ${declaration.kind} '${declaration.name}' is not emitted by the Go backend yet.`,
+        );
+        this.line("");
+        return;
+    }
+  }
+
+  private emitFunction(fn: HirFunction): void {
+    if (fn.async) this.report("E8992", fn.span, `async fn '${fn.name}'`);
+    const params = fn.params
+      .map((param) => `${goIdent(param.name)} ${goParamType(param.type)}`)
+      .join(", ");
+    this.line(`func ${goIdent(fn.name)}(${params}) any {`);
+    this.mentioned = mentionedNames(fn.body);
+    this.pushScope();
+    for (const param of fn.params) {
+      if (param.type !== null && param.type.kind === "fnType") this.bindFunction(param.name);
+    }
+    this.emitBlockBody(fn.body, 1, "return");
+    this.popScope();
+    this.mentioned = null;
+    this.line("}");
+    this.line("");
+  }
+
+  // ---- statements ---------------------------------------------------------------------------
+
+  /** The body of a function, a lambda, a loop, a branch or a block: its statements, then the
+   *  block's value. A function body (`mode: "return"`) ends in a `return`, always — the value
+   *  when the block has one, `nil` otherwise, so the emitted function satisfies Go's
+   *  missing-return rule. A control-flow body (`mode: "discard"`) drops the value with `_ =`,
+   *  Go's discard. */
+  private emitBlockBody(block: HirBlock, depth: number, mode: "return" | "discard"): void {
+    const before = this.lines.length;
+    for (const statement of block.statements) this.emitStmt(statement, depth);
+    const value = block.value;
+    if (value !== null) {
+      if (value.kind === "assign") {
+        this.emitAssign(value, depth);
+        if (mode === "return") this.line(`return ${this.placeText(value)}`, depth);
+        return;
+      }
+      const text = this.expr(value);
+      if (this.isPrintCall(value)) {
+        // `setuPrint` returns nothing, so it can never be a `return` operand: the call stands
+        // alone and the body returns `nil`.
+        this.line(text, depth);
+        if (mode === "return") this.line("return nil", depth);
+        return;
+      }
+      if (mode === "return") this.line(`return ${text}`, depth);
+      else this.discard(value, text, depth);
+      return;
+    }
+    // A body that already ends in a `return` needs no second one; Go's terminating-statement
+    // rule accepts an unreachable statement, but the emitted file reads better without it.
+    if (mode === "return" && !this.endsInReturn(before)) this.line("return nil", depth);
+  }
+
+  /** True when the lines emitted since `before` end in a `return` statement. */
+  private endsInReturn(before: number): boolean {
+    for (let i = this.lines.length - 1; i >= before; i -= 1) {
+      const text = this.lines[i];
+      if (text === undefined || text.length === 0) continue;
+      return text.trimStart().startsWith("return ");
+    }
+    return false;
+  }
+
+  /** Emit an expression whose value is not used. Go rejects an expression statement that is not
+   *  a call, so everything but a `print` call is assigned to the blank identifier. */
+  private discard(node: HirExpr, text: string, depth: number): void {
+    if (this.isPrintCall(node)) {
+      this.line(text, depth);
+      return;
+    }
+    this.line(`_ = ${text}`, depth);
+  }
+
+  /** True for a call to the standard library's `print`, which the shim's `setuPrint` binds to a
+   *  Go function with no result. Such a call stands alone as a statement and is never an
+   *  operand, because Go rejects a call with no value in a value position. */
+  private isPrintCall(node: HirExpr): boolean {
+    return node.kind === "call" && node.callee.kind === "ident" && node.callee.name === "print";
+  }
+
+  private emitStmt(stmt: HirStmt, depth: number): void {
+    switch (stmt.kind) {
+      case "letStmt": {
+        const name = goIdent(stmt.name);
+        if (stmt.initializer === null) {
+          this.line(`var ${name} any`, depth);
+          this.discardUnusedBinding(stmt.name, name, depth);
+          return;
+        }
+        const callable = this.isCallable(stmt.initializer);
+        const text = this.expr(stmt.initializer);
+        if (callable) this.bindFunction(stmt.name);
+        this.line(
+          callable ? `var ${name} = ${text}` : `var ${name} any = ${text}`,
+          depth,
+        );
+        this.discardUnusedBinding(stmt.name, name, depth);
+        return;
+      }
+      case "exprStmt": {
+        const expression = stmt.expression;
+        if (expression.kind === "assign") {
+          this.emitAssign(expression, depth);
+          return;
+        }
+        this.discard(expression, this.expr(expression), depth);
+        return;
+      }
+      case "ifStmt":
+        this.emitIfStmt(stmt, depth);
+        return;
+      case "whileStmt":
+        this.line(`for ${this.cond(stmt.condition)} {`, depth);
+        this.pushScope();
+        this.emitBlockBody(stmt.body, depth + 1, "discard");
+        this.popScope();
+        this.line("}", depth);
+        return;
+      case "forStmt":
+        this.emitForStmt(stmt.pattern, stmt.iterable, stmt.body, stmt.span, depth);
+        return;
+      case "returnStmt":
+        this.line(
+          stmt.value === null ? "return nil" : `return ${this.expr(stmt.value)}`,
+          depth,
+        );
+        return;
+      case "tryStmt":
+        this.report("E8992", stmt.span, "'try'");
+        this.line("// try/catch is not emitted by the Go backend yet.", depth);
+        return;
+      case "throwStmt":
+        this.report("E8992", stmt.span, "'throw'");
+        this.line("// throw is not emitted by the Go backend yet.", depth);
+        return;
+      case "deferStmt":
+        this.report("E8992", stmt.span, "'defer'");
+        this.line("// defer is not emitted by the Go backend yet.", depth);
+        return;
+      case "guardStmt":
+        this.report("E8992", stmt.span, "'guard'");
+        this.line("// guard is not emitted by the Go backend yet.", depth);
+        return;
+      case "block":
+        this.line("{", depth);
+        this.pushScope();
+        this.emitBlockBody(stmt, depth + 1, "discard");
+        this.popScope();
+        this.line("}", depth);
+        return;
+    }
+  }
+
+  /** `for _, name := range setuIter(iterable) { ... }`. A wildcard pattern binds nothing, so the
+   *  loop is Go's `for range`. A binding the loop body never mentions gets `_ = name`, because Go
+   *  rejects a variable that is declared and not used. */
+  private emitForStmt(
+    pattern: HirPattern,
+    iterable: HirExpr,
+    body: HirBlock,
+    span: Span,
+    depth: number,
+  ): void {
+    const items = `setuIter(${this.expr(iterable)})`;
+    if (pattern.kind === "identPat" && pattern.name !== "_") {
+      const name = goIdent(pattern.name);
+      this.line(`for _, ${name} := range ${items} {`, depth);
+      this.pushScope();
+      if (!mentionedNames(body).has(pattern.name)) this.line(`_ = ${name}`, depth + 1);
+      this.emitBlockBody(body, depth + 1, "discard");
+      this.popScope();
+      this.line("}", depth);
+      return;
+    }
+    if (pattern.kind !== "identPat" && pattern.kind !== "wildcardPat") {
+      this.report("E8992", span, `for-loop pattern '${pattern.kind}'`);
+    }
+    this.line(`for range ${items} {`, depth);
+    this.pushScope();
+    this.emitBlockBody(body, depth + 1, "discard");
+    this.popScope();
+    this.line("}", depth);
+  }
+
+  /** `if` with its `else if` chain. Go requires the `}` and the `else` on one line, so the brace
+   *  and the next keyword are written together. */
+  private emitIfStmt(stmt: HirIfStmt, depth: number): void {
+    let current: HirIfStmt = stmt;
+    this.line(`if ${this.cond(current.condition)} {`, depth);
+    this.pushScope();
+    this.emitBlockBody(current.then, depth + 1, "discard");
+    this.popScope();
+    for (;;) {
+      const otherwise = current.else;
+      if (otherwise === null) {
+        this.line("}", depth);
+        return;
+      }
+      if (otherwise.kind === "ifStmt") {
+        current = otherwise;
+        this.line(`} else if ${this.cond(current.condition)} {`, depth);
+        this.pushScope();
+        this.emitBlockBody(current.then, depth + 1, "discard");
+        this.popScope();
+        continue;
+      }
+      this.line("} else {", depth);
+      this.pushScope();
+      this.emitBlockBody(otherwise, depth + 1, "discard");
+      this.popScope();
+      this.line("}", depth);
+      return;
+    }
+  }
+
+  /** `target op value` in statement position. A compound assignment to a name reads the name
+   *  back through the operator's helper; a compound assignment to an index or a field would
+   *  evaluate the place twice, so it is reported (E8992) rather than emitted with a side effect
+   *  the Setu program does not have. */
+  private emitAssign(node: HirAssign, depth: number): void {
+    const op = node.op;
+    if (!ASSIGN_OPS.has(op)) {
+      this.report("E8993", node.span, `operator '${op}'`);
+      this.line("// assignment with an operator the Go backend does not map.", depth);
+      return;
+    }
+    const value = this.expr(node.value);
+    const target = node.target;
+    if (target.kind === "ident") {
+      const name = goIdent(target.name);
+      if (op === "=") this.line(`${name} = ${value}`, depth);
+      else {
+        const helper = op === "+=" ? "setuAdd" : "setuSub";
+        this.line(`${name} = ${helper}(${name}, ${value})`, depth);
+      }
+      return;
+    }
+    if (target.kind === "index") {
+      if (op !== "=") {
+        this.report("E8992", node.span, "compound assignment to an index");
+        this.line("// compound assignment to an index is not emitted by the Go backend yet.", depth);
+        return;
+      }
+      const object = this.expr(target.object);
+      const index = this.expr(target.index);
+      this.line(`_ = setuIndexSet(${object}, ${index}, ${value})`, depth);
+      return;
+    }
+    if (target.kind === "member") {
+      if (op !== "=") {
+        this.report("E8992", node.span, "compound assignment to a field");
+        this.line("// compound assignment to a field is not emitted by the Go backend yet.", depth);
+        return;
+      }
+      const object = this.expr(target.object);
+      this.line(`_ = setuFieldSet(${object}, ${goString(target.name)}, ${value})`, depth);
+      return;
+    }
+    this.report("E8992", node.span, "assignment to a non-place expression");
+    this.line("// assignment to a non-place expression is not emitted by the Go backend yet.", depth);
+  }
+
+  /** The place an assignment writes to, as the text that reads its value back. It is what the
+   *  assignment evaluates to in Setu, and what a `return` of a block whose value is an assignment
+   *  returns. */
+  private placeText(node: HirAssign): string {
+    const target = node.target;
+    if (target.kind === "ident") return goIdent(target.name);
+    if (target.kind === "index") {
+      return `setuIndex(${this.expr(target.object)}, ${this.expr(target.index)})`;
+    }
+    if (target.kind === "member") {
+      return `setuField(${this.expr(target.object)}, ${goString(target.name)})`;
+    }
+    return "nil";
+  }
+
+  /** `_ = name` after a binding the enclosing function never mentions: Go rejects a local that is
+   *  declared and not used, and a Setu `let` the module does not read is not an error in Setu. */
+  private discardUnusedBinding(setuName: string, goName: string, depth: number): void {
+    if (this.mentioned === null) return;
+    if (this.mentioned.has(setuName)) return;
+    this.line(`_ = ${goName}`, depth);
+  }
+
+  // ---- expressions --------------------------------------------------------------------------
+
+  private expr(node: HirExpr): string {
+    switch (node.kind) {
+      case "literal":
+        return this.literal(node);
+      case "ident":
+        // A bare `None` is the runtime's empty Option, the same value the literal `none` gives.
+        if (node.name === "None") return RUNTIME_NONE;
+        return goIdent(node.name);
+      case "call":
+        return this.call(node);
+      case "binary":
+        return this.binary(node);
+      case "unary":
+        return this.unary(node);
+      case "ifExpr":
+        return this.ifExpr(node);
+      case "lambda":
+        return this.lambda(node);
+      case "pipe":
+        return this.pipe(node);
+      case "member":
+        return `setuField(${this.expr(node.object)}, ${goString(node.name)})`;
+      case "index":
+        return `setuIndex(${this.expr(node.object)}, ${this.expr(node.index)})`;
+      case "assign":
+        // Go has no assignment expression: an assignment is emitted as a statement only.
+        this.report("E8992", node.span, "assignment used as an expression");
+        return "nil";
+      case "matchExpr":
+        this.report("E8992", node.span, "'match'");
+        return "nil";
+    }
+  }
+
+  /** A literal, re-spelled for Go where the target spells it differently: `true`/`false` are
+   *  Go's, `none` is the runtime's empty Option, a string is re-encoded as a Go string literal,
+   *  a char as a one-character string, a byte literal as its numeric value. */
+  private literal(node: HirLiteral): string {
+    switch (node.literalKind) {
+      case "none":
+        return RUNTIME_NONE;
+      case "bool":
+        return node.text === "true" ? "true" : "false";
+      case "rawString":
+        return goString(decodeRawString(node.text));
+      case "multilineString":
+        return goString(decodeEscapes(quotedContent(node.text, 3)));
+      case "string":
+      case "char":
+        return goString(decodeEscapes(quotedContent(node.text, 1)));
+      case "byte": {
+        const value = decodeByte(node.text);
+        if (value === null) {
+          this.report("E8992", node.span, `byte literal ${node.text}`);
+          return "nil";
+        }
+        return String(value);
+      }
+      case "int":
+      case "float":
+        return node.text;
+    }
+  }
+
+  /** `callee(args...)`, with `prefix` emitted as the leading arguments (what a pipe supplies). */
+  private call(node: HirCall, prefix: readonly string[] = []): string {
+    const args = [...prefix];
+    for (const arg of node.args) {
+      this.argument(arg, args);
+    }
+    return this.callee(node.callee, args, node.span);
+  }
+
+  /** One argument, appended to `args`. Go has no named arguments, so the name is reported
+   *  (E8996) and the value is emitted in positional order. */
+  private argument(arg: HirArg, args: string[]): void {
+    if (arg.name !== null) this.report("E8996", arg.span, `argument '${arg.name}'`);
+    args.push(this.expr(arg.value));
+  }
+
+  /** A callee applied to already-rendered arguments. */
+  private callee(callee: HirExpr, args: readonly string[], span: Span): string {
+    const joined = args.join(", ");
+    if (callee.kind === "ident") {
+      const name = callee.name;
+      const ctor = OPTION_CTORS[name];
+      if (ctor !== undefined) return `${ctor}(${joined})`;
+      if (name === "None") return RUNTIME_NONE;
+      if (name === "print") return `setuPrint(${joined})`;
+      if (this.functions.has(name) || this.isLocalFunction(name)) {
+        return `${goIdent(name)}(${joined})`;
+      }
+      this.report("E8994", span, `call to '${name}'`);
+      return `setuUnsupported(${[goString(name), ...args].join(", ")})`;
+    }
+    if (callee.kind === "member") {
+      const receiver = this.expr(callee.object);
+      const helper = RESULT_METHODS[callee.name];
+      if (helper !== undefined) return `${helper}(${[receiver, ...args].join(", ")})`;
+      this.report("E8994", span, `method '${callee.name}'`);
+      return `setuMethodCall(${[receiver, goString(callee.name), ...args].join(", ")})`;
+    }
+    this.report("E8994", span, "call of a computed expression");
+    return `setuUnsupported(${[goString("<expression>"), ...args].join(", ")})`;
+  }
+
+  private binary(node: HirBinary): string {
+    const left = this.expr(node.left);
+    const right = this.expr(node.right);
+    // `a ?? b`: in Setu `??` supplies the default of an absent Option (there is no untyped null),
+    // so it is the shim's unwrapOr rather than a Go operator.
+    if (node.op === "??") return `setuUnwrapOr(${left}, ${right})`;
+    // `==`/`!=` are Setu's structural equality, and a Go `any` cannot be compared with `==`
+    // anyway when it holds a slice or a record.
+    if (node.op === "==") return `setuEq(${left}, ${right})`;
+    if (node.op === "!=") return `!setuEq(${left}, ${right})`;
+    // `and`/`or` keep Go's short-circuit: the right operand is inside the second call, which Go
+    // evaluates only when the left one decided nothing.
+    if (node.op === "and") return `setuTruthy(${left}) && setuTruthy(${right})`;
+    if (node.op === "or") return `setuTruthy(${left}) || setuTruthy(${right})`;
+    const helper = BINARY_HELPERS[node.op];
+    if (helper !== undefined) return `${helper}(${left}, ${right})`;
+    this.report("E8993", node.span, `operator '${node.op}'`);
+    return "nil";
+  }
+
+  private unary(node: HirUnary): string {
+    const helper = UNARY_HELPERS[node.op];
+    if (helper === undefined) {
+      this.report("E8993", node.span, `operator '${node.op}'`);
+      return "nil";
+    }
+    return `${helper}(${this.expr(node.operand)})`;
+  }
+
+  /** A condition: already a Go `bool` when it is a comparison, a logical operator or a negation,
+   *  and wrapped in `setuTruthy` otherwise, because Go requires a `bool` and the erased value is
+   *  an `any`. */
+  private cond(node: HirExpr): string {
+    const text = this.expr(node);
+    if (node.kind === "binary" && BOOL_OPS.has(node.op)) return text;
+    if (node.kind === "unary" && node.op === "!") return text;
+    return `setuTruthy(${text})`;
+  }
+
+  /** An `if` expression as an immediately-invoked function literal: Go has no conditional
+   *  expression, and the closure is the form that keeps the branches lazy. */
+  private ifExpr(node: HirIfExpr): string {
+    const inner = this.capture(() => this.emitIfExprBody(node, 1));
+    return `func() any {\n${inner}\n}()`;
+  }
+
+  private emitIfExprBody(node: HirIfExpr, depth: number): void {
+    this.line(`if ${this.cond(node.condition)} {`, depth);
+    this.emitBranchValue(node.then, depth + 1);
+    const otherwise = node.else;
+    if (otherwise.kind === "ifExpr") {
+      this.line("} else {", depth);
+      this.emitIfExprBody(otherwise, depth + 1);
+      this.line("}", depth);
+      return;
+    }
+    this.line("} else {", depth);
+    this.emitBranchValue(otherwise, depth + 1);
+    this.line("}", depth);
+  }
+
+  /** The value of an `if` expression's branch: its statements, then a `return` of its value (or
+   *  of `nil` when the branch has none), because Go needs the branch to return from the closure. */
+  private emitBranchValue(block: HirBlock, depth: number): void {
+    this.pushScope();
+    for (const statement of block.statements) this.emitStmt(statement, depth);
+    const value = block.value;
+    if (value === null) {
+      this.line("return nil", depth);
+    } else if (value.kind === "assign") {
+      this.emitAssign(value, depth);
+      this.line(`return ${this.placeText(value)}`, depth);
+    } else if (this.isPrintCall(value)) {
+      this.line(this.expr(value), depth);
+      this.line("return nil", depth);
+    } else {
+      this.line(`return ${this.expr(value)}`, depth);
+    }
+    this.popScope();
+  }
+
+  /** A Setu lambda as a Go function literal. Its parameters are `any` and its result is `any`,
+   *  the erased shape every other function has; the variable it is bound to keeps the function
+   *  type, so a call to it compiles. */
+  private lambda(node: HirLambda): string {
+    const params = node.params
+      .map((param) => `${goIdent(param.name)} ${goParamType(param.type)}`)
+      .join(", ");
+    const body = node.body;
+    const inner = this.capture(() => {
+      this.pushScope();
+      for (const param of node.params) {
+        if (param.type !== null && param.type.kind === "fnType") this.bindFunction(param.name);
+      }
+      if (body.kind === "block") {
+        this.emitBlockBody(body, 1, "return");
+      } else if (this.isPrintCall(body)) {
+        this.line(this.expr(body), 1);
+        this.line("return nil", 1);
+      } else {
+        this.line(`return ${this.expr(body)}`, 1);
+      }
+      this.popScope();
+    });
+    return `func(${params}) any {\n${inner}\n}`;
+  }
+
+  /** `left |> right`: `right(left)`, or `right(left, args...)` when the right side is a call.
+   *  The desugaring belongs to `hir-to-sir` in the plan; this is its direct form. */
+  private pipe(node: HirPipe): string {
+    const left = this.expr(node.left);
+    const right = node.right;
+    if (right.kind === "call") return this.call(right, [left]);
+    if (right.kind === "ident" || right.kind === "member") {
+      return this.callee(right, [left], node.span);
+    }
+    this.report("E8992", node.span, "pipe into a non-callable expression");
+    return "nil";
+  }
+
+  // ---- helpers of the emitter ----------------------------------------------------------------
+
+  /** True when the expression is a lambda or names a function, so its Go text has a function type
+   *  and the binding must keep it (a `var x any = func...` could not be called). */
+  private isCallable(node: HirExpr): boolean {
+    if (node.kind === "lambda") return true;
+    if (node.kind === "ident") {
+      return this.functions.has(node.name) || this.isLocalFunction(node.name);
+    }
+    return false;
+  }
+
+  private bindFunction(name: string): void {
+    const scope = this.scopes[this.scopes.length - 1];
+    if (scope !== undefined) scope.add(name);
+  }
+
+  private isLocalFunction(name: string): boolean {
+    return this.scopes.some((scope) => scope.has(name));
+  }
+
+  private pushScope(): void {
+    this.scopes.push(new Set<string>());
+  }
+
+  private popScope(): void {
+    this.scopes.pop();
+  }
+
+  /** Emit into a fresh buffer and return its text: what a lambda body, an `if` expression body
+   *  and the runtime shim need, since they are expressions that hold lines. */
+  private capture(build: () => void): string {
+    const saved = this.lines;
+    this.lines = [];
+    build();
+    const out = this.lines.join("\n");
+    this.lines = saved;
+    return out;
+  }
+
+  private line(text: string, depth = 0): void {
+    if (text.length === 0) {
+      this.lines.push("");
+      return;
+    }
+    const pad = INDENT.repeat(depth);
+    for (const part of text.split("\n")) {
+      this.lines.push(part.length === 0 ? "" : `${pad}${part}`);
+    }
+  }
+
+  private report(code: GoBackendDiagnosticCode, span: Span, detail: string): void {
+    const record = GO_BACKEND_DIAGNOSTIC_RECORDS[code];
+    this.diagnostics.push({
+      code: record.code,
+      severity: record.severity,
+      title: record.title,
+      cause: `${record.cause} (${detail})`,
+      fix: record.fix,
+      span,
+    });
+  }
+}
+
+/** Emit one HIR module as Go source text.
+ *
+ * Pure: the same module and options always give the same text and the same diagnostics. The
+ * text ends in one newline. See the module comment for what is emitted and what is reported. */
+export function emitGoModule(module: HirModule, options: GoEmitOptions = {}): GoEmitResult {
+  const emitter = new GoEmitter((options.runtime ?? "inline") === "inline");
+  const code = emitter.emitModule(module);
+  return { code, diagnostics: emitter.diagnostics };
+}
+
+// ---- name helpers ------------------------------------------------------------------------------
+
+/** The Go spelling of a Setu name. A name that is a Go keyword, a predeclared Go name, `main` or
+ *  a name the runtime shim uses gets one trailing underscore, at every use, so the rename is
+ *  consistent and never changes what a program means. */
+function goIdent(name: string): string {
+  if (GO_KEYWORDS.has(name) || GO_RESERVED.has(name) || name.startsWith(RUNTIME_PREFIX)) {
+    return `${name}_`;
+  }
+  return name;
+}
+
+/** The Go type of one parameter. Every parameter is `any`, except a parameter the Setu source
+ *  annotated as a function type: that one keeps its Go function type, so a call to it compiles
+ *  (`fn(int) -> int` becomes `func(any) any`). */
+function goParamType(type: HirType | null): string {
+  if (type === null || type.kind !== "fnType") return "any";
+  const params = type.params.map(() => "any").join(", ");
+  return `func(${params}) any`;
+}
+
+/** A Go string literal for `value`: double-quoted, with a backslash, a quote, a control character
+ *  or a non-printable character escaped, so the literal is the same value whatever the source
+ *  spelling was. */
+function goString(value: string): string {
+  let out = '"';
+  for (const ch of value) {
+    switch (ch) {
+      case "\\":
+        out += "\\\\";
+        continue;
+      case '"':
+        out += '\\"';
+        continue;
+      case "\n":
+        out += "\\n";
+        continue;
+      case "\r":
+        out += "\\r";
+        continue;
+      case "\t":
+        out += "\\t";
+        continue;
+      default:
+        break;
+    }
+    const code = ch.codePointAt(0) ?? 0;
+    if (code < 0x20 || code === 0x7f) {
+      out += `\\x${code.toString(16).padStart(2, "0")}`;
+      continue;
+    }
+    out += ch;
+  }
+  return `${out}"`;
+}
+
+// ---- type helper -------------------------------------------------------------------------------
+
+/** A type annotation as Setu wrote it, for the comments the emitter writes above a declaration.
+ *  The annotation itself is erased: nothing in the emitted Go depends on this text. */
+function typeText(type: HirType): string {
+  switch (type.kind) {
+    case "typeRef":
+      return type.args.length === 0
+        ? type.name
+        : `${type.name}[${type.args.map(typeText).join(", ")}]`;
+    case "typeUnion":
+      return `${typeText(type.left)} | ${typeText(type.right)}`;
+    case "typeOptional":
+      return `${typeText(type.inner)}?`;
+    case "fnType":
+      return `fn(${type.params.map(typeText).join(", ")}) -> ${typeText(type.result)}`;
+  }
+}
+
+// ---- HIR helpers -------------------------------------------------------------------------------
+
+/** Every identifier name an HIR subtree mentions, so the emitter can tell a binding the module
+ *  reads from one it does not (Go rejects a local that is declared and not used). */
+function mentionedNames(root: HirNode): Set<string> {
+  const names = new Set<string>();
+  const visit = (node: HirNode): void => {
+    if (node.kind === "ident") names.add(node.name);
+    for (const child of hirChildren(node)) visit(child);
+  };
+  visit(root);
+  return names;
+}
+
+// ---- literal helpers ---------------------------------------------------------------------------
+
+/** The text between the quotes of a quoted literal: `quotes` is 1 for a string or char literal
+ *  and 3 for a triple-quoted string. */
+function quotedContent(text: string, quotes: number): string {
+  const quote = text.charAt(0);
+  const content = text.slice(quotes);
+  const close = quote.repeat(quotes);
+  return content.endsWith(close) ? content.slice(0, content.length - quotes) : content;
+}
+
+/** Decode the escapes a Setu string literal allows (`\\`, `\n`, `\t`, `\r`, `\0`, `\"`, `\'`,
+ *  `\xNN`, `\u{...}`) to the text they stand for. An escape the lexer would reject is kept as
+ *  written: the emitter never invents a value. */
+function decodeEscapes(content: string): string {
+  let out = "";
+  for (let i = 0; i < content.length; i += 1) {
+    const ch = content.charAt(i);
+    if (ch !== "\\" || i + 1 >= content.length) {
+      out += ch;
+      continue;
+    }
+    const next = content.charAt(i + 1);
+    switch (next) {
+      case "n":
+        out += "\n";
+        i += 1;
+        continue;
+      case "t":
+        out += "\t";
+        i += 1;
+        continue;
+      case "r":
+        out += "\r";
+        i += 1;
+        continue;
+      case "0":
+        out += "\0";
+        i += 1;
+        continue;
+      case "\\":
+        out += "\\";
+        i += 1;
+        continue;
+      case '"':
+        out += '"';
+        i += 1;
+        continue;
+      case "'":
+        out += "'";
+        i += 1;
+        continue;
+      case "x": {
+        const digits = content.slice(i + 2, i + 4);
+        if (/^[0-9a-fA-F]{2}$/.test(digits)) {
+          out += String.fromCharCode(Number.parseInt(digits, 16));
+          i += 3;
+          continue;
+        }
+        break;
+      }
+      case "u": {
+        if (content.charAt(i + 2) === "{") {
+          const end = content.indexOf("}", i + 3);
+          const digits = end === -1 ? "" : content.slice(i + 3, end);
+          const code = /^[0-9a-fA-F]+$/.test(digits) ? Number.parseInt(digits, 16) : Number.NaN;
+          if (end !== -1 && Number.isFinite(code) && code <= 0x10ffff) {
+            out += String.fromCodePoint(code);
+            i = end;
+            continue;
+          }
+        }
+        break;
+      }
+      default:
+        break;
+    }
+    out += ch;
+  }
+  return out;
+}
+
+/** Decode a raw string (`r"..."`, `r'...'`): only `\"` and `\\` are escapes; every other
+ *  backslash is literal. */
+function decodeRawString(text: string): string {
+  const quote = text.charAt(1);
+  const content = text.slice(2, text.endsWith(quote) ? text.length - 1 : text.length);
+  let out = "";
+  for (let i = 0; i < content.length; i += 1) {
+    const ch = content.charAt(i);
+    if (ch === "\\" && i + 1 < content.length) {
+      const next = content.charAt(i + 1);
+      if (next === quote || next === "\\") {
+        out += next;
+        i += 1;
+        continue;
+      }
+    }
+    out += ch;
+  }
+  return out;
+}
+
+/** The numeric value of a byte literal (`b'a'`, `b'\x7f'`), or `null` when it cannot be read. */
+function decodeByte(text: string): number | null {
+  if (!text.startsWith("b'")) return null;
+  const inner = text.endsWith("'") ? text.slice(2, text.length - 1) : text.slice(2);
+  if (inner === "\\" || inner === "\\'") return inner.charCodeAt(1);
+  if (inner === "\\0") return 0;
+  const hex = /^\\x([0-9a-fA-F]{2})$/.exec(inner);
+  if (hex !== null) {
+    const digits = hex[1];
+    return digits === undefined ? null : Number.parseInt(digits, 16);
+  }
+  if (inner.length === 1) return inner.charCodeAt(0);
+  return null;
+}
