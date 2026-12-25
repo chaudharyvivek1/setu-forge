@@ -1,0 +1,57 @@
+{
+  "note": "WP-102 \u2014 small Setu programs the compiler's own checker must survive: it must not throw at the unify step, its diagnostics must be well-formed and its result must be deterministic. Checked by tests/proofs/obligations.test.ts (C-01, C-02).",
+  "programs": [
+    {
+      "label": "p01-good-arithmetic",
+      "source": "fn add(a: int, b: int) -> int {\n  a + b\n}\n\nfn main() -> int {\n  let total = add(1, 2)\n  let scaled = total * 2\n  scaled - total\n}\n"
+    },
+    {
+      "label": "p02-generic-identity",
+      "source": "fn identity[T](value: T) -> T {\n  value\n}\n\nfn main() -> int {\n  identity(1) + identity(2)\n}\n"
+    },
+    {
+      "label": "p03-option-unwrap",
+      "source": "fn fallback(name: string?) -> string {\n  name ?? \"anonymous\"\n}\n\nfn main() -> int {\n  let maybe: int? = none\n  let safe = maybe ?? 0\n  safe\n}\n"
+    },
+    {
+      "label": "p04-lambda-and-pipe",
+      "source": "fn add(a: int, b: int) -> int {\n  a + b\n}\n\nfn main() -> int {\n  let inc = fn(n: int) { n + 1 }\n  let total = 1 |> inc\n  total\n}\n"
+    },
+    {
+      "label": "p05-struct-and-method",
+      "source": "struct Point {\n  x: int\n  y: int\n}\n\nimpl Point {\n  fn doubled_x(self: Point) -> int {\n    self.x * 2\n  }\n}\n\nfn main(p: Point) -> int {\n  p.doubled_x()\n}\n"
+    },
+    {
+      "label": "p06-mismatch-let",
+      "source": "fn main() -> int {\n  let count: int = \"three\"\n  count\n}\n"
+    },
+    {
+      "label": "p07-mismatch-call",
+      "source": "fn add(a: int, b: int) -> int {\n  a + b\n}\n\nfn main() -> int {\n  add(\"one\", 2)\n}\n"
+    },
+    {
+      "label": "p08-mismatch-branches",
+      "source": "fn main() -> int {\n  let value = if true { 1 } else { \"one\" }\n  0\n}\n"
+    },
+    {
+      "label": "p09-mismatch-index",
+      "source": "fn head(xs: list[int]) -> int {\n  xs[\"zero\"]\n}\n\nfn main() -> int {\n  0\n}\n"
+    },
+    {
+      "label": "p10-missing-field",
+      "source": "struct Point {\n  x: int\n  y: int\n}\n\nfn depth(p: Point) -> int {\n  p.z\n}\n\nfn main() -> int {\n  0\n}\n"
+    },
+    {
+      "label": "p11-match-expression",
+      "source": "fn label(n: int) -> string {\n  match n {\n    0 => \"zero\"\n    _ => \"many\"\n  }\n}\n\nfn main() -> int {\n  let text = label(1)\n  0\n}\n"
+    },
+    {
+      "label": "p12-arity-mismatch",
+      "source": "fn add(a: int, b: int) -> int {\n  a + b\n}\n\nfn main() -> int {\n  add(1)\n}\n"
+    },
+    {
+      "label": "p13-list-parameter",
+      "source": "fn head(xs: list[int]) -> int {\n  xs[0]\n}\n\nfn main() -> int {\n  0\n}\n"
+    }
+  ]
+}
