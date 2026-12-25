@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "stateHash": "b030aa6215b01869be725f21817de7760b8293ca5b7bf4432c607ec62ffd8e26",
+  "step": 4,
+  "log": [
+    {
+      "seq": 0,
+      "op": "put",
+      "key": "goal",
+      "valueHash": "8316831bf51b27c882ec5ee1182d0c301dbf5e30167d6b1094b71416bc6997e5",
+      "atStep": 0,
+      "value": "ship WP-082",
+      "version": 1
+    },
+    {
+      "seq": 1,
+      "op": "put",
+      "key": "notes",
+      "valueHash": "eca8cfb31ab74533e1eb2f4c74d2d55dfe3c79ac704787e54be8647ea7777eb1",
+      "atStep": 1,
+      "value": {
+        "a": 1,
+        "b": [
+          true,
+          null,
+          "x"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "seq": 2,
+      "op": "put",
+      "key": "goal",
+      "valueHash": "65922ed2f346737ba879ab1531cf0b918fa5d5476a3f5d6c6a87e0df6b6fe2fc",
+      "atStep": 2,
+      "value": "ship WP-082 with a replay log",
+      "version": 2
+    },
+    {
+      "seq": 3,
+      "op": "delete",
+      "key": "notes",
+      "valueHash": "eca8cfb31ab74533e1eb2f4c74d2d55dfe3c79ac704787e54be8647ea7777eb1",
+      "atStep": 3
+    },
+    {
+      "seq": 4,
+      "op": "put",
+      "key": "notes",
+      "valueHash": "2a53adf593a2cefae2ab89ca1cada0d9fc7d485f2a12a216cee50e9830d6d394",
+      "atStep": 4,
+      "value": [
+        "re-written"
+      ],
+      "version": 2
+    }
+  ],
+  "entries": [
+    {
+      "key": "goal",
+      "value": "ship WP-082 with a replay log",
+      "valueHash": "65922ed2f346737ba879ab1531cf0b918fa5d5476a3f5d6c6a87e0df6b6fe2fc",
+      "version": 2,
+      "atStep": 2
+    },
+    {
+      "key": "notes",
+      "value": [
+        "re-written"
+      ],
+      "valueHash": "2a53adf593a2cefae2ab89ca1cada0d9fc7d485f2a12a216cee50e9830d6d394",
+      "version": 2,
+      "atStep": 4
+    }
+  ]
+}
