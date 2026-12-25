@@ -1,0 +1,24 @@
+module not_duplicate
+
+// `parse` and `parser` share letters but not a token boundary, and the method in the `impl`
+// has the same body as `parse` but is not a module-level function.
+fn parse(text: Text) -> int {
+  let n: int = 0
+  n
+}
+
+fn parser(text: Text) -> int {
+  let m: int = 1
+  if text == "" { m } else { 0 }
+}
+
+struct Box {
+  value: int
+}
+
+impl Box {
+  fn parse(self: Box) -> int {
+    let n: int = 0
+    n
+  }
+}

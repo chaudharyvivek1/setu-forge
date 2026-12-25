@@ -1,0 +1,10 @@
+module different_bodies
+
+// Different operators and different names: nothing to report.
+fn double(n: int) -> int {
+  n + n
+}
+
+fn half(n: int) -> int {
+  n / 2
+}

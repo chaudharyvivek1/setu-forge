@@ -1,0 +1,11 @@
+module same_name_shape
+
+// The names differ only by a suffix; the bodies are not the same shape.
+fn parse(text: Text) -> int {
+  let n: int = 0
+  n
+}
+
+fn parse_helper(text: Text) -> int {
+  if text == "" { 0 } else { 1 }
+}

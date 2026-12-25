@@ -1,0 +1,12 @@
+module same_body
+
+// Two helpers written twice: the same body, different names, different literal values.
+fn clamp_low(value: int) -> int {
+  let bound: int = 0
+  if value < bound { bound } else { value }
+}
+
+fn clamp_high(input: int) -> int {
+  let limit: int = 1
+  if input < limit { limit } else { input }
+}
