@@ -1,0 +1,10 @@
+{
+  "id": "tab02-tab-between-tokens",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "3",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

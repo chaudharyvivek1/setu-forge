@@ -1,0 +1,10 @@
+{
+  "id": "eol02-crlf-function",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "8",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

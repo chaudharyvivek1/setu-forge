@@ -1,0 +1,3 @@
+// nst01-deep-parens-50 — fifty nested parentheses around one literal.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(((((((((((((((((((((((((((((((((((((((((((((((((((1)))))))))))))))))))))))))))))))))))))))))))))))))))

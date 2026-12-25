@@ -1,0 +1,10 @@
+{
+  "id": "num01-zero",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "0",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

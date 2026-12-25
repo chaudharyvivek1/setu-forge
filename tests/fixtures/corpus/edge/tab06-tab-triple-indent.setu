@@ -1,0 +1,8 @@
+// tab06-tab-triple-indent — a triple-quoted string whose common indent mixes a tab and spaces.
+// kind: reject — the compile reports E1015 and no module is run.
+// cascade: E1015.
+let s = """
+	a
+  b
+"""
+print(s)

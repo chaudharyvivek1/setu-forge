@@ -1,0 +1,46 @@
+// nst05-deep-blocks-20 — twenty nested blocks inside a function.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn f() -> int {
+{
+{
+{
+{
+{
+{
+{
+{
+{
+{
+{
+{
+{
+{
+{
+{
+{
+{
+{
+{
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+  return 1
+}
+print(f())

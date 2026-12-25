@@ -1,0 +1,10 @@
+{
+  "id": "uni02-emoji-string",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "🎉🎊✨",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

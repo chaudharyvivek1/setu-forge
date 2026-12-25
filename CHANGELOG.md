@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-133: fleet agent registry from the document data
+- WP-128: edge-case corpus — 60 inputs and the generator
+- WP-127: AST duplicate helper check
+- WP-125: session resume — load payload and rebuild context
 - WP-124: handoff payload schema and size cap
 - WP-123: mistake budget — counter and stop rule
 - WP-122: atomic step — apply and rollback

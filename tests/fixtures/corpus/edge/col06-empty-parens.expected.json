@@ -1,0 +1,10 @@
+{
+  "id": "col06-empty-parens",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E2902"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "msc04-nested-block-comment",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E1023"
+  ]
+}

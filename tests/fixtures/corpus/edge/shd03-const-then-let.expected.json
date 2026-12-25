@@ -1,0 +1,10 @@
+{
+  "id": "shd03-const-then-let",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E3003"
+  ]
+}

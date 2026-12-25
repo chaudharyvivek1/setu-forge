@@ -1,0 +1,4 @@
+// uni05-unicode-comment — a line comment written in Japanese and French.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+// コメント — commentaire
+print(1)

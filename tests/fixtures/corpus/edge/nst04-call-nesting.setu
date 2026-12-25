@@ -1,0 +1,6 @@
+// nst04-call-nesting — a call six levels deep in its own result.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn f(n: int) -> int {
+  return n + 1
+}
+print(f(f(f(f(f(f(1)))))))

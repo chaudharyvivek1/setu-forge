@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "checkpoints": [
+    {
+      "schemaVersion": 1,
+      "taskId": "long-task-301",
+      "step": 2,
+      "nextStep": "step 3: the next ledger line",
+      "ledger": [
+        {
+          "check": "npm test",
+          "file": "src/handoff/resume.ts",
+          "line": 1,
+          "span": "1-40",
+          "status": "verified"
+        }
+      ],
+      "files": [
+        {
+          "path": "src/handoff/resume.ts",
+          "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "effects": {
+        "clock": [],
+        "randomness": [],
+        "tools": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "taskId": "long-task-301",
+      "step": 5,
+      "nextStep": "step 6: the next ledger line",
+      "ledger": [
+        {
+          "check": "npm test",
+          "file": "src/handoff/resume.ts",
+          "line": 1,
+          "span": "1-40",
+          "status": "verified"
+        }
+      ],
+      "files": [
+        {
+          "path": "src/handoff/resume.ts",
+          "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "effects": {
+        "clock": [],
+        "randomness": [],
+        "tools": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "taskId": "long-task-302",
+      "step": 3,
+      "nextStep": "step 4: the next ledger line",
+      "ledger": [
+        {
+          "check": "npm test",
+          "file": "src/handoff/resume.ts",
+          "line": 1,
+          "span": "1-40",
+          "status": "verified"
+        }
+      ],
+      "files": [
+        {
+          "path": "src/handoff/resume.ts",
+          "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "effects": {
+        "clock": [],
+        "randomness": [],
+        "tools": []
+      }
+    }
+  ]
+}

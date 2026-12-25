@@ -1,0 +1,10 @@
+{
+  "id": "emp03-newlines-only",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

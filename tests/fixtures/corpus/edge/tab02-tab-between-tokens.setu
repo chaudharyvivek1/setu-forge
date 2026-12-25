@@ -1,0 +1,3 @@
+// tab02-tab-between-tokens — a tab between an operand and the operator after it.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(1	+ 2)

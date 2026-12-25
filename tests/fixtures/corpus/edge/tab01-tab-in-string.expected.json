@@ -1,0 +1,10 @@
+{
+  "id": "tab01-tab-in-string",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "a\tb",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

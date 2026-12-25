@@ -1,0 +1,5 @@
+// uni09-bom-mid-file — a byte order mark between two statements.
+// kind: reject — the compile reports E1024 and no module is run.
+// cascade: E1024.
+let x = 1
+﻿print(x)

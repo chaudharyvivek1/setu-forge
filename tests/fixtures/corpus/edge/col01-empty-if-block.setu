@@ -1,0 +1,5 @@
+// col01-empty-if-block — an if whose block is empty.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+if true {
+}
+print(1)

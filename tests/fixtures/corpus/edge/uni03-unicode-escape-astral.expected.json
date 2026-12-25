@@ -1,0 +1,10 @@
+{
+  "id": "uni03-unicode-escape-astral",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "😀",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

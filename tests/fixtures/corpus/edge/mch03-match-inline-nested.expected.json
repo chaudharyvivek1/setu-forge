@@ -1,0 +1,10 @@
+{
+  "id": "mch03-match-inline-nested",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E8902"
+  ]
+}

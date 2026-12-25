@@ -1,0 +1,10 @@
+{
+  "id": "nst06-unclosed-paren",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E2003"
+  ]
+}

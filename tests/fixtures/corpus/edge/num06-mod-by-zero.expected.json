@@ -1,0 +1,10 @@
+{
+  "id": "num06-mod-by-zero",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "NaN",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

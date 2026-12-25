@@ -1,0 +1,10 @@
+{
+  "id": "tab06-tab-triple-indent",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E1015"
+  ]
+}

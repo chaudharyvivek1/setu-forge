@@ -1,0 +1,4 @@
+// nst06-unclosed-paren — a call whose closing parenthesis is missing.
+// kind: reject — the compile reports E2003 and no module is run.
+// cascade: E2003.
+print((1 + 2)

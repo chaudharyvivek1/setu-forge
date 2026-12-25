@@ -1,0 +1,8 @@
+// shd02-block-scope — an inner block that rebinds a name the outer block holds.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let x = 1
+if true {
+  let x = 2
+  print(x)
+}
+print(x)

@@ -1,0 +1,10 @@
+{
+  "id": "emp05-comment-block-only",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

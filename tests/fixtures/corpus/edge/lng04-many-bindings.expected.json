@@ -1,0 +1,10 @@
+{
+  "id": "lng04-many-bindings",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "59",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

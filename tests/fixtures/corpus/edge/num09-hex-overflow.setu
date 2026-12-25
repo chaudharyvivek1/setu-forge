@@ -1,0 +1,4 @@
+// num09-hex-overflow — a hexadecimal literal one past the largest signed 64-bit integer.
+// kind: reject — the compile reports E1005 and no module is run.
+// cascade: E1005.
+print(0x8000_0000_0000_0000)

@@ -1,0 +1,10 @@
+{
+  "id": "shd02-block-scope",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "2\n1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

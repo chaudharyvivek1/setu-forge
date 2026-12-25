@@ -1,0 +1,6 @@
+// eol02-crlf-function — a function and its call written with CRLF line endings.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn f(n: int) -> int {
+  return n * 2
+}
+print(f(4))

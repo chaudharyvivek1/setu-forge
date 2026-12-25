@@ -1,0 +1,10 @@
+{
+  "id": "uni05-unicode-comment",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

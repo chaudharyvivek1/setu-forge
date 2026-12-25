@@ -1,0 +1,10 @@
+{
+  "id": "eol04-cr-only",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E1026"
+  ]
+}

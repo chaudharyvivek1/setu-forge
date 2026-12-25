@@ -1,0 +1,10 @@
+{
+  "id": "num08-i64-min-negated",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E1005"
+  ]
+}

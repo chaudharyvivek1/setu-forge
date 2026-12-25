@@ -1,0 +1,10 @@
+{
+  "id": "msc01-semicolon-terminator",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

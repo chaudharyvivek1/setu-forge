@@ -1,0 +1,6 @@
+// msc02-trailing-comma-call — a call whose argument list ends in a trailing comma.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+fn f(a: int, b: int) -> int {
+  return a + b
+}
+print(f(1, 2,))

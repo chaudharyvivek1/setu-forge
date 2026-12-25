@@ -1,0 +1,3 @@
+// num03-i64-max-negated — the largest signed 64-bit integer literal under a unary minus.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(-9223372036854775807)

@@ -1,0 +1,10 @@
+{
+  "id": "shd01-top-level",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E3003"
+  ]
+}

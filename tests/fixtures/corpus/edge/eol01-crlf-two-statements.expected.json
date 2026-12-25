@@ -1,0 +1,10 @@
+{
+  "id": "eol01-crlf-two-statements",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "3",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

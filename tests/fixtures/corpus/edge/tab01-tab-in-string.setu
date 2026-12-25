@@ -1,0 +1,3 @@
+// tab01-tab-in-string — a literal tab inside a string.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print("a	b")

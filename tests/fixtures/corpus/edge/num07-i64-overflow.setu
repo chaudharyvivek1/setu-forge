@@ -1,0 +1,4 @@
+// num07-i64-overflow — an integer literal one past the largest signed 64-bit integer.
+// kind: reject — the compile reports E1005 and no module is run.
+// cascade: E1005.
+print(9223372036854775808)

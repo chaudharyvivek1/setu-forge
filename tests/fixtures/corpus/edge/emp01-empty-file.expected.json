@@ -1,0 +1,10 @@
+{
+  "id": "emp01-empty-file",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

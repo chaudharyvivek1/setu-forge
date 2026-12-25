@@ -1,0 +1,8 @@
+// mch04-empty-match — a match with no arm at all.
+// kind: reject — the compile reports E2011 and no module is run.
+// cascade: E2011, E2902.
+fn f(n: int) -> int {
+  match n {
+  }
+}
+print(f(1))

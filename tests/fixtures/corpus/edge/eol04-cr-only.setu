@@ -1,0 +1,4 @@
+// eol04-cr-only — a file that uses carriage-return-only line endings.
+// kind: reject — the compile reports E1026 and no module is run.
+// cascade: E1026.
+print(1)print(2)

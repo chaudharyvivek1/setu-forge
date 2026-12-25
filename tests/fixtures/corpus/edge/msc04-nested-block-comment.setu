@@ -1,0 +1,5 @@
+// msc04-nested-block-comment — a block comment opened inside another block comment.
+// kind: reject — the compile reports E1023 and no module is run.
+// cascade: E1023, E2001, E2901, E2902.
+/* a /* b */ c */
+print(1)

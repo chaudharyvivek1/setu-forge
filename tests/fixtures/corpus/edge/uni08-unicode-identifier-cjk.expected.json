@@ -1,0 +1,10 @@
+{
+  "id": "uni08-unicode-identifier-cjk",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E1014"
+  ]
+}

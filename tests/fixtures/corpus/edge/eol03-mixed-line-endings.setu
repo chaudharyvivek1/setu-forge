@@ -1,0 +1,5 @@
+// eol03-mixed-line-endings — one file that mixes CRLF and LF line endings.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let a = 1
+let b = 2
+print(a + b)

@@ -1,0 +1,4 @@
+// col06-empty-parens — an empty pair of parentheses as an expression.
+// kind: reject — the compile reports E2902 and no module is run.
+// cascade: E2902, E4005.
+print(())

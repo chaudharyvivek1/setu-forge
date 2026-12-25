@@ -1,0 +1,10 @@
+{
+  "id": "uni06-bom-at-start",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}
