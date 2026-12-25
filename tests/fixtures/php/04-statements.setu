@@ -1,0 +1,16 @@
+// WP-095 fixture: a nested block, a for loop over a string and indexing.
+fn shout(text: Text) -> Text {
+  let mut out = text
+  {
+    let inner = text + "!"
+    out = inner
+  }
+  out
+}
+
+for ch in "abc" {
+  print(ch)
+}
+
+print(shout("hi"))
+print("setu"[1])

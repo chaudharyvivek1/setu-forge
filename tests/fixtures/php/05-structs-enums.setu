@@ -1,0 +1,46 @@
+// WP-095 fixture: structs as classes, enums as a backed enum and a class, and match.
+struct Point {
+  x: int
+  y: int
+}
+
+enum Colour {
+  Red,
+  Blue
+}
+
+enum Shape {
+  Dot,
+  Circle(int)
+}
+
+fn describe(colour: Colour) -> Text {
+  match colour {
+    Colour.Red => "red"
+    Colour.Blue => "blue"
+    _ => "other"
+  }
+}
+
+fn kind(shape: Shape) -> Text {
+  match shape {
+    Shape.Dot => "dot"
+    _ => "shape"
+  }
+}
+
+fn label(n: int) -> Text {
+  match n {
+    0 => "zero"
+    1 => "one"
+    other => "many"
+  }
+}
+
+let p = Point(1, 2)
+print(p.x)
+print(p.y)
+print(describe(Colour.Red))
+print(kind(Shape.Dot))
+print(label(0))
+print(label(7))

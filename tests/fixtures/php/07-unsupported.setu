@@ -1,0 +1,50 @@
+// WP-095 fixture: the constructs this work package does not emit. Each one is reported with a
+// stable E97xx diagnostic, and the rest of the module is still emitted.
+import "std/io"
+
+trait Show {
+  fn show() -> Text
+}
+
+struct Point {
+  x: int
+  y: int
+}
+
+impl Show for Point {
+  fn show() -> Text {
+    "point"
+  }
+}
+
+fn greet(name: Text) -> Text {
+  name
+}
+
+fn unsupported(a: int) -> int {
+  defer cleanup()
+  guard a > 0 else {
+    return 0
+  }
+  try {
+    risky()
+  } catch err {
+    log(err)
+  }
+  return a + 1
+}
+
+fn shapes(p: Point) -> int {
+  match p {
+    Point { x: a, y: b } => a
+    _ => 0
+    9 => 1
+  }
+}
+
+async fn fetch(url: Text) -> Response {
+  url
+}
+
+let g = greet(name: "setu")
+print(g)
