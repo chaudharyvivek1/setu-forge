@@ -1,0 +1,3 @@
+{
+  "tests/gates/gamma.test.ts": ["src/gamma.ts"]
+}

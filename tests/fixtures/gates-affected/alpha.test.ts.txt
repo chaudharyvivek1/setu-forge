@@ -1,0 +1,15 @@
+/** Fixture test source — a test that imports one compiler module.
+ *
+ * The file is named `.txt` so that the compiler does not compile it: `tsconfig.json` includes
+ * every `.ts` file under `tests/`, and this is test text for the affected-test gate's scan, not a
+ * runnable test. The path the tests use for it is `tests/gates/alpha.test.ts`, which is what
+ * makes `../../src/alpha.js` resolve to `src/alpha.ts`.
+ */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { alpha } from "../../src/alpha.js";
+
+test("alpha: returns its name", () => {
+  assert.equal(alpha(), "alpha");
+});

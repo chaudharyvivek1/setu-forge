@@ -1,0 +1,29 @@
+/** Fixture test source — a test that covers several modules by several import forms, and one
+ *  module by no import at all: every `from` below is a different shape the scan must read. */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+// A multi-line named import clause: covers src/index.ts.
+import {
+  alpha,
+  beta,
+} from "../../src/index.js";
+// A type-only import: covers src/options.ts.
+import type { Options } from "../../src/options.js";
+// A side-effect import: covers src/register.ts.
+import "../../src/register.js";
+// A re-export: covers src/reexport.ts.
+export { helper } from "../../src/reexport.js";
+// A commented-out import: covers nothing — src/gamma.ts is NOT coverage of this test.
+// import { gamma } from "../../src/gamma.js";
+/* and a block comment: import { delta } from "../../src/delta.js"; */
+// A package and a node built-in: not repo files, so nothing is covered.
+import nodeAssert from "node:assert";
+
+test("shared: the imported modules are present", async () => {
+  assert.equal(typeof alpha, "function");
+  assert.equal(typeof beta, "function");
+  assert.equal(typeof nodeAssert, "object");
+  const dynamic = await import("../../src/dynamic.js");
+  assert.equal(typeof dynamic, "object");
+});
