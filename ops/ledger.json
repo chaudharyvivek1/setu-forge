@@ -655,20 +655,20 @@
    "area": "infra",
    "title": "WP-066 - LSP: code actions from diagnostic fixes",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 6"
   },
   "WP-067": {
    "phase": 3,
    "area": "ops",
    "title": "WP-067 - Incremental rebuild benchmark and 200 ms gate",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 6"
   },
   "WP-068": {
    "phase": 4,
@@ -1165,10 +1165,10 @@
    "area": "longtask",
    "title": "WP-117 - Constraint pin: record and enforcement link",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 6"
   },
   "WP-118": {
    "phase": 2,
@@ -1195,10 +1195,10 @@
    "area": "longtask",
    "title": "WP-120 - Gate runner: signature-freeze gate",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 6"
   },
   "WP-121": {
    "phase": 3,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-25T07:09:15Z",
+ "updated_at": "2026-12-25T07:47:08Z",
  "order": [
   "WP-001",
   "WP-002",
