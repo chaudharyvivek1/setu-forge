@@ -735,60 +735,60 @@
    "area": "infra",
    "title": "WP-074 - Tool binding and schema generation",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 2"
   },
   "WP-075": {
    "phase": 4,
    "area": "infra",
    "title": "WP-075 - Prompt template checking and rendering",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 2"
   },
   "WP-076": {
    "phase": 4,
    "area": "infra",
    "title": "WP-076 - Context pack hashing and budget trimming",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 2"
   },
   "WP-077": {
    "phase": 4,
    "area": "infra",
    "title": "WP-077 - LLM call lowering and schema validation",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 2"
   },
   "WP-078": {
    "phase": 4,
    "area": "infra",
    "title": "WP-078 - Runtime: agent scheduler and budgets",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 2"
   },
   "WP-079": {
    "phase": 4,
    "area": "infra",
    "title": "WP-079 - Runtime: handoff queue and payload checks",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 2"
   },
   "WP-080": {
    "phase": 4,
@@ -1501,7 +1501,7 @@
    "note": "phase 3 batch 11"
   }
  },
- "updated_at": "2026-12-25T11:03:37Z",
+ "updated_at": "2026-12-25T12:33:40Z",
  "order": [
   "WP-001",
   "WP-002",

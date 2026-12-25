@@ -4,6 +4,12 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-079: runtime handoff queue and payload checks
+- WP-078: runtime agent scheduler and budgets
+- WP-077: LLM call lowering and schema validation
+- WP-076: context pack hashing and budget trimming
+- WP-075: prompt template checking and rendering
+- WP-074: tool binding and JSON schema generation
 - WP-073: task block and pipeline lowering
 - WP-072: agent block parsing and checking
 - WP-071: effect handler lowering
