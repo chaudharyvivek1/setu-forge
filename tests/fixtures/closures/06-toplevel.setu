@@ -1,0 +1,5 @@
+module toplevel
+
+let factor: int = 3
+let scale = fn(v: int) { v * factor }
+scale(2)

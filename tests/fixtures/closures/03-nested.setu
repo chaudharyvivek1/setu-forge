@@ -1,0 +1,10 @@
+module nested
+
+fn compose(n: int) -> int {
+  let outer = fn(a: int) {
+    let b: int = a + n
+    let inner = fn(c: int) { b + c + n }
+    inner(1)
+  }
+  outer(2)
+}

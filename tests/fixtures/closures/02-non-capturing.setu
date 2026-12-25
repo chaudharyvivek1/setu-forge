@@ -1,0 +1,6 @@
+module noncapturing
+
+fn plain() -> int {
+  let inc = fn(x: int) { x + 1 }
+  inc(41)
+}
