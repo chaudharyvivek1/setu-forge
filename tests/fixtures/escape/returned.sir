@@ -1,0 +1,5 @@
+fn returned() -> T {
+  entry:
+      alloc %0 = new T
+      return %0
+}

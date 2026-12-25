@@ -1,0 +1,6 @@
+fn call() -> int {
+  entry:
+      alloc %0 = new T
+      call %r = sink(%0) : int
+      return %r
+}

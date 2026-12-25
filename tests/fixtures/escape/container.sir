@@ -1,0 +1,9 @@
+fn container() -> int {
+  entry:
+      alloc %a = new T
+      alloc %b = new T
+      field_set %b.slot = %a
+      field_get %r = %b.slot : T
+      const %n = 0 : int
+      return %n
+}

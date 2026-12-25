@@ -1,0 +1,6 @@
+fn alias() -> T {
+  entry:
+      alloc %0 = new T
+      copy %1 = %0
+      return %1
+}

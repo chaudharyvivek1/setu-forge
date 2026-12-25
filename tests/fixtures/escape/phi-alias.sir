@@ -1,0 +1,12 @@
+fn phiAlias(%c: bool) -> T {
+  entry:
+      alloc %0 = new T
+      branch %c ? left : right
+  left:
+      jump join
+  right:
+      jump join
+  join:
+      phi %p = [left: %0, right: %0]
+      return %p
+}
