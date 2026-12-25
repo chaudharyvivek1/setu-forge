@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "about": "WP-122 fixtures — a small in-memory tree and the atomic steps applied to it. `before`/`after` null means no file. `check` is a declarative stand-in for the check callback: contains, notContains, equals, present, absent, all.",
+  "files": {
+    "src/greet.ts": "export function greet(name: string): string {\n  return \"hello \" + name;\n}\n",
+    "src/main.ts": "import { greet } from \"./greet.js\";\n\nconsole.log(greet(\"setu\"));\n"
+  },
+  "steps": [
+    {
+      "id": "step-1-edit-and-create",
+      "edits": [
+        {
+          "path": "src/greet.ts",
+          "before": "export function greet(name: string): string {\n  return \"hello \" + name;\n}\n",
+          "after": "export function greet(name: string): string {\n  return \"namaste \" + name;\n}\n"
+        },
+        {
+          "path": "src/farewell.ts",
+          "before": null,
+          "after": "export function farewell(name: string): string {\n  return \"goodbye \" + name;\n}\n"
+        }
+      ],
+      "check": {
+        "kind": "all",
+        "checks": [
+          {
+            "kind": "contains",
+            "path": "src/greet.ts",
+            "text": "namaste"
+          },
+          {
+            "kind": "present",
+            "path": "src/farewell.ts"
+          },
+          {
+            "kind": "notContains",
+            "path": "src/greet.ts",
+            "text": "hello"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step-2-fails-and-rolls-back",
+      "edits": [
+        {
+          "path": "src/greet.ts",
+          "before": "export function greet(name: string): string {\n  return \"namaste \" + name;\n}\n",
+          "after": "export function greet(name: string): string {\n  return \"namaste \" + name + \"!\";\n}\n"
+        },
+        {
+          "path": "src/main.ts",
+          "before": "import { greet } from \"./greet.js\";\n\nconsole.log(greet(\"setu\"));\n",
+          "after": "import { greet } from \"./greet.js\";\nimport { farewell } from \"./farewell.js\";\n\nconsole.log(greet(\"setu\"));\n"
+        },
+        {
+          "path": "src/scratch.ts",
+          "before": null,
+          "after": "export const scratch = 1;\n"
+        }
+      ],
+      "check": {
+        "kind": "contains",
+        "path": "src/main.ts",
+        "text": "console.log(farewell("
+      }
+    },
+    {
+      "id": "step-3-delete",
+      "edits": [
+        {
+          "path": "src/farewell.ts",
+          "before": "export function farewell(name: string): string {\n  return \"goodbye \" + name;\n}\n",
+          "after": null
+        }
+      ],
+      "check": {
+        "kind": "absent",
+        "path": "src/farewell.ts"
+      }
+    }
+  ]
+}
