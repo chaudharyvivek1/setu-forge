@@ -1,0 +1,19 @@
+// Billing — the status every invoice moves through.
+// Fixture for the 40-turn agent benchmark (WP-085): a file the task reads and must leave alone.
+module status
+
+enum Status {
+  Draft
+  Issued(Text)
+  Paid(Text, int)
+  Void
+}
+
+pub fn statusLabel(status: Status) -> Text {
+  match status {
+    Status.Draft => "draft"
+    Status.Issued => "issued"
+    Status.Paid => "paid"
+    Status.Void => "void"
+  }
+}

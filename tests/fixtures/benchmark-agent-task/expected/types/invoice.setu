@@ -1,0 +1,57 @@
+// Billing — the invoice record the services share.
+// Fixture for the 40-turn agent benchmark (WP-085): the type the task adds a field to.
+module invoice
+
+import "std/text"
+
+const MAX_AMOUNT = 10_000_000
+const DEFAULT_CURRENCY = "INR"
+
+struct Invoice {
+  id: Text
+  customer: Text
+  amount: int
+  currency: Text
+  paid: bool
+}
+
+impl Invoice {
+  fn isEmpty(self: Self) -> bool {
+    self.id == "" || self.customer == ""
+  }
+
+  fn isPaid(self: Self) -> bool {
+    self.paid
+  }
+}
+
+pub fn sampleInvoice() -> Invoice {
+  Invoice { id: "inv-0001", customer: "Acme", amount: 0, currency: DEFAULT_CURRENCY, paid: false }
+}
+
+pub fn withAmount(invoice: Invoice, amount: int) -> Invoice {
+  invoice.withAmount(amount)
+}
+
+pub fn withCurrency(invoice: Invoice, currency: Text) -> Invoice {
+  invoice.withCurrency(currency)
+}
+
+pub fn invoiceAmount(invoice: Invoice) -> int {
+  if invoice.amount < 0 {
+    return 0
+  }
+  if invoice.amount > MAX_AMOUNT {
+    return MAX_AMOUNT
+  }
+  invoice.amount
+}
+
+pub fn describeInvoice(invoice: Invoice) -> Text {
+  let text = "invoice "
+  text = text.concat(invoice.id, " for ", invoice.customer)
+  if invoice.paid {
+    return text.concat(" (paid)")
+  }
+  text
+}

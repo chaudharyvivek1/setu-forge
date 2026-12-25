@@ -1,0 +1,15 @@
+// Billing — the render service: one invoice as the line a ledger prints.
+// Fixture for the 40-turn agent benchmark (WP-085): the third of the three services the task
+// updates.
+module render
+
+import "billing/invoice" as invoice
+import "billing/status" as status
+import "std/text"
+
+pub fn renderInvoice(record: invoice.Invoice, state: status.Status) -> Text {
+  let text = "invoice "
+  text = text.concat(record.id, " ", formatInt(invoice.invoiceAmount(record)))
+  text = text.concat(" ", record.currency, " (", status.statusLabel(state), ")")
+  text
+}
