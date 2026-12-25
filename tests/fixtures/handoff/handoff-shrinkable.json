@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "taskId": "long-task-202",
+  "goal": "Continue the long task from the state the last session left",
+  "done": [
+    "step 1 done: the ledger line was applied and the named check ran green",
+    "step 2 done: the ledger line was applied and the named check ran green",
+    "step 3 done: the ledger line was applied and the named check ran green",
+    "step 4 done: the ledger line was applied and the named check ran green",
+    "step 5 done: the ledger line was applied and the named check ran green",
+    "step 6 done: the ledger line was applied and the named check ran green",
+    "step 7 done: the ledger line was applied and the named check ran green",
+    "step 8 done: the ledger line was applied and the named check ran green",
+    "step 9 done: the ledger line was applied and the named check ran green",
+    "step 10 done: the ledger line was applied and the named check ran green",
+    "step 11 done: the ledger line was applied and the named check ran green",
+    "step 12 done: the ledger line was applied and the named check ran green",
+    "step 13 done: the ledger line was applied and the named check ran green",
+    "step 14 done: the ledger line was applied and the named check ran green",
+    "step 15 done: the ledger line was applied and the named check ran green",
+    "step 16 done: the ledger line was applied and the named check ran green",
+    "step 17 done: the ledger line was applied and the named check ran green",
+    "step 18 done: the ledger line was applied and the named check ran green",
+    "step 19 done: the ledger line was applied and the named check ran green",
+    "step 20 done: the ledger line was applied and the named check ran green",
+    "step 21 done: the ledger line was applied and the named check ran green",
+    "step 22 done: the ledger line was applied and the named check ran green",
+    "step 23 done: the ledger line was applied and the named check ran green",
+    "step 24 done: the ledger line was applied and the named check ran green",
+    "step 25 done: the ledger line was applied and the named check ran green",
+    "step 26 done: the ledger line was applied and the named check ran green",
+    "step 27 done: the ledger line was applied and the named check ran green",
+    "step 28 done: the ledger line was applied and the named check ran green",
+    "step 29 done: the ledger line was applied and the named check ran green",
+    "step 30 done: the ledger line was applied and the named check ran green",
+    "step 31 done: the ledger line was applied and the named check ran green",
+    "step 32 done: the ledger line was applied and the named check ran green",
+    "step 33 done: the ledger line was applied and the named check ran green",
+    "step 34 done: the ledger line was applied and the named check ran green",
+    "step 35 done: the ledger line was applied and the named check ran green",
+    "step 36 done: the ledger line was applied and the named check ran green",
+    "step 37 done: the ledger line was applied and the named check ran green",
+    "step 38 done: the ledger line was applied and the named check ran green",
+    "step 39 done: the ledger line was applied and the named check ran green",
+    "step 40 done: the ledger line was applied and the named check ran green"
+  ],
+  "next": [
+    "step 41: apply the ledger line and run the named check",
+    "step 42: apply the ledger line and run the named check",
+    "step 43: apply the ledger line and run the named check",
+    "step 44: apply the ledger line and run the named check",
+    "step 45: apply the ledger line and run the named check",
+    "step 46: apply the ledger line and run the named check",
+    "step 47: apply the ledger line and run the named check",
+    "step 48: apply the ledger line and run the named check",
+    "step 49: apply the ledger line and run the named check",
+    "step 50: apply the ledger line and run the named check",
+    "step 51: apply the ledger line and run the named check",
+    "step 52: apply the ledger line and run the named check",
+    "step 53: apply the ledger line and run the named check",
+    "step 54: apply the ledger line and run the named check",
+    "step 55: apply the ledger line and run the named check",
+    "step 56: apply the ledger line and run the named check",
+    "step 57: apply the ledger line and run the named check",
+    "step 58: apply the ledger line and run the named check",
+    "step 59: apply the ledger line and run the named check",
+    "step 60: apply the ledger line and run the named check",
+    "step 61: apply the ledger line and run the named check",
+    "step 62: apply the ledger line and run the named check",
+    "step 63: apply the ledger line and run the named check",
+    "step 64: apply the ledger line and run the named check"
+  ],
+  "openQuestions": [
+    "open question 1: which of the two candidate shapes does the plan intend here?",
+    "open question 2: which of the two candidate shapes does the plan intend here?",
+    "open question 3: which of the two candidate shapes does the plan intend here?",
+    "open question 4: which of the two candidate shapes does the plan intend here?",
+    "open question 5: which of the two candidate shapes does the plan intend here?",
+    "open question 6: which of the two candidate shapes does the plan intend here?",
+    "open question 7: which of the two candidate shapes does the plan intend here?",
+    "open question 8: which of the two candidate shapes does the plan intend here?",
+    "open question 9: which of the two candidate shapes does the plan intend here?",
+    "open question 10: which of the two candidate shapes does the plan intend here?",
+    "open question 11: which of the two candidate shapes does the plan intend here?",
+    "open question 12: which of the two candidate shapes does the plan intend here?",
+    "open question 13: which of the two candidate shapes does the plan intend here?",
+    "open question 14: which of the two candidate shapes does the plan intend here?",
+    "open question 15: which of the two candidate shapes does the plan intend here?",
+    "open question 16: which of the two candidate shapes does the plan intend here?"
+  ],
+  "keyFiles": [
+    {
+      "path": "src/longtask/part-1.ts",
+      "why": "the 1th part of the task, with the state the next session reads first"
+    },
+    {
+      "path": "src/longtask/part-2.ts",
+      "why": "the 2th part of the task, with the state the next session reads first"
+    },
+    {
+      "path": "src/longtask/part-3.ts",
+      "why": "the 3th part of the task, with the state the next session reads first"
+    },
+    {
+      "path": "src/longtask/part-4.ts",
+      "why": "the 4th part of the task, with the state the next session reads first"
+    },
+    {
+      "path": "src/longtask/part-5.ts",
+      "why": "the 5th part of the task, with the state the next session reads first"
+    },
+    {
+      "path": "src/longtask/part-6.ts",
+      "why": "the 6th part of the task, with the state the next session reads first"
+    },
+    {
+      "path": "src/longtask/part-7.ts",
+      "why": "the 7th part of the task, with the state the next session reads first"
+    },
+    {
+      "path": "src/longtask/part-8.ts",
+      "why": "the 8th part of the task, with the state the next session reads first"
+    }
+  ],
+  "ledgerSummary": {
+    "total": 8,
+    "planned": 3,
+    "applied": 1,
+    "verified": 3,
+    "failed": 1,
+    "lines": [
+      "L1 verified src/longtask/part-1.ts",
+      "L2 verified src/longtask/part-2.ts",
+      "L3 verified src/longtask/part-3.ts",
+      "L4 verified src/longtask/part-4.ts",
+      "L5 verified src/longtask/part-5.ts",
+      "L6 verified src/longtask/part-6.ts",
+      "L7 verified src/longtask/part-7.ts",
+      "L8 verified src/longtask/part-8.ts"
+    ]
+  },
+  "checkpoint": {
+    "taskId": "long-task-202",
+    "step": 14,
+    "path": "ops/checkpoints/long-task-202-step14.json"
+  },
+  "assumptions": [
+    "assumption 1: the suite stays green between steps",
+    "assumption 2: the suite stays green between steps",
+    "assumption 3: the suite stays green between steps",
+    "assumption 4: the suite stays green between steps",
+    "assumption 5: the suite stays green between steps",
+    "assumption 6: the suite stays green between steps"
+  ],
+  "lastGate": {
+    "name": "npm test",
+    "ok": true,
+    "step": 14
+  }
+}

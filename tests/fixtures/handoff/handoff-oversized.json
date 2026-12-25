@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "taskId": "long-task-203",
+  "goal": "A handoff whose key files alone are over the cap",
+  "done": [
+    "one line of done work"
+  ],
+  "next": [
+    "one line of next work"
+  ],
+  "openQuestions": [],
+  "keyFiles": [
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-00-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-01-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-02-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-03-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-04-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-05-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-06-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-07-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-08-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-09-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-10-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-11-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-12-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-13-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-14-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-15-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-16-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-17-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-18-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-19-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-20-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-21-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-22-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-23-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-24-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-25-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-26-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-27-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-28-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-29-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-30-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-31-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-32-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-33-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-34-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-35-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-36-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-37-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-38-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-39-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-40-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-41-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-42-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    },
+    {
+      "path": "src/longtask/segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-segment-part-43-detail-detail-detail-detail-detail-detail-detail-detail-detail-detail-.ts",
+      "why": "kept: a path the ladder never cuts"
+    }
+  ],
+  "ledgerSummary": {
+    "total": 1,
+    "planned": 1,
+    "applied": 0,
+    "verified": 0,
+    "failed": 0
+  },
+  "checkpoint": {
+    "taskId": "long-task-203",
+    "step": 1
+  }
+}

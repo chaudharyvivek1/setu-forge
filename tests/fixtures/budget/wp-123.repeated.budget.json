@@ -1,0 +1,32 @@
+{
+  "format": "setu-mistake-budget",
+  "version": 1,
+  "limit": 3,
+  "escalateAfterRepeats": 2,
+  "spent": 2,
+  "streak": 2,
+  "attempts": [
+    {
+      "step": "verify",
+      "attempts": 2
+    }
+  ],
+  "failures": [
+    {
+      "step": "verify",
+      "reason": "the compile gate failed: E4004 at 12:5",
+      "gate": "compile",
+      "cause": "E4004",
+      "attempt": 1,
+      "spent": 1
+    },
+    {
+      "step": "verify",
+      "reason": "the compile gate failed: E4004 at 12:5",
+      "gate": "compile",
+      "cause": "E4004",
+      "attempt": 2,
+      "spent": 2
+    }
+  ]
+}

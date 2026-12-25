@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "about": "WP-122 fixture — a step whose before-content is not what the tree holds: the file has changed since the step was written, so the step is refused and the tree is left exactly as it was.",
+  "files": {
+    "src/greet.ts": "export function greet(name: string): string {\n  return \"namaste \" + name;\n}\n"
+  },
+  "steps": [
+    {
+      "id": "step-stale",
+      "edits": [
+        {
+          "path": "src/greet.ts",
+          "before": "export function greet(name: string): string {\n  return \"hello \" + name;\n}\n",
+          "after": "export function greet(name: string): string {\n  return \"hello \" + name + \"!\";\n}\n"
+        }
+      ],
+      "check": {
+        "kind": "contains",
+        "path": "src/greet.ts",
+        "text": "!"
+      }
+    }
+  ]
+}

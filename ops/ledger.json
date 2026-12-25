@@ -1205,40 +1205,40 @@
    "area": "longtask",
    "title": "WP-121 - Gate runner: review gate verdict record",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 7"
   },
   "WP-122": {
    "phase": 3,
    "area": "longtask",
    "title": "WP-122 - Atomic step: apply and rollback",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 7"
   },
   "WP-123": {
    "phase": 3,
    "area": "longtask",
    "title": "WP-123 - Mistake budget: counter and stop rule",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 7"
   },
   "WP-124": {
    "phase": 3,
    "area": "longtask",
    "title": "WP-124 - Handoff payload: schema and size cap",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 7"
   },
   "WP-125": {
    "phase": 3,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-25T07:47:08Z",
+ "updated_at": "2026-12-25T08:14:15Z",
  "order": [
   "WP-001",
   "WP-002",

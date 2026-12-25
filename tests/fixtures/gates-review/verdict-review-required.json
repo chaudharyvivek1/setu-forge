@@ -1,0 +1,13 @@
+{
+  "verdict": "review-required",
+  "findings": [
+    {
+      "kind": "unplanned-change",
+      "file": "src/cli.ts",
+      "ledgerId": null,
+      "span": null,
+      "reason": "src/cli.ts is changed but no ledger line names the file. Add a ledger line for the file before the edit."
+    }
+  ],
+  "at": "2026-12-25T00:00:00.000Z"
+}

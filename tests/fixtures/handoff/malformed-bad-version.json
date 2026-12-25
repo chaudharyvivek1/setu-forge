@@ -1,0 +1,64 @@
+{
+  "taskId": "long-task-200",
+  "goal": "Add checkpoint schema, writer and resume to the Setu compiler, with tests",
+  "done": [
+    "checkpoint schema written: the record, its fields and the closed schema",
+    "writer written: validate, render, parse and the checkpoint list",
+    "npm test green at 1,080 tests",
+    "resume plan written and the fresh-checkpoint path tested"
+  ],
+  "next": [
+    "make the rollback case in tests/checkpoint/resume.test.ts pass",
+    "write the handoff payload and its size cap",
+    "run tools/verify.sh and record the result in the ledger"
+  ],
+  "openQuestions": [
+    "does a stale checkpoint at the same step as a fresh one get skipped or reported?",
+    "should the handoff carry the assumption log verbatim or only its open lines?"
+  ],
+  "keyFiles": [
+    {
+      "path": "src/checkpoint/schema.ts",
+      "why": "the checkpoint record the handoff points at"
+    },
+    {
+      "path": "src/checkpoint/writer.ts",
+      "why": "validate, render, parse and the last-checkpoint lookup"
+    },
+    {
+      "path": "src/ledger/format.ts",
+      "why": "the four ledger statuses the summary counts"
+    },
+    {
+      "path": "tests/checkpoint/resume.test.ts",
+      "why": "the failing rollback case"
+    }
+  ],
+  "ledgerSummary": {
+    "total": 5,
+    "planned": 1,
+    "applied": 1,
+    "verified": 2,
+    "failed": 1,
+    "lines": [
+      "L1 verified src/checkpoint/schema.ts",
+      "L2 verified src/checkpoint/writer.ts",
+      "L3 applied src/checkpoint/resume.ts"
+    ]
+  },
+  "checkpoint": {
+    "taskId": "long-task-200",
+    "step": 7,
+    "path": "ops/checkpoints/long-task-200-step7.json"
+  },
+  "assumptions": [
+    "the suite stays under a minute, so a full run is affordable at every step",
+    "a checkpoint with no recorded files is fresh: it makes no claim about the tree"
+  ],
+  "lastGate": {
+    "name": "npm test",
+    "ok": true,
+    "step": 7
+  },
+  "schemaVersion": 99
+}
