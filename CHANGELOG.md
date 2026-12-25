@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-056: closure conversion to environment records
+- WP-055: monomorphiser (generic instantiation, depth bound 64)
+- WP-052: Go backend emitter (E8991–E8996)
+- WP-049: Java backend emitter (E8981–E8986)
 - WP-126: stale summary detector and forced recompute
 - WP-118: gate runner and compile gate
 - WP-113: ledger review gate rule for unmatched changes
