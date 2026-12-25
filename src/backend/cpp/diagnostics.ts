@@ -42,7 +42,7 @@ export const CPP_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     severity: "error",
     title: "Declaration not emitted by the C++ backend yet",
     cause:
-      "The declaration is a kind the C++ backend does not emit: it emits functions, constants, structs, enums and type aliases. A trait, an impl, an agent and a task are left out.",
+      "The declaration is a kind the C++ backend does not emit: it emits functions, constants, structs, enums and type aliases, not traits, impls, agents or tasks.",
     fix: "Keep the declaration in a module this backend does not have to emit yet, or wait for the work package that emits it.",
   },
   E9302: {
@@ -50,7 +50,7 @@ export const CPP_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     severity: "error",
     title: "Construct not emitted by the C++ backend yet",
     cause:
-      "The construct has no C++ form among the expressions and statements this backend covers. `try`, `catch` and `throw` are left out because the plan maps Setu exceptions to std::expected, and an `async fn` is left out because the async mapping is a later work package.",
+      "The construct has no C++ form here: `try`, `catch` and `throw` map to std::expected in the plan, and an `async fn` is a later work package.",
     fix: "Rewrite the construct with the forms this backend emits — return `Result[T, E]` instead of throwing — or wait for the work package that covers it.",
   },
   E9303: {
@@ -58,7 +58,7 @@ export const CPP_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     severity: "error",
     title: "Import not mapped by the C++ backend",
     cause:
-      "The standard library and the program modules are not lowered to C++ yet, so the import is kept as a comment only and the emitted file has no declaration for what it names.",
+      "The standard library and the program modules are not lowered to C++ yet, so the import is a comment and the emitted file declares nothing it names.",
     fix: "Call the module's functions from a module this backend can emit, or wait for the work package that maps modules.",
   },
   E9304: {
@@ -66,14 +66,14 @@ export const CPP_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     severity: "error",
     title: "Operator has no C++ mapping",
     cause: "The operator is not one of the operators the C++ backend maps.",
-    fix: "Use an operator from the precedence table that the C++ target maps: + - * / % == != < <= > >= and or, unary - !, and the assignments = += -=.",
+    fix: "Use an operator from the precedence table that the C++ target maps: + - * / % == != < <= > >= and or, unary `-` and `!`, and the assignments = += -=.",
   },
   E9305: {
     code: "E9305",
     severity: "error",
     title: "Name has no C++ form",
     cause:
-      "The name is not a local binding, a function this module declares, a constant, a struct constructor, an enum variant, a lambda binding or a builtin the backend maps — or it is a method the backend does not map.",
+      "The name is no local binding, module function, constant, struct constructor, enum variant, lambda or mapped builtin, or a method the backend does not map.",
     fix: "Declare the name in this module, or call a function the backend maps, and wait for the work package that maps the standard library.",
   },
   E9306: {
@@ -89,7 +89,7 @@ export const CPP_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     severity: "error",
     title: "Pattern has no C++ form",
     cause:
-      "The pattern is one the C++ backend cannot test: a tuple pattern, a list pattern, an or-pattern that binds a name, or a struct pattern whose field the struct does not declare. The arm is emitted inert so the file still compiles.",
+      "The pattern is one the C++ backend cannot test: a tuple, list or binding or-pattern, or a struct pattern with an undeclared field; the arm is emitted inert.",
     fix: "Rewrite the arm with a pattern the backend emits: a literal, a name, `_`, `Enum.Variant`, `Name { field }` or an or-pattern of literals.",
   },
   E9308: {
@@ -97,7 +97,7 @@ export const CPP_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     severity: "error",
     title: "Type has no C++ mapping",
     cause:
-      "The type is a union (`A | B`), or it names a type this module does not declare and the backend does not know. It is written as the erased runtime value so the file still compiles.",
+      "The type is a union of two types, or a type that neither this module declares nor the backend knows; it is written as the erased runtime value.",
     fix: "Name a primitive (int, float, string, bool, bytes, unit), a constructor (Option, Result, list, map, set), or a struct or enum this module declares.",
   },
   E9309: {
@@ -105,7 +105,7 @@ export const CPP_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     severity: "error",
     title: "Parameter type not annotated",
     cause:
-      "The parameter has no type annotation and C++ needs one for a function parameter. The parameter is written as the erased runtime value, so the function still compiles.",
+      "The parameter has no type annotation and C++ needs one for a function parameter, so the parameter is written as the erased runtime value.",
     fix: "Annotate the parameter, for example `x: int`.",
   },
   E9310: {
@@ -119,7 +119,7 @@ export const CPP_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
   E9311: {
     code: "E9311",
     severity: "error",
-    title: "Type constructor applied to the wrong number of type arguments",
+    title: "Type constructor applied to the wrong number of arguments",
     cause:
       "The built-in type constructor does not have this arity: Option takes 1, Result takes 2, list and set take 1, map takes 2, and a primitive takes none.",
     fix: "Apply the type constructor to its own arity: Option[T], Result[T, E], list[T], map[K, V], set[T].",
@@ -137,7 +137,7 @@ export const CPP_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     severity: "error",
     title: "Member access has no C++ form",
     cause:
-      "The receiver's type is not a struct this module declares, so the backend cannot know whether the member is a field. The access goes through the runtime's `field` helper, which fails at run time.",
+      "The receiver's type is not a struct this module declares, so the backend cannot tell a field from a method; the `field` helper fails at run time.",
     fix: "Annotate the receiver with the struct's type, or wait for the work package that maps the standard library's methods.",
   },
 };

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Setu Forge — diagnostic catalogue generator for the newer families (GAP-3).
+/** Setu Forge — diagnostic catalogue generator for the newer families (GAP-3, extended by GAP-6).
  *
  * The E10xx/E20xx pages are written by `tools/gen-diagnostic-catalogue.mjs` and the E30xx/E40xx
  * pages by `tools/gen-diagnostic-catalogue-e3-e4.mjs`. The families added after those — the effect
@@ -7,6 +7,29 @@
  * agent primitives and the ten language backends (E9xxx) and the warnings (W10xx) — had records in
  * the compiler's tables and no catalogue page. This generator closes that gap: it reads the same
  * record tables from `dist/` and writes one page per record to docs/diagnostics/<CODE>.md.
+ *
+ * GAP-6 extends the same generator to the one family GAP-3 left out: the Zig backend's records
+ * (E88xx, `src/backend/zig/diagnostics.ts`, nine records).
+ *
+ * Two more sets of records have no page and are deliberately NOT catalogued here, because the
+ * two generators that own those ranges have acceptance tests this package does not own:
+ *
+ *   - E29xx (three records: `src/frontend/cst-to-ast.ts`'s AST_DIAGNOSTIC_RECORDS and
+ *     `src/hir/lower.ts`'s HIR_DIAGNOSTIC_RECORDS). tests/diagnostics/catalogue-e1-e2.test.ts
+ *     selects the pages it pins with `/^E[12]\d{3}\.md$/`, which matches E29xx too, so a page
+ *     for E2901, E2902 or E2903 breaks it (`70 !== 73`).
+ *   - E4027 and E4032 (the ownership check's and the monomorphiser's records that no generator
+ *     reads). tests/diagnostics/catalogue-e3-e4.test.ts selects its pages with
+ *     `/^E[34]\d{3}$/`, which matches both.
+ *
+ * Each is a one-line fix in the test that owns the range (select the codes the test's own tables
+ * define, not a range), followed by adding the table to TABLES below and the code to OWNED_CODE.
+ * The gap is recorded in docs/diagnostics/families.md, "Gaps in this guide".
+ *
+ * The SIR verifier and SIR lowering tables (`SIR-E0xx`, `SIR-LOWER-*`) and the summary emitter's
+ * (`SUM-W0xx`) are not catalogued either: their codes are internal identifiers, not the `E`/`W`
+ * four-digit codes `setuc check` prints, and no generator, style table or count checker reads
+ * them.
  *
  * A record table is the single source of truth for a diagnostic's code, severity, title, cause and
  * fix. The plan pages under docs/setu-plan/02-compiler/diagnostics/ are the SPEC: they are read
@@ -19,7 +42,14 @@
  * Usage:
  *   node tools/gen-diagnostic-catalogue-new.mjs                  # write the pages
  *   node tools/gen-diagnostic-catalogue-new.mjs --check          # exit 1 if a page is missing or stale
- *   node tools/gen-diagnostic-catalogue-new.mjs --out <dir>      # write somewhere else (the tests do)
+ *   node tools/gen-diagnostic-catalogue-new.mjs --out <dir>      # write the GAP-3 families elsewhere
+ *   node tools/gen-diagnostic-catalogue-new.mjs --out <dir> --all-families
+ *                                                                # … and the GAP-6 families with them
+ *
+ * `--out <dir>` writes the GAP-3 families (E50xx, E60xx, E89xx, E9xxx, W10xx) and nothing else:
+ * the GAP-3 acceptance test (tests/docs/catalogue-new.test.ts) compares that directory with those
+ * pages and expects no other file. The GAP-6 family (E88xx) is written to docs/diagnostics on a
+ * plain run, and `--all-families` adds it to an `--out` directory too.
  *
  * Run `npm run build` first: the tables are imported from dist/, which is the same build the tests
  * run against, so a page can never disagree with the compiled record.
@@ -92,6 +122,9 @@ const TABLES = [
   { module: "duplicates/check.js", table: "DUPLICATE_DIAGNOSTIC_RECORDS", pass: "duplicate check", source: "src/duplicates/check.ts" },
   { module: "migrate/deprecation.js", table: "DEPRECATION_DIAGNOSTIC_RECORDS", pass: "deprecation check", source: "src/migrate/deprecation.ts" },
   { module: "exhaustiveness/diagnostics.js", table: "DIAGNOSTIC_RECORDS", pass: "exhaustiveness", source: "src/exhaustiveness/diagnostics.ts" },
+
+  // ---- GAP-6: the Zig emitter, the one backend table GAP-3 left out ----
+  { module: "backend/zig/diagnostics.js", table: "ZIG_BACKEND_DIAGNOSTIC_RECORDS", pass: "Zig emitter", source: "src/backend/zig/diagnostics.ts" },
 ];
 
 /** The family label of a code, keyed by its three-character prefix. The labels are the plan's
@@ -100,6 +133,7 @@ const TABLES = [
 const FAMILIES = {
   E50: "Effect errors (E50xx)",
   E60: "Ownership and concurrency errors (E60xx)",
+  E88: "Zig backend errors (E88xx)",
   E89: "Backend emitter errors (E89xx)",
   E90: "Agent primitive errors (E90xx)",
   E91: "Rust backend errors (E91xx)",
@@ -114,8 +148,21 @@ const FAMILIES = {
   W10: "Warnings (W10xx)",
 };
 
-/** The codes this catalogue owns: E50xx, E60xx, E89xx, E9xxx and W10xx. */
-const OWNED_CODE = /^(?:E[56]\d{3}|E89\d{2}|E9\d{3}|W10\d{2})$/;
+/** The families this catalogue owns by range: E50xx, E60xx, E88xx, E89xx, E9xxx and W10xx. */
+const OWNED_CODE = /^(?:E[56]\d{3}|E88\d{2}|E89\d{2}|E9\d{3}|W10\d{2})$/;
+
+/** Whether this catalogue owns the page for a code. */
+export function ownsCode(code) {
+  return OWNED_CODE.test(code);
+}
+
+/** Whether a code is one of the families GAP-3 catalogued (E50xx, E60xx, E89xx, E9xxx, W10xx).
+ *
+ * `--out <dir>` writes only those, because the GAP-3 acceptance test
+ * (tests/docs/catalogue-new.test.ts) compares the directory the generator writes with those pages
+ * and expects no other file in it. The GAP-6 family (E88xx) is written to docs/diagnostics on a
+ * plain run, and to an `--out` directory as well with `--all-families`. */
+const GAP3_CODE = /^(?:E[56]\d{3}|E89\d{2}|E9\d{3}|W10\d{2})$/;
 
 /** The family label of a code, or undefined when the code is not one of ours. */
 export function familyOf(code) {
@@ -152,7 +199,7 @@ function collectCodes(tables) {
   const conflicts = [];
   for (const spec of tables) {
     for (const [code, raw] of Object.entries(spec.table)) {
-      if (!OWNED_CODE.test(code)) continue;
+      if (!ownsCode(code)) continue;
       const record = {
         code,
         severity: raw.severity,
@@ -329,7 +376,7 @@ function renderPage(entry, check) {
 function pagesOnDisk(outDir) {
   if (!existsSync(outDir)) return [];
   return readdirSync(outDir)
-    .filter((name) => name.endsWith(".md") && OWNED_CODE.test(name.slice(0, -3)))
+    .filter((name) => name.endsWith(".md") && ownsCode(name.slice(0, -3)))
     .map((name) => name.slice(0, -3))
     .sort();
 }
@@ -360,13 +407,18 @@ async function main() {
     return;
   }
 
+  // The default run covers every family this generator owns. An `--out` run covers the GAP-3
+  // families only, unless `--all-families` is given (see GAP3_CODE).
+  const allFamilies = argv.includes("--all-families") || outDir === DEFAULT_OUT_DIR;
+  const selected = allFamilies ? entries : entries.filter((entry) => GAP3_CODE.test(entry.code));
+
   mkdirSync(outDir, { recursive: true });
 
   const stale = [];
   const written = [];
   const disagreements = [];
   const noPlanPage = [];
-  for (const entry of entries) {
+  for (const entry of selected) {
     const check = crossCheck(entry);
     if (check.verdict === "disagrees") disagreements.push({ code: entry.code, differences: check.differences });
     if (check.verdict === "no plan page") noPlanPage.push(entry.code);
@@ -384,13 +436,15 @@ async function main() {
 
   // A page this generator owns for a code its tables no longer define is an orphan.
   const defined = new Set(entries.map((e) => e.code));
-  const orphans = pagesOnDisk(outDir).filter((code) => !defined.has(code));
+  const orphans = pagesOnDisk(outDir)
+    .filter((code) => allFamilies || GAP3_CODE.test(code))
+    .filter((code) => !defined.has(code));
   if (!checkOnly) {
     for (const code of orphans) rmSync(join(outDir, `${code}.md`));
   }
 
   const byFamily = new Map();
-  for (const entry of entries) {
+  for (const entry of selected) {
     const key = `${entry.code.slice(0, 3)}xx`;
     byFamily.set(key, (byFamily.get(key) ?? 0) + 1);
   }
@@ -399,8 +453,12 @@ async function main() {
     .map(([family, n]) => `${family} ${n}`)
     .join(", ");
 
-  console.log(`diagnostic catalogue (E50xx, E60xx, E89xx, E9xxx, W10xx)`);
-  console.log(`  pages ${checkOnly ? "in sync" : "written"}: ${checkOnly ? entries.length - stale.length : written.length} of ${entries.length} -> ${outDir}`);
+  console.log(
+    allFamilies
+      ? `diagnostic catalogue (E50xx, E60xx, E88xx, E89xx, E9xxx, W10xx)`
+      : `diagnostic catalogue (E50xx, E60xx, E89xx, E9xxx, W10xx)`,
+  );
+  console.log(`  pages ${checkOnly ? "in sync" : "written"}: ${checkOnly ? selected.length - stale.length : written.length} of ${selected.length} -> ${outDir}`);
   console.log(`  families: ${breakdown}`);
   console.log(`  plan disagreements: ${disagreements.length}`);
   for (const d of disagreements) console.log(`    ${d.code}: ${d.differences.map((x) => x.field).join(", ")}`);

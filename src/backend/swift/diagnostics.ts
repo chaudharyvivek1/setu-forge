@@ -83,7 +83,7 @@ export const SWIFT_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     severity: "error",
     title: "Wrong number of arguments for a struct",
     cause:
-      "A Setu struct is built from one argument per field, in declaration order, so the number of arguments must match the number of fields.",
+      "A Setu struct is built from one argument per field, in declaration order, and the call passes a different number of arguments.",
     fix: "Pass one argument for every field of the struct, in the order the struct declares them.",
   },
   E9408: {

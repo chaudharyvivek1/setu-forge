@@ -82,11 +82,15 @@ const report = checker.checkAll(loaded);
 const catalogue = readFileSync(CATALOGUE, "utf8");
 const styleGuide = readFileSync(STYLE_GUIDE, "utf8");
 
-/** The codes the catalogue's record table lists, in the order it lists them. */
+/** The codes the catalogue's record table lists, in the order it lists them.
+ *
+ * A compiler code is E or W and four digits; the summary format numbers its own four warnings
+ * SUM-Wnnn (GAP-5 registered src/summary/emit.ts as a table, and the codes are a documented
+ * deviation from DS-02), so those rows are codes too. */
 function catalogueCodes(text: string): string[] {
   const codes: string[] = [];
   for (const line of text.split("\n")) {
-    const match = /^\|\s*([EW][0-9]{4})\s*\|/.exec(line);
+    const match = /^\|\s*([EW][0-9]{4}|SUM-W[0-9]{3})\s*\|/.exec(line);
     if (match?.[1] !== undefined) codes.push(match[1]);
   }
   return codes;
