@@ -1,0 +1,25 @@
+// Billing — the tax class an invoice line is charged at.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module tax_class
+
+enum TaxClass {
+  Standard
+  Reduced
+  Zero
+}
+
+pub fn taxRate(taxClass: TaxClass) -> int {
+  match taxClass {
+    TaxClass.Standard => 18
+    TaxClass.Reduced => 5
+    TaxClass.Zero => 0
+  }
+}
+
+pub fn taxClassLabel(taxClass: TaxClass) -> Text {
+  match taxClass {
+    TaxClass.Standard => "standard"
+    TaxClass.Reduced => "reduced"
+    TaxClass.Zero => "zero"
+  }
+}

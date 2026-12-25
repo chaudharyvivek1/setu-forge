@@ -1,0 +1,8 @@
+{
+  "id": "r01-clean-print",
+  "kind": "run",
+  "targets": ["js"],
+  "expectStdout": "3",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

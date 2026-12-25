@@ -1,0 +1,13 @@
+// Billing — the public surface of the invoice module.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module invoice_api
+
+import "billing/invoice" as invoice
+
+pub fn getInvoice(id: Text) -> invoice.Invoice {
+  invoice.sampleInvoice()
+}
+
+pub fn invoicePath(id: Text) -> Text {
+  "/invoices/".concat(id)
+}

@@ -1,0 +1,152 @@
+{
+  "taskId": "replay-checkpoint-case-1",
+  "note": "a checkpoint at step 3 replays steps 4..6 with the recorded answers, reproduces the transcript and ends in the recorded state",
+  "checkpoints": {
+    "schemaVersion": 1,
+    "checkpoints": [
+      {
+        "schemaVersion": 1,
+        "taskId": "long-task-200",
+        "step": 3,
+        "ledger": [
+          {
+            "check": "npm test",
+            "file": "src/a.ts",
+            "status": "verified"
+          }
+        ],
+        "files": [
+          {
+            "path": "src/a.ts",
+            "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "effects": {
+          "clock": [
+            {
+              "step": 1,
+              "instant": "2026-01-31T09:00:00Z"
+            }
+          ],
+          "randomness": [
+            {
+              "step": 2,
+              "value": 0.5
+            }
+          ],
+          "tools": [
+            {
+              "step": 3,
+              "tool": "run_tests",
+              "answer": {
+                "failed": 0,
+                "passed": 533
+              }
+            }
+          ]
+        },
+        "nextStep": "4: read the plan",
+        "lastGreenTest": {
+          "step": 3,
+          "command": "npm test",
+          "ok": true
+        },
+        "assumptions": [
+          {
+            "expiresAtStep": 12,
+            "id": "A-1",
+            "text": "the plan is stable"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "src/a.ts": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "src/b.ts": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "recording": {
+    "taskId": "long-task-200",
+    "steps": [
+      {
+        "kind": "clock",
+        "instant": "2026-01-31T09:00:00Z"
+      },
+      {
+        "kind": "random",
+        "value": 0.5
+      },
+      {
+        "kind": "tool",
+        "tool": "run_tests",
+        "args": {
+          "command": "npm test"
+        },
+        "answer": {
+          "failed": 0,
+          "passed": 533
+        }
+      },
+      {
+        "kind": "tool",
+        "tool": "read_file",
+        "args": {
+          "path": "src/a.ts"
+        },
+        "answer": "export const a = 1;"
+      },
+      {
+        "kind": "llm",
+        "prompt": "add the replay",
+        "response": "add the replay"
+      },
+      {
+        "kind": "clock",
+        "instant": "2026-01-31T09:00:01Z"
+      }
+    ],
+    "failure": null
+  },
+  "run": [
+    {
+      "call": "tool",
+      "tool": "read_file",
+      "args": {
+        "path": "src/a.ts"
+      }
+    },
+    {
+      "call": "llm",
+      "prompt": "add the replay"
+    },
+    {
+      "call": "clock"
+    }
+  ],
+  "writes": {
+    "src/a.ts": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "expectedState": {
+    "src/a.ts": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "src/b.ts": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "expect": {
+    "reproduced": true,
+    "checkpointStep": 3,
+    "replayedFrom": 4,
+    "totalSteps": 6,
+    "prefixSteps": 3,
+    "recordedSteps": 3,
+    "replayedSteps": 3,
+    "aborted": false,
+    "divergences": [],
+    "first": null,
+    "failure": {
+      "recorded": null,
+      "replayed": null,
+      "same": true
+    },
+    "stateMatches": true,
+    "staleSteps": []
+  }
+}

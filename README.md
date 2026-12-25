@@ -6,8 +6,11 @@ The Setu language and the `setuc` compiler, built from the master plan:
 > A compiler, a standard library, a runtime for agent code, and a documentation set of
 > 2,210 linked pages.
 
-**Status:** phases 0, 1 and 2 complete (54 of 150 work packages merged); phase 3 in progress.
-The ledger is the source of truth: `python3 tools/ledger.py status`.
+**Status:** phases 0, 1, 2 and 3 complete (98 of 150 work packages merged); phase 4 in progress
+(122 of 150 after this batch). The ledger is the source of truth:
+`python3 tools/ledger.py status`.
+
+1,629 tests, `bash tools/verify.sh` green on `main`.
 
 ## What is in this repository
 
@@ -15,7 +18,9 @@ The ledger is the source of truth: `python3 tools/ledger.py status`.
 |---|---|
 | [`docs/setu-plan/`](docs/setu-plan/INDEX.md) | the plan: 2,210 linked pages — language, compiler, stdlib, backends, agents, verification, engineering, testing, process, research, long-task reliability |
 | [`docs/Setu_Master_Plan.pdf`](docs/Setu_Master_Plan.pdf) | the 25-page master plan (v0.2, 24 December 2026) |
-| [`docs/diagnostics/`](docs/diagnostics/) | the generated diagnostic catalogue (E10xx–E40xx) and the message style guide |
+| [`docs/diagnostics/`](docs/diagnostics/) | the generated diagnostic catalogue (E10xx–E40xx), the message style guide and the per-family guide |
+| [`docs/guides/`](docs/guides/README.md) | the how-to guides: pitfalls by construct, stdlib effects, the recovery runbook |
+| [`docs/backends/`](docs/backends/feature-matrix.md) | the backend feature matrix (12 features × 5 backends, generated) |
 | [`docs/benchmark/`](docs/benchmark/) | the token benchmark report (v1) |
 | [`src/`](src/) | the `setuc` compiler in TypeScript (Node 20) |
 | [`tests/`](tests/) | the test suite and the fixtures (corpus, SIR, backend, …) |
@@ -40,7 +45,12 @@ The ledger is the source of truth: `python3 tools/ledger.py status`.
 | effects, contracts | `src/effects/`, `src/contracts/` |
 | middle end | `src/hir/`, `src/sir/`, `src/mono/`, `src/closures/`, `src/passes/` |
 | backends | `src/backend/{js,py,ts,java,go}/` |
-| support | `src/diagnostics/`, `src/sourcemap/`, `src/summary/`, `src/incremental/`, `src/build/`, `src/conformance/`, `src/benchmark/`, `src/ledger/`, `src/checkpoint/`, `src/gates/` |
+| checks | `src/ownership/` (borrow), `src/concurrency/` (lock order, send rules), `src/exhaustiveness/`, `src/traits/`, `src/option-result/`, `src/duplicates/` |
+| agent language | `src/agents/` (blocks, tools, prompts, LLM calls), `src/tasks/` (task and pipeline lowering), `src/async/` (state machines), `src/handlers/` (effect handlers) |
+| agent runtime | `src/runtime/` (scheduler, handoff queue, trace, policy, memory store, trace rewriting), `src/contextpack/` (pack, budget), `src/replay/` (harness, checkpoint replay), `src/postmortem/` |
+| long-task tooling | `src/ledger/`, `src/checkpoint/`, `src/gates/`, `src/assumptions/`, `src/constraints/`, `src/atomic/`, `src/budget/`, `src/handoff/`, `src/selfcheck/` |
+| fleet | `src/fleet/` — registry from the plan documents, delegation tree, budgets, owner check, handoff validation, duplicate-work detector |
+| support | `src/diagnostics/`, `src/sourcemap/`, `src/summary/`, `src/incremental/`, `src/build/`, `src/conformance/`, `src/benchmark/`, `src/lsp/` |
 | CLI | `src/cli.ts` — `setuc check`, `build`, `run`, `explain`, `fmt`, `ledger` |
 
 ## Quick start

@@ -1,0 +1,20 @@
+// Billing — one line of an invoice.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module line
+
+struct Line {
+  sku: Text
+  quantity: int
+  unitAmount: int
+}
+
+pub fn lineTotal(line: Line) -> int {
+  if line.quantity <= 0 {
+    return 0
+  }
+  line.quantity * line.unitAmount
+}
+
+pub fn lineLabel(line: Line) -> Text {
+  line.sku.concat(" x ", formatInt(line.quantity))
+}

@@ -4,6 +4,12 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-146: context budget allocator and the four buckets
+- WP-138: fleet duplicate work detector
+- WP-132: postmortem template and case extraction
+- WP-131: checkpoint replay with recorded handlers
+- WP-129: 200-step long task benchmark and grader
+- WP-086: diagnostic replay harness and actionability score
 - WP-085: 40-turn agent task benchmark
 - WP-084: replay harness for a failing task
 - WP-083: trace rewriting to Setu frames

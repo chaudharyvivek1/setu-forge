@@ -1,0 +1,4 @@
+// r05-two-diagnostics — one case that reports two codes, in the pipeline's pass order: the name
+// resolver (E3001) runs before the type checker (E4001).
+let x: int = "s"
+print(missing_name)

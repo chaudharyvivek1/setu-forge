@@ -1,0 +1,16 @@
+// Billing — the batch tests.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module batch_test
+
+import "billing/invoice" as invoice
+import "billing/batch" as batch
+import "std/test"
+
+test "an empty batch has size zero" {
+  assertEqual(batch.batchSize([]), 0)
+}
+
+test "a batch of two has size two" {
+  let records = [invoice.sampleInvoice(), invoice.sampleInvoice()]
+  assertEqual(batch.batchSize(records), 2)
+}

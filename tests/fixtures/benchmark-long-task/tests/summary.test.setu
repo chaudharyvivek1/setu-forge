@@ -1,0 +1,16 @@
+// Billing — the summary tests.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module summary_test
+
+import "billing/invoice" as invoice
+import "billing/summary" as summary
+import "std/test"
+
+test "an empty batch has no summary" {
+  assertTrue(summary.summaryIsEmpty([]))
+}
+
+test "a batch of one prints one invoice" {
+  let records = [invoice.sampleInvoice()]
+  assertEqual(summary.summaryLine(records), "invoices 1")
+}

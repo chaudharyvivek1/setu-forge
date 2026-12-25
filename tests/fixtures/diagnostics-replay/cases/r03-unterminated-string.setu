@@ -1,0 +1,3 @@
+// r03-unterminated-string — one E1001 from the lexer: a string that reaches the end of the line.
+let s = "abc
+print(1)

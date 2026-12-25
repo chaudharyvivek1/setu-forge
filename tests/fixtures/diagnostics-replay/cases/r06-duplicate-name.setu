@@ -1,0 +1,5 @@
+// r06-duplicate-name — one E3003 whose fix is the vague "Rename one of them.", so the record
+// loses the fix-is-concrete point and is the lowest-scoring record of this fixture corpus.
+let x = 1
+let x = 2
+print(x)

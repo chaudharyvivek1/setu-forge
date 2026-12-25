@@ -1,0 +1,20 @@
+// Billing — one line of the progress ledger a long task keeps.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module ledger_entry
+
+struct LedgerEntry {
+  id: Text
+  file: Text
+  span: Text
+  status: Text
+}
+
+pub fn entryLabel(entry: LedgerEntry) -> Text {
+  let text = entry.id
+  text = text.concat(" ", entry.file, " ", entry.span)
+  text.concat(" ", entry.status)
+}
+
+pub fn entryIsOpen(entry: LedgerEntry) -> bool {
+  entry.status != "verified"
+}

@@ -1,0 +1,161 @@
+{
+  "about": "WP-086 — the actionability score of one message, one sample per check the score can lose. Each sample is a message (code, title, cause, fix and, when the pass attached one, detail), the points it must score out of 5, and the checks it must fail. The acceptance test tests/diagnostics/replay.test.ts reads this file and scores every sample.",
+  "maxPoints": 5,
+  "samples": [
+    {
+      "name": "perfect: a cause, an imperative fix that names the construct",
+      "message": {
+        "code": "E1001",
+        "title": "Unterminated string literal",
+        "cause": "The lexer reached the end of the line before the closing quote.",
+        "fix": "Close the quote, or write a raw string r'...' when the text contains quotes."
+      },
+      "points": 5,
+      "failed": []
+    },
+    {
+      "name": "no fix: the message loses has-fix, fix-is-instruction and fix-is-concrete",
+      "message": {
+        "code": "E1001",
+        "title": "Unterminated string literal",
+        "cause": "The lexer reached the end of the line before the closing quote.",
+        "fix": ""
+      },
+      "points": 2,
+      "failed": [
+        "has-fix",
+        "fix-is-instruction",
+        "fix-is-concrete"
+      ]
+    },
+    {
+      "name": "placeholder fix: 'TODO' is not a fix",
+      "message": {
+        "code": "E3003",
+        "title": "Duplicate declaration",
+        "cause": "Two items in one scope have the same name.",
+        "fix": "TODO"
+      },
+      "points": 2,
+      "failed": [
+        "has-fix",
+        "fix-is-instruction",
+        "fix-is-concrete"
+      ]
+    },
+    {
+      "name": "no cause: the message says what to do but not what the compiler saw",
+      "message": {
+        "code": "E1001",
+        "title": "Unterminated string literal",
+        "cause": "",
+        "fix": "Close the quote."
+      },
+      "points": 4,
+      "failed": [
+        "has-cause"
+      ]
+    },
+    {
+      "name": "fix is not an instruction: a declarative sentence, the DS-09 failure",
+      "message": {
+        "code": "E1001",
+        "title": "Unterminated string literal",
+        "cause": "The lexer reached the end of the line before the closing quote.",
+        "fix": "The quote should be closed."
+      },
+      "points": 4,
+      "failed": [
+        "fix-is-instruction"
+      ]
+    },
+    {
+      "name": "fix names nothing: 'Rename one of them.' names no token, type or construct",
+      "message": {
+        "code": "E3003",
+        "title": "Duplicate declaration",
+        "cause": "Two items in one scope have the same name.",
+        "fix": "Rename one of them."
+      },
+      "points": 4,
+      "failed": [
+        "fix-is-concrete"
+      ]
+    },
+    {
+      "name": "message names no construct: nothing in the text points at the source",
+      "message": {
+        "code": "E9999",
+        "title": "Something went wrong",
+        "cause": "The input is not accepted by the compiler.",
+        "fix": "Change the input."
+      },
+      "points": 3,
+      "failed": [
+        "fix-is-concrete",
+        "names-construct"
+      ]
+    },
+    {
+      "name": "the detail names the construct the record does not",
+      "message": {
+        "code": "E9999",
+        "title": "The value is not accepted here",
+        "cause": "The value is not accepted here.",
+        "fix": "Use a value the checker accepts.",
+        "detail": "`x` is a float, expected an int"
+      },
+      "points": 4,
+      "failed": [
+        "fix-is-concrete"
+      ]
+    },
+    {
+      "name": "the same message with no detail names no construct",
+      "message": {
+        "code": "E9999",
+        "title": "The value is not accepted here",
+        "cause": "The value is not accepted here.",
+        "fix": "Use a value the checker accepts."
+      },
+      "points": 3,
+      "failed": [
+        "fix-is-concrete",
+        "names-construct"
+      ]
+    },
+    {
+      "name": "fix names a code form: -> is a concrete token",
+      "message": {
+        "code": "E2006",
+        "title": "Missing return type on a function",
+        "cause": "A function declaration has no -> type.",
+        "fix": "Add -> unit for a function that returns nothing, or the real return type."
+      },
+      "points": 5,
+      "failed": []
+    },
+    {
+      "name": "fix names a number: line 1 is a place in the file",
+      "message": {
+        "code": "E1028",
+        "title": "Shebang line not first line",
+        "cause": "A #! line appears after the first line of the file.",
+        "fix": "Move the shebang to line 1 or delete it."
+      },
+      "points": 5,
+      "failed": []
+    },
+    {
+      "name": "fix names an upper-case token: LF is a concrete line ending",
+      "message": {
+        "code": "E1026",
+        "title": "Carriage-return-only line ending",
+        "cause": "The file uses old Mac line endings (CR only).",
+        "fix": "Convert the file to LF line endings."
+      },
+      "points": 5,
+      "failed": []
+    }
+  ]
+}

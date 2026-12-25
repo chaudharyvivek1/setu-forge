@@ -1,0 +1,18 @@
+// Billing — the locale tags the billing module accepts.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module locale
+
+const DEFAULT_LOCALE_TAG = "en-IN"
+const FALLBACK_LOCALE_TAG = "en-US"
+
+pub fn localeTag(locale: Text) -> Text {
+  if locale == "" {
+    return DEFAULT_LOCALE_TAG
+  }
+  locale
+}
+
+pub fn localeLabel(locale: Text) -> Text {
+  let tag = localeTag(locale)
+  tag.concat(" locale")
+}

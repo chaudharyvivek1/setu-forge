@@ -1,0 +1,17 @@
+// Billing — the receipt tests.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module receipt_test
+
+import "billing/invoice" as invoice
+import "billing/receipt" as receipt
+import "std/test"
+
+test "a receipt names the invoice" {
+  let record = invoice.sampleInvoice()
+  assertTrue(receipt.receiptLine(record).startsWith("receipt "))
+}
+
+test "an unpaid invoice has no paid receipt" {
+  let record = invoice.sampleInvoice()
+  assertFalse(receipt.receiptIsPaid(record))
+}

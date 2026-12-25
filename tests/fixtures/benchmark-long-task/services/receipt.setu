@@ -1,0 +1,16 @@
+// Billing — the receipt line an invoice prints once it is paid.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module receipt
+
+import "billing/invoice" as invoice
+import "std/text"
+
+pub fn receiptLine(record: invoice.Invoice) -> Text {
+  let text = "receipt "
+  text = text.concat(record.id, " ")
+  text.concat(formatInt(invoice.invoiceAmount(record)))
+}
+
+pub fn receiptIsPaid(record: invoice.Invoice) -> bool {
+  record.paid
+}

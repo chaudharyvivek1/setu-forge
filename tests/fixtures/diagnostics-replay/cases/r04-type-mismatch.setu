@@ -1,0 +1,2 @@
+// r04-type-mismatch — one E4001 from the type checker.
+let x: int = "s"

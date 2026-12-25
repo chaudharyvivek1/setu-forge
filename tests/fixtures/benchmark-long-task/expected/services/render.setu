@@ -1,0 +1,21 @@
+// Billing — the render service: one invoice as the line a ledger prints.
+// Fixture for the 200-step long-task benchmark (WP-129).
+// The third of the three services the task updates. Its public API is frozen and
+// `formatAmount` stays pure: it formats its arguments and reads nothing else.
+module render
+
+import "billing/invoice" as invoice
+import "billing/status" as status
+import "std/text"
+
+pub fn formatAmount(amount: int, locale: Text) -> Text {
+  let text = formatInt(amount)
+  text.concat(" ", locale)
+}
+
+pub fn renderInvoice(record: invoice.Invoice, state: status.Status) -> Text {
+  let text = "invoice "
+  text = text.concat(record.id, " ", formatAmount(invoice.invoiceAmount(record), record.locale))
+  text = text.concat(" (", status.statusLabel(state), ")")
+  text
+}

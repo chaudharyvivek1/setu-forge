@@ -1,0 +1,13 @@
+// Billing — when an invoice is due.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module schedule
+
+const NET_DAYS = 30
+
+pub fn dueInDays(issuedOn: int) -> int {
+  issuedOn + NET_DAYS
+}
+
+pub fn scheduleLabel(issuedOn: int) -> Text {
+  formatInt(dueInDays(issuedOn)).concat(" days")
+}

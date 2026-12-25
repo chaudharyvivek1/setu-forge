@@ -1,0 +1,6 @@
+{
+  "id": "r04-type-mismatch",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E4001"]
+}

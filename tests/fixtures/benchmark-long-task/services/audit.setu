@@ -1,0 +1,14 @@
+// Billing — the audit line every invoice change leaves.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module audit
+
+import "billing/invoice" as invoice
+
+pub fn auditLine(record: invoice.Invoice, action: Text) -> Text {
+  let text = action
+  text.concat(" ", record.id)
+}
+
+pub fn auditIsEmpty(action: Text) -> bool {
+  action == ""
+}

@@ -1,0 +1,17 @@
+// Billing — the discount tests.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module discount_test
+
+import "billing/invoice" as invoice
+import "billing/discount" as discount
+import "std/test"
+
+test "a tenth off a thousand is a hundred" {
+  let record = invoice.sampleInvoice().withAmount(1000)
+  assertEqual(discount.discountOn(record, 10), 100)
+}
+
+test "a discount is never more than the cap" {
+  let record = invoice.sampleInvoice().withAmount(1000)
+  assertEqual(discount.discountOn(record, 200), 900)
+}

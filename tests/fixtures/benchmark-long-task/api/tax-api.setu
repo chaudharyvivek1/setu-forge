@@ -1,0 +1,14 @@
+// Billing — the public surface of the tax service.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module tax_api
+
+import "billing/invoice" as invoice
+import "billing/tax" as tax
+
+pub fn taxQuote(record: invoice.Invoice) -> Text {
+  tax.taxLabel(record)
+}
+
+pub fn taxPath(id: Text) -> Text {
+  "/invoices/".concat(id, "/tax")
+}

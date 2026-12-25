@@ -1,0 +1,18 @@
+// Billing — the dunning tests.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module dunning_test
+
+import "billing/dunning" as dunning
+import "std/test"
+
+test "a fresh invoice is not dunned" {
+  assertEqual(dunning.dunningStep(0), "none")
+}
+
+test "an overdue invoice gets a reminder" {
+  assertEqual(dunning.dunningStep(10), "reminder")
+}
+
+test "a long overdue invoice gets a final notice" {
+  assertEqual(dunning.dunningStep(40), "final-notice")
+}

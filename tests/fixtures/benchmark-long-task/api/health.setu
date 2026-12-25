@@ -1,0 +1,11 @@
+// Billing — the health endpoint of the billing service.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module health
+
+pub fn healthBody() -> Text {
+  "ok"
+}
+
+pub fn healthPath() -> Text {
+  "/health"
+}

@@ -1,0 +1,14 @@
+// Billing — the public surface of the discount service.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module discount_api
+
+import "billing/invoice" as invoice
+import "billing/discount" as discount
+
+pub fn discountQuote(record: invoice.Invoice, percent: int) -> Text {
+  discount.discountLabel(record, percent)
+}
+
+pub fn discountPath(id: Text) -> Text {
+  "/invoices/".concat(id, "/discount")
+}

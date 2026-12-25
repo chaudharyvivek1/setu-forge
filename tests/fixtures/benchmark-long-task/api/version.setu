@@ -1,0 +1,13 @@
+// Billing — the version the billing endpoints report.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module version
+
+const API_VERSION = 3
+
+pub fn versionBody() -> Text {
+  "v".concat(formatInt(API_VERSION))
+}
+
+pub fn versionHeader() -> Text {
+  "x-billing-version"
+}

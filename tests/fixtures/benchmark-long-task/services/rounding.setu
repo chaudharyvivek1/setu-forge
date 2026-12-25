@@ -1,0 +1,18 @@
+// Billing — rounding an amount to the nearest step.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module rounding
+
+pub fn roundHalfUp(amount: int, step: int) -> int {
+  if step <= 0 {
+    return amount
+  }
+  let rest = amount % step
+  if rest * 2 >= step {
+    return amount - rest + step
+  }
+  amount - rest
+}
+
+pub fn roundLabel(amount: int, step: int) -> Text {
+  formatInt(roundHalfUp(amount, step))
+}

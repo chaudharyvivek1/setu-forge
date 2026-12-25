@@ -1,0 +1,6 @@
+{
+  "id": "r03-unterminated-string",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E1001"]
+}

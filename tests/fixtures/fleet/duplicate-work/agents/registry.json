@@ -1,0 +1,78 @@
+{
+ "generated_by": "tools/gen_registry.py",
+ "source": "docs/setu-plan/05-agents",
+ "count": 4,
+ "by_level": {
+  "unit owner": 4
+ },
+ "by_group": {
+  "docs": 2,
+  "platform": 2
+ },
+ "agents": [
+  {
+   "id": "AGT-2001",
+   "name": "Alpha platform agent",
+   "doc": "docs/setu-plan/05-agents/alpha.md",
+   "type": "sub-agent",
+   "group": "platform",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "30k tokens, 10 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the platform fixture entry AGT-2001."
+  },
+  {
+   "id": "AGT-2002",
+   "name": "Beta platform agent",
+   "doc": "docs/setu-plan/05-agents/beta.md",
+   "type": "sub-agent",
+   "group": "platform",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "30k tokens, 10 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the platform fixture entry AGT-2002."
+  },
+  {
+   "id": "AGT-2003",
+   "name": "Gamma docs agent",
+   "doc": "docs/setu-plan/05-agents/gamma.md",
+   "type": "sub-agent",
+   "group": "docs",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "30k tokens, 10 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the platform fixture entry AGT-2003."
+  },
+  {
+   "id": "AGT-2004",
+   "name": "Delta docs agent",
+   "doc": "docs/setu-plan/05-agents/alpha.md",
+   "type": "sub-agent",
+   "group": "docs",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "30k tokens, 10 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the platform fixture entry AGT-2004."
+  }
+ ]
+}
