@@ -1,0 +1,21 @@
+// A recursive struct and an agent block: the recursion guard and the agent's own `fn` members.
+module tree
+
+struct Node {
+  label: Text
+  children: list[Node]
+  parent: Node?
+}
+
+agent Walker {
+  tools: [read_file, run_tests]
+  budget: { tokens: 20_000, calls: 40, seconds: 120 }
+
+  fn walk(root: Node, depth: int?) -> int {
+    depth_count(root, depth)
+  }
+
+  task inspect(node: Node) -> Text {
+    node.label
+  }
+}

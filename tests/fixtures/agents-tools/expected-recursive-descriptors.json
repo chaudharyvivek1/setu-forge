@@ -1,0 +1,49 @@
+[
+  {
+    "name": "walk",
+    "description": "Calls the Setu function `walk`.",
+    "parameters": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "$comment": "recursive struct Node is not expanded a second time"
+              }
+            },
+            "parent": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "$comment": "recursive struct Node is not expanded a second time"
+            }
+          },
+          "required": [
+            "label",
+            "children"
+          ],
+          "additionalProperties": false
+        },
+        "depth": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "root"
+      ],
+      "additionalProperties": false
+    }
+  }
+]
