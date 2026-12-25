@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "taskId": "AGT-0104",
+  "goal": "Resume the fleet registry check",
+  "done": [
+    "handoff payload schema and size cap written, npm test green"
+  ],
+  "next": [
+    "run the handoff queue against the fixture payloads"
+  ],
+  "openQuestions": [],
+  "keyFiles": [
+    {
+      "path": "src/runtime/handoff-queue.ts",
+      "why": "the queue the handoff waits in"
+    },
+    {
+      "path": "src/handoff/payload.ts"
+    }
+  ],
+  "ledgerSummary": {
+    "total": 4,
+    "planned": 1,
+    "applied": 1,
+    "verified": 1,
+    "failed": 1
+  },
+  "checkpoint": {
+    "taskId": "AGT-0104",
+    "step": 2
+  },
+  "lastGate": {
+    "name": "npm test",
+    "ok": true,
+    "step": 2
+  },
+  "assumptions": [
+    "the registry is generated, never hand-edited"
+  ]
+}

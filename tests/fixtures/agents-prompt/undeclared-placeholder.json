@@ -1,0 +1,23 @@
+{
+  "description": "The text interpolates two names the input list does not declare (E9032 each), so the declared input is unused (E9005).",
+  "template": {
+    "name": "Explain",
+    "inputs": [
+      {
+        "name": "code",
+        "type": "string"
+      }
+    ],
+    "parts": [
+      {
+        "role": "user",
+        "text": "Explain {{snippet}} in {{language}}"
+      }
+    ]
+  },
+  "expected": [
+    "E9005",
+    "E9032",
+    "E9032"
+  ]
+}

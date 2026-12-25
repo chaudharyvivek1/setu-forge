@@ -1,0 +1,22 @@
+{
+  "description": "A {{ with no closing }} is a malformed placeholder: E9033, and the declared input is then unused: E9005.",
+  "template": {
+    "name": "Explain",
+    "inputs": [
+      {
+        "name": "code",
+        "type": "string"
+      }
+    ],
+    "parts": [
+      {
+        "role": "user",
+        "text": "Explain this code:\n{{ code"
+      }
+    ]
+  },
+  "expected": [
+    "E9005",
+    "E9033"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "call-budget-exhausted",
+  "note": "A task that makes one call per step against a cap of three stops after the third step with reason budget-exhausted on calls (LANG-117).",
+  "clockStartMs": 1000,
+  "clockStepMs": 250,
+  "maxSteps": 100,
+  "tasks": [
+    {
+      "id": "caller",
+      "agent": "caller",
+      "priority": 0,
+      "budget": { "tokens": 1000, "calls": 3, "seconds": 60 },
+      "steps": [
+        { "status": "continue", "tokens": 10, "calls": 1 },
+        { "status": "continue", "tokens": 10, "calls": 1 },
+        { "status": "continue", "tokens": 10, "calls": 1 },
+        { "status": "done", "tokens": 0, "calls": 0 }
+      ]
+    }
+  ],
+  "expected": {
+    "stepsRun": 3,
+    "trace": ["caller", "caller", "caller"],
+    "finished": true,
+    "ok": false,
+    "tasks": [
+      {
+        "id": "caller",
+        "agent": "caller",
+        "priority": 0,
+        "status": "finished",
+        "steps": 3,
+        "tokensUsed": 30,
+        "callsUsed": 3,
+        "secondsUsed": 0.75,
+        "stopReason": "budget-exhausted",
+        "exhaustedBy": "calls",
+        "reason": "budget exhausted: 3 calls used of 3"
+      }
+    ]
+  }
+}

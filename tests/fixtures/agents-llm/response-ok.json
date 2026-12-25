@@ -1,0 +1,8 @@
+{
+  "title": "Lower an LLM call",
+  "steps": [
+    { "id": 1, "kind": "read" },
+    { "id": 2, "kind": "write" }
+  ],
+  "owner": "infra"
+}

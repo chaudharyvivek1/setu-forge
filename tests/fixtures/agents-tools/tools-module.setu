@@ -1,0 +1,46 @@
+// Tool signatures for WP-074: the functions a tool binding table is built from.
+// Every function here is a plain top-level `fn`, so `toolDeclarationsFromAst` reads each one.
+module tools
+
+struct FileFilter {
+  glob: Text
+  max_bytes: int
+  encoding: Text?
+}
+
+struct SuiteReport {
+  passed: int
+  failed: int
+  skipped: int?
+}
+
+enum Mode {
+  Fast
+  Full
+}
+
+enum Outcome {
+  Passed
+  Failed(Text)
+}
+
+pub fn read_file(path: Text, lines: int?) -> Text {
+  path
+}
+
+fn run_tests(suite: Text, mode: Mode, filter: FileFilter?) -> SuiteReport {
+  build_report()
+}
+
+fn search_web(query: Text, limit: int) -> list[Text] {
+  hits(query, limit)
+}
+
+fn write_report(path: Text, body: Text, overwrite: bool) -> Result[Text, Text] {
+  Ok(path)
+}
+
+// `summarise` is not a tool name in the registry, so it exercises the table's unregistered list.
+fn summarise(reports: list[SuiteReport], outcome: Outcome) -> int {
+  0
+}

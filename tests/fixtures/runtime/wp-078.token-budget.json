@@ -1,0 +1,42 @@
+{
+  "name": "token-budget-exhausted",
+  "note": "A task whose steps spend 60 tokens each against a cap of 100 stops after the second step with reason budget-exhausted on tokens (LANG-117, LONG-014).",
+  "clockStartMs": 1000,
+  "clockStepMs": 250,
+  "maxSteps": 100,
+  "tasks": [
+    {
+      "id": "writer",
+      "agent": "writer",
+      "priority": 0,
+      "budget": { "tokens": 100, "calls": 10, "seconds": 60 },
+      "steps": [
+        { "status": "continue", "tokens": 60, "calls": 1 },
+        { "status": "continue", "tokens": 60, "calls": 1 },
+        { "status": "continue", "tokens": 60, "calls": 1 },
+        { "status": "done", "tokens": 0, "calls": 0 }
+      ]
+    }
+  ],
+  "expected": {
+    "stepsRun": 2,
+    "trace": ["writer", "writer"],
+    "finished": true,
+    "ok": false,
+    "tasks": [
+      {
+        "id": "writer",
+        "agent": "writer",
+        "priority": 0,
+        "status": "finished",
+        "steps": 2,
+        "tokensUsed": 120,
+        "callsUsed": 2,
+        "secondsUsed": 0.5,
+        "stopReason": "budget-exhausted",
+        "exhaustedBy": "tokens",
+        "reason": "budget exhausted: 120 tokens used of 100"
+      }
+    ]
+  }
+}

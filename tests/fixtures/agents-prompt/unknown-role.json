@@ -1,0 +1,12 @@
+{
+  "description": "A part whose role is not system, user or assistant: E9034 on the part.",
+  "template": {
+    "name": "Explain",
+    "inputs": [],
+    "parts": [
+      { "role": "tool", "text": "You explain code." },
+      { "role": "user", "text": "Explain this code." }
+    ]
+  },
+  "expected": ["E9034"]
+}

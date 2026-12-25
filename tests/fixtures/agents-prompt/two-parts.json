@@ -1,0 +1,17 @@
+{
+  "description": "A valid two-part template: the system part and the user part both interpolate their inputs.",
+  "template": {
+    "name": "Explain",
+    "inputs": [
+      { "name": "language", "type": "string" },
+      { "name": "code", "type": "string" }
+    ],
+    "parts": [
+      { "role": "system", "text": "You explain code in {{language}}." },
+      { "role": "user", "text": "Explain this code:\n{{code}}" }
+    ]
+  },
+  "expected": [],
+  "vars": { "language": "Setu", "code": "let x = 1" },
+  "rendered": "You explain code in Setu.\n\nExplain this code:\nlet x = 1"
+}

@@ -1,0 +1,164 @@
+[
+  {
+    "name": "read_file",
+    "description": "Calls the Setu function `read_file`.",
+    "parameters": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "lines": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "run_tests",
+    "description": "Calls the Setu function `run_tests`.",
+    "parameters": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "suite": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "Fast",
+            "Full"
+          ]
+        },
+        "filter": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "glob": {
+              "type": "string"
+            },
+            "max_bytes": {
+              "type": "integer"
+            },
+            "encoding": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "glob",
+            "max_bytes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "suite",
+        "mode"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "search_web",
+    "description": "Calls the Setu function `search_web`.",
+    "parameters": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "query",
+        "limit"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "summarise",
+    "description": "Calls the Setu function `summarise`.",
+    "parameters": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "reports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "passed": {
+                "type": "integer"
+              },
+              "failed": {
+                "type": "integer"
+              },
+              "skipped": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "passed",
+              "failed"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "outcome": {
+          "$comment": "enum Outcome has payload variants and no JSON form"
+        }
+      },
+      "required": [
+        "reports",
+        "outcome"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "write_report",
+    "description": "Calls the Setu function `write_report`.",
+    "parameters": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "overwrite": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "body",
+        "overwrite"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

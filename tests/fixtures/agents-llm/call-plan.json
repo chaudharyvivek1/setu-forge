@@ -1,0 +1,28 @@
+{
+  "typeName": "Plan",
+  "model": "small",
+  "system": "You extract a plan from the request.",
+  "prompt": "Ship WP-077: lower an LLM call and validate its reply.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["title", "steps"],
+    "properties": {
+      "title": { "type": "string" },
+      "steps": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "kind"],
+          "properties": {
+            "id": { "type": "integer" },
+            "kind": { "type": "string", "enum": ["read", "write"] }
+          }
+        }
+      },
+      "owner": { "type": "string" }
+    }
+  },
+  "budget": { "tokens": 4000, "calls": 2 },
+  "retry": { "on": "validation_error", "maxRetries": 2, "backoffMs": 500, "repair": true }
+}
