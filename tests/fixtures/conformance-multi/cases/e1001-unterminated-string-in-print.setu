@@ -1,0 +1,3 @@
+// Conformance case e1001-unterminated-string-in-print: an unterminated string as the argument of a call
+// kind: reject - the compile reports E1001 and no module is run.
+print("hello
