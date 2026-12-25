@@ -1,0 +1,6 @@
+llm_call small -> Plan
+  message system "You extract a plan from the request."
+  message user "Ship WP-077: lower an LLM call and validate its reply."
+  responseSchema {"additionalProperties":false,"properties":{"owner":{"type":"string"},"steps":{"items":{"properties":{"id":{"type":"integer"},"kind":{"enum":["read","write"],"type":"string"}},"required":["id","kind"],"type":"object"},"type":"array"},"title":{"type":"string"}},"required":["title","steps"],"type":"object"}
+  budget tokens=4000 calls=2 seconds=120
+  retry on=validation_error maxRetries=2 backoffMs=500 repair=true

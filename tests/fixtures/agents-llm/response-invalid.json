@@ -1,0 +1,8 @@
+{
+  "title": 7,
+  "steps": [
+    { "id": 1, "kind": "read" },
+    { "id": "2", "kind": "run" }
+  ],
+  "extra": true
+}
