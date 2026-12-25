@@ -23,7 +23,7 @@ check $? "docs/setu-plan is internally consistent"
 
 step "docs outside the plan (links, page counts)"
 python3 tools/check_docs_extra.py
-check $? "docs/guides, docs/diagnostics, docs/backends, docs/benchmark are consistent (WP-145)"
+check $? "docs/guides, docs/diagnostics, docs/backends, docs/benchmark, docs/fleet are consistent (WP-145)"
 
 step "commit identity (the owner's, not a lane's)"
 if [ -n "${GITHUB_ACTIONS:-}" ]; then
@@ -83,6 +83,10 @@ fi
 step "fleet owner check (every document has an owner)"
 node tools/check-fleet-owners.mjs
 check $? "every document under docs/setu-plan has exactly one owner (WP-136)"
+
+step "fleet metrics page in sync with its trace"
+node tools/gen-fleet-metrics.mjs --check
+check $? "docs/fleet/metrics.md matches the recorded trace (WP-139)"
 
 step "diagnostic docs (style guide + generated catalogue in sync)"
 node tools/check-diagnostic-style.mjs

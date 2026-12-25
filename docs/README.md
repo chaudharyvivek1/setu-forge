@@ -11,6 +11,7 @@ in this repository today.
 | [`diagnostics/`](diagnostics/README.md) | The compiler's diagnostics: the per-family guide, the wording rules, the message catalogue and one generated page per code. | [Diagnostics index](diagnostics/README.md) |
 | [`backends/`](backends/README.md) | The generated backend feature matrix: the five backends against the language features. | [Backends index](backends/README.md) |
 | [`benchmark/`](benchmark/README.md) | The generated token benchmark report, as a page and as JSON. | [Benchmark report](benchmark/README.md) |
+| [`fleet/`](fleet/README.md) | The generated fleet agent metrics page: spans, tool calls, LLM calls, handoffs and error rate per agent, from a recorded trace. | [Fleet metrics](fleet/README.md) |
 
 ## What is checked, and where
 
@@ -19,10 +20,11 @@ in this repository today.
 | Check | Tool | What it checks |
 |---|---|---|
 | Plan docs | `tools/check_docs.py` | Every link inside `docs/setu-plan` resolves, every index count is right, every page has an owner. |
-| Docs outside the plan | `tools/check_docs_extra.py` (WP-145) | Every relative link in `docs/guides`, `docs/diagnostics`, `docs/backends` and `docs/benchmark` resolves, and every count a page states there matches the folder it counts. |
+| Docs outside the plan | `tools/check_docs_extra.py` (WP-145) | Every relative link in `docs/guides`, `docs/diagnostics`, `docs/backends`, `docs/benchmark` and `docs/fleet` resolves, and every count a page states there matches the folder it counts. |
 | Diagnostic wording | `tools/check-diagnostic-style.mjs` | The message tables follow the wording rules in [`diagnostics/style-guide.md`](diagnostics/style-guide.md), and `diagnostics/messages.md` is in sync with them. |
 | Diagnostic catalogue | `tools/gen-diagnostic-catalogue.mjs`, `tools/gen-diagnostic-catalogue-e3-e4.mjs` | The generated `E*.md` pages are in sync with the compiler's record tables (`--check`). |
 | Backend matrix | `tools/gen-backend-matrix.mjs` | [`backends/feature-matrix.md`](backends/feature-matrix.md) is in sync with the backends (`--check`). |
+| Fleet metrics | `tools/gen-fleet-metrics.mjs` | [`fleet/metrics.md`](fleet/metrics.md) is in sync with the recorded trace (`--check`). |
 | Benchmark report | `tools/gen-benchmark-report.mjs` | [`benchmark/token-benchmark-v1.md`](benchmark/token-benchmark-v1.md) and its JSON are in sync with the measurements (`--check`). |
 
 A link that is shown as code — `[link](target)` in backticks, as
@@ -36,9 +38,7 @@ checker skips it.
   `tools/gen-diagnostic-catalogue-e3-e4.mjs` writes the other 41.
 - `docs/setu-plan/02-compiler/diagnostics` holds **320** diagnostic pages (the index excluded).
 
-**Known drift.** [`diagnostics/README.md`](diagnostics/README.md) and
-[`diagnostics/families.md`](diagnostics/families.md) say "113 pages today", and `families.md`
-says 212 of the plan's 320 codes have no page here. The folder holds 111 pages, so 209 have
-none. `tools/check_docs_extra.py` prints those three numbers as `count drift` on every run
-rather than failing the gate, because those two pages belong to the diagnostics work packages
-and not to WP-145. One-line fixes there clear the drift; `--strict` makes it fatal.
+**Drift cleared.** Earlier the two diagnostics pages said "113 pages today" and 212 codes with no
+page; the folder holds 111 pages and 209 have none. Both numbers are corrected, and
+`tools/check_docs_extra.py` now reports 0 drift. Run it with `--strict` to make any future drift
+fail the gate.
