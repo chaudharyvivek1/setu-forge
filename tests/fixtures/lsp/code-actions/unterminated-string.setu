@@ -1,0 +1,6 @@
+// WP-066 fixture: a module-level binding whose string literal has no closing quote. The lexer
+// reports E1001, and the fix — close the quote — is mechanically derivable: the code action
+// inserts the quote the literal opened with at the end of the literal.
+module unterminated_string
+
+let greeting = "hello

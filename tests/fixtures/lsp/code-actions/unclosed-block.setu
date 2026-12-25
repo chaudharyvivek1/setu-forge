@@ -1,0 +1,7 @@
+// WP-066 fixture: a function body with no closing brace. The parser reports E2004, and the fix
+// — close the block — is mechanically derivable: the code action inserts `}` at the end of the
+// file.
+module unclosed_block
+
+fn open(n: int) -> int {
+  n + 1

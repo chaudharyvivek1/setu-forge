@@ -1,5 +1,5 @@
 /** Setu compiler — the minimal LSP server (WP-064: LSP — diagnostics and hover; WP-065: LSP —
- * go to definition and references).
+ * go to definition and references; WP-066: LSP — code actions from diagnostic fixes).
  *
  * One small Language Server Protocol 3.17 server over JSON-RPC 2.0. It offers what an editor
  * needs to be useful on a file it cannot compile yet:
@@ -15,11 +15,16 @@
  *     declaration the identifier under the cursor binds to: the span the symbol table recorded
  *     for the symbol (`Symbol.declaration`), in the same document;
  *   - **references** — `textDocument/references` answers with every binding that resolves to the
- *     same symbol id — the declaration and every use — as a list of `Location`s.
+ *     same symbol id — the declaration and every use — as a list of `Location`s;
+ *   - **code actions** — `textDocument/codeAction` answers with one quickfix per diagnostic that
+ *     overlaps the requested range: its title is the diagnostic record's `fix` text, its
+ *     `diagnostics` carries the published diagnostic, and its `edit` is a `TextEdit` when the
+ *     fix is mechanically derivable from the source and the record (see "Code actions" below).
  *
  * The surface is deliberately small: `initialize`, `initialized`, `textDocument/didOpen`,
  * `textDocument/didChange`, `textDocument/didClose`, `textDocument/hover`,
- * `textDocument/definition`, `textDocument/references`, `shutdown`, `exit`.
+ * `textDocument/definition`, `textDocument/references`, `textDocument/codeAction`, `shutdown`,
+ * `exit`.
  * A request for any other method is answered with `-32601` (method not found); an unknown
  * notification is ignored, as the protocol requires.
  *
@@ -53,15 +58,48 @@
  * are UTF-8 byte offsets (`src/frontend/token.ts`). `positionAtOffset` and `offsetAtPosition`
  * are the two conversions, and every range the server sends is computed from a span with them.
  *
- * Plan: WP-064 (LSP — diagnostics and hover) and WP-065 (LSP — go to definition and
- * references). Uses PASS-040 (diagnostic record), PASS-006 (symbol table, `resolveNames`),
- * PASS-010 (typed view, `typeCheckProgram`) and WP-047 (`analyzeSource`, `describeModule`).
+ * ## Code actions
+ *
+ * `textDocument/codeAction` re-runs the same pipeline that `publishDiagnostics` runs
+ * (`analyzeSource`), so the `LspDiagnostic` an action carries is the diagnostic the editor
+ * already holds, byte for byte, and the `fix` text is the one the shared record has
+ * (`src/diagnostics/record.ts`). The client's `context.diagnostics` is not trusted for the
+ * answer — the server derives everything from the text it holds — and `context.only` is
+ * honoured as a kind-prefix filter (`"quickfix"`, or a more specific kind under it).
+ *
+ * One `CodeAction` is offered per diagnostic whose range overlaps the requested range, of kind
+ * `quickfix`, titled with the record's `fix`. A range that only touches another at its end still
+ * counts as overlapping, so a cursor (an empty range) inside a diagnostic selects it.
+ *
+ * What the action carries depends on whether the fix is **mechanically derivable** — whether the
+ * record's `fix` names a single edit the source and the record already determine. There are two
+ * cases, and nothing in between:
+ *
+ *   - **derivable** — the action carries an `edit` (a `WorkspaceEdit` with one `TextEdit` for the
+ *     request's document) and `isPreferred: true`. `derivedTextEdits` holds the table: an
+ *     unterminated string, raw string or block comment closed with the delimiter it opened with;
+ *     an unclosed delimiter or an unclosed block closed at the end of the file; a match arm's
+ *     missing `=>` inserted before the token that arrived in its place; a character, a stray
+ *     backslash continuation or a stray BOM deleted; a carriage-return-only line ending turned
+ *     into a line feed;
+ *   - **not derivable** — the fix is a choice, not a computation ("convert the value, or change
+ *     the return type", "add a type annotation", "rename one parameter"): the action is still
+ *     offered, with a `command` in place of an edit, `setuc.explainDiagnostic`
+ *     (`DIAGNOSTIC_HELP_COMMAND`), whose single argument names the code, title, cause, fix and
+ *     the catalogue page `docs/diagnostics/<code>.md`. The server cannot make the edit without
+ *     guessing, so it does not; the editor can open the help instead.
+ *
+ * Plan: WP-064 (LSP — diagnostics and hover), WP-065 (LSP — go to definition and references) and
+ * WP-066 (LSP — code actions from diagnostic fixes). Uses PASS-040 (diagnostic record),
+ * PASS-006 (symbol table, `resolveNames`), PASS-010 (typed view, `typeCheckProgram`) and WP-047
+ * (`analyzeSource`, `describeModule`).
  */
 
 import { pathToFileURL } from "node:url";
 
 import { SETUC_VERSION, analyzeSource, describeModule, type ModuleDescriptionItem } from "../cli.js";
 import { compareDiagnostics, fromDiagnostic, type DiagnosticRecord } from "../diagnostics/record.js";
+import { lex } from "../frontend/lexer.js";
 import type { IdentifierBinding, ResolveResult } from "../frontend/name-resolution.js";
 import type { Diagnostic, Severity, Span } from "../frontend/token.js";
 import type { SourceFile } from "../frontend/ast.js";
@@ -77,13 +115,16 @@ export const LSP_SERVER_VERSION = SETUC_VERSION;
 
 /** The one capability set the server advertises. `textDocumentSync: 1` is full sync (the editor
  *  sends the whole document on every change); `hoverProvider: true` is the hover request;
- *  `definitionProvider: true` is `textDocument/definition` and `referencesProvider: true` is
- *  `textDocument/references`. */
+ *  `definitionProvider: true` is `textDocument/definition`, `referencesProvider: true` is
+ *  `textDocument/references` and `codeActionProvider: true` is `textDocument/codeAction` (the
+ *  server offers quickfix actions only, and says so by the plain `true` rather than a
+ *  `CodeActionOptions` object). */
 export const LSP_CAPABILITIES = Object.freeze({
   textDocumentSync: 1,
   hoverProvider: true,
   definitionProvider: true,
   referencesProvider: true,
+  codeActionProvider: true,
 });
 
 // ---- JSON-RPC -----------------------------------------------------------------------------------
@@ -166,6 +207,42 @@ export interface LspLocation {
  *  (`context.includeDeclaration` in LSP 3.17, true when the client does not say). */
 export interface ReferenceOptions {
   readonly includeDeclaration?: boolean;
+}
+
+/** A text edit: replace `range` with `newText`. A zero-width range is an insertion at that
+ *  position. */
+export interface LspTextEdit {
+  readonly range: LspRange;
+  readonly newText: string;
+}
+
+/** A workspace edit: the text edits to apply, keyed by document URI. A code action always edits
+ *  the one document the request named. */
+export interface LspWorkspaceEdit {
+  readonly changes: Readonly<Record<string, readonly LspTextEdit[]>>;
+}
+
+/** A command the client can run. Used in place of an edit when the fix is not mechanically
+ *  derivable: `DIAGNOSTIC_HELP_COMMAND` opens the diagnostic's help. */
+export interface LspCommand {
+  readonly title: string;
+  readonly command: string;
+  readonly arguments?: readonly unknown[];
+}
+
+/** One code action. `kind` is always `quickfix`: the only kind the server offers. */
+export interface LspCodeAction {
+  readonly title: string;
+  readonly kind: "quickfix";
+  readonly diagnostics: readonly LspDiagnostic[];
+  readonly edit?: LspWorkspaceEdit;
+  readonly command?: LspCommand;
+  readonly isPreferred?: boolean;
+}
+
+/** The options of `textDocument/codeAction`: the client's `context.only` kind filter. */
+export interface CodeActionOptions {
+  readonly only?: readonly string[];
 }
 
 /** The `initialize` result. */
@@ -264,6 +341,30 @@ function rangeOfRecord(source: string, record: DiagnosticRecord): LspRange {
   return { start: { line, character }, end: { line, character: character + 1 } };
 }
 
+/** One record as the LSP diagnostic the server publishes: its range, severity, stable code, the
+ *  server as `source`, and the record's title and cause as the message. */
+function lspDiagnosticOf(source: string, record: DiagnosticRecord): LspDiagnostic {
+  return {
+    range: rangeOfRecord(source, record),
+    severity: lspSeverity(record.severity),
+    code: record.code,
+    source: LSP_SERVER_NAME,
+    message: `${record.title}: ${record.cause}`,
+  };
+}
+
+/** The per-pass diagnostics of a file, as records in record order (`compareDiagnostics`): file,
+ *  line, column, code. */
+function recordsOf(
+  source: string,
+  uri: string,
+  diagnostics: readonly Diagnostic[],
+): DiagnosticRecord[] {
+  return diagnostics
+    .map((diagnostic) => fromDiagnostic(diagnostic, uri, source))
+    .sort(compareDiagnostics);
+}
+
 /** Turn the per-pass diagnostics of a file into the LSP diagnostics the server publishes.
  *
  * Each diagnostic goes through the shared record (`fromDiagnostic`), so the published `code` is
@@ -275,16 +376,259 @@ export function toLspDiagnostics(
   uri: string,
   diagnostics: readonly Diagnostic[],
 ): LspDiagnostic[] {
-  const records = diagnostics
-    .map((diagnostic) => fromDiagnostic(diagnostic, uri, source))
-    .sort(compareDiagnostics);
-  return records.map((record) => ({
-    range: rangeOfRecord(source, record),
-    severity: lspSeverity(record.severity),
+  return recordsOf(source, uri, diagnostics).map((record) => lspDiagnosticOf(source, record));
+}
+
+// ---- code actions -------------------------------------------------------------------------------
+
+/** The command an action carries in place of an edit when the fix is not mechanically derivable:
+ *  the client opens the diagnostic's help. The server cannot make the edit without guessing, so
+ *  it offers the help instead of an edit. */
+export const DIAGNOSTIC_HELP_COMMAND = "setuc.explainDiagnostic";
+
+/** The kind of every action the server offers. */
+export const QUICKFIX_KIND = "quickfix";
+
+/** The closing bracket of each opening bracket the parser reports an unclosed delimiter for. */
+const CLOSER_OF: Readonly<Record<string, string>> = Object.freeze({
+  "(": ")",
+  "[": "]",
+  "{": "}",
+});
+
+/** The bracket kinds the closing-bracket scan looks at. */
+const BRACKET_KINDS: ReadonlySet<string> = new Set(["(", ")", "[", "]", "{", "}"]);
+
+/** Where the missing closing bracket of the opener at `span` belongs, and which bracket it is, or
+ *  `null` when the opener is not a bracket the server can close.
+ *
+ * The tokens come from the lexer (`lex`), so a bracket inside a string or a comment is not
+ * counted. The scan starts at the reported opener with an empty stack and walks forward:
+ *
+ *   - an opening bracket pushes its closer;
+ *   - a closing bracket that matches the top of the stack closes it, and when the stack empties
+ *     the opener was closed after all (the parser said it was not, so the file is malformed in
+ *     another way): the closer goes at the end of the file;
+ *   - a closing bracket that matches nothing the opener opened belongs to a construct that
+ *     encloses it — the `}` of the block around a `let x = (1 + 2` — so the missing closer goes
+ *     immediately before it;
+ *   - reaching the end of the tokens means the parser reached the end of the file: the closer goes
+ *     there.
+ */
+function closingBracketOf(source: string, span: Span): { readonly offset: number; readonly closer: string } | null {
+  const opener = source.charAt(stringIndexAtOffset(source, span.start));
+  const closer = CLOSER_OF[opener];
+  if (closer === undefined) return null;
+  const brackets = lex(source).tokens.filter((token) => BRACKET_KINDS.has(token.text));
+  const start = brackets.findIndex((token) => token.span.start === span.start && token.text === opener);
+  if (start < 0) return null;
+  const stack: string[] = [];
+  for (let index = start; index < brackets.length; index += 1) {
+    const token = brackets[index];
+    if (token === undefined) break;
+    const opens = CLOSER_OF[token.text];
+    if (opens !== undefined) {
+      stack.push(opens);
+      continue;
+    }
+    if (stack[stack.length - 1] === token.text) {
+      stack.pop();
+      if (stack.length === 0) return { offset: byteLength(source), closer };
+      continue;
+    }
+    return { offset: token.span.start, closer };
+  }
+  return { offset: byteLength(source), closer };
+}
+
+/** The JS string index of a UTF-8 byte offset in `source`.
+ *
+ * The compiler's spans are byte offsets and a JS string index is a UTF-16 code unit count, so
+ * the two agree only while the text before the offset is ASCII. Every place the server reads a
+ * character *at* a span converts the offset here first. */
+function stringIndexAtOffset(source: string, byteOffset: number): number {
+  let bytes = 0;
+  let index = 0;
+  for (const ch of source) {
+    if (bytes >= byteOffset) break;
+    bytes += byteLength(ch);
+    index += ch.length;
+  }
+  return index;
+}
+
+/** A text edit that inserts `newText` at a UTF-8 byte offset in `source`. */
+function insertAt(source: string, byteOffset: number, newText: string): LspTextEdit {
+  const position = positionAtOffset(source, byteOffset);
+  return { range: { start: position, end: position }, newText };
+}
+
+/** A text edit that replaces a byte span in `source` with `newText`. */
+function replaceSpan(source: string, span: Span, newText: string): LspTextEdit {
+  return { range: rangeOfSpan(source, span), newText };
+}
+
+/** The text edits that carry out a record's fix, or `null` when the fix is not mechanically
+ *  derivable from the source and the record.
+ *
+ * "Mechanically derivable" means the record's `fix` names one edit that the source and the record
+ * already determine — no choice, no guess about a type or a name the compiler does not know:
+ *
+ *   - E1001 Unterminated string literal — the span ends where the closing quote belongs, and the
+ *     quote is the one the literal opened with;
+ *   - E1002 Unterminated block comment — the span runs to the end of the file: insert `*\/`;
+ *   - E1012 Unterminated raw string — the delimiter is `r` and one quote: insert that quote at
+ *     the end of the span;
+ *   - E1014 Unexpected character, E1022 Line continuation not allowed here, E1024 Byte order
+ *     mark after the first byte — the span is exactly the bytes that do not belong: delete them;
+ *   - E1026 Carriage-return-only line ending — a lone `\r` is not a column in the LSP position
+ *     model, so no range can name it: the edit replaces the whole document with the same text
+ *     and LF line endings, which is what the fix text asks for;
+ *   - E2003 Unclosed delimiter, E2004 Missing closing brace — the span is the opening bracket and
+ *     the closer goes before the closer of the construct that encloses it, or at the end of the
+ *     file when there is none (`closingBracketOf`);
+ *   - E2010 Match arm is missing `=>` — the span is the body token that arrived where `=>` was
+ *     expected: insert `=> ` before it.
+ *
+ * Every other code returns `null`: its fix asks for a decision ("convert the value, or change the
+ * return type"), a type or a name the compiler cannot know ("add a type annotation", "rename one
+ * parameter"), or a choice among alternatives ("close the quote, or write a raw string"). Those
+ * actions are still offered, with `DIAGNOSTIC_HELP_COMMAND` in place of an edit.
+ */
+export function derivedTextEdits(source: string, record: DiagnosticRecord): LspTextEdit[] | null {
+  const span = record.location.span;
+  if (span === undefined) return null;
+  switch (record.code) {
+    case "E1001": {
+      const quote = source.charAt(stringIndexAtOffset(source, span.start));
+      if (quote !== '"' && quote !== "'") return null;
+      return [insertAt(source, span.end, quote)];
+    }
+    case "E1002":
+      return [insertAt(source, span.end, "*/")];
+    case "E1012": {
+      const opener = source.charAt(stringIndexAtOffset(source, span.start));
+      const quote = source.charAt(stringIndexAtOffset(source, span.start + 1));
+      if (opener !== "r" || (quote !== '"' && quote !== "'")) return null;
+      return [insertAt(source, span.end, quote)];
+    }
+    case "E1014":
+    case "E1022":
+    case "E1024":
+      return [replaceSpan(source, span, "")];
+    case "E1026":
+      // A carriage-return-only line ending: the fix is the file's, not the character's (a lone
+      // `\r` is not a column in the LSP position model, so no range can name it) — one edit that
+      // replaces the whole document with the same text and LF line endings.
+      return [
+        {
+          range: {
+            start: { line: 0, character: 0 },
+            end: positionAtOffset(source, byteLength(source)),
+          },
+          newText: source.replace(/\r(?!\n)/g, "\n"),
+        },
+      ];
+    case "E2003":
+    case "E2004": {
+      // Unclosed delimiter or missing closing brace: the span is the opener, and the missing
+      // closer goes before the closer of the construct that encloses it, or at the end of the
+      // file when the parser reached the end.
+      const closing = closingBracketOf(source, span);
+      if (closing === null) return null;
+      return [insertAt(source, closing.offset, closing.closer)];
+    }
+    case "E2010":
+      return [insertAt(source, span.start, "=> ")];
+    default:
+      return null;
+  }
+}
+
+/** True when two positions are the same or the first comes before the second. */
+function comparePositions(left: LspPosition, right: LspPosition): number {
+  if (left.line !== right.line) return left.line < right.line ? -1 : 1;
+  if (left.character !== right.character) return left.character < right.character ? -1 : 1;
+  return 0;
+}
+
+/** True when two ranges overlap. A range that only touches the other at its end counts, so an
+ *  empty range — a cursor with no selection — inside a diagnostic selects it. */
+function rangesOverlap(left: LspRange, right: LspRange): boolean {
+  return comparePositions(left.start, right.end) <= 0 && comparePositions(right.start, left.end) <= 0;
+}
+
+/** True when a `context.only` entry selects a kind: the kind itself, or a prefix of it at a
+ *  dotted segment boundary (`"quickfix"` selects `"quickfix"`, `"quickfix.setuc"` selects the
+ *  kinds under it). */
+function kindMatches(only: string, kind: string): boolean {
+  return only === kind || kind.startsWith(`${only}.`);
+}
+
+/** The argument of `DIAGNOSTIC_HELP_COMMAND`: everything an editor needs to show the help for a
+ *  diagnostic, and the catalogue page the repository keeps for it. */
+function helpArgument(record: DiagnosticRecord): Record<string, string> {
+  return {
     code: record.code,
-    source: LSP_SERVER_NAME,
-    message: `${record.title}: ${record.cause}`,
-  }));
+    title: record.title,
+    cause: record.cause,
+    fix: record.fix,
+    help: `docs/diagnostics/${record.code}.md`,
+  };
+}
+
+/** One code action for one diagnostic record: titled with the record's `fix`, of kind `quickfix`,
+ *  carrying the published diagnostic, and either the derived edit (preferred) or the help
+ *  command. */
+function codeActionOf(
+  uri: string,
+  record: DiagnosticRecord,
+  diagnostic: LspDiagnostic,
+  edits: readonly LspTextEdit[] | null,
+): LspCodeAction {
+  const base = { title: record.fix, kind: QUICKFIX_KIND, diagnostics: [diagnostic] } as const;
+  if (edits !== null) {
+    return { ...base, edit: { changes: { [uri]: edits } }, isPreferred: true };
+  }
+  return {
+    ...base,
+    command: {
+      title: `Show help for ${record.code}`,
+      command: DIAGNOSTIC_HELP_COMMAND,
+      arguments: [helpArgument(record)],
+    },
+  };
+}
+
+/** The code actions for a range: one quickfix per diagnostic of the document whose range overlaps
+ *  the requested range, in record order (`compareDiagnostics`).
+ *
+ * The diagnostics are re-derived from `source` with the pipeline `publishDiagnostics` runs, so
+ * the `LspDiagnostic` an action carries is the one the editor already holds and the `fix` text is
+ * the shared record's. Each action's `edit` is `derivedTextEdits`' answer: present when the fix
+ * is mechanically derivable, absent (with `DIAGNOSTIC_HELP_COMMAND` in its place) when it is not.
+ *
+ * `options.only` is the client's `context.only` filter: when it names kinds that cannot select a
+ * quickfix the answer is an empty list.
+ */
+export function codeActionsAt(
+  source: string,
+  uri: string,
+  range: LspRange,
+  options: CodeActionOptions = {},
+): LspCodeAction[] {
+  const only = options.only;
+  if (only !== undefined && only.length > 0 && !only.some((kind) => kindMatches(kind, QUICKFIX_KIND))) {
+    return [];
+  }
+  const analysis = analyzeSource(source);
+  const actions: LspCodeAction[] = [];
+  for (const record of recordsOf(source, uri, analysis.diagnostics)) {
+    const diagnostic = lspDiagnosticOf(source, record);
+    if (!rangesOverlap(diagnostic.range, range)) continue;
+    actions.push(codeActionOf(uri, record, diagnostic, derivedTextEdits(source, record)));
+  }
+  return actions;
 }
 
 // ---- hover --------------------------------------------------------------------------------------
@@ -596,16 +940,48 @@ function textDocumentOf(params: unknown): Record<string, unknown> | null {
   return asRecord(record.textDocument);
 }
 
+/** A position object, or `null` when the value is not one. */
+function asPosition(value: unknown): LspPosition | null {
+  const record = asRecord(value);
+  if (record === null) return null;
+  const line = numberField(record, "line");
+  const character = numberField(record, "character");
+  if (line === null || character === null) return null;
+  return { line, character };
+}
+
+/** A range object, or `null` when the value is not one. */
+function asRange(value: unknown): LspRange | null {
+  const record = asRecord(value);
+  if (record === null) return null;
+  const start = asPosition(record.start);
+  const end = asPosition(record.end);
+  if (start === null || end === null) return null;
+  return { start, end };
+}
+
 /** A position of a request, or `null` when the params carry no readable position. */
 function positionOf(params: unknown): LspPosition | null {
   const record = asRecord(params);
   if (record === null) return null;
-  const position = asRecord(record.position);
-  if (position === null) return null;
-  const line = numberField(position, "line");
-  const character = numberField(position, "character");
-  if (line === null || character === null) return null;
-  return { line, character };
+  return asPosition(record.position);
+}
+
+/** The `range` of a request's params, or `null` when they carry no readable range. */
+function rangeOfParams(params: unknown): LspRange | null {
+  const record = asRecord(params);
+  if (record === null) return null;
+  return asRange(record.range);
+}
+
+/** The client's `context.only` kind filter, or `null` when the request carries none. */
+function onlyOf(params: unknown): string[] | null {
+  const record = asRecord(params);
+  const context = record === null ? null : asRecord(record.context);
+  const only = context === null ? null : context.only;
+  if (!Array.isArray(only)) return null;
+  const kinds = only.filter((entry): entry is string => typeof entry === "string");
+  return kinds.length === 0 ? null : kinds;
 }
 
 /** A successful response to a request. */
@@ -696,6 +1072,8 @@ export class LspServer {
         return [this.definition(id, record.params)];
       case "textDocument/references":
         return [this.references(id, record.params)];
+      case "textDocument/codeAction":
+        return [this.codeAction(id, record.params)];
       default:
         return id === null ? [] : [errorResponse(id, METHOD_NOT_FOUND, `Unknown method: ${method}`)];
     }
@@ -796,6 +1174,23 @@ export class LspServer {
     const includeDeclaration =
       context === null ? true : booleanField(context, "includeDeclaration") ?? true;
     return result(id, referencesAt(open.text, position, uri, { includeDeclaration }));
+  }
+
+  /** `textDocument/codeAction`: one quickfix per diagnostic overlapping the requested range, or an
+   *  empty list when the document is not open or the params carry no readable range. The edits
+   *  are computed from the text the server holds, not from the client's copy of the diagnostics,
+   *  so an edit always applies to the document the server analyzed. `context.only` is honoured as
+   *  a kind filter. */
+  private codeAction(id: JsonRpcId | null, params: unknown): LspResponse {
+    if (id === null) return result(null, []);
+    const document = textDocumentOf(params);
+    const uri = document === null ? null : stringField(document, "uri");
+    const range = rangeOfParams(params);
+    if (uri === null || range === null) return result(id, []);
+    const open = this.documents.get(uri);
+    if (open === undefined) return result(id, []);
+    const only = onlyOf(params);
+    return result(id, codeActionsAt(open.text, uri, range, only === null ? {} : { only }));
   }
 
   /** The `textDocument/publishDiagnostics` notification for a document's text. */
