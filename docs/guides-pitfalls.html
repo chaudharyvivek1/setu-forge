@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Setu pitfalls by construct · Setu Forge</title>
+<meta name="description" content="The Setu language and the setuc compiler: a compiler, a standard library, a runtime for agent code, and a documentation set of 2,210 linked pages." />
+<link rel="stylesheet" href="site/site.css" />
+<script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
+</head>
+<body data-page="guides-pitfalls">
+<header class="top">
+  <a class="brand" href="index.html"><span class="dot"></span>Setu Forge</a>
+  <span class="tagline">One source. Eighteen targets. No silent mistakes.</span>
+  <input id="q" type="search" placeholder="Filter pages…" aria-label="Filter pages" />
+  <a class="gh" href="https://github.com/chaudharyvivek1/setu-forge" target="_blank" rel="noreferrer">GitHub ↗</a>
+  <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
+</header>
+<div class="layout">
+  <nav class="side" id="side"><div class="group" data-group="Home">
+  <p class="group-title">Home</p>
+  <ul><li><a href="docs-index.html" data-slug="docs-index">All pages</a></li><li><a href="index.html" data-slug="index">Setu Forge</a></li></ul>
+</div>
+<div class="group" data-group="docs">
+  <p class="group-title">Docs</p>
+  <ul><li><a href="readme.html" data-slug="readme">Documentation index</a></li></ul>
+</div>
+<div class="group" data-group="backends">
+  <p class="group-title">backends</p>
+  <ul><li><a href="backends-feature-matrix.html" data-slug="backends-feature-matrix">Backend feature matrix</a></li><li><a href="backends.html" data-slug="backends">Backends — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="benchmark">
+  <p class="group-title">benchmark</p>
+  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li></ul>
+</div>
+<div class="group" data-group="diagnostics">
+  <p class="group-title">diagnostics</p>
+  <ul><li><a href="diagnostics-e1001.html" data-slug="diagnostics-e1001">E1001 - Unterminated string literal</a></li><li><a href="diagnostics-e1002.html" data-slug="diagnostics-e1002">E1002 - Unterminated block comment</a></li><li><a href="diagnostics-e1003.html" data-slug="diagnostics-e1003">E1003 - Invalid escape sequence</a></li><li><a href="diagnostics-e1004.html" data-slug="diagnostics-e1004">E1004 - Invalid numeric literal</a></li><li><a href="diagnostics-e1005.html" data-slug="diagnostics-e1005">E1005 - Integer literal out of range</a></li><li><a href="diagnostics-e1006.html" data-slug="diagnostics-e1006">E1006 - Invalid hex digit</a></li><li><a href="diagnostics-e1007.html" data-slug="diagnostics-e1007">E1007 - Invalid binary digit</a></li><li><a href="diagnostics-e1008.html" data-slug="diagnostics-e1008">E1008 - Invalid octal digit</a></li><li><a href="diagnostics-e1009.html" data-slug="diagnostics-e1009">E1009 - Empty character literal</a></li><li><a href="diagnostics-e1010.html" data-slug="diagnostics-e1010">E1010 - Character literal too long</a></li><li><a href="diagnostics-e1011.html" data-slug="diagnostics-e1011">E1011 - Invalid unicode escape</a></li><li><a href="diagnostics-e1012.html" data-slug="diagnostics-e1012">E1012 - Unterminated raw string</a></li><li><a href="diagnostics-e1013.html" data-slug="diagnostics-e1013">E1013 - Invalid string interpolation brace</a></li><li><a href="diagnostics-e1014.html" data-slug="diagnostics-e1014">E1014 - Unexpected character</a></li><li><a href="diagnostics-e1015.html" data-slug="diagnostics-e1015">E1015 - Tab in a multi-line string indent</a></li><li><a href="diagnostics-e1016.html" data-slug="diagnostics-e1016">E1016 - Invalid identifier start</a></li><li><a href="diagnostics-e1017.html" data-slug="diagnostics-e1017">E1017 - Identifier contains an invalid character</a></li><li><a href="diagnostics-e1018.html" data-slug="diagnostics-e1018">E1018 - Unterminated template expression</a></li><li><a href="diagnostics-e1019.html" data-slug="diagnostics-e1019">E1019 - Invalid float exponent</a></li><li><a href="diagnostics-e1020.html" data-slug="diagnostics-e1020">E1020 - Float literal out of range</a></li><li><a href="diagnostics-e1021.html" data-slug="diagnostics-e1021">E1021 - Invalid suffix on numeric literal</a></li><li><a href="diagnostics-e1022.html" data-slug="diagnostics-e1022">E1022 - Line continuation not allowed here</a></li><li><a href="diagnostics-e1023.html" data-slug="diagnostics-e1023">E1023 - Nested block comment is not supported</a></li><li><a href="diagnostics-e1024.html" data-slug="diagnostics-e1024">E1024 - Byte order mark after the first byte</a></li><li><a href="diagnostics-e1025.html" data-slug="diagnostics-e1025">E1025 - Non-UTF-8 byte in source</a></li><li><a href="diagnostics-e1026.html" data-slug="diagnostics-e1026">E1026 - Carriage-return-only line ending</a></li><li><a href="diagnostics-e1027.html" data-slug="diagnostics-e1027">E1027 - Byte literal has an invalid escape</a></li><li><a href="diagnostics-e1028.html" data-slug="diagnostics-e1028">E1028 - Shebang line not first line</a></li><li><a href="diagnostics-e1029.html" data-slug="diagnostics-e1029">E1029 - Unknown escape in raw string</a></li><li><a href="diagnostics-e1030.html" data-slug="diagnostics-e1030">E1030 - Comment delimiter inside a doc comment</a></li><li><a href="diagnostics-e2001.html" data-slug="diagnostics-e2001">E2001 - Unexpected token</a></li><li><a href="diagnostics-e2002.html" data-slug="diagnostics-e2002">E2002 - Expected token</a></li><li><a href="diagnostics-e2003.html" data-slug="diagnostics-e2003">E2003 - Unclosed delimiter</a></li><li><a href="diagnostics-e2004.html" data-slug="diagnostics-e2004">E2004 - Missing closing brace</a></li><li><a href="diagnostics-e2005.html" data-slug="diagnostics-e2005">E2005 - Missing else in an if-expression</a></li><li><a href="diagnostics-e2006.html" data-slug="diagnostics-e2006">E2006 - Missing return type on a function</a></li><li><a href="diagnostics-e2007.html" data-slug="diagnostics-e2007">E2007 - Missing parameter type</a></li><li><a href="diagnostics-e2008.html" data-slug="diagnostics-e2008">E2008 - Duplicate parameter name</a></li><li><a href="diagnostics-e2009.html" data-slug="diagnostics-e2009">E2009 - Expected pattern in match arm</a></li><li><a href="diagnostics-e2010.html" data-slug="diagnostics-e2010">E2010 - Match arm is missing =&gt;</a></li><li><a href="diagnostics-e2011.html" data-slug="diagnostics-e2011">E2011 - Empty match is not allowed</a></li><li><a href="diagnostics-e2012.html" data-slug="diagnostics-e2012">E2012 - Expected block</a></li><li><a href="diagnostics-e2013.html" data-slug="diagnostics-e2013">E2013 - break outside a loop</a></li><li><a href="diagnostics-e2014.html" data-slug="diagnostics-e2014">E2014 - continue outside a loop</a></li><li><a href="diagnostics-e2015.html" data-slug="diagnostics-e2015">E2015 - return outside a function</a></li><li><a href="diagnostics-e2016.html" data-slug="diagnostics-e2016">E2016 - await outside an async context</a></li><li><a href="diagnostics-e2017.html" data-slug="diagnostics-e2017">E2017 - yield outside a generator</a></li><li><a href="diagnostics-e2018.html" data-slug="diagnostics-e2018">E2018 - defer in a constant context</a></li><li><a href="diagnostics-e2019.html" data-slug="diagnostics-e2019">E2019 - Attribute must precede a declaration</a></li><li><a href="diagnostics-e2020.html" data-slug="diagnostics-e2020">E2020 - Attribute target is not a declaration</a></li><li><a href="diagnostics-e2021.html" data-slug="diagnostics-e2021">E2021 - Invalid generic parameter list</a></li><li><a href="diagnostics-e2022.html" data-slug="diagnostics-e2022">E2022 - Expected type after a colon</a></li><li><a href="diagnostics-e2023.html" data-slug="diagnostics-e2023">E2023 - Expected expression after operator</a></li><li><a href="diagnostics-e2024.html" data-slug="diagnostics-e2024">E2024 - Double comma in an argument list</a></li><li><a href="diagnostics-e2025.html" data-slug="diagnostics-e2025">E2025 - Assignment target is not a place</a></li><li><a href="diagnostics-e2026.html" data-slug="diagnostics-e2026">E2026 - Invalid let pattern</a></li><li><a href="diagnostics-e2027.html" data-slug="diagnostics-e2027">E2027 - mut in a pattern is not allowed</a></li><li><a href="diagnostics-e2028.html" data-slug="diagnostics-e2028">E2028 - Expected module name</a></li><li><a href="diagnostics-e2029.html" data-slug="diagnostics-e2029">E2029 - Module name does not match path</a></li><li><a href="diagnostics-e2030.html" data-slug="diagnostics-e2030">E2030 - Import must name at least one item</a></li><li><a href="diagnostics-e2031.html" data-slug="diagnostics-e2031">E2031 - Wildcard import is not allowed</a></li><li><a href="diagnostics-e2032.html" data-slug="diagnostics-e2032">E2032 - Duplicate import of the same name</a></li><li><a href="diagnostics-e2033.html" data-slug="diagnostics-e2033">E2033 - Unknown effect name</a></li><li><a href="diagnostics-e2034.html" data-slug="diagnostics-e2034">E2034 - Empty effect list</a></li><li><a href="diagnostics-e2035.html" data-slug="diagnostics-e2035">E2035 - else without if</a></li><li><a href="diagnostics-e2036.html" data-slug="diagnostics-e2036">E2036 - catch without try</a></li><li><a href="diagnostics-e2037.html" data-slug="diagnostics-e2037">E2037 - Two else blocks for one if</a></li><li><a href="diagnostics-e2038.html" data-slug="diagnostics-e2038">E2038 - select arm type mismatch</a></li><li><a href="diagnostics-e2039.html" data-slug="diagnostics-e2039">E2039 - select needs at least one arm</a></li><li><a href="diagnostics-e2040.html" data-slug="diagnostics-e2040">E2040 - Item not allowed in an agent body</a></li><li><a href="diagnostics-e3001.html" data-slug="diagnostics-e3001">E3001 - Unresolved name</a></li><li><a href="diagnostics-e3002.html" data-slug="diagnostics-e3002">E3002 - Ambiguous name</a></li><li><a href="diagnostics-e3003.html" data-slug="diagnostics-e3003">E3003 - Duplicate declaration</a></li><li><a href="diagnostics-e3004.html" data-slug="diagnostics-e3004">E3004 - Private item imported</a></li><li><a href="diagnostics-e3005.html" data-slug="diagnostics-e3005">E3005 - Unknown module</a></li><li><a href="diagnostics-e3006.html" data-slug="diagnostics-e3006">E3006 - Unknown import item</a></li><li><a href="diagnostics-e3007.html" data-slug="diagnostics-e3007">E3007 - Module import cycle</a></li><li><a href="diagnostics-e3008.html" data-slug="diagnostics-e3008">E3008 - Type is not in scope</a></li><li><a href="diagnostics-e3009.html" data-slug="diagnostics-e3009">E3009 - Unknown trait</a></li><li><a href="diagnostics-e3010.html" data-slug="diagnostics-e3010">E3010 - Trait not implemented for type</a></li><li><a href="diagnostics-e3011.html" data-slug="diagnostics-e3011">E3011 - Missing required method for trait</a></li><li><a href="diagnostics-e3012.html" data-slug="diagnostics-e3012">E3012 - Extra method in an impl block</a></li><li><a href="diagnostics-e3013.html" data-slug="diagnostics-e3013">E3013 - Duplicate field in struct</a></li><li><a href="diagnostics-e3015.html" data-slug="diagnostics-e3015">E3015 - Duplicate enum case</a></li><li><a href="diagnostics-e3016.html" data-slug="diagnostics-e3016">E3016 - Duplicate generic parameter</a></li><li><a href="diagnostics-e3026.html" data-slug="diagnostics-e3026">E3026 - Ambiguous impl</a></li><li><a href="diagnostics-e4001.html" data-slug="diagnostics-e4001">E4001 - Type mismatch in let binding</a></li><li><a href="diagnostics-e4002.html" data-slug="diagnostics-e4002">E4002 - Type mismatch in assignment</a></li><li><a href="diagnostics-e4003.html" data-slug="diagnostics-e4003">E4003 - Type mismatch in return</a></li><li><a href="diagnostics-e4004.html" data-slug="diagnostics-e4004">E4004 - Type mismatch in argument</a></li><li><a href="diagnostics-e4005.html" data-slug="diagnostics-e4005">E4005 - Wrong number of arguments</a></li><li><a href="diagnostics-e4007.html" data-slug="diagnostics-e4007">E4007 - Unknown field in struct literal</a></li><li><a href="diagnostics-e4010.html" data-slug="diagnostics-e4010">E4010 - Wrong number of type arguments</a></li><li><a href="diagnostics-e4011.html" data-slug="diagnostics-e4011">E4011 - Type argument does not satisfy bound</a></li><li><a href="diagnostics-e4012.html" data-slug="diagnostics-e4012">E4012 - Cannot infer type</a></li><li><a href="diagnostics-e4013.html" data-slug="diagnostics-e4013">E4013 - Condition is not bool</a></li><li><a href="diagnostics-e4014.html" data-slug="diagnostics-e4014">E4014 - Cannot index this type</a></li><li><a href="diagnostics-e4015.html" data-slug="diagnostics-e4015">E4015 - Index type mismatch</a></li><li><a href="diagnostics-e4016.html" data-slug="diagnostics-e4016">E4016 - Operator not defined for these types</a></li><li><a href="diagnostics-e4017.html" data-slug="diagnostics-e4017">E4017 - No common type for branches</a></li><li><a href="diagnostics-e4018.html" data-slug="diagnostics-e4018">E4018 - Cannot call a non-function</a></li><li><a href="diagnostics-e4019.html" data-slug="diagnostics-e4019">E4019 - Field access on a non-struct</a></li><li><a href="diagnostics-e4021.html" data-slug="diagnostics-e4021">E4021 - Cannot unwrap a non-optional</a></li><li><a href="diagnostics-e4022.html" data-slug="diagnostics-e4022">E4022 - ? used in a function that does not return Result</a></li><li><a href="diagnostics-e4023.html" data-slug="diagnostics-e4023">E4023 - Error type mismatch in ?</a></li><li><a href="diagnostics-e4024.html" data-slug="diagnostics-e4024">E4024 - Recursive generic instantiation</a></li><li><a href="diagnostics-e4030.html" data-slug="diagnostics-e4030">E4030 - String is not iterable as characters here</a></li><li><a href="diagnostics-e4031.html" data-slug="diagnostics-e4031">E4031 - Non-exhaustive match</a></li><li><a href="diagnostics-e4034.html" data-slug="diagnostics-e4034">E4034 - ? applied to a value that is not a Result or Option</a></li><li><a href="diagnostics-e4035.html" data-slug="diagnostics-e4035">E4035 - ? value type does not match the function's return type</a></li><li><a href="diagnostics-e4036.html" data-slug="diagnostics-e4036">E4036 - if let on a value that is not an Option or Result</a></li><li><a href="diagnostics-families.html" data-slug="diagnostics-families">Diagnostic family guide</a></li><li><a href="diagnostics-messages.html" data-slug="diagnostics-messages">Diagnostic messages catalogue</a></li><li><a href="diagnostics.html" data-slug="diagnostics">Diagnostics documentation</a></li><li><a href="diagnostics-style-guide.html" data-slug="diagnostics-style-guide">Diagnostic message style guide</a></li></ul>
+</div>
+<div class="group" data-group="fleet">
+  <p class="group-title">fleet</p>
+  <ul><li><a href="fleet-metrics.html" data-slug="fleet-metrics">Fleet agent metrics</a></li><li><a href="fleet.html" data-slug="fleet">Fleet — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="guides">
+  <p class="group-title">guides</p>
+  <ul><li><a href="guides-pitfalls.html" data-slug="guides-pitfalls">Setu pitfalls by construct</a></li><li><a href="guides.html" data-slug="guides">Guides</a></li><li><a href="guides-recovery-runbook.html" data-slug="guides-recovery-runbook">Setu recovery runbook: what to do when a gate fails</a></li><li><a href="guides-stdlib-effects.html" data-slug="guides-stdlib-effects">Stdlib effects and complexity</a></li></ul>
+</div>
+<div class="group" data-group="setu-plan">
+  <p class="group-title">setu plan</p>
+  <ul><li><a href="setu-plan-index.html" data-slug="setu-plan-index">Setu Forge documentation set - master index</a></li><li><a href="setu-plan.html" data-slug="setu-plan">Setu Forge - the plan and its documents</a></li></ul>
+</div></nav>
+  <main class="content">
+    <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
+<article class="md"><h1>Setu pitfalls by construct</h1>
+<p><strong>Doc ID:</strong> GUIDE-001 | <strong>Type:</strong> guide | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-140.md">WP-140</a></p>
+<blockquote>
+<p>What goes wrong with each core Setu construct, what the compiler does about it today, and what to write instead.</p>
+</blockquote>
+<p>This guide is the per-construct pitfalls pass of WP-140. It covers twelve constructs — <code>let</code> and
+<code>const</code>, <code>if</code> and <code>else</code>, <code>match</code>, loops, functions, closures, Option and Result, structs and enums,
+effects, generics, <code>?</code> propagation and <code>if let</code> — and for each one gives a short entry in three
+parts:</p>
+<ul>
+<li><strong>Pitfall</strong> — the mistake, as a small Setu program.</li>
+<li><strong>What happens</strong> — what <code>setuc check</code> prints for that program, with the diagnostic code.</li>
+<li><strong>What to do instead</strong> — the form that is accepted today.</li>
+</ul>
+<h2>How to read an entry</h2>
+<p>Every program in this guide was run through this repository&#39;s compiler:</p>
+<pre><code>node dist/src/cli.js check &lt;file&gt;            # the diagnostics quoted under &quot;What happens&quot;
+node dist/src/cli.js build &lt;file&gt; --target js
+node dist/src/cli.js run &lt;file&gt;
+</code></pre>
+<p>The code and the exit status in &quot;What happens&quot; are what that command printed on the compiler in
+this repository (Node 20). They are not copied from the plan.</p>
+<p>Where the compiler and the language reference disagree, the entry says so and calls it a <strong>known
+gap</strong>. The plan is the specification; the compiler is what you can run today. A gap is never the
+language&#39;s intent — do not build a style on it.</p>
+<p>Two kinds of diagnostic matter when you read an entry:</p>
+<ul>
+<li>an <strong>emission</strong> error — lexer (<code>E10xx</code>), parser (<code>E20xx</code>), the CST to AST lowering, HIR and the
+backends — means there is no module: <code>setuc build</code> and <code>setuc run</code> stop;</li>
+<li>an <strong>analysis</strong> error — names (<code>E30xx</code>), types (<code>E4xxx</code>), effects (<code>E50xx</code>) — is printed and
+counted, but <code>setuc build</code> and <code>setuc run</code> still emit the program. Only <code>setuc check</code> exits 1 on
+it.</li>
+</ul>
+<p>That split is why a struct constructor can print a type error and still build (see
+<a href="#structs-and-enums">Structs and enums</a>).</p>
+<h2><code>let</code> and <code>const</code></h2>
+<p><strong>Pitfall.</strong> Changing the value of a name bound with <code>let</code>, or of a <code>const</code>.</p>
+<pre><code class="language-setu">fn main() -&gt; int {
+  let x = 1
+  x = 2
+  return x
+}
+</code></pre>
+<p><strong>What happens.</strong> <code>setuc check</code> prints <code>ok (0 diagnostics)</code> and exits 0. The language reference
+says rebinding the name is a compile error, but the type checker of this build has no flow
+analysis and does not model immutability, so the rebinding is not reported. A <code>const</code> reassigned
+the same way is silent too. <strong>Known gap.</strong></p>
+<p>What the checker does catch is the type of an assignment and of an annotated binding: a <code>let mut x: int = 0</code> followed by <code>x = &quot;text&quot;</code> is <code>E4002</code>, and <code>let x: string = 1</code> is <code>E4001</code>. Shadowing a
+name in an inner block is legal and is not reported either — the reference&#39;s lint is not
+implemented.</p>
+<p><strong>What to do instead.</strong> Write <code>let mut x = 1</code> when the value changes; the mutation is then
+intended, and a wrong-typed assignment is still <code>E4002</code>. Treat <code>let</code> and <code>const</code> as immutable by
+convention and catch rebinding in review until the checker covers it.</p>
+<h2><code>if</code> and <code>else</code></h2>
+<p><strong>Pitfall.</strong> Using <code>if</code> as a value with no <code>else</code>, or with two branches of different types.</p>
+<pre><code class="language-setu">fn pick(n: int) -&gt; int {
+  let v = if n &gt; 0 { &quot;pos&quot; }
+  return n
+}
+</code></pre>
+<p><strong>What happens.</strong> <code>E2005</code> — &quot;Missing else in an if-expression&quot; — on the <code>if</code>, plus <code>E4012</code> on the
+<code>let</code> for the binding it could not type, and the parser&#39;s recovery diagnostics for the same spot.
+With an <code>else</code> whose branch has another type — <code>if n &gt; 0 { &quot;pos&quot; } else { 0 }</code> — the report is
+<code>E4017</code> &quot;No common type for branches&quot;. A condition that is not a <code>bool</code> (<code>if n { … }</code> with
+<code>n: int</code>) is <code>E4013</code>.</p>
+<p><strong>What to do instead.</strong> Give the <code>if</code> an <code>else</code> and make both branches the same type. Use <code>if</code> as
+a statement when there is nothing to choose. Write the condition as a comparison (<code>if n &gt; 0</code>);
+the checker does not treat a number as a truth value.</p>
+<h2><code>match</code></h2>
+<p><strong>Pitfall.</strong> Relying on <code>setuc check</code> to say that a <code>match</code> is not exhaustive, or writing a
+<code>match</code> as a statement.</p>
+<pre><code class="language-setu">enum Colour {
+  Red,
+  Green,
+  Blue
+}
+
+fn name(c: Colour) -&gt; string {
+  match c {
+    Red =&gt; &quot;red&quot;
+    Green =&gt; &quot;green&quot;
+  }
+}
+</code></pre>
+<p><strong>What happens.</strong> <code>setuc check</code> prints <code>ok (0 diagnostics)</code>, with the <code>Blue</code> arm missing. The
+exhaustiveness checker runs inside match lowering, and neither <code>setuc check</code> nor the JavaScript,
+Python or TypeScript backend of this build reaches that pass: <code>setuc build --target js</code> stops
+first with &quot;Construct not emitted by the JavaScript backend yet&quot;. So a missing arm is reported by
+no CLI command today. <strong>Known gap.</strong></p>
+<p>What is caught: an empty match (<code>E2011</code>), an arm without <code>=&gt;</code> (<code>E2010</code>), and arms with no common
+type (<code>E4017</code>). A <code>match</code> used as a statement passes <code>check</code> and is refused by <code>build</code>.</p>
+<p><strong>What to do instead.</strong> Always write a <code>_</code> arm, or every case, so the program does not depend on
+the gap. Keep the <code>match</code> in a function that returns the value it produces. Case patterns may be
+written bare (<code>Red =&gt; …</code>) or qualified (<code>Colour.Red =&gt; …</code>); both check clean, and the qualified
+form is the one the reference shows.</p>
+<h2>Loops: <code>for</code> and <code>while</code></h2>
+<p><strong>Pitfall.</strong> Using <code>break</code> or <code>continue</code> inside a loop body, labelling a loop, iterating a string,
+or a <code>while</code> condition that is not a <code>bool</code>.</p>
+<pre><code class="language-setu">fn total(xs: list[int]) -&gt; int {
+  let mut acc = 0
+  for x in xs {
+    if x &lt; 0 {
+      continue
+    }
+    acc += x
+  }
+  return acc
+}
+</code></pre>
+<p><strong>What happens.</strong> <code>E2001</code> &quot;Unexpected token&quot; on <code>continue</code> — the parser found a token that cannot
+start an expression, so this build&#39;s parser has no loop-control statement inside a block. <code>break</code>
+reports the same, <code>break outer</code> the same, and a label (<code>outer: for …</code>) is <code>E2001</code> plus <code>E3001</code>.
+<strong>Known gap</strong>: the loop-control reference describes <code>break</code> and <code>continue</code>, the parser does not
+implement them.</p>
+<p>A <code>for</code> loop over a <code>list[T]</code> parameter is clean (<code>ok</code>, 0 diagnostics). <code>for ch in &quot;abc&quot;</code> is
+<code>E4030</code> — a string is not iterable as characters here. <code>while n</code> with <code>n: int</code> is <code>E4013</code>. A list
+literal (<code>let xs = [1, 2, 3]</code>) does not parse — <code>E2001</code> at the <code>[</code> — and <code>range(0, 3)</code> is <code>E3001</code>,
+because the prelude functions are not in scope in this build. <strong>Known gaps</strong> as well.</p>
+<p><strong>What to do instead.</strong> Loop over a <code>list[T]</code> you were given (a parameter or a call result), write
+the condition as a <code>bool</code>, and let the condition end the loop rather than <code>break</code>. For an early
+exit, return from the function, or fold the test into the condition (<code>while i &lt; n and not done</code>).</p>
+<h2>Functions</h2>
+<p><strong>Pitfall.</strong> Calling a function with the wrong number or type of arguments, or declaring one
+without a return type.</p>
+<pre><code class="language-setu">fn add(a: int, b: int) -&gt; int { a + b }
+
+fn main() -&gt; int {
+  return add(1)
+}
+</code></pre>
+<p><strong>What happens.</strong> <code>E4005</code> &quot;Wrong number of arguments&quot;. A wrong argument type is <code>E4004</code>, a
+returned value of the wrong type <code>E4003</code>, a <code>fn</code> with no <code>-&gt; type</code> <code>E2006</code>, a parameter with no
+type <code>E2007</code>, two items with one name <code>E3003</code>, and a call of something that is not a function
+(<code>n(1)</code> where <code>n: int</code>) <code>E4018</code>.</p>
+<p><strong>What to do instead.</strong> Write the signature out in full — the reference says inference never
+crosses a function boundary, and the checker agrees — and pass exactly the arguments the
+signature names. Convert explicitly: the checker does not widen <code>int</code> to <code>float</code> for you.</p>
+<h2>Closures</h2>
+<p><strong>Pitfall.</strong> Expecting a closure to capture a <code>let mut</code> local and mutate it, and assuming closure
+parameters need annotations.</p>
+<pre><code class="language-setu">fn counter() -&gt; int {
+  let mut total: int = 0
+  let bump = fn(d: int) { total += d }
+  bump(1)
+  return total
+}
+
+print(counter())
+</code></pre>
+<p><strong>What happens.</strong> <code>setuc check</code> passes with 0 diagnostics, and <code>setuc run</code> prints <code>1</code>: on the
+JavaScript target the mutation of the captured local is visible in the enclosing function. The
+reference says a closure captures the locals around it by value; the checker has no capture
+analysis, so nothing warns about the difference. <strong>Known gap.</strong></p>
+<p>A closure that only reads an outer <code>let</code> (<code>let add = fn(x: int) x + base</code>) checks clean, and so
+does a closure parameter with no annotation (<code>fn(x) x + base</code>) — <code>E2007</code> is reported for function
+declarations, not for lambdas.</p>
+<p><strong>What to do instead.</strong> Prefer a closure that reads outer values and returns a result over one
+that mutates a captured local; pass the changing value in as an argument. Annotate closure
+parameters anyway, so the signature survives a change of checker.</p>
+<h2>Option and Result</h2>
+<p><strong>Pitfall.</strong> Building an Option with <code>Some(x)</code> or a Result with <code>Ok(x)</code> / <code>Err(e)</code>, and calling
+<code>.unwrap()</code>.</p>
+<pre><code class="language-setu">fn main() -&gt; int {
+  let maybe: int? = none
+  return maybe.unwrap()
+}
+</code></pre>
+<p><strong>What happens.</strong> <code>E4019</code> &quot;Field access on a non-struct&quot; on <code>maybe.unwrap()</code> — the type checker
+does not model the Option methods. <code>Some(5)</code>, <code>Ok(1)</code> and <code>Err(e)</code> are <code>E3001</code> (unresolved name)
+followed by <code>E4018</code>: the prelude&#39;s constructors are not in scope in this build. <code>let x: int? = 5</code>
+is <code>E4001</code> — a plain <code>int</code> is not an <code>int?</code>, and there is no constructor to lift it — and
+<code>let x = none</code> with no annotation passes where the reference says <code>E4012</code>. <strong>Known gaps.</strong></p>
+<p>What works today: <code>let x: int? = none</code> (0 diagnostics), <code>x ?? 0</code> for a default (0 diagnostics; <code>??</code>
+on a value that is not optional is <code>E4021</code>), and <code>if let</code> or <code>match</code> to take a <code>T?</code> apart.</p>
+<p><strong>What to do instead.</strong> Annotate every <code>none</code> (<code>let x: int? = none</code>). Use <code>??</code> for a default and
+<code>if let</code> or <code>match</code> to unwrap. Do not write <code>.unwrap()</code> or <code>.unwrap_or()</code> until the Option methods
+are modelled; do not write <code>Some(…)</code>, <code>Ok(…)</code> or <code>Err(…)</code> in this build.</p>
+<h2>Structs and enums</h2>
+<p><strong>Pitfall.</strong> Writing a struct literal with field names, reading a field the struct does not have,
+and building an enum value.</p>
+<pre><code class="language-setu">struct Point {
+  x: int,
+  y: int
+}
+
+fn main() -&gt; int {
+  let p = Point { x: 1, y: 2 }
+  return p.x
+}
+</code></pre>
+<p><strong>What happens.</strong> <code>E2001</code> at the <code>{</code>: a struct is built positionally, <code>Point(1, 2)</code>, and the brace
+literal does not parse. The <code>p.x</code> after it then reports <code>E4019</code> (the <code>let</code> it reads was never
+bound) and <code>E3001</code> on the field name. A field the struct does not have (<code>p.z</code>) is <code>E4007</code>. Fields
+go one per line with a comma; the same goes for the cases of an enum.</p>
+<p>Then <code>Point(1, 2)</code> itself is reported by the type checker as <code>E4018</code> &quot;Cannot call a non-function&quot;,
+because a struct constructor is not modelled as a call. That one is a false positive you can
+ignore: it is an analysis error, so <code>setuc build --target js</code> prints it, counts it, and still
+emits the module. Enum values are the mirror image: <code>let c = Colour.Red</code> is <code>E4019</code> (field access
+on a non-struct), and a case name is accepted only inside a pattern. <strong>Known gaps.</strong></p>
+<p><strong>What to do instead.</strong> Declare fields and cases one per line with commas. Construct structs
+positionally and read fields by their declared names. Keep enum values inside <code>match</code> patterns and
+pass them around as function parameters, until the enum case expression is modelled.</p>
+<h2>Effects</h2>
+<p><strong>Pitfall.</strong> Calling <code>print</code> from a function with no effect clause, and declaring an effect of your
+own.</p>
+<pre><code class="language-setu">fn shout(s: string) -&gt; unit {
+  print(s)
+}
+</code></pre>
+<p><strong>What happens.</strong> <code>E5002</code> &quot;Effect in a pure function&quot;. With a clause that does not list the
+effect the report is <code>E5001</code>; a pure function that calls a function declaring an effect is
+<code>E5008</code>. An effect name that is not one of the seven standard effects is <code>E2033</code> — today the
+accepted names are <code>io</code>, <code>net</code>, <code>fs</code>, <code>db</code>, <code>time</code>, <code>random</code> and <code>async</code>. The <code>effect Name { fn … }</code>
+declaration the reference shows does not parse in this build (<code>E2001</code> on the name). <strong>Known gap</strong>:
+a user-declared effect cannot be written yet.</p>
+<p><strong>What to do instead.</strong> Add <code>effect[io]</code> — or the effect the call needs — to the signature of the
+function that makes the call, and to every caller up to the entry point. Use one of the seven
+standard names, and leave the declaration of a new effect for the work package that adds it.</p>
+<h2>Generics</h2>
+<p><strong>Pitfall.</strong> Expecting the bound to be checked where the generic is called, and writing a
+recursive generic type.</p>
+<pre><code class="language-setu">trait Ord {
+  fn cmp(self: int, other: int) -&gt; int
+}
+
+struct Plain {
+  n: int
+}
+
+fn largest[T: Ord](a: T, b: T) -&gt; T {
+  a
+}
+
+fn main() -&gt; int {
+  let x = largest(1, 2)
+  return 0
+}
+</code></pre>
+<p><strong>What happens.</strong> <code>ok (0 diagnostics)</code>: <code>int</code> has no <code>Ord</code> impl, and the call passes. A bound is
+checked where the type is written out — <code>fn take(b: Box[Plain]) -&gt; int</code> with <code>struct Box[T: Ord]</code>
+is <code>E4011</code> — which is the rule the reference states as &quot;bounds are checked at the definition, not
+at the call site&quot;. A duplicate type parameter (<code>fn f[T, T]</code>) is <code>E3016</code> and <code>E3003</code>. A recursive
+generic such as <code>struct Node { next: Node? }</code> passes where the reference gives <code>E4024</code>.
+<strong>Known gap</strong> for the call-site bound and the recursion bound.</p>
+<p><strong>What to do instead.</strong> Satisfy the bound where you name the type, and add the impl for the type
+you pass. Check the bound at the call site by hand until the checker reports it.</p>
+<h2><code>?</code> propagation</h2>
+<p><strong>Pitfall.</strong> Using <code>?</code> on a <code>Result</code>.</p>
+<pre><code class="language-setu">fn parse(s: string) -&gt; Result[int, string] {
+  return 0
+}
+
+fn load(s: string) -&gt; Result[int, string] {
+  let n = parse(s)?
+  return n
+}
+</code></pre>
+<p><strong>What happens.</strong> <code>E4021</code> &quot;Cannot unwrap a non-optional&quot; on <code>parse(s)?</code>: the type checker knows
+<code>T?</code> as the optional type and does not model <code>Result</code>, so <code>?</code> on a Result is treated as unwrapping
+something that is not optional. The same gap makes <code>return 0</code> from a <code>-&gt; Result[int, string]</code>
+function <code>E4003</code>, and <code>Ok(1)</code> <code>E3001</code>.</p>
+<p>On an Option, <code>?</code> yields the inner value: <code>fn greet(name: string?) -&gt; string? { name? }</code> is
+<code>E4003</code>, because the unwrapped <code>string</code> does not match the <code>string?</code> return. And <code>?</code> in a function
+that returns neither an Option nor a Result — <code>fn greet(name: string?) -&gt; int { let who = name? … }</code> — is not diagnosed at all: the <code>?</code> ergonomics checks live in a pass that <code>setuc check</code> does
+not run. <strong>Known gaps.</strong></p>
+<p><strong>What to do instead.</strong> For a <code>T?</code>, use <code>??</code> — <code>fn greet(name: string?) -&gt; string { return name ?? &quot;anonymous&quot; }</code> is clean — or <code>if let</code> / <code>match</code>. For a <code>Result</code>, do not use <code>?</code> in this
+build: write the success and error paths out with <code>match</code> and <code>return</code>.</p>
+<h2><code>if let</code></h2>
+<p><strong>Pitfall.</strong> Writing <code>if let Some(n) = count</code>, and using <code>if let</code> with a <code>return</code> in each branch.</p>
+<pre><code class="language-setu">fn describe(count: int?) -&gt; string {
+  if let Some(n) = count { &quot;some&quot; } else { &quot;none&quot; }
+}
+</code></pre>
+<p><strong>What happens.</strong> <code>E2002</code> &quot;Expected &#39;=&#39; after the pattern of an &#39;if let&#39;&quot; and <code>E3001</code> on <code>Some</code>:
+the pattern grammar has no payload pattern, so <code>Some(n)</code> is not a pattern. The parser says so in
+its own source. <strong>Known gap.</strong></p>
+<p>What works: <code>if let n = count { &quot;some&quot; } else { &quot;none&quot; }</code> (0 diagnostics), where <code>n</code> has the
+unwrapped type — <code>let m: string = n</code> inside the then block is <code>E4001</code>, so <code>n</code> is <code>int</code>. Both
+branches must have a common type (<code>E4017</code>). The <code>else</code> is optional; without it the form is a
+statement. Two more gaps: <code>if let n = 5</code> on a value that is not an Option is not diagnosed (the
+scrutinee check is in the ergonomics pass that <code>check</code> does not run), and an <code>if let</code> whose two
+branches each <code>return</code> is reported <code>E4003</code> on the whole expression.</p>
+<p><strong>What to do instead.</strong> Bind a plain name (<code>if let n = count</code>), use the block-value form and let
+the function return the <code>if let</code>, and keep both branches the same type. Pass an Option in rather
+than a plain value.</p>
+<h2>Known gaps at a glance</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Construct</th>
+<th>What the compiler does today</th>
+<th>What the reference asks for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>let</code> / <code>const</code></td>
+<td>rebinding is silent</td>
+<td>compile error</td>
+</tr>
+<tr>
+<td><code>let</code> shadowing</td>
+<td>silent</td>
+<td>a lint when the shadow hides a used name</td>
+</tr>
+<tr>
+<td><code>match</code></td>
+<td>a missing arm is reported by no CLI command</td>
+<td>a report from the exhaustiveness checker (its code is in the catalogue, with no plan page yet)</td>
+</tr>
+<tr>
+<td>loops</td>
+<td><code>break</code>, <code>continue</code>, labels and list literals do not parse</td>
+<td>loop control as in the reference</td>
+</tr>
+<tr>
+<td>closures</td>
+<td>mutating capture is not diagnosed; runs and prints <code>1</code> on JS</td>
+<td>capture by value</td>
+</tr>
+<tr>
+<td>Option / Result</td>
+<td>no <code>Some</code> / <code>Ok</code> / <code>Err</code>, no <code>.unwrap()</code>, <code>let x = none</code> untyped</td>
+<td>constructors and methods from the prelude</td>
+</tr>
+<tr>
+<td>structs / enums</td>
+<td><code>Point(1, 2)</code> is <code>E4018</code>; <code>Colour.Red</code> is <code>E4019</code></td>
+<td>positional and named construction</td>
+</tr>
+<tr>
+<td>effects</td>
+<td><code>effect Name { … }</code> does not parse; seven standard names only</td>
+<td>a declared effect</td>
+</tr>
+<tr>
+<td>generics</td>
+<td>bound checked at the annotation only; recursive generic silent</td>
+<td>bound at the call; <code>E4024</code></td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td><code>Result</code> not modelled; <code>?</code> in a non-Option function silent</td>
+<td><code>?</code> on <code>Result</code> and <code>Option</code></td>
+</tr>
+<tr>
+<td><code>if let</code></td>
+<td>no payload pattern; scrutinee check not run</td>
+<td><code>if let Some(n) = …</code></td>
+</tr>
+</tbody></table></div>
+<h2>Related</h2>
+<ul>
+<li><a href="guides.html">Guides index</a></li>
+<li><a href="diagnostics-messages.html">Diagnostic messages catalogue</a> — every message the compiler
+defines today, including the codes whose plan pages do not exist yet</li>
+<li><a href="diagnostics-style-guide.html">Diagnostic message style guide</a></li>
+<li>Language reference: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/let-binding.md">let bindings</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/if-else.md">if / else</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/match-expression.md">match expressions</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/for-loop.md">for loops</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/function-decl.md">function declarations</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/closures.md">closures</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/optional-type.md">optional types</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/result-type.md">result types</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/struct-type.md">struct types</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/enum-type.md">enum types</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/effect-decl.md">effect declarations</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/generic-type.md">generic types</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/propagation.md">propagation</a></li>
+<li>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-140.md">WP-140</a></li>
+</ul>
+</article>
+    <footer class="foot">
+      <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/guides/pitfalls.md">Edit docs/guides/pitfalls.md on GitHub</a>
+      <span>·</span>
+      <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
+    </footer>
+  </main>
+</div>
+<script src="site/site.js" defer></script>
+</body>
+</html>

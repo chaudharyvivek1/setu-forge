@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Setu recovery runbook: what to do when a gate fails · Setu Forge</title>
+<meta name="description" content="The Setu language and the setuc compiler: a compiler, a standard library, a runtime for agent code, and a documentation set of 2,210 linked pages." />
+<link rel="stylesheet" href="site/site.css" />
+<script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
+</head>
+<body data-page="guides-recovery-runbook">
+<header class="top">
+  <a class="brand" href="index.html"><span class="dot"></span>Setu Forge</a>
+  <span class="tagline">One source. Eighteen targets. No silent mistakes.</span>
+  <input id="q" type="search" placeholder="Filter pages…" aria-label="Filter pages" />
+  <a class="gh" href="https://github.com/chaudharyvivek1/setu-forge" target="_blank" rel="noreferrer">GitHub ↗</a>
+  <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
+</header>
+<div class="layout">
+  <nav class="side" id="side"><div class="group" data-group="Home">
+  <p class="group-title">Home</p>
+  <ul><li><a href="docs-index.html" data-slug="docs-index">All pages</a></li><li><a href="index.html" data-slug="index">Setu Forge</a></li></ul>
+</div>
+<div class="group" data-group="docs">
+  <p class="group-title">Docs</p>
+  <ul><li><a href="readme.html" data-slug="readme">Documentation index</a></li></ul>
+</div>
+<div class="group" data-group="backends">
+  <p class="group-title">backends</p>
+  <ul><li><a href="backends-feature-matrix.html" data-slug="backends-feature-matrix">Backend feature matrix</a></li><li><a href="backends.html" data-slug="backends">Backends — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="benchmark">
+  <p class="group-title">benchmark</p>
+  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li></ul>
+</div>
+<div class="group" data-group="diagnostics">
+  <p class="group-title">diagnostics</p>
+  <ul><li><a href="diagnostics-e1001.html" data-slug="diagnostics-e1001">E1001 - Unterminated string literal</a></li><li><a href="diagnostics-e1002.html" data-slug="diagnostics-e1002">E1002 - Unterminated block comment</a></li><li><a href="diagnostics-e1003.html" data-slug="diagnostics-e1003">E1003 - Invalid escape sequence</a></li><li><a href="diagnostics-e1004.html" data-slug="diagnostics-e1004">E1004 - Invalid numeric literal</a></li><li><a href="diagnostics-e1005.html" data-slug="diagnostics-e1005">E1005 - Integer literal out of range</a></li><li><a href="diagnostics-e1006.html" data-slug="diagnostics-e1006">E1006 - Invalid hex digit</a></li><li><a href="diagnostics-e1007.html" data-slug="diagnostics-e1007">E1007 - Invalid binary digit</a></li><li><a href="diagnostics-e1008.html" data-slug="diagnostics-e1008">E1008 - Invalid octal digit</a></li><li><a href="diagnostics-e1009.html" data-slug="diagnostics-e1009">E1009 - Empty character literal</a></li><li><a href="diagnostics-e1010.html" data-slug="diagnostics-e1010">E1010 - Character literal too long</a></li><li><a href="diagnostics-e1011.html" data-slug="diagnostics-e1011">E1011 - Invalid unicode escape</a></li><li><a href="diagnostics-e1012.html" data-slug="diagnostics-e1012">E1012 - Unterminated raw string</a></li><li><a href="diagnostics-e1013.html" data-slug="diagnostics-e1013">E1013 - Invalid string interpolation brace</a></li><li><a href="diagnostics-e1014.html" data-slug="diagnostics-e1014">E1014 - Unexpected character</a></li><li><a href="diagnostics-e1015.html" data-slug="diagnostics-e1015">E1015 - Tab in a multi-line string indent</a></li><li><a href="diagnostics-e1016.html" data-slug="diagnostics-e1016">E1016 - Invalid identifier start</a></li><li><a href="diagnostics-e1017.html" data-slug="diagnostics-e1017">E1017 - Identifier contains an invalid character</a></li><li><a href="diagnostics-e1018.html" data-slug="diagnostics-e1018">E1018 - Unterminated template expression</a></li><li><a href="diagnostics-e1019.html" data-slug="diagnostics-e1019">E1019 - Invalid float exponent</a></li><li><a href="diagnostics-e1020.html" data-slug="diagnostics-e1020">E1020 - Float literal out of range</a></li><li><a href="diagnostics-e1021.html" data-slug="diagnostics-e1021">E1021 - Invalid suffix on numeric literal</a></li><li><a href="diagnostics-e1022.html" data-slug="diagnostics-e1022">E1022 - Line continuation not allowed here</a></li><li><a href="diagnostics-e1023.html" data-slug="diagnostics-e1023">E1023 - Nested block comment is not supported</a></li><li><a href="diagnostics-e1024.html" data-slug="diagnostics-e1024">E1024 - Byte order mark after the first byte</a></li><li><a href="diagnostics-e1025.html" data-slug="diagnostics-e1025">E1025 - Non-UTF-8 byte in source</a></li><li><a href="diagnostics-e1026.html" data-slug="diagnostics-e1026">E1026 - Carriage-return-only line ending</a></li><li><a href="diagnostics-e1027.html" data-slug="diagnostics-e1027">E1027 - Byte literal has an invalid escape</a></li><li><a href="diagnostics-e1028.html" data-slug="diagnostics-e1028">E1028 - Shebang line not first line</a></li><li><a href="diagnostics-e1029.html" data-slug="diagnostics-e1029">E1029 - Unknown escape in raw string</a></li><li><a href="diagnostics-e1030.html" data-slug="diagnostics-e1030">E1030 - Comment delimiter inside a doc comment</a></li><li><a href="diagnostics-e2001.html" data-slug="diagnostics-e2001">E2001 - Unexpected token</a></li><li><a href="diagnostics-e2002.html" data-slug="diagnostics-e2002">E2002 - Expected token</a></li><li><a href="diagnostics-e2003.html" data-slug="diagnostics-e2003">E2003 - Unclosed delimiter</a></li><li><a href="diagnostics-e2004.html" data-slug="diagnostics-e2004">E2004 - Missing closing brace</a></li><li><a href="diagnostics-e2005.html" data-slug="diagnostics-e2005">E2005 - Missing else in an if-expression</a></li><li><a href="diagnostics-e2006.html" data-slug="diagnostics-e2006">E2006 - Missing return type on a function</a></li><li><a href="diagnostics-e2007.html" data-slug="diagnostics-e2007">E2007 - Missing parameter type</a></li><li><a href="diagnostics-e2008.html" data-slug="diagnostics-e2008">E2008 - Duplicate parameter name</a></li><li><a href="diagnostics-e2009.html" data-slug="diagnostics-e2009">E2009 - Expected pattern in match arm</a></li><li><a href="diagnostics-e2010.html" data-slug="diagnostics-e2010">E2010 - Match arm is missing =&gt;</a></li><li><a href="diagnostics-e2011.html" data-slug="diagnostics-e2011">E2011 - Empty match is not allowed</a></li><li><a href="diagnostics-e2012.html" data-slug="diagnostics-e2012">E2012 - Expected block</a></li><li><a href="diagnostics-e2013.html" data-slug="diagnostics-e2013">E2013 - break outside a loop</a></li><li><a href="diagnostics-e2014.html" data-slug="diagnostics-e2014">E2014 - continue outside a loop</a></li><li><a href="diagnostics-e2015.html" data-slug="diagnostics-e2015">E2015 - return outside a function</a></li><li><a href="diagnostics-e2016.html" data-slug="diagnostics-e2016">E2016 - await outside an async context</a></li><li><a href="diagnostics-e2017.html" data-slug="diagnostics-e2017">E2017 - yield outside a generator</a></li><li><a href="diagnostics-e2018.html" data-slug="diagnostics-e2018">E2018 - defer in a constant context</a></li><li><a href="diagnostics-e2019.html" data-slug="diagnostics-e2019">E2019 - Attribute must precede a declaration</a></li><li><a href="diagnostics-e2020.html" data-slug="diagnostics-e2020">E2020 - Attribute target is not a declaration</a></li><li><a href="diagnostics-e2021.html" data-slug="diagnostics-e2021">E2021 - Invalid generic parameter list</a></li><li><a href="diagnostics-e2022.html" data-slug="diagnostics-e2022">E2022 - Expected type after a colon</a></li><li><a href="diagnostics-e2023.html" data-slug="diagnostics-e2023">E2023 - Expected expression after operator</a></li><li><a href="diagnostics-e2024.html" data-slug="diagnostics-e2024">E2024 - Double comma in an argument list</a></li><li><a href="diagnostics-e2025.html" data-slug="diagnostics-e2025">E2025 - Assignment target is not a place</a></li><li><a href="diagnostics-e2026.html" data-slug="diagnostics-e2026">E2026 - Invalid let pattern</a></li><li><a href="diagnostics-e2027.html" data-slug="diagnostics-e2027">E2027 - mut in a pattern is not allowed</a></li><li><a href="diagnostics-e2028.html" data-slug="diagnostics-e2028">E2028 - Expected module name</a></li><li><a href="diagnostics-e2029.html" data-slug="diagnostics-e2029">E2029 - Module name does not match path</a></li><li><a href="diagnostics-e2030.html" data-slug="diagnostics-e2030">E2030 - Import must name at least one item</a></li><li><a href="diagnostics-e2031.html" data-slug="diagnostics-e2031">E2031 - Wildcard import is not allowed</a></li><li><a href="diagnostics-e2032.html" data-slug="diagnostics-e2032">E2032 - Duplicate import of the same name</a></li><li><a href="diagnostics-e2033.html" data-slug="diagnostics-e2033">E2033 - Unknown effect name</a></li><li><a href="diagnostics-e2034.html" data-slug="diagnostics-e2034">E2034 - Empty effect list</a></li><li><a href="diagnostics-e2035.html" data-slug="diagnostics-e2035">E2035 - else without if</a></li><li><a href="diagnostics-e2036.html" data-slug="diagnostics-e2036">E2036 - catch without try</a></li><li><a href="diagnostics-e2037.html" data-slug="diagnostics-e2037">E2037 - Two else blocks for one if</a></li><li><a href="diagnostics-e2038.html" data-slug="diagnostics-e2038">E2038 - select arm type mismatch</a></li><li><a href="diagnostics-e2039.html" data-slug="diagnostics-e2039">E2039 - select needs at least one arm</a></li><li><a href="diagnostics-e2040.html" data-slug="diagnostics-e2040">E2040 - Item not allowed in an agent body</a></li><li><a href="diagnostics-e3001.html" data-slug="diagnostics-e3001">E3001 - Unresolved name</a></li><li><a href="diagnostics-e3002.html" data-slug="diagnostics-e3002">E3002 - Ambiguous name</a></li><li><a href="diagnostics-e3003.html" data-slug="diagnostics-e3003">E3003 - Duplicate declaration</a></li><li><a href="diagnostics-e3004.html" data-slug="diagnostics-e3004">E3004 - Private item imported</a></li><li><a href="diagnostics-e3005.html" data-slug="diagnostics-e3005">E3005 - Unknown module</a></li><li><a href="diagnostics-e3006.html" data-slug="diagnostics-e3006">E3006 - Unknown import item</a></li><li><a href="diagnostics-e3007.html" data-slug="diagnostics-e3007">E3007 - Module import cycle</a></li><li><a href="diagnostics-e3008.html" data-slug="diagnostics-e3008">E3008 - Type is not in scope</a></li><li><a href="diagnostics-e3009.html" data-slug="diagnostics-e3009">E3009 - Unknown trait</a></li><li><a href="diagnostics-e3010.html" data-slug="diagnostics-e3010">E3010 - Trait not implemented for type</a></li><li><a href="diagnostics-e3011.html" data-slug="diagnostics-e3011">E3011 - Missing required method for trait</a></li><li><a href="diagnostics-e3012.html" data-slug="diagnostics-e3012">E3012 - Extra method in an impl block</a></li><li><a href="diagnostics-e3013.html" data-slug="diagnostics-e3013">E3013 - Duplicate field in struct</a></li><li><a href="diagnostics-e3015.html" data-slug="diagnostics-e3015">E3015 - Duplicate enum case</a></li><li><a href="diagnostics-e3016.html" data-slug="diagnostics-e3016">E3016 - Duplicate generic parameter</a></li><li><a href="diagnostics-e3026.html" data-slug="diagnostics-e3026">E3026 - Ambiguous impl</a></li><li><a href="diagnostics-e4001.html" data-slug="diagnostics-e4001">E4001 - Type mismatch in let binding</a></li><li><a href="diagnostics-e4002.html" data-slug="diagnostics-e4002">E4002 - Type mismatch in assignment</a></li><li><a href="diagnostics-e4003.html" data-slug="diagnostics-e4003">E4003 - Type mismatch in return</a></li><li><a href="diagnostics-e4004.html" data-slug="diagnostics-e4004">E4004 - Type mismatch in argument</a></li><li><a href="diagnostics-e4005.html" data-slug="diagnostics-e4005">E4005 - Wrong number of arguments</a></li><li><a href="diagnostics-e4007.html" data-slug="diagnostics-e4007">E4007 - Unknown field in struct literal</a></li><li><a href="diagnostics-e4010.html" data-slug="diagnostics-e4010">E4010 - Wrong number of type arguments</a></li><li><a href="diagnostics-e4011.html" data-slug="diagnostics-e4011">E4011 - Type argument does not satisfy bound</a></li><li><a href="diagnostics-e4012.html" data-slug="diagnostics-e4012">E4012 - Cannot infer type</a></li><li><a href="diagnostics-e4013.html" data-slug="diagnostics-e4013">E4013 - Condition is not bool</a></li><li><a href="diagnostics-e4014.html" data-slug="diagnostics-e4014">E4014 - Cannot index this type</a></li><li><a href="diagnostics-e4015.html" data-slug="diagnostics-e4015">E4015 - Index type mismatch</a></li><li><a href="diagnostics-e4016.html" data-slug="diagnostics-e4016">E4016 - Operator not defined for these types</a></li><li><a href="diagnostics-e4017.html" data-slug="diagnostics-e4017">E4017 - No common type for branches</a></li><li><a href="diagnostics-e4018.html" data-slug="diagnostics-e4018">E4018 - Cannot call a non-function</a></li><li><a href="diagnostics-e4019.html" data-slug="diagnostics-e4019">E4019 - Field access on a non-struct</a></li><li><a href="diagnostics-e4021.html" data-slug="diagnostics-e4021">E4021 - Cannot unwrap a non-optional</a></li><li><a href="diagnostics-e4022.html" data-slug="diagnostics-e4022">E4022 - ? used in a function that does not return Result</a></li><li><a href="diagnostics-e4023.html" data-slug="diagnostics-e4023">E4023 - Error type mismatch in ?</a></li><li><a href="diagnostics-e4024.html" data-slug="diagnostics-e4024">E4024 - Recursive generic instantiation</a></li><li><a href="diagnostics-e4030.html" data-slug="diagnostics-e4030">E4030 - String is not iterable as characters here</a></li><li><a href="diagnostics-e4031.html" data-slug="diagnostics-e4031">E4031 - Non-exhaustive match</a></li><li><a href="diagnostics-e4034.html" data-slug="diagnostics-e4034">E4034 - ? applied to a value that is not a Result or Option</a></li><li><a href="diagnostics-e4035.html" data-slug="diagnostics-e4035">E4035 - ? value type does not match the function's return type</a></li><li><a href="diagnostics-e4036.html" data-slug="diagnostics-e4036">E4036 - if let on a value that is not an Option or Result</a></li><li><a href="diagnostics-families.html" data-slug="diagnostics-families">Diagnostic family guide</a></li><li><a href="diagnostics-messages.html" data-slug="diagnostics-messages">Diagnostic messages catalogue</a></li><li><a href="diagnostics.html" data-slug="diagnostics">Diagnostics documentation</a></li><li><a href="diagnostics-style-guide.html" data-slug="diagnostics-style-guide">Diagnostic message style guide</a></li></ul>
+</div>
+<div class="group" data-group="fleet">
+  <p class="group-title">fleet</p>
+  <ul><li><a href="fleet-metrics.html" data-slug="fleet-metrics">Fleet agent metrics</a></li><li><a href="fleet.html" data-slug="fleet">Fleet — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="guides">
+  <p class="group-title">guides</p>
+  <ul><li><a href="guides-pitfalls.html" data-slug="guides-pitfalls">Setu pitfalls by construct</a></li><li><a href="guides.html" data-slug="guides">Guides</a></li><li><a href="guides-recovery-runbook.html" data-slug="guides-recovery-runbook">Setu recovery runbook: what to do when a gate fails</a></li><li><a href="guides-stdlib-effects.html" data-slug="guides-stdlib-effects">Stdlib effects and complexity</a></li></ul>
+</div>
+<div class="group" data-group="setu-plan">
+  <p class="group-title">setu plan</p>
+  <ul><li><a href="setu-plan-index.html" data-slug="setu-plan-index">Setu Forge documentation set - master index</a></li><li><a href="setu-plan.html" data-slug="setu-plan">Setu Forge - the plan and its documents</a></li></ul>
+</div></nav>
+  <main class="content">
+    <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
+<article class="md"><h1>Setu recovery runbook: what to do when a gate fails</h1>
+<p><strong>Doc ID:</strong> GUIDE-002 | <strong>Type:</strong> guide | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-150.md">WP-150</a></p>
+<blockquote>
+<p>Symptom, first check, action and stop rule for each failure mode the plan&#39;s recovery playbook
+names — grounded in the tooling this repository has today.</p>
+</blockquote>
+<p>This guide is the runbook form of the plan&#39;s recovery playbook
+(<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/recovery-playbook.md">LONG-030</a>), which is five steps long on
+purpose: &quot;a long list of options is how a recovery turns into scope creep.&quot; The five steps are
+kept here as they are. What this page adds is one entry per failure mode of the plan&#39;s mistake
+taxonomy (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/mistake-taxonomy.md">LONG-002</a>, twelve classes), because
+the playbook says <em>stop and read the gate result</em> but not <em>which gate, and what the result looks
+like in this repository</em>.</p>
+<p>It is not specification. The plan in <code>docs/setu-plan</code> is; where a guide and the plan disagree,
+the plan wins and this page says so.</p>
+<h2>The playbook in five steps</h2>
+<p>Quoted from <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/recovery-playbook.md">the recovery playbook</a>:</p>
+<ol>
+<li>Stop. Do not continue to the next step.</li>
+<li>Read the gate result: which check, which span, which rule.</li>
+<li>If the fix is mechanical (a type error, a missing import), apply it and re-run the gate.</li>
+<li>If the fix needs a new decision (a design change, a broken assumption), revert to the
+checkpoint, record the assumption that was wrong, and hand off with the ledger state.</li>
+<li>If the same gate fails twice on the same cause, spend a mistake-budget unit and escalate.</li>
+</ol>
+<p>Step 3 is the one with a loop in it, and step 5 is the one with a limit on the loop. The two
+together are the whole of the recovery: a mechanical fix is retried, a decision is not retried
+but reverted, and a repeat of the same failure is escalated rather than attempted a third time.</p>
+<h2>How to read an entry</h2>
+<p>Every entry below has the same four parts:</p>
+<ul>
+<li><strong>Symptom</strong> — what you see when this failure mode is the one you are in.</li>
+<li><strong>First check</strong> — the one check to run before touching anything, named by its module in <code>src/</code>.</li>
+<li><strong>Action</strong> — what the fix is, and which tool applies it.</li>
+<li><strong>Stop rule</strong> — when to stop instead of fixing.</li>
+</ul>
+<p>Each entry also names the plan page it comes from, and the tooling is named by file so that a
+reader can open it. Where this repository has no tooling for the failure mode, the entry says so
+in <strong>Known gap</strong> and the gap is repeated in <a href="#known-gaps-failure-modes-with-no-tooling-yet">the list at the end</a>.</p>
+<h2>The gates, and what a gate result looks like</h2>
+<p>A gate is a named check that answers pass or fail with evidence
+(<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/verification-gates.md">LONG-019</a>). In this repository a gate is a
+<code>Gate</code> — <code>{ name, run }</code> — and <code>runGates(gates)</code> in <code>src/gates/runner.ts</code> runs them in order,
+<strong>stops at the first failure</strong>, and reports every gate: the ones it ran with their status, and
+the ones after the failure as <code>&quot;not-run&quot;</code>. The stop is visible in the data, not only in the
+control flow. A gate that throws is a failed gate, not a crashed runner.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Module</th>
+<th>Name in the report</th>
+<th>Passes when</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Compile</td>
+<td><code>src/gates/compile-gate.ts</code></td>
+<td><code>compile</code></td>
+<td>the pipeline reports no diagnostic of severity <code>error</code></td>
+<td>the distinct error codes, in pass order</td>
+</tr>
+<tr>
+<td>Affected tests</td>
+<td><code>src/gates/affected-tests.ts</code></td>
+<td><code>affected-tests</code></td>
+<td>every test the change can reach passes</td>
+<td>one line per affected test</td>
+</tr>
+<tr>
+<td>Review</td>
+<td><code>src/gates/review-gate.ts</code></td>
+<td><code>review</code></td>
+<td><code>reviewLedger</code> answers <code>pass</code></td>
+<td>one line per finding</td>
+</tr>
+<tr>
+<td>Signature freeze</td>
+<td><code>src/gates/signature-freeze.ts</code></td>
+<td><code>signature-freeze</code></td>
+<td>no frozen public signature was removed or changed</td>
+<td>the removed and changed signatures</td>
+</tr>
+</tbody></table></div>
+<p>Two things about reading a result are easy to miss:</p>
+<ul>
+<li>the <strong>compile gate</strong> fails on errors only. A warning does not fail it, and the evidence is the
+codes, so <code>[&quot;E3001&quot;]</code> is a name-resolution error at the reported span — look the code up in
+<code>docs/diagnostics/</code>;</li>
+<li>a gate reported <strong><code>not-run</code></strong> did not pass. It never ran, because an earlier gate stopped the
+run.</li>
+</ul>
+<p>The repository&#39;s own gate is not one of the four: <code>bash tools/verify.sh</code> is the whole-tree
+check, and it is what a change to this repository is judged by. It prints <code>VERIFY PASSED</code> only
+when every step passes. Its steps are: node version; registry in sync with the plan docs; plan
+docs (links, index counts, owners); commit identity (skipped when <code>GITHUB_ACTIONS=1</code>); the
+ledger covers all 150 work packages; typecheck; build; tests; fleet owner check; the diagnostic
+style guide and both generated catalogues; and a byte-identical rebuild.</p>
+<h2>The stop rule: the mistake budget</h2>
+<p>The counter is <code>src/budget/mistake-budget.ts</code>. The defaults are the plan&#39;s: a limit of <strong>3</strong>
+failed attempts (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/mistake-budget.md">LONG-024</a>) and an escalation
+after <strong>2</strong> repeats of the same gate on the same cause
+(<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/recovery-playbook.md">LONG-030</a>).</p>
+<ul>
+<li><code>recordFailure(budget, { step, reason, gate?, cause? })</code> spends one unit; <code>recordSuccess</code>
+resets the streak (the lifetime <code>spent</code> is never reset);</li>
+<li><code>canContinue(budget)</code> answers <code>{ ok, code, reason }</code>. <code>code</code> is <code>within-budget</code>,
+<code>limit-reached</code> (stop and hand off) or <code>repeated-failure</code> (escalate);</li>
+<li>two failures are a repeat only when <strong>both</strong> the gate and the cause are named and equal;</li>
+<li><code>remaining(budget)</code> is the units left; <code>failedGates(budget)</code> is the list a handoff report
+starts with.</li>
+</ul>
+<p>Three is not a target. It is a stop rule: when it is reached, the task stops with a report of
+the failed gates, the diff so far, the ledger state and the assumption log.</p>
+<h2>Context drift</h2>
+<p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/drift.md">LONG-003</a>.</em></p>
+<p><strong>Symptom.</strong> You are editing against a version of the file that no longer exists: a summary
+quotes a signature the file no longer has, or the span you are about to patch does not read the
+way you remember it. Nothing has failed to compile — the view is simply older than the file.</p>
+<p><strong>First check.</strong> Re-read the file, and let the hash decide. <code>detectStaleSummary</code> and
+<code>summaryCacheLookup</code> in <code>src/summary/cache.ts</code> answer a cache miss with the reason <code>stale</code> when
+the source hash no longer matches, and <code>detectStaleSummaries</code> in <code>src/summary/stale-detector.ts</code>
+classifies a set of summaries as <code>fresh</code>, <code>stale</code> or <code>missing</code> and plans the recompute. For a
+delta instead of a re-read, <code>IncrementalSession</code> in <code>src/incremental/session.ts</code> is keyed by
+content hash, so a query over an unchanged file is reused and one over a changed file is
+recomputed. The compiler&#39;s own compact view of a module is
+<code>node dist/src/cli.js explain &lt;file&gt;</code>.</p>
+<p><strong>Action.</strong> Recompute the summary from the file on disk, then re-read the exact span you are
+about to change. Never edit from a summary that answered <code>stale</code>.</p>
+<p><strong>Stop rule.</strong> If the file differs from what your plan assumed in a way that changes the edit,
+this is not drift any more — it is a broken assumption. Stop, and take the <em>Stale assumption</em>
+entry below: revert to the checkpoint and hand off with the ledger state.</p>
+<h2>Stale assumption</h2>
+<p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/stale-assumptions.md">LONG-004</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/assumption-log.md">LONG-017</a>.</em></p>
+<p><strong>Symptom.</strong> A sentence you have been treating as true — &quot;this function is pure&quot;, &quot;this list is
+sorted&quot;, &quot;the field is nullable&quot; — is false by step 40. The code still compiles, because the
+assumption was never written down as a type.</p>
+<p><strong>First check.</strong> Find the entry in the assumption log. <code>src/assumptions/log.ts</code> holds entries
+with a status of <code>open</code>, <code>held</code>, <code>expired</code> or <code>refuted</code>. <code>invalidateAssumptions(log, changedPaths, step)</code> marks an entry <code>expired</code> when a file in its expiry set changed;
+<code>assumptionsDue(log, step)</code> lists the entries due for a re-check; <code>canRelyOn(log, id, step)</code>
+answers whether you may rely on one now — it is false for an entry that is not live.</p>
+<p><strong>Action.</strong> Re-check the entry against the file and span it came from, and record the answer:
+<code>runRecheck(log, id, step, check)</code> runs the check you hand it, <code>recheckAssumption(log, id, step, outcome)</code> records an outcome you already know. The entry ends <code>held</code> or <code>refuted</code>. If it is
+refuted the fix is a decision, not a repair: revert to the checkpoint and record the assumption
+that was wrong.</p>
+<p><strong>Stop rule.</strong> An assumption you cannot re-check is a handoff, not a guess. Record it and stop —
+do not spend a second gate failure on the same belief.</p>
+<h2>Half-done edit</h2>
+<p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/half-done-edits.md">LONG-005</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/progress-ledger.md">LONG-016</a>.</em></p>
+<p><strong>Symptom.</strong> A rename applied in two of three places; an import added but the use removed; a
+ledger line that says <code>applied</code> and no check has run. This is the most expensive class in the
+taxonomy, because it looks finished.</p>
+<p><strong>First check.</strong> Two checks, in this order. The compile gate (<code>src/gates/compile-gate.ts</code>): a
+missed use of a renamed name is <code>E3001</code>, a missing import the same, a wrong-typed value <code>E4001</code>
+or <code>E4002</code>. Then the ledger: <code>node dist/src/cli.js ledger status &lt;ledger-file&gt;</code> prints the count
+of lines in each status and whether the task can report done, and exits 1 when it cannot. The
+rule behind it is <code>canReportDone</code> in <code>src/ledger/writer.ts</code>: false while any line is <code>applied</code>
+(<code>LEDGER-APPLIED</code>).</p>
+<p><strong>Action.</strong> Apply the missing edits, or drop the line with a reason. A line moves to <code>verified</code>
+only when the named check ran:
+<code>node dist/src/cli.js ledger verify &lt;ledger-file&gt; &lt;id&gt; --check &lt;name&gt;</code> — the check name must be
+the one the line names, or the command exits 1 and changes nothing. New lines are added before
+the edit, with <code>ledger add &lt;ledger-file&gt; --file &lt;path&gt; --check &lt;name&gt; [--span &lt;span&gt;]</code>.</p>
+<p><strong>Known gap.</strong> The CLI offers <code>add</code>, <code>verify</code> and <code>status</code> only. <code>markApplied</code> and <code>markFailed</code>
+exist in <code>src/ledger/writer.ts</code> but have no subcommand, so a line added with <code>ledger add</code> is
+<code>planned</code> and <code>ledger verify</code> refuses it (<code>LEDGER-TRANSITION</code>: &quot;mark the line applied before it
+is verified&quot;) until the status is changed in the ledger file by hand.</p>
+<p><strong>Stop rule.</strong> A task does not report completion with a line in <code>applied</code>. If the same line
+fails its check twice on the same cause, spend the mistake-budget unit and escalate.</p>
+<h2>Duplicate helper</h2>
+<p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/duplicate-helpers.md">LONG-006</a>.</em></p>
+<p><strong>Symptom.</strong> The same helper written twice — the two copies drift, and a later fix lands in only
+one of them. A reviewer sees two functions that look alike; the compiler is happy.</p>
+<p><strong>First check.</strong> <code>checkDuplicates(ast, source)</code> in <code>src/duplicates/check.ts</code> compares the AST,
+not the text: two functions with the same normalised body (names and literals ignored) are
+reported as <code>same-body</code>, and two whose names have the same shape as <code>same-name-shape</code>, each with
+both locations. The finding is warning severity.</p>
+<p><strong>Action.</strong> Keep one copy and call it. Where the two copies already differ in behaviour, the
+difference is a real bug: write the test that shows it, then collapse the copies.</p>
+<p><strong>Known gap.</strong> The check is a library module with its own tests and nothing in the compiler
+pipeline or the CLI calls it: <code>setuc check</code> does not report duplicates, and the code it would
+report (<code>W1050</code>) has no page in the plan&#39;s diagnostic catalogue yet. Run <code>checkDuplicates</code>
+directly over the lowered AST until the pass is wired in.</p>
+<p><strong>Stop rule.</strong> If collapsing the copies changes behaviour that no test covers, stop — that is a
+<em>Silent behaviour change</em>, not a cleanup. Record the test you need first.</p>
+<h2>Forgotten constraint</h2>
+<p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/forgotten-constraints.md">LONG-007</a>.</em></p>
+<p><strong>Symptom.</strong> A constraint stated at the start of the task — &quot;do not change the public API&quot;, &quot;keep
+the function pure&quot;, &quot;this file is generated&quot; — was broken at step 30 and nobody noticed, because
+it was a sentence in a prompt and not a check.</p>
+<p><strong>First check.</strong> The pin log in <code>src/constraints/pin.ts</code>. A pin has a status of <code>pinned</code>,
+<code>violated</code> or <code>waived</code> and names what enforces it; <code>unenforcedPins(log)</code> lists the pins with no
+check at all, <code>whatEnforces(log, id)</code> and <code>enforcementOf(log, id)</code> say what a given pin is
+enforced by, and <code>checkChangeAgainstPins(log, change)</code> answers a change with findings coded
+<code>CONSTRAINT-UNENFORCED</code>, <code>CONSTRAINT-ENFORCEMENT-MISSING</code>, <code>CONSTRAINT-ENFORCEMENT-FAILED</code>,
+<code>CONSTRAINT-ENFORCEMENT-NOT-RUN</code> or <code>CONSTRAINT-VIOLATED</code>. For the API-freeze constraint
+specifically, the check is the signature-freeze gate: <code>buildSignatureBaseline(source)</code> freezes
+the exported signature list, <code>compareSignatureBaselines(baseline, newSource)</code> answers
+removed/changed/added, and <code>createSignatureFreezeGate</code> fails the run when a frozen signature was
+removed or changed. An <em>added</em> signature is allowed and still reported.</p>
+<p><strong>Action.</strong> Run the enforcement the pin names and record the observation. If the pin names no
+check, it is a review item, not a constraint: <code>markPinViolated(log, id, violation)</code> if it broke,
+<code>waivePin(log, id, reason)</code> if the break was intended, <code>repinPin(log, id)</code> if the constraint
+still holds after the change.</p>
+<p><strong>Stop rule.</strong> A constraint with no check cannot be enforced by CI, only by a reviewer. If you
+cannot name a check for it, stop and hand off with the pin log; do not let a pin stay
+unenforced and claim the constraint was held.</p>
+<h2>Scope creep</h2>
+<p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/scope-creep.md">LONG-008</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/patch-review-gate.md">LONG-020</a>.</em></p>
+<p><strong>Symptom.</strong> The diff contains a change nobody asked for: a reformatted block, a renamed
+variable, a &quot;small cleanup&quot;. It costs review time and hides the real change.</p>
+<p><strong>First check.</strong> The review gate: <code>createReviewGate({ ledger, diff })</code> in
+<code>src/gates/review-gate.ts</code> applies <code>reviewLedger(ledger, diff)</code> from <code>src/ledger/review-gate.ts</code>
+and answers a verdict of <code>pass</code> or <code>review-required</code>. The findings have exactly two kinds:
+<code>unmatched-ledger-line</code> (a line of the ledger that matches no change — planned and never
+applied) and <code>unplanned-change</code> (a change that maps to no line of the ledger). The report&#39;s
+<code>counts</code> carry <code>ledgerLines</code>, <code>matchedLines</code>, <code>changedFiles</code>, <code>unmatchedLedgerLines</code> and
+<code>unplannedChanges</code>. The verdict is reproducible: <code>recordReviewVerdict</code> writes it to a small JSON
+record, <code>renderReviewVerdict</code> and <code>parseReviewVerdict</code> round-trip it.</p>
+<p><strong>Action.</strong> For each finding, either add the change to the ledger with a reason, or revert it.
+The gate runs on the diff, so it cannot be talked out of a change.</p>
+<p><strong>Known gap.</strong> The plan&#39;s measurable version of this is a ratio — &quot;a ratio below 0.6 means the
+patch does more than it says&quot;. The gate reports the counts above and no ratio, so read
+<code>matchedLines / ledgerLines</code> and <code>matchedLines / changedFiles</code> off the counts yourself.</p>
+<p><strong>Stop rule.</strong> A change you cannot put a ledger line under is out of scope. If reverting it would
+break the build, stop and hand off — do not keep it and widen the ledger to cover it.</p>
+<h2>Hallucinated API</h2>
+<p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/hallucinated-api.md">LONG-009</a>.</em></p>
+<p><strong>Symptom.</strong> A call to a function that does not exist, or that exists with another signature.
+This is the cheapest class to catch: the compiler is the detector.</p>
+<p><strong>First check.</strong> The compile gate&#39;s evidence. <code>E3001</code> is name resolution — no such name in
+scope, and the message lists the closest names, because a near-miss spelling is the usual cause.
+<code>E4005</code> is arity, <code>E4004</code> a type mismatch at the call. Run the same check by hand with
+<code>node dist/src/cli.js check &lt;file&gt;</code>; an analysis error is printed and counted, and only <code>check</code>
+exits 1 on it.</p>
+<p><strong>Action.</strong> This is the mechanical fix of playbook step 3: correct the name or the argument
+list and re-run the gate. Do not add a stub to make the name resolve.</p>
+<p><strong>Stop rule.</strong> The same gate failing twice on the same cause is a repeat — spend the budget unit
+and escalate (<code>canContinue</code> answers <code>repeated-failure</code>). A second guess at the name is not a
+second attempt worth the unit.</p>
+<h2>Silent behaviour change</h2>
+<p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/silent-behaviour-change.md">LONG-010</a>.</em></p>
+<p><strong>Symptom.</strong> A rewrite that compiles, passes the existing tests, and does something else on an
+input nobody tested — a condition reordered, a branch widened. The compiler cannot catch this
+one by type.</p>
+<p><strong>First check.</strong> Is there a contract or a property test on the function? <code>checkContracts</code> in
+<code>src/contracts/check.ts</code> turns <code>requires</code>/<code>ensures</code> clauses into proof obligations at the call
+sites and the returns, and classifies each as <code>trivial</code>, <code>violated</code> or <code>needs-proof</code>. A
+violated obligation is the finding you are looking for; a <code>needs-proof</code> one is a warning that the
+contract did not decide anything.</p>
+<p><strong>Action.</strong> A rewrite is accepted only when one of the three is present: a contract, a property
+test written before the rewrite, or a review of the diff against the spec sentence. If none of
+the three is there, write the test first, or revert to the checkpoint.</p>
+<p><strong>Known gaps.</strong> <code>checkContracts</code> is a library module: <code>setuc check</code> does not run it, and two of
+the codes it would report (<code>E5021</code> for a violated clause and <code>W1046</code> for an unprovable
+obligation) have no page in the plan&#39;s diagnostic catalogue yet — only <code>W1029</code> (a contract that
+is trivially true) does. There is also no property-test runner in this repository: <code>std.prop</code> is
+planned, not implemented, so the &quot;property test&quot; leg of the rule is a test you write in the
+conformance corpus by hand.</p>
+<p><strong>Stop rule.</strong> No contract, no property test, no review — the change is not accepted. Stop and
+revert rather than argue that the diff is obviously equivalent.</p>
+<h2>Stale cache</h2>
+<p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/stale-cache.md">LONG-011</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/stale-summary-detector.md">LONG-027</a>.</em></p>
+<p><strong>Symptom.</strong> A cache hit on an entry that describes an older version of the file: a summary that
+quotes a signature that has changed, a rebuilt artifact that was not rebuilt.</p>
+<p><strong>First check.</strong> The cache lookup&#39;s own reason. A summary cache lookup in <code>src/summary/cache.ts</code>
+misses with one of <code>missing</code>, <code>corrupt</code>, <code>stale</code> or <code>schema-mismatch</code>; <code>stale</code> means the content
+hash no longer matches, and the entry is refused rather than used. <code>contentHash</code> and
+<code>summaryHash</code> are computed from the content, not from a path or a timestamp, which is what makes
+the miss reliable.</p>
+<p><strong>Action.</strong> Recompute and replace the entry. Do not &quot;refresh&quot; a cache by touching a timestamp,
+and do not silence a <code>schema-mismatch</code> by editing the cache file: that is a version change, not
+a stale entry.</p>
+<p><strong>Stop rule.</strong> If the hash matched and the content is still wrong, the key is wrong — that is a
+bug in the cache, not a stale entry. Stop and report it instead of recomputing around it.</p>
+<h2>Wrong file</h2>
+<p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/wrong-file.md">LONG-012</a>.</em></p>
+<p><strong>Symptom.</strong> An edit landed in a file with the same basename, in a generated copy instead of the
+source, or behind a symlink. The edit itself is fine; the path is not.</p>
+<p><strong>First check.</strong> The review gate&#39;s <code>unplanned-change</code> findings: a change to a file no ledger
+line names is a finding, and <code>normalizeRepoPath</code> in <code>src/ledger/review-gate.ts</code> is the path form
+the gate compares — it drops the empty and <code>.</code> segments and turns a backslash into a slash, so
+two spellings of the same path compare equal. The ledger line names the file, so the ledger is
+the check.</p>
+<p><strong>Action.</strong> Revert the edit to the wrong path and re-apply it on the path the ledger names. If
+the right path is genuinely a different file, add a ledger line for it rather than editing the
+ledger line.</p>
+<p><strong>Known gap.</strong> The plan has the patch gate refuse a write to a generated file or outside the
+package root. Nothing in this repository does that today: the review gate compares a diff
+against the ledger, and there is no path check that refuses a write before the edit lands. The
+ledger and the diff are the only defence.</p>
+<p><strong>Stop rule.</strong> If you cannot tell which of two same-named files is the source, stop. Editing
+both is scope creep with a compile error attached.</p>
+<h2>Missed edge case</h2>
+<p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/missed-edge-case.md">LONG-013</a>.</em></p>
+<p><strong>Symptom.</strong> The code is right on the input you tested and wrong on the empty list, zero, the
+maximum value, a unicode string, a missing field.</p>
+<p><strong>First check.</strong> Two things. For the structural case, <code>checkExhaustiveness</code> in
+<code>src/exhaustiveness/check.ts</code> — a <code>match</code> that does not cover its cases. For the behavioural
+case, the edge-case corpus: <code>tests/fixtures/corpus/edge/</code> holds 60 cases, each a <code>&lt;id&gt;.setu</code>
+source and a <code>&lt;id&gt;.expected.json</code> expectation, and <code>tests/conformance/corpus-edge.test.ts</code> runs
+them. A case is a <code>run</code> (the program is compiled and executed; stdout and exit code must match)
+or a <code>reject</code> (the compile must report the listed diagnostic codes).</p>
+<p><strong>Action.</strong> Add the failing input as a case: two files in the corpus directory, and the runner
+reports a failure under the case id. A bug fixed once must not come back, so the case stays.</p>
+<p><strong>Known gap.</strong> <code>checkExhaustiveness</code> is a library module — <code>setuc check</code> does not run it today,
+so a non-exhaustive <code>match</code> is not reported by the CLI. The corpus is real and runs in
+<code>npm test</code>; the plan&#39;s rule that a property test is generated from the corpus for every patch is
+not implemented (there is no property-test runner).</p>
+<p><strong>Stop rule.</strong> A case that fails and that you cannot fix inside the current step is a handoff,
+not a new case: stop and record it in the ledger, rather than narrowing the expectation.</p>
+<h2>Budget overrun</h2>
+<p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/budget-overrun.md">LONG-014</a>,
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/context-budget.md">LONG-023</a>.</em></p>
+<p><strong>Symptom.</strong> The task is running out of budget — tokens, calls or wall time — before it has a
+result. This is worse than a failed gate, because the work is lost unless the state was written
+down.</p>
+<p><strong>First check.</strong> <code>canContinue(budget)</code> in <code>src/budget/mistake-budget.ts</code> and <code>remaining(budget)</code>:
+the stop rule is <code>limit-reached</code> after 3 failed attempts, and <code>repeated-failure</code> after 2 repeats
+of the same gate on the same cause. Then the checkpoint: <code>resume(checkpoints, state)</code> in
+<code>src/checkpoint/resume.ts</code> takes the checkpoint list and the tree as it is now (path to content
+hash) and answers a <code>ResumePlan</code> — the checkpoint to resume from, its <code>ledger</code>, <code>assumptions</code>,
+<code>nextStep</code>, <code>lastGreenTest</code> and recorded effect answers, plus the files that are <code>unchanged</code>
+(skip), <code>changed</code> (re-check) or <code>missing</code>. A checkpoint whose files all still match is <em>fresh</em>
+and is resumed from; a stale one is passed over and the next one down is tried.</p>
+<p><strong>Action.</strong> Stop at the step boundary and write the handoff, not a partial edit. The handoff is
+<code>makeHandoff</code> in <code>src/handoff/build.ts</code> — goal, ledger summary, assumption log, checkpoint, last
+gate result, next step — and it is capped: <code>HANDOFF_MAX_BYTES</code> in <code>src/handoff/payload.ts</code> is
+6,000 bytes, the plan&#39;s 1,500 tokens at four bytes per token, and a payload over the cap is
+refused. <code>resumeSession(text)</code> in <code>src/handoff/resume.ts</code> rebuilds the context for the next
+session.</p>
+<p><strong>Known gap.</strong> The mistake budget counts failed gates. There is no guard on tokens, calls or
+wall time at a step boundary in this repository: <code>src/fleet/budget.ts</code> parses the per-agent
+budget strings declared in <code>agents/registry.json</code> and computes group defaults, which is a
+policy reader and not a runtime stop. So the token and time half of LONG-014 is not enforced by
+tooling here — the checkpoint is what saves the work.</p>
+<p><strong>Stop rule.</strong> When <code>canContinue</code> answers <code>limit-reached</code> or <code>repeated-failure</code>, the task stops
+with the report — failed gates, diff so far, ledger state, assumption log — and a human reads
+it. Do not resume on the same budget.</p>
+<h2>Known gaps: failure modes with no tooling yet</h2>
+<p>Collected in one place, so a reader can see what this runbook can point at and what it cannot.
+Each of these is a plan page with a design and a module with tests, but no check a task can run
+today:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Failure mode</th>
+<th>What exists</th>
+<th>What is missing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Duplicate helper</td>
+<td><code>checkDuplicates</code> in <code>src/duplicates/check.ts</code></td>
+<td>not wired into the compiler pipeline or the CLI; the code it reports (<code>W1050</code>) has no plan diagnostic page</td>
+</tr>
+<tr>
+<td>Silent behaviour change</td>
+<td><code>checkContracts</code> in <code>src/contracts/check.ts</code>; the conformance corpus</td>
+<td>not run by <code>setuc check</code>; no property-test runner (<code>std.prop</code> is planned); <code>E5021</code> and <code>W1046</code> have no plan diagnostic page</td>
+</tr>
+<tr>
+<td>Missed edge case</td>
+<td><code>checkExhaustiveness</code> in <code>src/exhaustiveness/check.ts</code>; 60 corpus cases in <code>tests/fixtures/corpus/edge</code></td>
+<td>exhaustiveness is not run by <code>setuc check</code>; no generated property tests from the corpus</td>
+</tr>
+<tr>
+<td>Wrong file</td>
+<td>the ledger, and the review gate&#39;s <code>unplanned-change</code> finding</td>
+<td>no path check that refuses a write to a generated file or outside the package root</td>
+</tr>
+<tr>
+<td>Scope creep</td>
+<td>the review gate&#39;s counts</td>
+<td>no ledger-to-changed ratio, so the plan&#39;s 0.6 threshold is a number to compute by hand</td>
+</tr>
+<tr>
+<td>Half-done edit</td>
+<td><code>markApplied</code> / <code>markFailed</code> in <code>src/ledger/writer.ts</code></td>
+<td>no CLI subcommand for the <code>applied</code> and <code>failed</code> transitions</td>
+</tr>
+<tr>
+<td>Budget overrun</td>
+<td>the mistake budget (failed gates), the checkpoint, the handoff</td>
+<td>no token, call or wall-time guard at the step boundary</td>
+</tr>
+<tr>
+<td>Failure replay</td>
+<td>the checkpoint records effect answers (<code>clock</code>, <code>randomness</code>, <code>tools</code>) and <code>resume</code> hands them back</td>
+<td>no replay runner: nothing re-runs a failed run from its checkpoint with those answers</td>
+</tr>
+</tbody></table></div>
+<p>The gates themselves — compile, affected tests, review, signature freeze — are in <code>src/gates/</code>
+and are not called by the CLI either: they are built by a caller, as <code>runGates([...])</code>. The
+whole-tree check this repository runs on itself is <code>bash tools/verify.sh</code>.</p>
+<h2>Related</h2>
+<ul>
+<li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/recovery-playbook.md">Recovery playbook</a> — the five steps this page expands</li>
+<li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/mistake-taxonomy.md">The twelve mistake classes of a long task</a></li>
+<li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/verification-gates.md">Verification gates at each step boundary</a></li>
+<li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/mistake-budget.md">The mistake budget and escalation</a></li>
+<li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/progress-ledger.md">The progress ledger</a></li>
+<li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/checkpointing.md">Checkpointing: what a checkpoint contains</a></li>
+<li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/session-handoff.md">Session handoff: starting a fresh session cleanly</a></li>
+<li><a href="guides.html">Guides index</a></li>
+<li><a href="guides-pitfalls.html">Pitfalls by construct</a></li>
+</ul>
+</article>
+    <footer class="foot">
+      <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/guides/recovery-runbook.md">Edit docs/guides/recovery-runbook.md on GitHub</a>
+      <span>·</span>
+      <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
+    </footer>
+  </main>
+</div>
+<script src="site/site.js" defer></script>
+</body>
+</html>

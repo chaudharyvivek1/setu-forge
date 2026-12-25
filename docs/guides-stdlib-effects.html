@@ -1,0 +1,2490 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stdlib effects and complexity · Setu Forge</title>
+<meta name="description" content="The Setu language and the setuc compiler: a compiler, a standard library, a runtime for agent code, and a documentation set of 2,210 linked pages." />
+<link rel="stylesheet" href="site/site.css" />
+<script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
+</head>
+<body data-page="guides-stdlib-effects">
+<header class="top">
+  <a class="brand" href="index.html"><span class="dot"></span>Setu Forge</a>
+  <span class="tagline">One source. Eighteen targets. No silent mistakes.</span>
+  <input id="q" type="search" placeholder="Filter pages…" aria-label="Filter pages" />
+  <a class="gh" href="https://github.com/chaudharyvivek1/setu-forge" target="_blank" rel="noreferrer">GitHub ↗</a>
+  <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
+</header>
+<div class="layout">
+  <nav class="side" id="side"><div class="group" data-group="Home">
+  <p class="group-title">Home</p>
+  <ul><li><a href="docs-index.html" data-slug="docs-index">All pages</a></li><li><a href="index.html" data-slug="index">Setu Forge</a></li></ul>
+</div>
+<div class="group" data-group="docs">
+  <p class="group-title">Docs</p>
+  <ul><li><a href="readme.html" data-slug="readme">Documentation index</a></li></ul>
+</div>
+<div class="group" data-group="backends">
+  <p class="group-title">backends</p>
+  <ul><li><a href="backends-feature-matrix.html" data-slug="backends-feature-matrix">Backend feature matrix</a></li><li><a href="backends.html" data-slug="backends">Backends — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="benchmark">
+  <p class="group-title">benchmark</p>
+  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li></ul>
+</div>
+<div class="group" data-group="diagnostics">
+  <p class="group-title">diagnostics</p>
+  <ul><li><a href="diagnostics-e1001.html" data-slug="diagnostics-e1001">E1001 - Unterminated string literal</a></li><li><a href="diagnostics-e1002.html" data-slug="diagnostics-e1002">E1002 - Unterminated block comment</a></li><li><a href="diagnostics-e1003.html" data-slug="diagnostics-e1003">E1003 - Invalid escape sequence</a></li><li><a href="diagnostics-e1004.html" data-slug="diagnostics-e1004">E1004 - Invalid numeric literal</a></li><li><a href="diagnostics-e1005.html" data-slug="diagnostics-e1005">E1005 - Integer literal out of range</a></li><li><a href="diagnostics-e1006.html" data-slug="diagnostics-e1006">E1006 - Invalid hex digit</a></li><li><a href="diagnostics-e1007.html" data-slug="diagnostics-e1007">E1007 - Invalid binary digit</a></li><li><a href="diagnostics-e1008.html" data-slug="diagnostics-e1008">E1008 - Invalid octal digit</a></li><li><a href="diagnostics-e1009.html" data-slug="diagnostics-e1009">E1009 - Empty character literal</a></li><li><a href="diagnostics-e1010.html" data-slug="diagnostics-e1010">E1010 - Character literal too long</a></li><li><a href="diagnostics-e1011.html" data-slug="diagnostics-e1011">E1011 - Invalid unicode escape</a></li><li><a href="diagnostics-e1012.html" data-slug="diagnostics-e1012">E1012 - Unterminated raw string</a></li><li><a href="diagnostics-e1013.html" data-slug="diagnostics-e1013">E1013 - Invalid string interpolation brace</a></li><li><a href="diagnostics-e1014.html" data-slug="diagnostics-e1014">E1014 - Unexpected character</a></li><li><a href="diagnostics-e1015.html" data-slug="diagnostics-e1015">E1015 - Tab in a multi-line string indent</a></li><li><a href="diagnostics-e1016.html" data-slug="diagnostics-e1016">E1016 - Invalid identifier start</a></li><li><a href="diagnostics-e1017.html" data-slug="diagnostics-e1017">E1017 - Identifier contains an invalid character</a></li><li><a href="diagnostics-e1018.html" data-slug="diagnostics-e1018">E1018 - Unterminated template expression</a></li><li><a href="diagnostics-e1019.html" data-slug="diagnostics-e1019">E1019 - Invalid float exponent</a></li><li><a href="diagnostics-e1020.html" data-slug="diagnostics-e1020">E1020 - Float literal out of range</a></li><li><a href="diagnostics-e1021.html" data-slug="diagnostics-e1021">E1021 - Invalid suffix on numeric literal</a></li><li><a href="diagnostics-e1022.html" data-slug="diagnostics-e1022">E1022 - Line continuation not allowed here</a></li><li><a href="diagnostics-e1023.html" data-slug="diagnostics-e1023">E1023 - Nested block comment is not supported</a></li><li><a href="diagnostics-e1024.html" data-slug="diagnostics-e1024">E1024 - Byte order mark after the first byte</a></li><li><a href="diagnostics-e1025.html" data-slug="diagnostics-e1025">E1025 - Non-UTF-8 byte in source</a></li><li><a href="diagnostics-e1026.html" data-slug="diagnostics-e1026">E1026 - Carriage-return-only line ending</a></li><li><a href="diagnostics-e1027.html" data-slug="diagnostics-e1027">E1027 - Byte literal has an invalid escape</a></li><li><a href="diagnostics-e1028.html" data-slug="diagnostics-e1028">E1028 - Shebang line not first line</a></li><li><a href="diagnostics-e1029.html" data-slug="diagnostics-e1029">E1029 - Unknown escape in raw string</a></li><li><a href="diagnostics-e1030.html" data-slug="diagnostics-e1030">E1030 - Comment delimiter inside a doc comment</a></li><li><a href="diagnostics-e2001.html" data-slug="diagnostics-e2001">E2001 - Unexpected token</a></li><li><a href="diagnostics-e2002.html" data-slug="diagnostics-e2002">E2002 - Expected token</a></li><li><a href="diagnostics-e2003.html" data-slug="diagnostics-e2003">E2003 - Unclosed delimiter</a></li><li><a href="diagnostics-e2004.html" data-slug="diagnostics-e2004">E2004 - Missing closing brace</a></li><li><a href="diagnostics-e2005.html" data-slug="diagnostics-e2005">E2005 - Missing else in an if-expression</a></li><li><a href="diagnostics-e2006.html" data-slug="diagnostics-e2006">E2006 - Missing return type on a function</a></li><li><a href="diagnostics-e2007.html" data-slug="diagnostics-e2007">E2007 - Missing parameter type</a></li><li><a href="diagnostics-e2008.html" data-slug="diagnostics-e2008">E2008 - Duplicate parameter name</a></li><li><a href="diagnostics-e2009.html" data-slug="diagnostics-e2009">E2009 - Expected pattern in match arm</a></li><li><a href="diagnostics-e2010.html" data-slug="diagnostics-e2010">E2010 - Match arm is missing =&gt;</a></li><li><a href="diagnostics-e2011.html" data-slug="diagnostics-e2011">E2011 - Empty match is not allowed</a></li><li><a href="diagnostics-e2012.html" data-slug="diagnostics-e2012">E2012 - Expected block</a></li><li><a href="diagnostics-e2013.html" data-slug="diagnostics-e2013">E2013 - break outside a loop</a></li><li><a href="diagnostics-e2014.html" data-slug="diagnostics-e2014">E2014 - continue outside a loop</a></li><li><a href="diagnostics-e2015.html" data-slug="diagnostics-e2015">E2015 - return outside a function</a></li><li><a href="diagnostics-e2016.html" data-slug="diagnostics-e2016">E2016 - await outside an async context</a></li><li><a href="diagnostics-e2017.html" data-slug="diagnostics-e2017">E2017 - yield outside a generator</a></li><li><a href="diagnostics-e2018.html" data-slug="diagnostics-e2018">E2018 - defer in a constant context</a></li><li><a href="diagnostics-e2019.html" data-slug="diagnostics-e2019">E2019 - Attribute must precede a declaration</a></li><li><a href="diagnostics-e2020.html" data-slug="diagnostics-e2020">E2020 - Attribute target is not a declaration</a></li><li><a href="diagnostics-e2021.html" data-slug="diagnostics-e2021">E2021 - Invalid generic parameter list</a></li><li><a href="diagnostics-e2022.html" data-slug="diagnostics-e2022">E2022 - Expected type after a colon</a></li><li><a href="diagnostics-e2023.html" data-slug="diagnostics-e2023">E2023 - Expected expression after operator</a></li><li><a href="diagnostics-e2024.html" data-slug="diagnostics-e2024">E2024 - Double comma in an argument list</a></li><li><a href="diagnostics-e2025.html" data-slug="diagnostics-e2025">E2025 - Assignment target is not a place</a></li><li><a href="diagnostics-e2026.html" data-slug="diagnostics-e2026">E2026 - Invalid let pattern</a></li><li><a href="diagnostics-e2027.html" data-slug="diagnostics-e2027">E2027 - mut in a pattern is not allowed</a></li><li><a href="diagnostics-e2028.html" data-slug="diagnostics-e2028">E2028 - Expected module name</a></li><li><a href="diagnostics-e2029.html" data-slug="diagnostics-e2029">E2029 - Module name does not match path</a></li><li><a href="diagnostics-e2030.html" data-slug="diagnostics-e2030">E2030 - Import must name at least one item</a></li><li><a href="diagnostics-e2031.html" data-slug="diagnostics-e2031">E2031 - Wildcard import is not allowed</a></li><li><a href="diagnostics-e2032.html" data-slug="diagnostics-e2032">E2032 - Duplicate import of the same name</a></li><li><a href="diagnostics-e2033.html" data-slug="diagnostics-e2033">E2033 - Unknown effect name</a></li><li><a href="diagnostics-e2034.html" data-slug="diagnostics-e2034">E2034 - Empty effect list</a></li><li><a href="diagnostics-e2035.html" data-slug="diagnostics-e2035">E2035 - else without if</a></li><li><a href="diagnostics-e2036.html" data-slug="diagnostics-e2036">E2036 - catch without try</a></li><li><a href="diagnostics-e2037.html" data-slug="diagnostics-e2037">E2037 - Two else blocks for one if</a></li><li><a href="diagnostics-e2038.html" data-slug="diagnostics-e2038">E2038 - select arm type mismatch</a></li><li><a href="diagnostics-e2039.html" data-slug="diagnostics-e2039">E2039 - select needs at least one arm</a></li><li><a href="diagnostics-e2040.html" data-slug="diagnostics-e2040">E2040 - Item not allowed in an agent body</a></li><li><a href="diagnostics-e3001.html" data-slug="diagnostics-e3001">E3001 - Unresolved name</a></li><li><a href="diagnostics-e3002.html" data-slug="diagnostics-e3002">E3002 - Ambiguous name</a></li><li><a href="diagnostics-e3003.html" data-slug="diagnostics-e3003">E3003 - Duplicate declaration</a></li><li><a href="diagnostics-e3004.html" data-slug="diagnostics-e3004">E3004 - Private item imported</a></li><li><a href="diagnostics-e3005.html" data-slug="diagnostics-e3005">E3005 - Unknown module</a></li><li><a href="diagnostics-e3006.html" data-slug="diagnostics-e3006">E3006 - Unknown import item</a></li><li><a href="diagnostics-e3007.html" data-slug="diagnostics-e3007">E3007 - Module import cycle</a></li><li><a href="diagnostics-e3008.html" data-slug="diagnostics-e3008">E3008 - Type is not in scope</a></li><li><a href="diagnostics-e3009.html" data-slug="diagnostics-e3009">E3009 - Unknown trait</a></li><li><a href="diagnostics-e3010.html" data-slug="diagnostics-e3010">E3010 - Trait not implemented for type</a></li><li><a href="diagnostics-e3011.html" data-slug="diagnostics-e3011">E3011 - Missing required method for trait</a></li><li><a href="diagnostics-e3012.html" data-slug="diagnostics-e3012">E3012 - Extra method in an impl block</a></li><li><a href="diagnostics-e3013.html" data-slug="diagnostics-e3013">E3013 - Duplicate field in struct</a></li><li><a href="diagnostics-e3015.html" data-slug="diagnostics-e3015">E3015 - Duplicate enum case</a></li><li><a href="diagnostics-e3016.html" data-slug="diagnostics-e3016">E3016 - Duplicate generic parameter</a></li><li><a href="diagnostics-e3026.html" data-slug="diagnostics-e3026">E3026 - Ambiguous impl</a></li><li><a href="diagnostics-e4001.html" data-slug="diagnostics-e4001">E4001 - Type mismatch in let binding</a></li><li><a href="diagnostics-e4002.html" data-slug="diagnostics-e4002">E4002 - Type mismatch in assignment</a></li><li><a href="diagnostics-e4003.html" data-slug="diagnostics-e4003">E4003 - Type mismatch in return</a></li><li><a href="diagnostics-e4004.html" data-slug="diagnostics-e4004">E4004 - Type mismatch in argument</a></li><li><a href="diagnostics-e4005.html" data-slug="diagnostics-e4005">E4005 - Wrong number of arguments</a></li><li><a href="diagnostics-e4007.html" data-slug="diagnostics-e4007">E4007 - Unknown field in struct literal</a></li><li><a href="diagnostics-e4010.html" data-slug="diagnostics-e4010">E4010 - Wrong number of type arguments</a></li><li><a href="diagnostics-e4011.html" data-slug="diagnostics-e4011">E4011 - Type argument does not satisfy bound</a></li><li><a href="diagnostics-e4012.html" data-slug="diagnostics-e4012">E4012 - Cannot infer type</a></li><li><a href="diagnostics-e4013.html" data-slug="diagnostics-e4013">E4013 - Condition is not bool</a></li><li><a href="diagnostics-e4014.html" data-slug="diagnostics-e4014">E4014 - Cannot index this type</a></li><li><a href="diagnostics-e4015.html" data-slug="diagnostics-e4015">E4015 - Index type mismatch</a></li><li><a href="diagnostics-e4016.html" data-slug="diagnostics-e4016">E4016 - Operator not defined for these types</a></li><li><a href="diagnostics-e4017.html" data-slug="diagnostics-e4017">E4017 - No common type for branches</a></li><li><a href="diagnostics-e4018.html" data-slug="diagnostics-e4018">E4018 - Cannot call a non-function</a></li><li><a href="diagnostics-e4019.html" data-slug="diagnostics-e4019">E4019 - Field access on a non-struct</a></li><li><a href="diagnostics-e4021.html" data-slug="diagnostics-e4021">E4021 - Cannot unwrap a non-optional</a></li><li><a href="diagnostics-e4022.html" data-slug="diagnostics-e4022">E4022 - ? used in a function that does not return Result</a></li><li><a href="diagnostics-e4023.html" data-slug="diagnostics-e4023">E4023 - Error type mismatch in ?</a></li><li><a href="diagnostics-e4024.html" data-slug="diagnostics-e4024">E4024 - Recursive generic instantiation</a></li><li><a href="diagnostics-e4030.html" data-slug="diagnostics-e4030">E4030 - String is not iterable as characters here</a></li><li><a href="diagnostics-e4031.html" data-slug="diagnostics-e4031">E4031 - Non-exhaustive match</a></li><li><a href="diagnostics-e4034.html" data-slug="diagnostics-e4034">E4034 - ? applied to a value that is not a Result or Option</a></li><li><a href="diagnostics-e4035.html" data-slug="diagnostics-e4035">E4035 - ? value type does not match the function's return type</a></li><li><a href="diagnostics-e4036.html" data-slug="diagnostics-e4036">E4036 - if let on a value that is not an Option or Result</a></li><li><a href="diagnostics-families.html" data-slug="diagnostics-families">Diagnostic family guide</a></li><li><a href="diagnostics-messages.html" data-slug="diagnostics-messages">Diagnostic messages catalogue</a></li><li><a href="diagnostics.html" data-slug="diagnostics">Diagnostics documentation</a></li><li><a href="diagnostics-style-guide.html" data-slug="diagnostics-style-guide">Diagnostic message style guide</a></li></ul>
+</div>
+<div class="group" data-group="fleet">
+  <p class="group-title">fleet</p>
+  <ul><li><a href="fleet-metrics.html" data-slug="fleet-metrics">Fleet agent metrics</a></li><li><a href="fleet.html" data-slug="fleet">Fleet — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="guides">
+  <p class="group-title">guides</p>
+  <ul><li><a href="guides-pitfalls.html" data-slug="guides-pitfalls">Setu pitfalls by construct</a></li><li><a href="guides.html" data-slug="guides">Guides</a></li><li><a href="guides-recovery-runbook.html" data-slug="guides-recovery-runbook">Setu recovery runbook: what to do when a gate fails</a></li><li><a href="guides-stdlib-effects.html" data-slug="guides-stdlib-effects">Stdlib effects and complexity</a></li></ul>
+</div>
+<div class="group" data-group="setu-plan">
+  <p class="group-title">setu plan</p>
+  <ul><li><a href="setu-plan-index.html" data-slug="setu-plan-index">Setu Forge documentation set - master index</a></li><li><a href="setu-plan.html" data-slug="setu-plan">Setu Forge - the plan and its documents</a></li></ul>
+</div></nav>
+  <main class="content">
+    <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
+<article class="md"><h1>Stdlib effects and complexity</h1>
+<p><strong>Type:</strong> guide | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-143.md">WP-143</a> | <strong>Status:</strong> the standard library is planned, not implemented | <strong>Sources:</strong> the plan&#39;s stdlib pages (<code>docs/setu-plan/03-stdlib/</code>)</p>
+<blockquote>
+<p>Which effect set each standard library module declares and what the plan says each operation
+costs. <strong>The standard library is not implemented yet</strong> — no module in this guide exists in the
+compiler today. This guide documents the contract the plan states, not shipped behaviour.</p>
+</blockquote>
+<h2>Status of the standard library</h2>
+<p>The Setu compiler (<code>src/</code>) exists; the standard library does not. The plan defines 63 modules under <code>docs/setu-plan/03-stdlib/</code>, each as a specification page with a <em>Cost and effects</em> table. Nothing in <code>src/</code> implements any of them, so every module below carries the status <strong>planned</strong>.</p>
+<p>What does exist is the effect model the stdlib contract is written against: the effect checker (<code>src/effects/check.ts</code>, PASS-013, WP-033) and the effect set model (<code>src/effects/effects.ts</code>), which know the seven standard effects and the <code>effect[...]</code> clause on a function (GRAM-008). A module&#39;s effect set below is the set its functions must declare once it is implemented.</p>
+<h2>How to read the tables</h2>
+<ul>
+<li><strong>Status</strong> — <code>planned</code> (specified in the plan, not implemented) or <code>implemented</code> (in <code>src/</code>). Today every row is <code>planned</code>.</li>
+<li><strong>Effect set</strong> — quoted from the module&#39;s <em>Cost and effects</em> table. <code>none</code> means the module is pure: no function in it may declare an effect.</li>
+<li><strong>Complexity note</strong> — the plan&#39;s <code>Complexity</code> row, quoted verbatim. The plan states one note per module, not per function.</li>
+<li><strong>Function rows</strong> — the module&#39;s <em>Key API</em> list. The plan states an effect set per module, so a function row repeats its module&#39;s set; it does not claim the plan states one per function. Where the plan&#39;s complexity note names the function, the row quotes that clause; otherwise it reads &quot;not stated in the plan&quot;.</li>
+</ul>
+<h2>The seven standard effects</h2>
+<p>The effect checker&#39;s standard set is fixed: <code>io</code>, <code>net</code>, <code>fs</code>, <code>db</code>, <code>time</code>, <code>random</code>, <code>async</code> (<code>STANDARD_EFFECTS</code> in <code>src/effects/effects.ts</code>). Each has a language reference page.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Effect</th>
+<th>Reference page</th>
+<th>What it covers (from the page)</th>
+<th>Modules that declare it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>io</code></td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/io-effect.md">IO effect</a></td>
+<td>io covers console and file descriptor access. Every function that prints declares io.</td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/io.md">std.io</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/os.md">std.os</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/log.md">std.log</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/metrics.md">std.metrics</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/trace.md">std.trace</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/test.md">std.test</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/cli.md">std.cli</a></td>
+</tr>
+<tr>
+<td><code>net</code></td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/network-effect.md">Network effect</a></td>
+<td>net covers all socket access. A function without net cannot open a connection, by construction.</td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/net.md">std.net</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/http.md">std.http</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/ws.md">std.ws</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/postgres.md">std.postgres</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/redis.md">std.redis</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/llm.md">std.llm</a></td>
+</tr>
+<tr>
+<td><code>fs</code></td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/fs-effect.md">Filesystem effect</a></td>
+<td>fs covers reading and writing files. Paths are checked against the sandbox root at runtime.</td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/csv.md">std.csv</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/fs.md">std.fs</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/sqlite.md">std.sqlite</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/memory.md">std.memory</a></td>
+</tr>
+<tr>
+<td><code>db</code></td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/db-effect.md">Database effect</a></td>
+<td>db covers database access through a declared connection. The connection type is a parameter.</td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/db.md">std.db</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/sqlite.md">std.sqlite</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/postgres.md">std.postgres</a></td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/time-effect.md">Time effect</a></td>
+<td>time covers the wall clock and timers. Tests supply a virtual clock.</td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/datetime.md">std.datetime</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/time.md">std.time</a></td>
+</tr>
+<tr>
+<td><code>random</code></td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/random-effect.md">Randomness effect</a></td>
+<td>random covers random number generation. Tests replace it with a seeded handler.</td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/uuid.md">std.uuid</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/crypto.md">std.crypto</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/rand.md">std.rand</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/prop.md">std.prop</a></td>
+</tr>
+<tr>
+<td><code>async</code></td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/async-effect.md">Async effect</a></td>
+<td>async marks a function that may suspend. It is inferred from await and may be declared explicitly.</td>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/http.md">std.http</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/ws.md">std.ws</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/db.md">std.db</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/postgres.md">std.postgres</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/redis.md">std.redis</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/async.md">std.async</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/llm.md">std.llm</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/memory.md">std.memory</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/eval.md">std.eval</a></td>
+</tr>
+</tbody></table></div>
+<h2>Modules</h2>
+<p>All 63 modules the plan lists in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/INDEX.md">the stdlib index</a>, in that order.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Status</th>
+<th>Effect set</th>
+<th>Error type</th>
+<th>Complexity note (plan)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/core.md">std.core</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>none</code></td>
+<td>All operations are O(1) except Display and Eq on collections.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/collections.md">std.collections</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>none</code></td>
+<td>list push is amortised O(1); map get is O(1) average, O(n) worst.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/string.md">std.string</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>ParseError</code></td>
+<td>split and replace allocate; slicing is O(1) on the slice view.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/text.md">std.text</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>none</code></td>
+<td>Segmentation is O(n) and allocates a grapheme list.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/math.md">std.math</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>none</code></td>
+<td>All functions are O(1); statistics helpers are O(n).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/num.md">std.num</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>ParseError</code></td>
+<td>parse_* is O(n) in the digit count; decimal arithmetic is exact.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/money.md">std.money</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>CurrencyMismatch</code></td>
+<td>add and mul are O(1) over decimal; format is O(1).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/json.md">std.json</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>JsonError</code></td>
+<td>parse is O(n); stringify is O(n) and allocates the output buffer.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/toml.md">std.toml</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>TomlError</code></td>
+<td>parse is O(n); unknown keys are an error, not a warning.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/yaml.md">std.yaml</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>YamlError</code></td>
+<td>Anchors are resolved on read and not preserved on write.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/csv.md">std.csv</a></td>
+<td>planned</td>
+<td><code>fs</code></td>
+<td><code>CsvError</code></td>
+<td>Streaming reader is O(1) per row; read_all is O(n) memory.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/regex.md">std.regex</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>RegexError</code></td>
+<td>A literal pattern is compiled at compile time; matching is the engine&#39;s cost.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/datetime.md">std.datetime</a></td>
+<td>planned</td>
+<td><code>time</code></td>
+<td><code>DateError</code></td>
+<td>All arithmetic is O(1); time zone lookup is O(1) after load.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/uuid.md">std.uuid</a></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td><code>ParseError</code></td>
+<td>v4 and v7 generation are O(1).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/crypto.md">std.crypto</a></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td><code>CryptoError</code></td>
+<td>Hashing is O(n) in the input; sign and verify are O(n).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/encoding.md">std.encoding</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>DecodeError</code></td>
+<td>All codecs are O(n) in the input length.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/fs.md">std.fs</a></td>
+<td>planned</td>
+<td><code>fs</code></td>
+<td><code>IoError</code></td>
+<td>read is O(n) in the file size; list is O(n) in the entry count.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/path.md">std.path</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>PathError</code></td>
+<td>join and normalize are O(n) in the path length.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/io.md">std.io</a></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td><code>IoError</code></td>
+<td>Buffered reader is O(1) per read; copy is O(n).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/os.md">std.os</a></td>
+<td>planned</td>
+<td><code>io, os</code></td>
+<td><code>OsError</code></td>
+<td>args and env are O(n) in the count; exit never returns.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/process.md">std.process</a></td>
+<td>planned</td>
+<td><code>process</code></td>
+<td><code>ProcessError</code></td>
+<td>spawn is O(1); wait blocks until the child exits.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/net.md">std.net</a></td>
+<td>planned</td>
+<td><code>net</code></td>
+<td><code>NetError</code></td>
+<td>connect is O(1) plus the network; resolve is O(1) after cache.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/http.md">std.http</a></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td><code>HttpError</code></td>
+<td>A request is O(body size); the server is O(1) per connection.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/url.md">std.url</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>UrlError</code></td>
+<td>parse and build are O(n) in the URL length.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/ws.md">std.ws</a></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td><code>WsError</code></td>
+<td>send and recv are O(frame size).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/db.md">std.db</a></td>
+<td>planned</td>
+<td><code>db, async</code></td>
+<td><code>DbError</code></td>
+<td>query is O(rows); exec is O(1) plus the write.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/sql.md">std.sql</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>SqlError</code></td>
+<td>Building a statement is O(n) in the number of clauses.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/sqlite.md">std.sqlite</a></td>
+<td>planned</td>
+<td><code>db, fs</code></td>
+<td><code>SqliteError</code></td>
+<td>open is O(1); query is O(rows); migrate is O(migrations).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/postgres.md">std.postgres</a></td>
+<td>planned</td>
+<td><code>db, net, async</code></td>
+<td><code>PgError</code></td>
+<td>Pool checkout is O(1) when a connection is idle.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/redis.md">std.redis</a></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td><code>RedisError</code></td>
+<td>Every command is one round trip; pipelining is O(n) in the batch.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/cache.md">std.cache</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>none</code></td>
+<td>get is O(1); get_or_insert is O(1) plus the loader.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/log.md">std.log</a></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td><code>none</code></td>
+<td>info and error are O(1) plus the sink write.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/metrics.md">std.metrics</a></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td><code>none</code></td>
+<td>counter and gauge are O(1); histogram observe is O(1).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/trace.md">std.trace</a></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td><code>none</code></td>
+<td>span is O(1); record is O(1) plus the sink.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/error.md">std.error</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>none</code></td>
+<td>to_text is O(n) in the error chain length.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/iter.md">std.iter</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>none</code></td>
+<td>Adapters are lazy; each terminal call is O(n).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/sort.md">std.sort</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>none</code></td>
+<td>sort is O(n log n) and stable; binary_search is O(log n).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/hash.md">std.hash</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>none</code></td>
+<td>hash_bytes is O(n) in the input length.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/fmt.md">std.fmt</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>FormatError</code></td>
+<td>format is O(n) in the argument count and text length.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/rand.md">std.rand</a></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td><code>none</code></td>
+<td>int and float are O(1); shuffle is O(n).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/time.md">std.time</a></td>
+<td>planned</td>
+<td><code>time</code></td>
+<td><code>none</code></td>
+<td>sleep suspends; now is O(1); the virtual clock is O(1).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/sync.md">std.sync</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>LockError</code></td>
+<td>lock is O(1) uncontended; channel send blocks when full.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/async.md">std.async</a></td>
+<td>planned</td>
+<td><code>async</code></td>
+<td><code>Cancelled</code></td>
+<td>await is O(1) plus the awaited work; timeout is O(1).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/serde.md">std.serde</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>SerdeError</code></td>
+<td>Serialising is O(n) in the value size.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/test.md">std.test</a></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td><code>TestFailure</code></td>
+<td>@test discovery is O(n) in the test count.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/prop.md">std.prop</a></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td><code>PropFailure</code></td>
+<td>for_all runs the requested count; shrinking is O(log n) steps.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/mock.md">std.mock</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>none</code></td>
+<td>Every handler records its calls: O(n) in the call count.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/ffi.md">std.ffi</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>FfiError</code></td>
+<td>Marshalling is O(n) in the value size.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/wasm.md">std.wasm</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>WasmError</code></td>
+<td>memory copy is O(n) in the byte count.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/js.md">std.js</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>JsError</code></td>
+<td>eval_js is O(n) in the snippet; JsValue access is O(1).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/py.md">std.py</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>PyError</code></td>
+<td>import_py is O(1) after the module is loaded.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/java.md">std.java</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>JavaError</code></td>
+<td>class_for is O(1) after the class is loaded.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/agent.md">std.agent</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>AgentError</code></td>
+<td>A task step is O(1) plus the step&#39;s own cost.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/llm.md">std.llm</a></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td><code>ModelError</code></td>
+<td>One call is O(1) plus the model latency and tokens.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/prompt.md">std.prompt</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>PromptError</code></td>
+<td>render is O(n) in the template size.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/context.md">std.context</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>ContextError</code></td>
+<td>hash is O(n) in the pack size; trim is O(n log n) in the item count.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/memory.md">std.memory</a></td>
+<td>planned</td>
+<td><code>fs, async</code></td>
+<td><code>StoreError</code></td>
+<td>remember is O(1) plus the write; search is O(n) in the store.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/eval.md">std.eval</a></td>
+<td>planned</td>
+<td><code>async</code></td>
+<td><code>EvalError</code></td>
+<td>run_eval is O(n) in the dataset size.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/policy.md">std.policy</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>PolicyError</code></td>
+<td>check is O(n) in the rule count.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/diff.md">std.diff</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>DiffError</code></td>
+<td>diff is O(n) in the text size; the AST diff is O(nodes).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/glob.md">std.glob</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>GlobError</code></td>
+<td>match is O(n) in the path length; walk is O(files).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/semver.md">std.semver</a></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td><code>SemverError</code></td>
+<td>parse and satisfies are O(n) in the version length.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/cli.md">std.cli</a></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td><code>CliError</code></td>
+<td>parse_args is O(n) in the argument count.</td>
+</tr>
+</tbody></table></div>
+<h2>Functions</h2>
+<p>The 264 names in the modules&#39; <em>Key API</em> lists. The effect set is the module&#39;s; the complexity note is the plan&#39;s clause for that name where the plan states one.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Function</th>
+<th>Status</th>
+<th>Effect set</th>
+<th>Complexity note (plan)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>std.core</td>
+<td><code>Option</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.core</td>
+<td><code>Result</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.core</td>
+<td><code>Iterable</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.core</td>
+<td><code>Display</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>All operations are O(1) except Display and Eq on collections.</td>
+</tr>
+<tr>
+<td>std.core</td>
+<td><code>Eq</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>All operations are O(1) except Display and Eq on collections.</td>
+</tr>
+<tr>
+<td>std.core</td>
+<td><code>Ord</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.core</td>
+<td><code>Ordering</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.collections</td>
+<td><code>list</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>list push is amortised O(1)</td>
+</tr>
+<tr>
+<td>std.collections</td>
+<td><code>map</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>map get is O(1) average, O(n) worst.</td>
+</tr>
+<tr>
+<td>std.collections</td>
+<td><code>set</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.collections</td>
+<td><code>queue</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.collections</td>
+<td><code>deque</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.string</td>
+<td><code>split</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>split and replace allocate</td>
+</tr>
+<tr>
+<td>std.string</td>
+<td><code>join</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.string</td>
+<td><code>trim</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.string</td>
+<td><code>replace</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>split and replace allocate</td>
+</tr>
+<tr>
+<td>std.string</td>
+<td><code>find</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.string</td>
+<td><code>format</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.text</td>
+<td><code>graphemes</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.text</td>
+<td><code>words</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.text</td>
+<td><code>sentences</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.text</td>
+<td><code>normalize</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.math</td>
+<td><code>abs</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.math</td>
+<td><code>min</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.math</td>
+<td><code>max</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.math</td>
+<td><code>floor</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.math</td>
+<td><code>ceil</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.math</td>
+<td><code>round</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.math</td>
+<td><code>mean</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.math</td>
+<td><code>median</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.num</td>
+<td><code>Int</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.num</td>
+<td><code>Float</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.num</td>
+<td><code>Decimal</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.num</td>
+<td><code>parse_int</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>parse_* is O(n) in the digit count</td>
+</tr>
+<tr>
+<td>std.num</td>
+<td><code>parse_float</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>parse_* is O(n) in the digit count</td>
+</tr>
+<tr>
+<td>std.money</td>
+<td><code>Amount</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.money</td>
+<td><code>Currency</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.money</td>
+<td><code>add</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>add and mul are O(1) over decimal</td>
+</tr>
+<tr>
+<td>std.money</td>
+<td><code>mul</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>add and mul are O(1) over decimal</td>
+</tr>
+<tr>
+<td>std.money</td>
+<td><code>format</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>format is O(1).</td>
+</tr>
+<tr>
+<td>std.json</td>
+<td><code>parse</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>parse is O(n)</td>
+</tr>
+<tr>
+<td>std.json</td>
+<td><code>stringify</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>stringify is O(n) and allocates the output buffer.</td>
+</tr>
+<tr>
+<td>std.json</td>
+<td><code>to[T]</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.json</td>
+<td><code>from[T]</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.toml</td>
+<td><code>parse</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>parse is O(n)</td>
+</tr>
+<tr>
+<td>std.toml</td>
+<td><code>stringify</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.yaml</td>
+<td><code>parse</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.yaml</td>
+<td><code>stringify</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.csv</td>
+<td><code>Reader</code></td>
+<td>planned</td>
+<td><code>fs</code></td>
+<td>Streaming reader is O(1) per row</td>
+</tr>
+<tr>
+<td>std.csv</td>
+<td><code>Writer</code></td>
+<td>planned</td>
+<td><code>fs</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.csv</td>
+<td><code>read_all</code></td>
+<td>planned</td>
+<td><code>fs</code></td>
+<td>read_all is O(n) memory.</td>
+</tr>
+<tr>
+<td>std.regex</td>
+<td><code>Regex</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.regex</td>
+<td><code>match</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.regex</td>
+<td><code>find_all</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.regex</td>
+<td><code>replace</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.datetime</td>
+<td><code>Instant</code></td>
+<td>planned</td>
+<td><code>time</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.datetime</td>
+<td><code>Duration</code></td>
+<td>planned</td>
+<td><code>time</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.datetime</td>
+<td><code>Date</code></td>
+<td>planned</td>
+<td><code>time</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.datetime</td>
+<td><code>TimeZone</code></td>
+<td>planned</td>
+<td><code>time</code></td>
+<td>time zone lookup is O(1) after load.</td>
+</tr>
+<tr>
+<td>std.uuid</td>
+<td><code>new_v4</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>v4 and v7 generation are O(1).</td>
+</tr>
+<tr>
+<td>std.uuid</td>
+<td><code>new_v7</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>v4 and v7 generation are O(1).</td>
+</tr>
+<tr>
+<td>std.uuid</td>
+<td><code>parse</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.crypto</td>
+<td><code>sha256</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.crypto</td>
+<td><code>hmac</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.crypto</td>
+<td><code>sign</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>sign and verify are O(n).</td>
+</tr>
+<tr>
+<td>std.crypto</td>
+<td><code>verify</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>sign and verify are O(n).</td>
+</tr>
+<tr>
+<td>std.crypto</td>
+<td><code>random_bytes</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.encoding</td>
+<td><code>base64</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.encoding</td>
+<td><code>hex</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.encoding</td>
+<td><code>url_encode</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.encoding</td>
+<td><code>percent_decode</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.fs</td>
+<td><code>read</code></td>
+<td>planned</td>
+<td><code>fs</code></td>
+<td>read is O(n) in the file size</td>
+</tr>
+<tr>
+<td>std.fs</td>
+<td><code>write</code></td>
+<td>planned</td>
+<td><code>fs</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.fs</td>
+<td><code>append</code></td>
+<td>planned</td>
+<td><code>fs</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.fs</td>
+<td><code>list</code></td>
+<td>planned</td>
+<td><code>fs</code></td>
+<td>list is O(n) in the entry count.</td>
+</tr>
+<tr>
+<td>std.fs</td>
+<td><code>remove</code></td>
+<td>planned</td>
+<td><code>fs</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.fs</td>
+<td><code>stat</code></td>
+<td>planned</td>
+<td><code>fs</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.fs</td>
+<td><code>exists</code></td>
+<td>planned</td>
+<td><code>fs</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.path</td>
+<td><code>Path</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.path</td>
+<td><code>join</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>join and normalize are O(n) in the path length.</td>
+</tr>
+<tr>
+<td>std.path</td>
+<td><code>parent</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.path</td>
+<td><code>name</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.path</td>
+<td><code>extension</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.path</td>
+<td><code>normalize</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>join and normalize are O(n) in the path length.</td>
+</tr>
+<tr>
+<td>std.io</td>
+<td><code>Reader</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.io</td>
+<td><code>Writer</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.io</td>
+<td><code>BufferedReader</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>Buffered reader is O(1) per read</td>
+</tr>
+<tr>
+<td>std.io</td>
+<td><code>copy</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>copy is O(n).</td>
+</tr>
+<tr>
+<td>std.os</td>
+<td><code>args</code></td>
+<td>planned</td>
+<td><code>io, os</code></td>
+<td>args and env are O(n) in the count</td>
+</tr>
+<tr>
+<td>std.os</td>
+<td><code>env</code></td>
+<td>planned</td>
+<td><code>io, os</code></td>
+<td>args and env are O(n) in the count</td>
+</tr>
+<tr>
+<td>std.os</td>
+<td><code>exit</code></td>
+<td>planned</td>
+<td><code>io, os</code></td>
+<td>exit never returns.</td>
+</tr>
+<tr>
+<td>std.os</td>
+<td><code>cwd</code></td>
+<td>planned</td>
+<td><code>io, os</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.os</td>
+<td><code>platform</code></td>
+<td>planned</td>
+<td><code>io, os</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.process</td>
+<td><code>Command</code></td>
+<td>planned</td>
+<td><code>process</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.process</td>
+<td><code>spawn</code></td>
+<td>planned</td>
+<td><code>process</code></td>
+<td>spawn is O(1)</td>
+</tr>
+<tr>
+<td>std.process</td>
+<td><code>wait</code></td>
+<td>planned</td>
+<td><code>process</code></td>
+<td>wait blocks until the child exits.</td>
+</tr>
+<tr>
+<td>std.process</td>
+<td><code>stdout</code></td>
+<td>planned</td>
+<td><code>process</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.process</td>
+<td><code>stderr</code></td>
+<td>planned</td>
+<td><code>process</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.net</td>
+<td><code>TcpStream</code></td>
+<td>planned</td>
+<td><code>net</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.net</td>
+<td><code>TcpListener</code></td>
+<td>planned</td>
+<td><code>net</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.net</td>
+<td><code>resolve</code></td>
+<td>planned</td>
+<td><code>net</code></td>
+<td>resolve is O(1) after cache.</td>
+</tr>
+<tr>
+<td>std.http</td>
+<td><code>Client</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.http</td>
+<td><code>get</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.http</td>
+<td><code>post</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.http</td>
+<td><code>Request</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.http</td>
+<td><code>Response</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.http</td>
+<td><code>Server</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>the server is O(1) per connection.</td>
+</tr>
+<tr>
+<td>std.url</td>
+<td><code>Url</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.url</td>
+<td><code>parse</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>parse and build are O(n) in the URL length.</td>
+</tr>
+<tr>
+<td>std.url</td>
+<td><code>query</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.url</td>
+<td><code>join</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.ws</td>
+<td><code>connect</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.ws</td>
+<td><code>listen</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.ws</td>
+<td><code>send</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>send and recv are O(frame size).</td>
+</tr>
+<tr>
+<td>std.ws</td>
+<td><code>recv</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>send and recv are O(frame size).</td>
+</tr>
+<tr>
+<td>std.db</td>
+<td><code>Conn</code></td>
+<td>planned</td>
+<td><code>db, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.db</td>
+<td><code>query</code></td>
+<td>planned</td>
+<td><code>db, async</code></td>
+<td>query is O(rows)</td>
+</tr>
+<tr>
+<td>std.db</td>
+<td><code>exec</code></td>
+<td>planned</td>
+<td><code>db, async</code></td>
+<td>exec is O(1) plus the write.</td>
+</tr>
+<tr>
+<td>std.db</td>
+<td><code>Transaction</code></td>
+<td>planned</td>
+<td><code>db, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.sql</td>
+<td><code>select</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.sql</td>
+<td><code>insert</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.sql</td>
+<td><code>update</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.sql</td>
+<td><code>delete</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.sql</td>
+<td><code>schema</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.sqlite</td>
+<td><code>open</code></td>
+<td>planned</td>
+<td><code>db, fs</code></td>
+<td>open is O(1)</td>
+</tr>
+<tr>
+<td>std.sqlite</td>
+<td><code>query</code></td>
+<td>planned</td>
+<td><code>db, fs</code></td>
+<td>query is O(rows)</td>
+</tr>
+<tr>
+<td>std.sqlite</td>
+<td><code>exec</code></td>
+<td>planned</td>
+<td><code>db, fs</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.sqlite</td>
+<td><code>migrate</code></td>
+<td>planned</td>
+<td><code>db, fs</code></td>
+<td>migrate is O(migrations).</td>
+</tr>
+<tr>
+<td>std.postgres</td>
+<td><code>connect</code></td>
+<td>planned</td>
+<td><code>db, net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.postgres</td>
+<td><code>pool</code></td>
+<td>planned</td>
+<td><code>db, net, async</code></td>
+<td>Pool checkout is O(1) when a connection is idle.</td>
+</tr>
+<tr>
+<td>std.postgres</td>
+<td><code>query</code></td>
+<td>planned</td>
+<td><code>db, net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.postgres</td>
+<td><code>copy</code></td>
+<td>planned</td>
+<td><code>db, net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.redis</td>
+<td><code>Client</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.redis</td>
+<td><code>get</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.redis</td>
+<td><code>set</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.redis</td>
+<td><code>del</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.redis</td>
+<td><code>publish</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.redis</td>
+<td><code>subscribe</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.cache</td>
+<td><code>Cache</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.cache</td>
+<td><code>get_or_insert</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>get_or_insert is O(1) plus the loader.</td>
+</tr>
+<tr>
+<td>std.cache</td>
+<td><code>invalidate</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.cache</td>
+<td><code>stats</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.log</td>
+<td><code>Logger</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.log</td>
+<td><code>info</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>info and error are O(1) plus the sink write.</td>
+</tr>
+<tr>
+<td>std.log</td>
+<td><code>warn</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.log</td>
+<td><code>error</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>info and error are O(1) plus the sink write.</td>
+</tr>
+<tr>
+<td>std.log</td>
+<td><code>with_fields</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.metrics</td>
+<td><code>counter</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>counter and gauge are O(1)</td>
+</tr>
+<tr>
+<td>std.metrics</td>
+<td><code>gauge</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>counter and gauge are O(1)</td>
+</tr>
+<tr>
+<td>std.metrics</td>
+<td><code>histogram</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>histogram observe is O(1).</td>
+</tr>
+<tr>
+<td>std.metrics</td>
+<td><code>expose</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.trace</td>
+<td><code>span</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>span is O(1)</td>
+</tr>
+<tr>
+<td>std.trace</td>
+<td><code>TraceId</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.trace</td>
+<td><code>current</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.trace</td>
+<td><code>record</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>record is O(1) plus the sink.</td>
+</tr>
+<tr>
+<td>std.error</td>
+<td><code>AppError</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.error</td>
+<td><code>From</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.error</td>
+<td><code>to_text</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>to_text is O(n) in the error chain length.</td>
+</tr>
+<tr>
+<td>std.error</td>
+<td><code>chain</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.iter</td>
+<td><code>map</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.iter</td>
+<td><code>filter</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.iter</td>
+<td><code>fold</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.iter</td>
+<td><code>zip</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.iter</td>
+<td><code>enumerate</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.iter</td>
+<td><code>take</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.iter</td>
+<td><code>skip</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.sort</td>
+<td><code>sort</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>sort is O(n log n) and stable</td>
+</tr>
+<tr>
+<td>std.sort</td>
+<td><code>sort_by</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.sort</td>
+<td><code>binary_search</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>binary_search is O(log n).</td>
+</tr>
+<tr>
+<td>std.sort</td>
+<td><code>is_sorted</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.hash</td>
+<td><code>Hash</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.hash</td>
+<td><code>hash_bytes</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>hash_bytes is O(n) in the input length.</td>
+</tr>
+<tr>
+<td>std.hash</td>
+<td><code>default_hash</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.fmt</td>
+<td><code>format</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>format is O(n) in the argument count and text length.</td>
+</tr>
+<tr>
+<td>std.fmt</td>
+<td><code>pad</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.fmt</td>
+<td><code>join</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.fmt</td>
+<td><code>number</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.rand</td>
+<td><code>int</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>int and float are O(1)</td>
+</tr>
+<tr>
+<td>std.rand</td>
+<td><code>float</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>int and float are O(1)</td>
+</tr>
+<tr>
+<td>std.rand</td>
+<td><code>choice</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.rand</td>
+<td><code>shuffle</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>shuffle is O(n).</td>
+</tr>
+<tr>
+<td>std.time</td>
+<td><code>sleep</code></td>
+<td>planned</td>
+<td><code>time</code></td>
+<td>sleep suspends</td>
+</tr>
+<tr>
+<td>std.time</td>
+<td><code>now</code></td>
+<td>planned</td>
+<td><code>time</code></td>
+<td>now is O(1)</td>
+</tr>
+<tr>
+<td>std.time</td>
+<td><code>timer</code></td>
+<td>planned</td>
+<td><code>time</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.time</td>
+<td><code>VirtualClock</code></td>
+<td>planned</td>
+<td><code>time</code></td>
+<td>the virtual clock is O(1)</td>
+</tr>
+<tr>
+<td>std.sync</td>
+<td><code>Mutex</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.sync</td>
+<td><code>channel</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>channel send blocks when full.</td>
+</tr>
+<tr>
+<td>std.sync</td>
+<td><code>atomic</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.sync</td>
+<td><code>Once</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.sync</td>
+<td><code>Barrier</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.async</td>
+<td><code>Future</code></td>
+<td>planned</td>
+<td><code>async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.async</td>
+<td><code>TaskGroup</code></td>
+<td>planned</td>
+<td><code>async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.async</td>
+<td><code>timeout</code></td>
+<td>planned</td>
+<td><code>async</code></td>
+<td>timeout is O(1).</td>
+</tr>
+<tr>
+<td>std.async</td>
+<td><code>CancelToken</code></td>
+<td>planned</td>
+<td><code>async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.serde</td>
+<td><code>Serialize</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.serde</td>
+<td><code>Deserialize</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.serde</td>
+<td><code>@derive</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.test</td>
+<td><code>@test</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>@test discovery is O(n) in the test count.</td>
+</tr>
+<tr>
+<td>std.test</td>
+<td><code>assert_eq</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.test</td>
+<td><code>fixture</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.test</td>
+<td><code>mock</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.prop</td>
+<td><code>for_all</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>for_all runs the requested count</td>
+</tr>
+<tr>
+<td>std.prop</td>
+<td><code>gen</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.prop</td>
+<td><code>shrink</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.prop</td>
+<td><code>seed</code></td>
+<td>planned</td>
+<td><code>random</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.mock</td>
+<td><code>FakeNet</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.mock</td>
+<td><code>FakeFs</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.mock</td>
+<td><code>FakeClock</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.mock</td>
+<td><code>FakeDb</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.ffi</td>
+<td><code>c_string</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.ffi</td>
+<td><code>foreign</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.ffi</td>
+<td><code>unsafe</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.wasm</td>
+<td><code>export</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.wasm</td>
+<td><code>import</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.wasm</td>
+<td><code>memory</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>memory copy is O(n) in the byte count.</td>
+</tr>
+<tr>
+<td>std.wasm</td>
+<td><code>MemoryView</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.js</td>
+<td><code>eval_js</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>eval_js is O(n) in the snippet</td>
+</tr>
+<tr>
+<td>std.js</td>
+<td><code>JsValue</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>JsValue access is O(1).</td>
+</tr>
+<tr>
+<td>std.js</td>
+<td><code>import_js</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.py</td>
+<td><code>import_py</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>import_py is O(1) after the module is loaded.</td>
+</tr>
+<tr>
+<td>std.py</td>
+<td><code>PyObject</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.java</td>
+<td><code>JavaObject</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.java</td>
+<td><code>class_for</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>class_for is O(1) after the class is loaded.</td>
+</tr>
+<tr>
+<td>std.agent</td>
+<td><code>Task</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.agent</td>
+<td><code>Budget</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.agent</td>
+<td><code>Context</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.agent</td>
+<td><code>Handoff</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.agent</td>
+<td><code>Tool</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.llm</td>
+<td><code>call</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>One call is O(1) plus the model latency and tokens.</td>
+</tr>
+<tr>
+<td>std.llm</td>
+<td><code>validate</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.llm</td>
+<td><code>repair</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.llm</td>
+<td><code>cost</code></td>
+<td>planned</td>
+<td><code>net, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.prompt</td>
+<td><code>render</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>render is O(n) in the template size.</td>
+</tr>
+<tr>
+<td>std.prompt</td>
+<td><code>Template</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.prompt</td>
+<td><code>escape</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.context</td>
+<td><code>Pack</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.context</td>
+<td><code>hash</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>hash is O(n) in the pack size</td>
+</tr>
+<tr>
+<td>std.context</td>
+<td><code>trim</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>trim is O(n log n) in the item count.</td>
+</tr>
+<tr>
+<td>std.context</td>
+<td><code>rank</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.memory</td>
+<td><code>Store</code></td>
+<td>planned</td>
+<td><code>fs, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.memory</td>
+<td><code>remember</code></td>
+<td>planned</td>
+<td><code>fs, async</code></td>
+<td>remember is O(1) plus the write</td>
+</tr>
+<tr>
+<td>std.memory</td>
+<td><code>recall</code></td>
+<td>planned</td>
+<td><code>fs, async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.memory</td>
+<td><code>search</code></td>
+<td>planned</td>
+<td><code>fs, async</code></td>
+<td>search is O(n) in the store.</td>
+</tr>
+<tr>
+<td>std.eval</td>
+<td><code>Scorer</code></td>
+<td>planned</td>
+<td><code>async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.eval</td>
+<td><code>Dataset</code></td>
+<td>planned</td>
+<td><code>async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.eval</td>
+<td><code>run_eval</code></td>
+<td>planned</td>
+<td><code>async</code></td>
+<td>run_eval is O(n) in the dataset size.</td>
+</tr>
+<tr>
+<td>std.eval</td>
+<td><code>report</code></td>
+<td>planned</td>
+<td><code>async</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.policy</td>
+<td><code>Policy</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.policy</td>
+<td><code>allow</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.policy</td>
+<td><code>deny</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.policy</td>
+<td><code>check</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>check is O(n) in the rule count.</td>
+</tr>
+<tr>
+<td>std.diff</td>
+<td><code>diff</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>diff is O(n) in the text size; the AST diff is O(nodes).</td>
+</tr>
+<tr>
+<td>std.diff</td>
+<td><code>patch</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.diff</td>
+<td><code>apply</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.glob</td>
+<td><code>glob</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.glob</td>
+<td><code>match</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>match is O(n) in the path length</td>
+</tr>
+<tr>
+<td>std.glob</td>
+<td><code>walk</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>walk is O(files).</td>
+</tr>
+<tr>
+<td>std.semver</td>
+<td><code>Version</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.semver</td>
+<td><code>parse</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>parse and satisfies are O(n) in the version length.</td>
+</tr>
+<tr>
+<td>std.semver</td>
+<td><code>satisfies</code></td>
+<td>planned</td>
+<td><code>none</code></td>
+<td>parse and satisfies are O(n) in the version length.</td>
+</tr>
+<tr>
+<td>std.cli</td>
+<td><code>Command</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.cli</td>
+<td><code>Option</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+<tr>
+<td>std.cli</td>
+<td><code>parse_args</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>parse_args is O(n) in the argument count.</td>
+</tr>
+<tr>
+<td>std.cli</td>
+<td><code>help</code></td>
+<td>planned</td>
+<td><code>io</code></td>
+<td>not stated in the plan</td>
+</tr>
+</tbody></table></div>
+<h2>Effects outside the seven standard effects</h2>
+<p>Two stdlib pages declare an effect name that is not one of the seven standard effects:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Effect set (plan)</th>
+<th>Not in the standard set</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/os.md">std.os</a></td>
+<td><code>io, os</code></td>
+<td><code>os</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/process.md">std.process</a></td>
+<td><code>process</code></td>
+<td><code>process</code></td>
+</tr>
+</tbody></table></div>
+<p>The plan&#39;s effect model has no <code>os</code> or <code>process</code> effect: <code>STANDARD_EFFECTS</code> lists the seven above, and an effect name outside the standard set is an unknown effect name (<a href="diagnostics-e2033.html">E2033</a>) at the declaration. Either the effect model gains these two names or the two stdlib pages change — the plan does not say which. Recorded here as an open inconsistency, not resolved in this guide.</p>
+<h2>Gaps: what the plan does not state</h2>
+<ul>
+<li><strong>Per-function effect sets.</strong> The plan states one effect set per module. No page says which function in a module performs which effect.</li>
+<li><strong>Per-function error types.</strong> The plan states one error type per module; the per-function error is not stated.</li>
+<li><strong>Per-function complexity.</strong> 179 of the 264 Key API names have no complexity note of their own: the module note is the only cost the plan states.</li>
+<li><strong>Complexity notes that name an operation outside the Key API.</strong> <code>std.cache</code> notes <code>get</code> is O(1) but <code>get</code> is not in its Key API; <code>std.net</code> notes <code>connect</code> is O(1) plus the network but <code>connect</code> is not in its Key API; <code>std.url</code> notes <code>build</code> is O(n) but <code>build</code> is not in its Key API; <code>std.sync</code> notes <code>lock</code> is O(1) uncontended but <code>lock</code> is not in its Key API; <code>std.async</code> notes <code>await</code> is O(1) plus the awaited work, and <code>await</code> is a language construct, not a module function.</li>
+<li><strong>The <code>os</code> and <code>process</code> effects</strong> described above.</li>
+<li><strong>Implementation status.</strong> No stdlib module is implemented; nothing here has been checked against a compiler.</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/INDEX.md">Standard library modules — the plan&#39;s index</a></li>
+<li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/grammar/effects.md">Effect grammar (GRAM-008)</a></li>
+<li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/purity.md">Pure and impure functions</a></li>
+<li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/02-compiler/diagnostics/E5001.md">E5001 — Undeclared effect used</a></li>
+<li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/02-compiler/diagnostics/E5002.md">E5002 — Effect in a pure function</a></li>
+<li><a href="diagnostics-e2033.html">E2033 — Unknown effect name</a></li>
+</ul>
+</article>
+    <footer class="foot">
+      <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/guides/stdlib-effects.md">Edit docs/guides/stdlib-effects.md on GitHub</a>
+      <span>·</span>
+      <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
+    </footer>
+  </main>
+</div>
+<script src="site/site.js" defer></script>
+</body>
+</html>

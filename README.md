@@ -1,5 +1,7 @@
 # Setu Forge
 
+**Docs site:** <https://chaudharyvivek1.github.io/setu-forge/> — every markdown file in this repository, rendered as a website (`docs/`).
+
 The Setu language and the `setuc` compiler, built from the master plan:
 
 > One source. Eighteen targets. No silent mistakes.

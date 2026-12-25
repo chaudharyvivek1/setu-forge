@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Diagnostic messages catalogue · Setu Forge</title>
+<meta name="description" content="The Setu language and the setuc compiler: a compiler, a standard library, a runtime for agent code, and a documentation set of 2,210 linked pages." />
+<link rel="stylesheet" href="site/site.css" />
+<script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
+</head>
+<body data-page="diagnostics-messages">
+<header class="top">
+  <a class="brand" href="index.html"><span class="dot"></span>Setu Forge</a>
+  <span class="tagline">One source. Eighteen targets. No silent mistakes.</span>
+  <input id="q" type="search" placeholder="Filter pages…" aria-label="Filter pages" />
+  <a class="gh" href="https://github.com/chaudharyvivek1/setu-forge" target="_blank" rel="noreferrer">GitHub ↗</a>
+  <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
+</header>
+<div class="layout">
+  <nav class="side" id="side"><div class="group" data-group="Home">
+  <p class="group-title">Home</p>
+  <ul><li><a href="docs-index.html" data-slug="docs-index">All pages</a></li><li><a href="index.html" data-slug="index">Setu Forge</a></li></ul>
+</div>
+<div class="group" data-group="docs">
+  <p class="group-title">Docs</p>
+  <ul><li><a href="readme.html" data-slug="readme">Documentation index</a></li></ul>
+</div>
+<div class="group" data-group="backends">
+  <p class="group-title">backends</p>
+  <ul><li><a href="backends-feature-matrix.html" data-slug="backends-feature-matrix">Backend feature matrix</a></li><li><a href="backends.html" data-slug="backends">Backends — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="benchmark">
+  <p class="group-title">benchmark</p>
+  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li></ul>
+</div>
+<div class="group" data-group="diagnostics">
+  <p class="group-title">diagnostics</p>
+  <ul><li><a href="diagnostics-e1001.html" data-slug="diagnostics-e1001">E1001 - Unterminated string literal</a></li><li><a href="diagnostics-e1002.html" data-slug="diagnostics-e1002">E1002 - Unterminated block comment</a></li><li><a href="diagnostics-e1003.html" data-slug="diagnostics-e1003">E1003 - Invalid escape sequence</a></li><li><a href="diagnostics-e1004.html" data-slug="diagnostics-e1004">E1004 - Invalid numeric literal</a></li><li><a href="diagnostics-e1005.html" data-slug="diagnostics-e1005">E1005 - Integer literal out of range</a></li><li><a href="diagnostics-e1006.html" data-slug="diagnostics-e1006">E1006 - Invalid hex digit</a></li><li><a href="diagnostics-e1007.html" data-slug="diagnostics-e1007">E1007 - Invalid binary digit</a></li><li><a href="diagnostics-e1008.html" data-slug="diagnostics-e1008">E1008 - Invalid octal digit</a></li><li><a href="diagnostics-e1009.html" data-slug="diagnostics-e1009">E1009 - Empty character literal</a></li><li><a href="diagnostics-e1010.html" data-slug="diagnostics-e1010">E1010 - Character literal too long</a></li><li><a href="diagnostics-e1011.html" data-slug="diagnostics-e1011">E1011 - Invalid unicode escape</a></li><li><a href="diagnostics-e1012.html" data-slug="diagnostics-e1012">E1012 - Unterminated raw string</a></li><li><a href="diagnostics-e1013.html" data-slug="diagnostics-e1013">E1013 - Invalid string interpolation brace</a></li><li><a href="diagnostics-e1014.html" data-slug="diagnostics-e1014">E1014 - Unexpected character</a></li><li><a href="diagnostics-e1015.html" data-slug="diagnostics-e1015">E1015 - Tab in a multi-line string indent</a></li><li><a href="diagnostics-e1016.html" data-slug="diagnostics-e1016">E1016 - Invalid identifier start</a></li><li><a href="diagnostics-e1017.html" data-slug="diagnostics-e1017">E1017 - Identifier contains an invalid character</a></li><li><a href="diagnostics-e1018.html" data-slug="diagnostics-e1018">E1018 - Unterminated template expression</a></li><li><a href="diagnostics-e1019.html" data-slug="diagnostics-e1019">E1019 - Invalid float exponent</a></li><li><a href="diagnostics-e1020.html" data-slug="diagnostics-e1020">E1020 - Float literal out of range</a></li><li><a href="diagnostics-e1021.html" data-slug="diagnostics-e1021">E1021 - Invalid suffix on numeric literal</a></li><li><a href="diagnostics-e1022.html" data-slug="diagnostics-e1022">E1022 - Line continuation not allowed here</a></li><li><a href="diagnostics-e1023.html" data-slug="diagnostics-e1023">E1023 - Nested block comment is not supported</a></li><li><a href="diagnostics-e1024.html" data-slug="diagnostics-e1024">E1024 - Byte order mark after the first byte</a></li><li><a href="diagnostics-e1025.html" data-slug="diagnostics-e1025">E1025 - Non-UTF-8 byte in source</a></li><li><a href="diagnostics-e1026.html" data-slug="diagnostics-e1026">E1026 - Carriage-return-only line ending</a></li><li><a href="diagnostics-e1027.html" data-slug="diagnostics-e1027">E1027 - Byte literal has an invalid escape</a></li><li><a href="diagnostics-e1028.html" data-slug="diagnostics-e1028">E1028 - Shebang line not first line</a></li><li><a href="diagnostics-e1029.html" data-slug="diagnostics-e1029">E1029 - Unknown escape in raw string</a></li><li><a href="diagnostics-e1030.html" data-slug="diagnostics-e1030">E1030 - Comment delimiter inside a doc comment</a></li><li><a href="diagnostics-e2001.html" data-slug="diagnostics-e2001">E2001 - Unexpected token</a></li><li><a href="diagnostics-e2002.html" data-slug="diagnostics-e2002">E2002 - Expected token</a></li><li><a href="diagnostics-e2003.html" data-slug="diagnostics-e2003">E2003 - Unclosed delimiter</a></li><li><a href="diagnostics-e2004.html" data-slug="diagnostics-e2004">E2004 - Missing closing brace</a></li><li><a href="diagnostics-e2005.html" data-slug="diagnostics-e2005">E2005 - Missing else in an if-expression</a></li><li><a href="diagnostics-e2006.html" data-slug="diagnostics-e2006">E2006 - Missing return type on a function</a></li><li><a href="diagnostics-e2007.html" data-slug="diagnostics-e2007">E2007 - Missing parameter type</a></li><li><a href="diagnostics-e2008.html" data-slug="diagnostics-e2008">E2008 - Duplicate parameter name</a></li><li><a href="diagnostics-e2009.html" data-slug="diagnostics-e2009">E2009 - Expected pattern in match arm</a></li><li><a href="diagnostics-e2010.html" data-slug="diagnostics-e2010">E2010 - Match arm is missing =&gt;</a></li><li><a href="diagnostics-e2011.html" data-slug="diagnostics-e2011">E2011 - Empty match is not allowed</a></li><li><a href="diagnostics-e2012.html" data-slug="diagnostics-e2012">E2012 - Expected block</a></li><li><a href="diagnostics-e2013.html" data-slug="diagnostics-e2013">E2013 - break outside a loop</a></li><li><a href="diagnostics-e2014.html" data-slug="diagnostics-e2014">E2014 - continue outside a loop</a></li><li><a href="diagnostics-e2015.html" data-slug="diagnostics-e2015">E2015 - return outside a function</a></li><li><a href="diagnostics-e2016.html" data-slug="diagnostics-e2016">E2016 - await outside an async context</a></li><li><a href="diagnostics-e2017.html" data-slug="diagnostics-e2017">E2017 - yield outside a generator</a></li><li><a href="diagnostics-e2018.html" data-slug="diagnostics-e2018">E2018 - defer in a constant context</a></li><li><a href="diagnostics-e2019.html" data-slug="diagnostics-e2019">E2019 - Attribute must precede a declaration</a></li><li><a href="diagnostics-e2020.html" data-slug="diagnostics-e2020">E2020 - Attribute target is not a declaration</a></li><li><a href="diagnostics-e2021.html" data-slug="diagnostics-e2021">E2021 - Invalid generic parameter list</a></li><li><a href="diagnostics-e2022.html" data-slug="diagnostics-e2022">E2022 - Expected type after a colon</a></li><li><a href="diagnostics-e2023.html" data-slug="diagnostics-e2023">E2023 - Expected expression after operator</a></li><li><a href="diagnostics-e2024.html" data-slug="diagnostics-e2024">E2024 - Double comma in an argument list</a></li><li><a href="diagnostics-e2025.html" data-slug="diagnostics-e2025">E2025 - Assignment target is not a place</a></li><li><a href="diagnostics-e2026.html" data-slug="diagnostics-e2026">E2026 - Invalid let pattern</a></li><li><a href="diagnostics-e2027.html" data-slug="diagnostics-e2027">E2027 - mut in a pattern is not allowed</a></li><li><a href="diagnostics-e2028.html" data-slug="diagnostics-e2028">E2028 - Expected module name</a></li><li><a href="diagnostics-e2029.html" data-slug="diagnostics-e2029">E2029 - Module name does not match path</a></li><li><a href="diagnostics-e2030.html" data-slug="diagnostics-e2030">E2030 - Import must name at least one item</a></li><li><a href="diagnostics-e2031.html" data-slug="diagnostics-e2031">E2031 - Wildcard import is not allowed</a></li><li><a href="diagnostics-e2032.html" data-slug="diagnostics-e2032">E2032 - Duplicate import of the same name</a></li><li><a href="diagnostics-e2033.html" data-slug="diagnostics-e2033">E2033 - Unknown effect name</a></li><li><a href="diagnostics-e2034.html" data-slug="diagnostics-e2034">E2034 - Empty effect list</a></li><li><a href="diagnostics-e2035.html" data-slug="diagnostics-e2035">E2035 - else without if</a></li><li><a href="diagnostics-e2036.html" data-slug="diagnostics-e2036">E2036 - catch without try</a></li><li><a href="diagnostics-e2037.html" data-slug="diagnostics-e2037">E2037 - Two else blocks for one if</a></li><li><a href="diagnostics-e2038.html" data-slug="diagnostics-e2038">E2038 - select arm type mismatch</a></li><li><a href="diagnostics-e2039.html" data-slug="diagnostics-e2039">E2039 - select needs at least one arm</a></li><li><a href="diagnostics-e2040.html" data-slug="diagnostics-e2040">E2040 - Item not allowed in an agent body</a></li><li><a href="diagnostics-e3001.html" data-slug="diagnostics-e3001">E3001 - Unresolved name</a></li><li><a href="diagnostics-e3002.html" data-slug="diagnostics-e3002">E3002 - Ambiguous name</a></li><li><a href="diagnostics-e3003.html" data-slug="diagnostics-e3003">E3003 - Duplicate declaration</a></li><li><a href="diagnostics-e3004.html" data-slug="diagnostics-e3004">E3004 - Private item imported</a></li><li><a href="diagnostics-e3005.html" data-slug="diagnostics-e3005">E3005 - Unknown module</a></li><li><a href="diagnostics-e3006.html" data-slug="diagnostics-e3006">E3006 - Unknown import item</a></li><li><a href="diagnostics-e3007.html" data-slug="diagnostics-e3007">E3007 - Module import cycle</a></li><li><a href="diagnostics-e3008.html" data-slug="diagnostics-e3008">E3008 - Type is not in scope</a></li><li><a href="diagnostics-e3009.html" data-slug="diagnostics-e3009">E3009 - Unknown trait</a></li><li><a href="diagnostics-e3010.html" data-slug="diagnostics-e3010">E3010 - Trait not implemented for type</a></li><li><a href="diagnostics-e3011.html" data-slug="diagnostics-e3011">E3011 - Missing required method for trait</a></li><li><a href="diagnostics-e3012.html" data-slug="diagnostics-e3012">E3012 - Extra method in an impl block</a></li><li><a href="diagnostics-e3013.html" data-slug="diagnostics-e3013">E3013 - Duplicate field in struct</a></li><li><a href="diagnostics-e3015.html" data-slug="diagnostics-e3015">E3015 - Duplicate enum case</a></li><li><a href="diagnostics-e3016.html" data-slug="diagnostics-e3016">E3016 - Duplicate generic parameter</a></li><li><a href="diagnostics-e3026.html" data-slug="diagnostics-e3026">E3026 - Ambiguous impl</a></li><li><a href="diagnostics-e4001.html" data-slug="diagnostics-e4001">E4001 - Type mismatch in let binding</a></li><li><a href="diagnostics-e4002.html" data-slug="diagnostics-e4002">E4002 - Type mismatch in assignment</a></li><li><a href="diagnostics-e4003.html" data-slug="diagnostics-e4003">E4003 - Type mismatch in return</a></li><li><a href="diagnostics-e4004.html" data-slug="diagnostics-e4004">E4004 - Type mismatch in argument</a></li><li><a href="diagnostics-e4005.html" data-slug="diagnostics-e4005">E4005 - Wrong number of arguments</a></li><li><a href="diagnostics-e4007.html" data-slug="diagnostics-e4007">E4007 - Unknown field in struct literal</a></li><li><a href="diagnostics-e4010.html" data-slug="diagnostics-e4010">E4010 - Wrong number of type arguments</a></li><li><a href="diagnostics-e4011.html" data-slug="diagnostics-e4011">E4011 - Type argument does not satisfy bound</a></li><li><a href="diagnostics-e4012.html" data-slug="diagnostics-e4012">E4012 - Cannot infer type</a></li><li><a href="diagnostics-e4013.html" data-slug="diagnostics-e4013">E4013 - Condition is not bool</a></li><li><a href="diagnostics-e4014.html" data-slug="diagnostics-e4014">E4014 - Cannot index this type</a></li><li><a href="diagnostics-e4015.html" data-slug="diagnostics-e4015">E4015 - Index type mismatch</a></li><li><a href="diagnostics-e4016.html" data-slug="diagnostics-e4016">E4016 - Operator not defined for these types</a></li><li><a href="diagnostics-e4017.html" data-slug="diagnostics-e4017">E4017 - No common type for branches</a></li><li><a href="diagnostics-e4018.html" data-slug="diagnostics-e4018">E4018 - Cannot call a non-function</a></li><li><a href="diagnostics-e4019.html" data-slug="diagnostics-e4019">E4019 - Field access on a non-struct</a></li><li><a href="diagnostics-e4021.html" data-slug="diagnostics-e4021">E4021 - Cannot unwrap a non-optional</a></li><li><a href="diagnostics-e4022.html" data-slug="diagnostics-e4022">E4022 - ? used in a function that does not return Result</a></li><li><a href="diagnostics-e4023.html" data-slug="diagnostics-e4023">E4023 - Error type mismatch in ?</a></li><li><a href="diagnostics-e4024.html" data-slug="diagnostics-e4024">E4024 - Recursive generic instantiation</a></li><li><a href="diagnostics-e4030.html" data-slug="diagnostics-e4030">E4030 - String is not iterable as characters here</a></li><li><a href="diagnostics-e4031.html" data-slug="diagnostics-e4031">E4031 - Non-exhaustive match</a></li><li><a href="diagnostics-e4034.html" data-slug="diagnostics-e4034">E4034 - ? applied to a value that is not a Result or Option</a></li><li><a href="diagnostics-e4035.html" data-slug="diagnostics-e4035">E4035 - ? value type does not match the function's return type</a></li><li><a href="diagnostics-e4036.html" data-slug="diagnostics-e4036">E4036 - if let on a value that is not an Option or Result</a></li><li><a href="diagnostics-families.html" data-slug="diagnostics-families">Diagnostic family guide</a></li><li><a href="diagnostics-messages.html" data-slug="diagnostics-messages">Diagnostic messages catalogue</a></li><li><a href="diagnostics.html" data-slug="diagnostics">Diagnostics documentation</a></li><li><a href="diagnostics-style-guide.html" data-slug="diagnostics-style-guide">Diagnostic message style guide</a></li></ul>
+</div>
+<div class="group" data-group="fleet">
+  <p class="group-title">fleet</p>
+  <ul><li><a href="fleet-metrics.html" data-slug="fleet-metrics">Fleet agent metrics</a></li><li><a href="fleet.html" data-slug="fleet">Fleet — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="guides">
+  <p class="group-title">guides</p>
+  <ul><li><a href="guides-pitfalls.html" data-slug="guides-pitfalls">Setu pitfalls by construct</a></li><li><a href="guides.html" data-slug="guides">Guides</a></li><li><a href="guides-recovery-runbook.html" data-slug="guides-recovery-runbook">Setu recovery runbook: what to do when a gate fails</a></li><li><a href="guides-stdlib-effects.html" data-slug="guides-stdlib-effects">Stdlib effects and complexity</a></li></ul>
+</div>
+<div class="group" data-group="setu-plan">
+  <p class="group-title">setu plan</p>
+  <ul><li><a href="setu-plan-index.html" data-slug="setu-plan-index">Setu Forge documentation set - master index</a></li><li><a href="setu-plan.html" data-slug="setu-plan">Setu Forge - the plan and its documents</a></li></ul>
+</div></nav>
+  <main class="content">
+    <p class="crumbs"><a href="index.html">Setu Forge</a> / diagnostics</p>
+<article class="md"><h1>Diagnostic messages catalogue</h1>
+<!-- Generated by tools/check-diagnostic-style.mjs --write. Do not edit by hand. -->
+
+<p>Every diagnostic message the Setu compiler defines today: one row per record in the compiler&#39;s
+diagnostic tables, sorted by code. The wording rules these messages follow are in
+<a href="diagnostics-style-guide.html">style-guide.md</a>. The plan&#39;s 320 diagnostic pages are in
+<code>docs/setu-plan/02-compiler/diagnostics/</code>; a code that has no plan page is a gap, not a
+licence to invent one.</p>
+<p><strong>Codes:</strong> 102 · <strong>Records:</strong> 107 · <strong>Tables:</strong> 11</p>
+<p>One row per code. Where a code is defined in two tables, the Table column names both; the
+copies carry the same text.</p>
+<h2>Records by code</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Severity</th>
+<th>Title</th>
+<th>Cause</th>
+<th>Fix</th>
+<th>Table</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E1001</td>
+<td>error</td>
+<td>Unterminated string literal</td>
+<td>The lexer reached the end of the line before the closing quote.</td>
+<td>Close the quote, or write a raw string r&#39;...&#39; when the text contains quotes.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1002</td>
+<td>error</td>
+<td>Unterminated block comment</td>
+<td>A /* was opened and no */ was found before the end of the file.</td>
+<td>Close the comment, or nest it correctly; Setu block comments do not nest.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1003</td>
+<td>error</td>
+<td>Invalid escape sequence</td>
+<td>A backslash in a string is followed by a character with no defined escape.</td>
+<td>Use , \n, \t, \r, \0, \u{...} or \x.., or write a raw string.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1004</td>
+<td>error</td>
+<td>Invalid numeric literal</td>
+<td>The digits after the prefix are not valid for the base.</td>
+<td>Check the prefix: 0x hex, 0b binary, 0o octal, or write the value in decimal.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1005</td>
+<td>error</td>
+<td>Integer literal out of range</td>
+<td>The literal does not fit a signed 64-bit integer.</td>
+<td>Use bigint(&#39;...&#39;) or split the constant.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1006</td>
+<td>error</td>
+<td>Invalid hex digit</td>
+<td>A 0x literal contains a character outside 0-9a-fA-F.</td>
+<td>Remove the invalid character or use the correct base prefix.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1007</td>
+<td>error</td>
+<td>Invalid binary digit</td>
+<td>A 0b literal contains a digit other than 0 or 1.</td>
+<td>Remove the digit or convert the number to hex.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1008</td>
+<td>error</td>
+<td>Invalid octal digit</td>
+<td>A 0o literal contains a digit 8 or 9.</td>
+<td>Remove the digit or write the value in decimal.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1009</td>
+<td>error</td>
+<td>Empty character literal</td>
+<td>A single-quoted literal has nothing between the quotes.</td>
+<td>Write the character, or use an escape such as &#39;\0&#39;.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1010</td>
+<td>error</td>
+<td>Character literal too long</td>
+<td>A single-quoted literal holds more than one character.</td>
+<td>Use a string literal with double quotes for text.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1011</td>
+<td>error</td>
+<td>Invalid unicode escape</td>
+<td>A \u{...} escape has no valid code point.</td>
+<td>Write a code point from U+0000 to U+10FFFF, excluding surrogates.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1012</td>
+<td>error</td>
+<td>Unterminated raw string</td>
+<td>A raw string ran past its closing delimiter.</td>
+<td>Close the raw string, or use a longer delimiter run.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1013</td>
+<td>error</td>
+<td>Invalid string interpolation brace</td>
+<td>A { in a template string has no matching } or the expression is empty.</td>
+<td>Close the brace or escape it as {{ and }}.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1014</td>
+<td>error</td>
+<td>Unexpected character</td>
+<td>A character appears that cannot start any token.</td>
+<td>Remove the character; check for a smart quote pasted from a document.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1015</td>
+<td>error</td>
+<td>Tab in a multi-line string indent</td>
+<td>A triple-quoted string has mixed tabs and spaces in its common indent.</td>
+<td>Replace the tabs with spaces; the formatter can do this.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1016</td>
+<td>error</td>
+<td>Invalid identifier start</td>
+<td>An identifier begins with a digit or a symbol.</td>
+<td>Start an identifier with a letter or an underscore.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1017</td>
+<td>error</td>
+<td>Identifier contains an invalid character</td>
+<td>An identifier contains a hyphen or another non-identifier character.</td>
+<td>Use an underscore; names are snake_case for values and PascalCase for types.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1018</td>
+<td>error</td>
+<td>Unterminated template expression</td>
+<td>The expression inside { } in a string was not closed.</td>
+<td>Close the expression or escape the brace.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1019</td>
+<td>error</td>
+<td>Invalid float exponent</td>
+<td>The exponent after e is missing its digits.</td>
+<td>Write the exponent as e10 or e-3.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1020</td>
+<td>error</td>
+<td>Float literal out of range</td>
+<td>The literal is larger than the maximum finite double.</td>
+<td>Use float.inf or scale the value.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1021</td>
+<td>error</td>
+<td>Invalid suffix on numeric literal</td>
+<td>A letter follows a numeric literal that is not a known suffix.</td>
+<td>Remove the suffix or write the unit as a named constant.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1022</td>
+<td>error</td>
+<td>Line continuation not allowed here</td>
+<td>A backslash line continuation appears where newlines are not significant.</td>
+<td>Remove the backslash; a newline inside brackets already continues the expression.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1023</td>
+<td>error</td>
+<td>Nested block comment is not supported</td>
+<td>A /* appears inside a block comment.</td>
+<td>Use line comments inside a block comment, or split the comment.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1024</td>
+<td>error</td>
+<td>Byte order mark after the first byte</td>
+<td>A BOM appears in the middle of the file.</td>
+<td>Remove the character; only one BOM at the start of the file is allowed.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1025</td>
+<td>error</td>
+<td>Non-UTF-8 byte in source</td>
+<td>The file contains a byte sequence that is not valid UTF-8.</td>
+<td>Re-save the file as UTF-8 and remove the stray bytes.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1026</td>
+<td>error</td>
+<td>Carriage-return-only line ending</td>
+<td>The file uses old Mac line endings (CR only).</td>
+<td>Convert the file to LF line endings.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1027</td>
+<td>error</td>
+<td>Byte literal has an invalid escape</td>
+<td>A b&#39;...&#39; literal contains an escape that is not a byte escape.</td>
+<td>Use \xNN for a byte escape.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1028</td>
+<td>error</td>
+<td>Shebang line not first line</td>
+<td>A #! line appears after the first line of the file.</td>
+<td>Move the shebang to line 1 or delete it.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1029</td>
+<td>error</td>
+<td>Unknown escape in raw string</td>
+<td>A raw string ends with an odd number of backslashes.</td>
+<td>Add one more backslash so the closing quote is not escaped.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E1030</td>
+<td>error</td>
+<td>Comment delimiter inside a doc comment</td>
+<td>A doc comment contains a stray /* or */.</td>
+<td>Remove the delimiter from the doc comment text.</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>E2001</td>
+<td>error</td>
+<td>Unexpected token</td>
+<td>The parser found a token that cannot appear at this point.</td>
+<td>Remove the token or check the previous line for a missing operator.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2002</td>
+<td>error</td>
+<td>Expected token</td>
+<td>A specific token (a brace, a colon, a comma) is missing.</td>
+<td>Insert the token shown in the message.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2003</td>
+<td>error</td>
+<td>Unclosed delimiter</td>
+<td>An opening bracket has no matching closing bracket.</td>
+<td>Add the closing bracket, or delete the opener.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2004</td>
+<td>error</td>
+<td>Missing closing brace</td>
+<td>A block was opened with { and the file ended first.</td>
+<td>Close the block; the message names the line where it opened.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2005</td>
+<td>error</td>
+<td>Missing else in an if-expression</td>
+<td>An if used as a value has no else branch.</td>
+<td>Add an else branch, or make both branches return unit.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2006</td>
+<td>error</td>
+<td>Missing return type on a function</td>
+<td>A function declaration has no -&gt; type.</td>
+<td>Add -&gt; unit for a function that returns nothing, or the real return type.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2007</td>
+<td>error</td>
+<td>Missing parameter type</td>
+<td>A function parameter has no type annotation.</td>
+<td>Add : type after the parameter name.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2008</td>
+<td>error</td>
+<td>Duplicate parameter name</td>
+<td>Two parameters of one function share a name.</td>
+<td>Rename one parameter.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2009</td>
+<td>error</td>
+<td>Expected pattern in match arm</td>
+<td>A match arm does not start with a pattern.</td>
+<td>Write a pattern, or _ for a catch-all.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2010</td>
+<td>error</td>
+<td>Match arm is missing =&gt;</td>
+<td>A match arm has a pattern but no =&gt; before the body.</td>
+<td>Insert =&gt; between the pattern and the body.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2011</td>
+<td>error</td>
+<td>Empty match is not allowed</td>
+<td>A match has no arms.</td>
+<td>Add at least one arm; use _ =&gt; panic(...) for an impossible match.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2012</td>
+<td>error</td>
+<td>Expected block</td>
+<td>A construct that needs { } was followed by an expression instead.</td>
+<td>Wrap the body in braces.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2021</td>
+<td>error</td>
+<td>Invalid generic parameter list</td>
+<td>The [ ] after a name does not contain a valid parameter list.</td>
+<td>Write [T], [T: Bound] or [K, V].</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2022</td>
+<td>error</td>
+<td>Expected type after a colon</td>
+<td>A : is followed by something that is not a type.</td>
+<td>Write the type name, or remove the annotation.</td>
+<td>parser</td>
+</tr>
+<tr>
+<td>E2033</td>
+<td>error</td>
+<td>Unknown effect name</td>
+<td>An effect name in an effect list or handle block is not declared.</td>
+<td>Declare the effect, or fix the spelling.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E2901</td>
+<td>error</td>
+<td>Malformed syntax node</td>
+<td>A node the parser kept for error recovery has no abstract meaning.</td>
+<td>Fix the syntax error reported at this position, then re-run the check.</td>
+<td>cst-to-ast</td>
+</tr>
+<tr>
+<td>E2902</td>
+<td>error</td>
+<td>Missing required clause</td>
+<td>A syntax node is missing a clause the abstract syntax tree requires.</td>
+<td>Write the missing clause named in the message.</td>
+<td>cst-to-ast</td>
+</tr>
+<tr>
+<td>E2903</td>
+<td>error</td>
+<td>Unsupported construct in the HIR</td>
+<td>The AST node has no HIR representation in this lowering.</td>
+<td>Rewrite the construct, or expand it before the HIR is built, then re-run the lowering.</td>
+<td>hir</td>
+</tr>
+<tr>
+<td>E3001</td>
+<td>error</td>
+<td>Unresolved name</td>
+<td>No declaration in scope has this name.</td>
+<td>Check the spelling, add the import, or declare the item.</td>
+<td>name-resolution</td>
+</tr>
+<tr>
+<td>E3002</td>
+<td>error</td>
+<td>Ambiguous name</td>
+<td>Two imports bring the same name into scope.</td>
+<td>Qualify the name with its module, or alias one import.</td>
+<td>name-resolution</td>
+</tr>
+<tr>
+<td>E3003</td>
+<td>error</td>
+<td>Duplicate declaration</td>
+<td>Two items in one scope have the same name.</td>
+<td>Rename one of them.</td>
+<td>name-resolution</td>
+</tr>
+<tr>
+<td>E3004</td>
+<td>error</td>
+<td>Private item imported</td>
+<td>The imported item is not public.</td>
+<td>Make it pub in its module, or use the public API.</td>
+<td>import-resolver</td>
+</tr>
+<tr>
+<td>E3005</td>
+<td>error</td>
+<td>Unknown module</td>
+<td>The import path does not resolve to a module in the package or a dependency.</td>
+<td>Check the path and add the dependency to setu.toml.</td>
+<td>import-resolver</td>
+</tr>
+<tr>
+<td>E3006</td>
+<td>error</td>
+<td>Unknown import item</td>
+<td>The module exists but has no such public item.</td>
+<td>Check the name; list the module&#39;s public items with <code>setu doc</code>.</td>
+<td>import-resolver</td>
+</tr>
+<tr>
+<td>E3007</td>
+<td>error</td>
+<td>Module import cycle</td>
+<td>Two or more modules import each other.</td>
+<td>Move the shared type into a third module.</td>
+<td>import-resolver</td>
+</tr>
+<tr>
+<td>E3008</td>
+<td>error</td>
+<td>Type is not in scope</td>
+<td>A type name used in a signature is not imported.</td>
+<td>Import the type.</td>
+<td>name-resolution</td>
+</tr>
+<tr>
+<td>E3009</td>
+<td>error</td>
+<td>Unknown trait</td>
+<td>A bound names a trait that does not exist.</td>
+<td>Import the trait or fix the name.</td>
+<td>traits</td>
+</tr>
+<tr>
+<td>E3010</td>
+<td>error</td>
+<td>Trait not implemented for type</td>
+<td>A bound is required but the type has no impl.</td>
+<td>Add an impl block or a @derive for the trait.</td>
+<td>traits</td>
+</tr>
+<tr>
+<td>E3011</td>
+<td>error</td>
+<td>Missing required method for trait</td>
+<td>An impl block does not implement a method the trait requires.</td>
+<td>Add the method with the exact signature.</td>
+<td>traits</td>
+</tr>
+<tr>
+<td>E3012</td>
+<td>error</td>
+<td>Extra method in an impl block</td>
+<td>The impl block defines a method the trait does not declare.</td>
+<td>Move the method to an inherent impl block.</td>
+<td>traits</td>
+</tr>
+<tr>
+<td>E3013</td>
+<td>error</td>
+<td>Duplicate field in struct</td>
+<td>Two fields of one struct share a name.</td>
+<td>Rename or remove one field.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E3015</td>
+<td>error</td>
+<td>Duplicate enum case</td>
+<td>Two cases of one enum share a name.</td>
+<td>Rename one case.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E3016</td>
+<td>error</td>
+<td>Duplicate generic parameter</td>
+<td>A type parameter list repeats a name.</td>
+<td>Rename one parameter.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E3026</td>
+<td>error</td>
+<td>Ambiguous impl</td>
+<td>Two impl blocks implement the same trait for the same type.</td>
+<td>Remove one impl block, or implement the trait for a distinct type.</td>
+<td>traits</td>
+</tr>
+<tr>
+<td>E4001</td>
+<td>error</td>
+<td>Type mismatch in let binding</td>
+<td>The initialiser type differs from the annotation.</td>
+<td>Change the annotation, or convert the value.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4002</td>
+<td>error</td>
+<td>Type mismatch in assignment</td>
+<td>The value type differs from the binding type.</td>
+<td>Convert the value or change the binding&#39;s type.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4003</td>
+<td>error</td>
+<td>Type mismatch in return</td>
+<td>The returned expression does not match the declared return type.</td>
+<td>Convert the value, or change the return type.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4004</td>
+<td>error</td>
+<td>Type mismatch in argument</td>
+<td>An argument does not match the parameter type.</td>
+<td>Convert the argument or fix the parameter type.</td>
+<td>typecheck, option-result</td>
+</tr>
+<tr>
+<td>E4005</td>
+<td>error</td>
+<td>Wrong number of arguments</td>
+<td>The call has fewer or more arguments than the function takes.</td>
+<td>Add or remove arguments; check the named arguments too.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4007</td>
+<td>error</td>
+<td>Unknown field in struct literal</td>
+<td>A struct literal names a field the struct does not have.</td>
+<td>Remove the field or fix its spelling.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4010</td>
+<td>error</td>
+<td>Wrong number of type arguments</td>
+<td>A generic type is used with the wrong number of type arguments.</td>
+<td>Supply all type arguments, or remove the ones that can be inferred.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4011</td>
+<td>error</td>
+<td>Type argument does not satisfy bound</td>
+<td>A type argument does not implement the required trait.</td>
+<td>Use a type that implements the trait, or add the impl.</td>
+<td>typecheck, traits</td>
+</tr>
+<tr>
+<td>E4012</td>
+<td>error</td>
+<td>Cannot infer type</td>
+<td>The type of a binding cannot be inferred from its use.</td>
+<td>Add a type annotation.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4013</td>
+<td>error</td>
+<td>Condition is not bool</td>
+<td>An if or while condition has a non-boolean type.</td>
+<td>Compare the value explicitly, or call a bool-returning method.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4014</td>
+<td>error</td>
+<td>Cannot index this type</td>
+<td>The value does not support [ ].</td>
+<td>Use a list, map or string, or implement the Index trait.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4015</td>
+<td>error</td>
+<td>Index type mismatch</td>
+<td>The index expression has the wrong type for the container.</td>
+<td>Use int for a list and the key type for a map.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4016</td>
+<td>error</td>
+<td>Operator not defined for these types</td>
+<td>No operator impl exists for the operand types.</td>
+<td>Convert the operands or define an operator impl.</td>
+<td>typecheck, option-result</td>
+</tr>
+<tr>
+<td>E4017</td>
+<td>error</td>
+<td>No common type for branches</td>
+<td>The branches of an if or match have different types.</td>
+<td>Convert the branches to one type.</td>
+<td>typecheck, option-result</td>
+</tr>
+<tr>
+<td>E4018</td>
+<td>error</td>
+<td>Cannot call a non-function</td>
+<td>The callee is not a function or a value with a call operator.</td>
+<td>Check the name; a struct needs a method call.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4019</td>
+<td>error</td>
+<td>Field access on a non-struct</td>
+<td>The value before . is not a struct, tuple or module.</td>
+<td>Check the expression type.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4021</td>
+<td>error</td>
+<td>Cannot unwrap a non-optional</td>
+<td>The value is not T?, so there is nothing to unwrap.</td>
+<td>Remove the ? or the ?? default.</td>
+<td>typecheck, option-result</td>
+</tr>
+<tr>
+<td>E4022</td>
+<td>error</td>
+<td>? used in a function that does not return Result</td>
+<td>The ? operator needs a Result or Option return type.</td>
+<td>Change the return type, or handle the error with match.</td>
+<td>option-result</td>
+</tr>
+<tr>
+<td>E4023</td>
+<td>error</td>
+<td>Error type mismatch in ?</td>
+<td>The error type does not convert to the function&#39;s error type.</td>
+<td>Add a From impl, or map the error with .map_err.</td>
+<td>option-result</td>
+</tr>
+<tr>
+<td>E4024</td>
+<td>error</td>
+<td>Recursive generic instantiation</td>
+<td>A generic type instantiates itself with no progress.</td>
+<td>Add an indirection such as Box or Option.</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4030</td>
+<td>error</td>
+<td>String is not iterable as characters here</td>
+<td>A for loop over a string is not allowed.</td>
+<td>Use text.graphemes(s) or string.chars(s).</td>
+<td>typecheck</td>
+</tr>
+<tr>
+<td>E4031</td>
+<td>error</td>
+<td>Non-exhaustive match</td>
+<td>A match does not cover every case of the value it matches on.</td>
+<td>Add an arm for the missing case, or add a wildcard arm.</td>
+<td>exhaustiveness</td>
+</tr>
+<tr>
+<td>E4034</td>
+<td>error</td>
+<td>? applied to a value that is not a Result or Option</td>
+<td>The operand of ? is neither Result[T, E] nor Option[T].</td>
+<td>Use match or ?? to handle the value, or return a Result or Option from the call.</td>
+<td>option-result</td>
+</tr>
+<tr>
+<td>E4035</td>
+<td>error</td>
+<td>? value type does not match the function&#39;s return type</td>
+<td>The Ok or Some value of the ? operand does not match the function&#39;s return type.</td>
+<td>Convert the value, or change the function&#39;s return type.</td>
+<td>option-result</td>
+</tr>
+<tr>
+<td>E4036</td>
+<td>error</td>
+<td>if let on a value that is not an Option or Result</td>
+<td>The scrutinee of if let is neither T? nor Result[T, E].</td>
+<td>Use match or an is check on the value.</td>
+<td>option-result</td>
+</tr>
+<tr>
+<td>E8901</td>
+<td>error</td>
+<td>Declaration not emitted by the JavaScript backend yet</td>
+<td>This work package emits functions, constants, structs, enums and type aliases only.</td>
+<td>Keep the declaration in a module this backend does not have to emit yet, or wait for the work package that emits it.</td>
+<td>backend-js</td>
+</tr>
+<tr>
+<td>E8902</td>
+<td>error</td>
+<td>Construct not emitted by the JavaScript backend yet</td>
+<td>The construct is outside the expressions and statements this work package covers.</td>
+<td>Rewrite the construct with the forms this backend emits, or wait for the work package that covers it.</td>
+<td>backend-js</td>
+</tr>
+<tr>
+<td>E8903</td>
+<td>error</td>
+<td>Named argument dropped by the JavaScript backend</td>
+<td>JavaScript has no named arguments, so the argument is passed positionally and its name is lost.</td>
+<td>Pass the argument positionally at the call site.</td>
+<td>backend-js</td>
+</tr>
+<tr>
+<td>E8904</td>
+<td>error</td>
+<td>Operator has no JavaScript mapping</td>
+<td>The operator is not one of the operators this backend maps.</td>
+<td>Use an operator from the precedence table that the JavaScript target maps.</td>
+<td>backend-js</td>
+</tr>
+<tr>
+<td>E8905</td>
+<td>error</td>
+<td>Only the first catch clause is emitted</td>
+<td>JavaScript has one catch binding per try, so the later catch clauses of this try are dropped.</td>
+<td>Use a single catch clause and dispatch on the error inside it.</td>
+<td>backend-js</td>
+</tr>
+<tr>
+<td>E8906</td>
+<td>error</td>
+<td>Import not mapped by the JavaScript backend</td>
+<td>The standard library is not lowered to JavaScript modules yet, so the import is kept as a comment only.</td>
+<td>Call the module&#39;s functions from a module this backend can emit, or wait for the work package that maps the standard library.</td>
+<td>backend-js</td>
+</tr>
+<tr>
+<td>E8907</td>
+<td>error</td>
+<td>Name reserved by the JavaScript backend</td>
+<td>The emitted JavaScript keeps its own tag in this name, so a Setu declaration using it would collide with the tag and not with the value.</td>
+<td>Rename the field or variant: <code>__type</code> and <code>__proto__</code> are the two names the backend reserves.</td>
+<td>backend-js</td>
+</tr>
+<tr>
+<td>E8908</td>
+<td>error</td>
+<td>Type name cannot be bound in JavaScript</td>
+<td>The name is a JavaScript reserved word, or the name of a binding the emitted module already declares.</td>
+<td>Rename the struct or enum so that its name is a free JavaScript identifier.</td>
+<td>backend-js</td>
+</tr>
+<tr>
+<td>E8909</td>
+<td>error</td>
+<td>Duplicate module id in the JavaScript program</td>
+<td>Two modules of the program have the same module id, so they would be emitted to the same file.</td>
+<td>Give every module its own file, and so its own module id, before emitting the program.</td>
+<td>backend-js</td>
+</tr>
+<tr>
+<td>E8910</td>
+<td>error</td>
+<td>Import cannot be mapped to a JavaScript module</td>
+<td>The import names a module that is not part of the program, or an item that the target module does not export.</td>
+<td>Import a module of the same program, and only the items that module marks <code>pub</code>.</td>
+<td>backend-js</td>
+</tr>
+<tr>
+<td>E8911</td>
+<td>error</td>
+<td>Module id does not name a JavaScript file</td>
+<td>The module id is empty or has a segment that is not an identifier, so no file path can be derived from it.</td>
+<td>Pass the module id of the source file, whose segments are identifiers (<code>billing.invoice</code>).</td>
+<td>backend-js</td>
+</tr>
+<tr>
+<td>E8912</td>
+<td>error</td>
+<td>Local declaration shadows a parameter</td>
+<td>A <code>let</code> in the function body re-declares a parameter name; the JavaScript target has one flat scope per function and would re-declare it.</td>
+<td>Rename the local or the parameter so the two names differ.</td>
+<td>backend-js</td>
+</tr>
+<tr>
+<td>W1006</td>
+<td>warning</td>
+<td>Unreachable match arm</td>
+<td>An earlier arm already covers this pattern.</td>
+<td>Remove or reorder the arm.</td>
+<td>exhaustiveness</td>
+</tr>
+</tbody></table></div>
+<h2>Tables</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Module</th>
+<th>Family</th>
+<th>Records</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>lexer</td>
+<td><code>src/frontend/lexer.ts</code></td>
+<td>E10xx lexical</td>
+<td>30</td>
+</tr>
+<tr>
+<td>parser</td>
+<td><code>src/frontend/parser.ts</code></td>
+<td>E20xx syntax</td>
+<td>14</td>
+</tr>
+<tr>
+<td>cst-to-ast</td>
+<td><code>src/frontend/cst-to-ast.ts</code></td>
+<td>E29xx AST</td>
+<td>2</td>
+</tr>
+<tr>
+<td>name-resolution</td>
+<td><code>src/frontend/name-resolution.ts</code></td>
+<td>E30xx names</td>
+<td>4</td>
+</tr>
+<tr>
+<td>import-resolver</td>
+<td><code>src/frontend/import-resolver.ts</code></td>
+<td>E30xx modules</td>
+<td>4</td>
+</tr>
+<tr>
+<td>typecheck</td>
+<td><code>src/typecheck/diagnostics.ts</code></td>
+<td>E40xx types</td>
+<td>23</td>
+</tr>
+<tr>
+<td>exhaustiveness</td>
+<td><code>src/exhaustiveness/diagnostics.ts</code></td>
+<td>E4031 / W1006 match</td>
+<td>2</td>
+</tr>
+<tr>
+<td>traits</td>
+<td><code>src/traits/resolve.ts</code></td>
+<td>E30xx traits</td>
+<td>6</td>
+</tr>
+<tr>
+<td>option-result</td>
+<td><code>src/option-result/ergonomics.ts</code></td>
+<td>E40xx ergonomics</td>
+<td>9</td>
+</tr>
+<tr>
+<td>backend-js</td>
+<td><code>src/backend/js/emit.ts</code></td>
+<td>E89xx JavaScript backend</td>
+<td>12</td>
+</tr>
+<tr>
+<td>hir</td>
+<td><code>src/hir/lower.ts</code></td>
+<td>E2903 HIR</td>
+<td>1</td>
+</tr>
+</tbody></table></div>
+<h2>Notes</h2>
+<ul>
+<li>107 records carry 102 distinct codes; the table above has one row per code.</li>
+<li>5 codes are defined in two tables (E4011, E4004, E4016, E4017, E4021); the copies carry the same text; the checker reports a duplicate whose copies differ.</li>
+</ul>
+</article>
+    <footer class="foot">
+      <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/diagnostics/messages.md">Edit docs/diagnostics/messages.md on GitHub</a>
+      <span>·</span>
+      <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
+    </footer>
+  </main>
+</div>
+<script src="site/site.js" defer></script>
+</body>
+</html>

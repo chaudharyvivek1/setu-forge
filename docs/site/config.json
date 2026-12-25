@@ -1,0 +1,11 @@
+{
+  "name": "Setu Forge",
+  "tagline": "One source. Eighteen targets. No silent mistakes.",
+  "description": "The Setu language and the setuc compiler: a compiler, a standard library, a runtime for agent code, and a documentation set of 2,210 linked pages.",
+  "repo": "chaudharyvivek1/setu-forge",
+  "accent": "#22d3ee",
+  "language": "TypeScript",
+  "license": "MIT",
+  "maxDepth": 2,
+  "maxPages": 220
+}

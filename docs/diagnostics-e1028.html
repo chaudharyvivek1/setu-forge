@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>E1028 - Shebang line not first line · Setu Forge</title>
+<meta name="description" content="The Setu language and the setuc compiler: a compiler, a standard library, a runtime for agent code, and a documentation set of 2,210 linked pages." />
+<link rel="stylesheet" href="site/site.css" />
+<script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
+</head>
+<body data-page="diagnostics-e1028">
+<header class="top">
+  <a class="brand" href="index.html"><span class="dot"></span>Setu Forge</a>
+  <span class="tagline">One source. Eighteen targets. No silent mistakes.</span>
+  <input id="q" type="search" placeholder="Filter pages…" aria-label="Filter pages" />
+  <a class="gh" href="https://github.com/chaudharyvivek1/setu-forge" target="_blank" rel="noreferrer">GitHub ↗</a>
+  <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
+</header>
+<div class="layout">
+  <nav class="side" id="side"><div class="group" data-group="Home">
+  <p class="group-title">Home</p>
+  <ul><li><a href="docs-index.html" data-slug="docs-index">All pages</a></li><li><a href="index.html" data-slug="index">Setu Forge</a></li></ul>
+</div>
+<div class="group" data-group="docs">
+  <p class="group-title">Docs</p>
+  <ul><li><a href="readme.html" data-slug="readme">Documentation index</a></li></ul>
+</div>
+<div class="group" data-group="backends">
+  <p class="group-title">backends</p>
+  <ul><li><a href="backends-feature-matrix.html" data-slug="backends-feature-matrix">Backend feature matrix</a></li><li><a href="backends.html" data-slug="backends">Backends — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="benchmark">
+  <p class="group-title">benchmark</p>
+  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li></ul>
+</div>
+<div class="group" data-group="diagnostics">
+  <p class="group-title">diagnostics</p>
+  <ul><li><a href="diagnostics-e1001.html" data-slug="diagnostics-e1001">E1001 - Unterminated string literal</a></li><li><a href="diagnostics-e1002.html" data-slug="diagnostics-e1002">E1002 - Unterminated block comment</a></li><li><a href="diagnostics-e1003.html" data-slug="diagnostics-e1003">E1003 - Invalid escape sequence</a></li><li><a href="diagnostics-e1004.html" data-slug="diagnostics-e1004">E1004 - Invalid numeric literal</a></li><li><a href="diagnostics-e1005.html" data-slug="diagnostics-e1005">E1005 - Integer literal out of range</a></li><li><a href="diagnostics-e1006.html" data-slug="diagnostics-e1006">E1006 - Invalid hex digit</a></li><li><a href="diagnostics-e1007.html" data-slug="diagnostics-e1007">E1007 - Invalid binary digit</a></li><li><a href="diagnostics-e1008.html" data-slug="diagnostics-e1008">E1008 - Invalid octal digit</a></li><li><a href="diagnostics-e1009.html" data-slug="diagnostics-e1009">E1009 - Empty character literal</a></li><li><a href="diagnostics-e1010.html" data-slug="diagnostics-e1010">E1010 - Character literal too long</a></li><li><a href="diagnostics-e1011.html" data-slug="diagnostics-e1011">E1011 - Invalid unicode escape</a></li><li><a href="diagnostics-e1012.html" data-slug="diagnostics-e1012">E1012 - Unterminated raw string</a></li><li><a href="diagnostics-e1013.html" data-slug="diagnostics-e1013">E1013 - Invalid string interpolation brace</a></li><li><a href="diagnostics-e1014.html" data-slug="diagnostics-e1014">E1014 - Unexpected character</a></li><li><a href="diagnostics-e1015.html" data-slug="diagnostics-e1015">E1015 - Tab in a multi-line string indent</a></li><li><a href="diagnostics-e1016.html" data-slug="diagnostics-e1016">E1016 - Invalid identifier start</a></li><li><a href="diagnostics-e1017.html" data-slug="diagnostics-e1017">E1017 - Identifier contains an invalid character</a></li><li><a href="diagnostics-e1018.html" data-slug="diagnostics-e1018">E1018 - Unterminated template expression</a></li><li><a href="diagnostics-e1019.html" data-slug="diagnostics-e1019">E1019 - Invalid float exponent</a></li><li><a href="diagnostics-e1020.html" data-slug="diagnostics-e1020">E1020 - Float literal out of range</a></li><li><a href="diagnostics-e1021.html" data-slug="diagnostics-e1021">E1021 - Invalid suffix on numeric literal</a></li><li><a href="diagnostics-e1022.html" data-slug="diagnostics-e1022">E1022 - Line continuation not allowed here</a></li><li><a href="diagnostics-e1023.html" data-slug="diagnostics-e1023">E1023 - Nested block comment is not supported</a></li><li><a href="diagnostics-e1024.html" data-slug="diagnostics-e1024">E1024 - Byte order mark after the first byte</a></li><li><a href="diagnostics-e1025.html" data-slug="diagnostics-e1025">E1025 - Non-UTF-8 byte in source</a></li><li><a href="diagnostics-e1026.html" data-slug="diagnostics-e1026">E1026 - Carriage-return-only line ending</a></li><li><a href="diagnostics-e1027.html" data-slug="diagnostics-e1027">E1027 - Byte literal has an invalid escape</a></li><li><a href="diagnostics-e1028.html" data-slug="diagnostics-e1028">E1028 - Shebang line not first line</a></li><li><a href="diagnostics-e1029.html" data-slug="diagnostics-e1029">E1029 - Unknown escape in raw string</a></li><li><a href="diagnostics-e1030.html" data-slug="diagnostics-e1030">E1030 - Comment delimiter inside a doc comment</a></li><li><a href="diagnostics-e2001.html" data-slug="diagnostics-e2001">E2001 - Unexpected token</a></li><li><a href="diagnostics-e2002.html" data-slug="diagnostics-e2002">E2002 - Expected token</a></li><li><a href="diagnostics-e2003.html" data-slug="diagnostics-e2003">E2003 - Unclosed delimiter</a></li><li><a href="diagnostics-e2004.html" data-slug="diagnostics-e2004">E2004 - Missing closing brace</a></li><li><a href="diagnostics-e2005.html" data-slug="diagnostics-e2005">E2005 - Missing else in an if-expression</a></li><li><a href="diagnostics-e2006.html" data-slug="diagnostics-e2006">E2006 - Missing return type on a function</a></li><li><a href="diagnostics-e2007.html" data-slug="diagnostics-e2007">E2007 - Missing parameter type</a></li><li><a href="diagnostics-e2008.html" data-slug="diagnostics-e2008">E2008 - Duplicate parameter name</a></li><li><a href="diagnostics-e2009.html" data-slug="diagnostics-e2009">E2009 - Expected pattern in match arm</a></li><li><a href="diagnostics-e2010.html" data-slug="diagnostics-e2010">E2010 - Match arm is missing =&gt;</a></li><li><a href="diagnostics-e2011.html" data-slug="diagnostics-e2011">E2011 - Empty match is not allowed</a></li><li><a href="diagnostics-e2012.html" data-slug="diagnostics-e2012">E2012 - Expected block</a></li><li><a href="diagnostics-e2013.html" data-slug="diagnostics-e2013">E2013 - break outside a loop</a></li><li><a href="diagnostics-e2014.html" data-slug="diagnostics-e2014">E2014 - continue outside a loop</a></li><li><a href="diagnostics-e2015.html" data-slug="diagnostics-e2015">E2015 - return outside a function</a></li><li><a href="diagnostics-e2016.html" data-slug="diagnostics-e2016">E2016 - await outside an async context</a></li><li><a href="diagnostics-e2017.html" data-slug="diagnostics-e2017">E2017 - yield outside a generator</a></li><li><a href="diagnostics-e2018.html" data-slug="diagnostics-e2018">E2018 - defer in a constant context</a></li><li><a href="diagnostics-e2019.html" data-slug="diagnostics-e2019">E2019 - Attribute must precede a declaration</a></li><li><a href="diagnostics-e2020.html" data-slug="diagnostics-e2020">E2020 - Attribute target is not a declaration</a></li><li><a href="diagnostics-e2021.html" data-slug="diagnostics-e2021">E2021 - Invalid generic parameter list</a></li><li><a href="diagnostics-e2022.html" data-slug="diagnostics-e2022">E2022 - Expected type after a colon</a></li><li><a href="diagnostics-e2023.html" data-slug="diagnostics-e2023">E2023 - Expected expression after operator</a></li><li><a href="diagnostics-e2024.html" data-slug="diagnostics-e2024">E2024 - Double comma in an argument list</a></li><li><a href="diagnostics-e2025.html" data-slug="diagnostics-e2025">E2025 - Assignment target is not a place</a></li><li><a href="diagnostics-e2026.html" data-slug="diagnostics-e2026">E2026 - Invalid let pattern</a></li><li><a href="diagnostics-e2027.html" data-slug="diagnostics-e2027">E2027 - mut in a pattern is not allowed</a></li><li><a href="diagnostics-e2028.html" data-slug="diagnostics-e2028">E2028 - Expected module name</a></li><li><a href="diagnostics-e2029.html" data-slug="diagnostics-e2029">E2029 - Module name does not match path</a></li><li><a href="diagnostics-e2030.html" data-slug="diagnostics-e2030">E2030 - Import must name at least one item</a></li><li><a href="diagnostics-e2031.html" data-slug="diagnostics-e2031">E2031 - Wildcard import is not allowed</a></li><li><a href="diagnostics-e2032.html" data-slug="diagnostics-e2032">E2032 - Duplicate import of the same name</a></li><li><a href="diagnostics-e2033.html" data-slug="diagnostics-e2033">E2033 - Unknown effect name</a></li><li><a href="diagnostics-e2034.html" data-slug="diagnostics-e2034">E2034 - Empty effect list</a></li><li><a href="diagnostics-e2035.html" data-slug="diagnostics-e2035">E2035 - else without if</a></li><li><a href="diagnostics-e2036.html" data-slug="diagnostics-e2036">E2036 - catch without try</a></li><li><a href="diagnostics-e2037.html" data-slug="diagnostics-e2037">E2037 - Two else blocks for one if</a></li><li><a href="diagnostics-e2038.html" data-slug="diagnostics-e2038">E2038 - select arm type mismatch</a></li><li><a href="diagnostics-e2039.html" data-slug="diagnostics-e2039">E2039 - select needs at least one arm</a></li><li><a href="diagnostics-e2040.html" data-slug="diagnostics-e2040">E2040 - Item not allowed in an agent body</a></li><li><a href="diagnostics-e3001.html" data-slug="diagnostics-e3001">E3001 - Unresolved name</a></li><li><a href="diagnostics-e3002.html" data-slug="diagnostics-e3002">E3002 - Ambiguous name</a></li><li><a href="diagnostics-e3003.html" data-slug="diagnostics-e3003">E3003 - Duplicate declaration</a></li><li><a href="diagnostics-e3004.html" data-slug="diagnostics-e3004">E3004 - Private item imported</a></li><li><a href="diagnostics-e3005.html" data-slug="diagnostics-e3005">E3005 - Unknown module</a></li><li><a href="diagnostics-e3006.html" data-slug="diagnostics-e3006">E3006 - Unknown import item</a></li><li><a href="diagnostics-e3007.html" data-slug="diagnostics-e3007">E3007 - Module import cycle</a></li><li><a href="diagnostics-e3008.html" data-slug="diagnostics-e3008">E3008 - Type is not in scope</a></li><li><a href="diagnostics-e3009.html" data-slug="diagnostics-e3009">E3009 - Unknown trait</a></li><li><a href="diagnostics-e3010.html" data-slug="diagnostics-e3010">E3010 - Trait not implemented for type</a></li><li><a href="diagnostics-e3011.html" data-slug="diagnostics-e3011">E3011 - Missing required method for trait</a></li><li><a href="diagnostics-e3012.html" data-slug="diagnostics-e3012">E3012 - Extra method in an impl block</a></li><li><a href="diagnostics-e3013.html" data-slug="diagnostics-e3013">E3013 - Duplicate field in struct</a></li><li><a href="diagnostics-e3015.html" data-slug="diagnostics-e3015">E3015 - Duplicate enum case</a></li><li><a href="diagnostics-e3016.html" data-slug="diagnostics-e3016">E3016 - Duplicate generic parameter</a></li><li><a href="diagnostics-e3026.html" data-slug="diagnostics-e3026">E3026 - Ambiguous impl</a></li><li><a href="diagnostics-e4001.html" data-slug="diagnostics-e4001">E4001 - Type mismatch in let binding</a></li><li><a href="diagnostics-e4002.html" data-slug="diagnostics-e4002">E4002 - Type mismatch in assignment</a></li><li><a href="diagnostics-e4003.html" data-slug="diagnostics-e4003">E4003 - Type mismatch in return</a></li><li><a href="diagnostics-e4004.html" data-slug="diagnostics-e4004">E4004 - Type mismatch in argument</a></li><li><a href="diagnostics-e4005.html" data-slug="diagnostics-e4005">E4005 - Wrong number of arguments</a></li><li><a href="diagnostics-e4007.html" data-slug="diagnostics-e4007">E4007 - Unknown field in struct literal</a></li><li><a href="diagnostics-e4010.html" data-slug="diagnostics-e4010">E4010 - Wrong number of type arguments</a></li><li><a href="diagnostics-e4011.html" data-slug="diagnostics-e4011">E4011 - Type argument does not satisfy bound</a></li><li><a href="diagnostics-e4012.html" data-slug="diagnostics-e4012">E4012 - Cannot infer type</a></li><li><a href="diagnostics-e4013.html" data-slug="diagnostics-e4013">E4013 - Condition is not bool</a></li><li><a href="diagnostics-e4014.html" data-slug="diagnostics-e4014">E4014 - Cannot index this type</a></li><li><a href="diagnostics-e4015.html" data-slug="diagnostics-e4015">E4015 - Index type mismatch</a></li><li><a href="diagnostics-e4016.html" data-slug="diagnostics-e4016">E4016 - Operator not defined for these types</a></li><li><a href="diagnostics-e4017.html" data-slug="diagnostics-e4017">E4017 - No common type for branches</a></li><li><a href="diagnostics-e4018.html" data-slug="diagnostics-e4018">E4018 - Cannot call a non-function</a></li><li><a href="diagnostics-e4019.html" data-slug="diagnostics-e4019">E4019 - Field access on a non-struct</a></li><li><a href="diagnostics-e4021.html" data-slug="diagnostics-e4021">E4021 - Cannot unwrap a non-optional</a></li><li><a href="diagnostics-e4022.html" data-slug="diagnostics-e4022">E4022 - ? used in a function that does not return Result</a></li><li><a href="diagnostics-e4023.html" data-slug="diagnostics-e4023">E4023 - Error type mismatch in ?</a></li><li><a href="diagnostics-e4024.html" data-slug="diagnostics-e4024">E4024 - Recursive generic instantiation</a></li><li><a href="diagnostics-e4030.html" data-slug="diagnostics-e4030">E4030 - String is not iterable as characters here</a></li><li><a href="diagnostics-e4031.html" data-slug="diagnostics-e4031">E4031 - Non-exhaustive match</a></li><li><a href="diagnostics-e4034.html" data-slug="diagnostics-e4034">E4034 - ? applied to a value that is not a Result or Option</a></li><li><a href="diagnostics-e4035.html" data-slug="diagnostics-e4035">E4035 - ? value type does not match the function's return type</a></li><li><a href="diagnostics-e4036.html" data-slug="diagnostics-e4036">E4036 - if let on a value that is not an Option or Result</a></li><li><a href="diagnostics-families.html" data-slug="diagnostics-families">Diagnostic family guide</a></li><li><a href="diagnostics-messages.html" data-slug="diagnostics-messages">Diagnostic messages catalogue</a></li><li><a href="diagnostics.html" data-slug="diagnostics">Diagnostics documentation</a></li><li><a href="diagnostics-style-guide.html" data-slug="diagnostics-style-guide">Diagnostic message style guide</a></li></ul>
+</div>
+<div class="group" data-group="fleet">
+  <p class="group-title">fleet</p>
+  <ul><li><a href="fleet-metrics.html" data-slug="fleet-metrics">Fleet agent metrics</a></li><li><a href="fleet.html" data-slug="fleet">Fleet — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="guides">
+  <p class="group-title">guides</p>
+  <ul><li><a href="guides-pitfalls.html" data-slug="guides-pitfalls">Setu pitfalls by construct</a></li><li><a href="guides.html" data-slug="guides">Guides</a></li><li><a href="guides-recovery-runbook.html" data-slug="guides-recovery-runbook">Setu recovery runbook: what to do when a gate fails</a></li><li><a href="guides-stdlib-effects.html" data-slug="guides-stdlib-effects">Stdlib effects and complexity</a></li></ul>
+</div>
+<div class="group" data-group="setu-plan">
+  <p class="group-title">setu plan</p>
+  <ul><li><a href="setu-plan-index.html" data-slug="setu-plan-index">Setu Forge documentation set - master index</a></li><li><a href="setu-plan.html" data-slug="setu-plan">Setu Forge - the plan and its documents</a></li></ul>
+</div></nav>
+  <main class="content">
+    <p class="crumbs"><a href="index.html">Setu Forge</a> / diagnostics</p>
+<article class="md"><h1>E1028 - Shebang line not first line</h1>
+<!-- Generated by tools/gen-diagnostic-catalogue.mjs. Do not edit by hand; re-run the generator. -->
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>At a glance</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Code</td>
+<td>E1028</td>
+</tr>
+<tr>
+<td>Severity</td>
+<td>error</td>
+</tr>
+<tr>
+<td>Title</td>
+<td>Shebang line not first line</td>
+</tr>
+<tr>
+<td>Family</td>
+<td>Lexical errors (E10xx)</td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>lexer</td>
+</tr>
+<tr>
+<td>Record table</td>
+<td><code>src/frontend/lexer.ts</code> (<code>DIAGNOSTIC_RECORDS</code>)</td>
+</tr>
+<tr>
+<td>Implemented</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Plan record agrees</td>
+<td>yes (title, cause, fix)</td>
+</tr>
+</tbody></table></div>
+<h2>Cause</h2>
+<p>A #! line appears after the first line of the file.</p>
+<h2>Fix</h2>
+<p>Move the shebang to line 1 or delete it.</p>
+<h2>Compiler record</h2>
+<pre><code class="language-json">{
+  &quot;code&quot;: &quot;E1028&quot;,
+  &quot;severity&quot;: &quot;error&quot;,
+  &quot;title&quot;: &quot;Shebang line not first line&quot;,
+  &quot;cause&quot;: &quot;A #! line appears after the first line of the file.&quot;,
+  &quot;fix&quot;: &quot;Move the shebang to line 1 or delete it.&quot;
+}
+</code></pre>
+<h2>Plan comparison</h2>
+<p>Plan page: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/02-compiler/diagnostics/E1028.md">E1028</a></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Compiler record</th>
+<th>Plan record</th>
+<th>Agrees</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>severity</td>
+<td>error</td>
+<td>error</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>title</td>
+<td>Shebang line not first line</td>
+<td>Shebang line not first line</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>cause</td>
+<td>A #! line appears after the first line of the file.</td>
+<td>A #! line appears after the first line of the file.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>fix</td>
+<td>Move the shebang to line 1 or delete it.</td>
+<td>Move the shebang to line 1 or delete it.</td>
+<td>yes</td>
+</tr>
+</tbody></table></div>
+<hr>
+<p>Generated by <code>node tools/gen-diagnostic-catalogue.mjs</code> (WP-020). The plan page is the spec; a difference recorded here is reported, never fixed by editing the plan.</p>
+</article>
+    <footer class="foot">
+      <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/diagnostics/E1028.md">Edit docs/diagnostics/E1028.md on GitHub</a>
+      <span>·</span>
+      <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
+    </footer>
+  </main>
+</div>
+<script src="site/site.js" defer></script>
+</body>
+</html>

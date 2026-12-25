@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Diagnostic family guide · Setu Forge</title>
+<meta name="description" content="The Setu language and the setuc compiler: a compiler, a standard library, a runtime for agent code, and a documentation set of 2,210 linked pages." />
+<link rel="stylesheet" href="site/site.css" />
+<script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
+</head>
+<body data-page="diagnostics-families">
+<header class="top">
+  <a class="brand" href="index.html"><span class="dot"></span>Setu Forge</a>
+  <span class="tagline">One source. Eighteen targets. No silent mistakes.</span>
+  <input id="q" type="search" placeholder="Filter pages…" aria-label="Filter pages" />
+  <a class="gh" href="https://github.com/chaudharyvivek1/setu-forge" target="_blank" rel="noreferrer">GitHub ↗</a>
+  <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
+</header>
+<div class="layout">
+  <nav class="side" id="side"><div class="group" data-group="Home">
+  <p class="group-title">Home</p>
+  <ul><li><a href="docs-index.html" data-slug="docs-index">All pages</a></li><li><a href="index.html" data-slug="index">Setu Forge</a></li></ul>
+</div>
+<div class="group" data-group="docs">
+  <p class="group-title">Docs</p>
+  <ul><li><a href="readme.html" data-slug="readme">Documentation index</a></li></ul>
+</div>
+<div class="group" data-group="backends">
+  <p class="group-title">backends</p>
+  <ul><li><a href="backends-feature-matrix.html" data-slug="backends-feature-matrix">Backend feature matrix</a></li><li><a href="backends.html" data-slug="backends">Backends — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="benchmark">
+  <p class="group-title">benchmark</p>
+  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li></ul>
+</div>
+<div class="group" data-group="diagnostics">
+  <p class="group-title">diagnostics</p>
+  <ul><li><a href="diagnostics-e1001.html" data-slug="diagnostics-e1001">E1001 - Unterminated string literal</a></li><li><a href="diagnostics-e1002.html" data-slug="diagnostics-e1002">E1002 - Unterminated block comment</a></li><li><a href="diagnostics-e1003.html" data-slug="diagnostics-e1003">E1003 - Invalid escape sequence</a></li><li><a href="diagnostics-e1004.html" data-slug="diagnostics-e1004">E1004 - Invalid numeric literal</a></li><li><a href="diagnostics-e1005.html" data-slug="diagnostics-e1005">E1005 - Integer literal out of range</a></li><li><a href="diagnostics-e1006.html" data-slug="diagnostics-e1006">E1006 - Invalid hex digit</a></li><li><a href="diagnostics-e1007.html" data-slug="diagnostics-e1007">E1007 - Invalid binary digit</a></li><li><a href="diagnostics-e1008.html" data-slug="diagnostics-e1008">E1008 - Invalid octal digit</a></li><li><a href="diagnostics-e1009.html" data-slug="diagnostics-e1009">E1009 - Empty character literal</a></li><li><a href="diagnostics-e1010.html" data-slug="diagnostics-e1010">E1010 - Character literal too long</a></li><li><a href="diagnostics-e1011.html" data-slug="diagnostics-e1011">E1011 - Invalid unicode escape</a></li><li><a href="diagnostics-e1012.html" data-slug="diagnostics-e1012">E1012 - Unterminated raw string</a></li><li><a href="diagnostics-e1013.html" data-slug="diagnostics-e1013">E1013 - Invalid string interpolation brace</a></li><li><a href="diagnostics-e1014.html" data-slug="diagnostics-e1014">E1014 - Unexpected character</a></li><li><a href="diagnostics-e1015.html" data-slug="diagnostics-e1015">E1015 - Tab in a multi-line string indent</a></li><li><a href="diagnostics-e1016.html" data-slug="diagnostics-e1016">E1016 - Invalid identifier start</a></li><li><a href="diagnostics-e1017.html" data-slug="diagnostics-e1017">E1017 - Identifier contains an invalid character</a></li><li><a href="diagnostics-e1018.html" data-slug="diagnostics-e1018">E1018 - Unterminated template expression</a></li><li><a href="diagnostics-e1019.html" data-slug="diagnostics-e1019">E1019 - Invalid float exponent</a></li><li><a href="diagnostics-e1020.html" data-slug="diagnostics-e1020">E1020 - Float literal out of range</a></li><li><a href="diagnostics-e1021.html" data-slug="diagnostics-e1021">E1021 - Invalid suffix on numeric literal</a></li><li><a href="diagnostics-e1022.html" data-slug="diagnostics-e1022">E1022 - Line continuation not allowed here</a></li><li><a href="diagnostics-e1023.html" data-slug="diagnostics-e1023">E1023 - Nested block comment is not supported</a></li><li><a href="diagnostics-e1024.html" data-slug="diagnostics-e1024">E1024 - Byte order mark after the first byte</a></li><li><a href="diagnostics-e1025.html" data-slug="diagnostics-e1025">E1025 - Non-UTF-8 byte in source</a></li><li><a href="diagnostics-e1026.html" data-slug="diagnostics-e1026">E1026 - Carriage-return-only line ending</a></li><li><a href="diagnostics-e1027.html" data-slug="diagnostics-e1027">E1027 - Byte literal has an invalid escape</a></li><li><a href="diagnostics-e1028.html" data-slug="diagnostics-e1028">E1028 - Shebang line not first line</a></li><li><a href="diagnostics-e1029.html" data-slug="diagnostics-e1029">E1029 - Unknown escape in raw string</a></li><li><a href="diagnostics-e1030.html" data-slug="diagnostics-e1030">E1030 - Comment delimiter inside a doc comment</a></li><li><a href="diagnostics-e2001.html" data-slug="diagnostics-e2001">E2001 - Unexpected token</a></li><li><a href="diagnostics-e2002.html" data-slug="diagnostics-e2002">E2002 - Expected token</a></li><li><a href="diagnostics-e2003.html" data-slug="diagnostics-e2003">E2003 - Unclosed delimiter</a></li><li><a href="diagnostics-e2004.html" data-slug="diagnostics-e2004">E2004 - Missing closing brace</a></li><li><a href="diagnostics-e2005.html" data-slug="diagnostics-e2005">E2005 - Missing else in an if-expression</a></li><li><a href="diagnostics-e2006.html" data-slug="diagnostics-e2006">E2006 - Missing return type on a function</a></li><li><a href="diagnostics-e2007.html" data-slug="diagnostics-e2007">E2007 - Missing parameter type</a></li><li><a href="diagnostics-e2008.html" data-slug="diagnostics-e2008">E2008 - Duplicate parameter name</a></li><li><a href="diagnostics-e2009.html" data-slug="diagnostics-e2009">E2009 - Expected pattern in match arm</a></li><li><a href="diagnostics-e2010.html" data-slug="diagnostics-e2010">E2010 - Match arm is missing =&gt;</a></li><li><a href="diagnostics-e2011.html" data-slug="diagnostics-e2011">E2011 - Empty match is not allowed</a></li><li><a href="diagnostics-e2012.html" data-slug="diagnostics-e2012">E2012 - Expected block</a></li><li><a href="diagnostics-e2013.html" data-slug="diagnostics-e2013">E2013 - break outside a loop</a></li><li><a href="diagnostics-e2014.html" data-slug="diagnostics-e2014">E2014 - continue outside a loop</a></li><li><a href="diagnostics-e2015.html" data-slug="diagnostics-e2015">E2015 - return outside a function</a></li><li><a href="diagnostics-e2016.html" data-slug="diagnostics-e2016">E2016 - await outside an async context</a></li><li><a href="diagnostics-e2017.html" data-slug="diagnostics-e2017">E2017 - yield outside a generator</a></li><li><a href="diagnostics-e2018.html" data-slug="diagnostics-e2018">E2018 - defer in a constant context</a></li><li><a href="diagnostics-e2019.html" data-slug="diagnostics-e2019">E2019 - Attribute must precede a declaration</a></li><li><a href="diagnostics-e2020.html" data-slug="diagnostics-e2020">E2020 - Attribute target is not a declaration</a></li><li><a href="diagnostics-e2021.html" data-slug="diagnostics-e2021">E2021 - Invalid generic parameter list</a></li><li><a href="diagnostics-e2022.html" data-slug="diagnostics-e2022">E2022 - Expected type after a colon</a></li><li><a href="diagnostics-e2023.html" data-slug="diagnostics-e2023">E2023 - Expected expression after operator</a></li><li><a href="diagnostics-e2024.html" data-slug="diagnostics-e2024">E2024 - Double comma in an argument list</a></li><li><a href="diagnostics-e2025.html" data-slug="diagnostics-e2025">E2025 - Assignment target is not a place</a></li><li><a href="diagnostics-e2026.html" data-slug="diagnostics-e2026">E2026 - Invalid let pattern</a></li><li><a href="diagnostics-e2027.html" data-slug="diagnostics-e2027">E2027 - mut in a pattern is not allowed</a></li><li><a href="diagnostics-e2028.html" data-slug="diagnostics-e2028">E2028 - Expected module name</a></li><li><a href="diagnostics-e2029.html" data-slug="diagnostics-e2029">E2029 - Module name does not match path</a></li><li><a href="diagnostics-e2030.html" data-slug="diagnostics-e2030">E2030 - Import must name at least one item</a></li><li><a href="diagnostics-e2031.html" data-slug="diagnostics-e2031">E2031 - Wildcard import is not allowed</a></li><li><a href="diagnostics-e2032.html" data-slug="diagnostics-e2032">E2032 - Duplicate import of the same name</a></li><li><a href="diagnostics-e2033.html" data-slug="diagnostics-e2033">E2033 - Unknown effect name</a></li><li><a href="diagnostics-e2034.html" data-slug="diagnostics-e2034">E2034 - Empty effect list</a></li><li><a href="diagnostics-e2035.html" data-slug="diagnostics-e2035">E2035 - else without if</a></li><li><a href="diagnostics-e2036.html" data-slug="diagnostics-e2036">E2036 - catch without try</a></li><li><a href="diagnostics-e2037.html" data-slug="diagnostics-e2037">E2037 - Two else blocks for one if</a></li><li><a href="diagnostics-e2038.html" data-slug="diagnostics-e2038">E2038 - select arm type mismatch</a></li><li><a href="diagnostics-e2039.html" data-slug="diagnostics-e2039">E2039 - select needs at least one arm</a></li><li><a href="diagnostics-e2040.html" data-slug="diagnostics-e2040">E2040 - Item not allowed in an agent body</a></li><li><a href="diagnostics-e3001.html" data-slug="diagnostics-e3001">E3001 - Unresolved name</a></li><li><a href="diagnostics-e3002.html" data-slug="diagnostics-e3002">E3002 - Ambiguous name</a></li><li><a href="diagnostics-e3003.html" data-slug="diagnostics-e3003">E3003 - Duplicate declaration</a></li><li><a href="diagnostics-e3004.html" data-slug="diagnostics-e3004">E3004 - Private item imported</a></li><li><a href="diagnostics-e3005.html" data-slug="diagnostics-e3005">E3005 - Unknown module</a></li><li><a href="diagnostics-e3006.html" data-slug="diagnostics-e3006">E3006 - Unknown import item</a></li><li><a href="diagnostics-e3007.html" data-slug="diagnostics-e3007">E3007 - Module import cycle</a></li><li><a href="diagnostics-e3008.html" data-slug="diagnostics-e3008">E3008 - Type is not in scope</a></li><li><a href="diagnostics-e3009.html" data-slug="diagnostics-e3009">E3009 - Unknown trait</a></li><li><a href="diagnostics-e3010.html" data-slug="diagnostics-e3010">E3010 - Trait not implemented for type</a></li><li><a href="diagnostics-e3011.html" data-slug="diagnostics-e3011">E3011 - Missing required method for trait</a></li><li><a href="diagnostics-e3012.html" data-slug="diagnostics-e3012">E3012 - Extra method in an impl block</a></li><li><a href="diagnostics-e3013.html" data-slug="diagnostics-e3013">E3013 - Duplicate field in struct</a></li><li><a href="diagnostics-e3015.html" data-slug="diagnostics-e3015">E3015 - Duplicate enum case</a></li><li><a href="diagnostics-e3016.html" data-slug="diagnostics-e3016">E3016 - Duplicate generic parameter</a></li><li><a href="diagnostics-e3026.html" data-slug="diagnostics-e3026">E3026 - Ambiguous impl</a></li><li><a href="diagnostics-e4001.html" data-slug="diagnostics-e4001">E4001 - Type mismatch in let binding</a></li><li><a href="diagnostics-e4002.html" data-slug="diagnostics-e4002">E4002 - Type mismatch in assignment</a></li><li><a href="diagnostics-e4003.html" data-slug="diagnostics-e4003">E4003 - Type mismatch in return</a></li><li><a href="diagnostics-e4004.html" data-slug="diagnostics-e4004">E4004 - Type mismatch in argument</a></li><li><a href="diagnostics-e4005.html" data-slug="diagnostics-e4005">E4005 - Wrong number of arguments</a></li><li><a href="diagnostics-e4007.html" data-slug="diagnostics-e4007">E4007 - Unknown field in struct literal</a></li><li><a href="diagnostics-e4010.html" data-slug="diagnostics-e4010">E4010 - Wrong number of type arguments</a></li><li><a href="diagnostics-e4011.html" data-slug="diagnostics-e4011">E4011 - Type argument does not satisfy bound</a></li><li><a href="diagnostics-e4012.html" data-slug="diagnostics-e4012">E4012 - Cannot infer type</a></li><li><a href="diagnostics-e4013.html" data-slug="diagnostics-e4013">E4013 - Condition is not bool</a></li><li><a href="diagnostics-e4014.html" data-slug="diagnostics-e4014">E4014 - Cannot index this type</a></li><li><a href="diagnostics-e4015.html" data-slug="diagnostics-e4015">E4015 - Index type mismatch</a></li><li><a href="diagnostics-e4016.html" data-slug="diagnostics-e4016">E4016 - Operator not defined for these types</a></li><li><a href="diagnostics-e4017.html" data-slug="diagnostics-e4017">E4017 - No common type for branches</a></li><li><a href="diagnostics-e4018.html" data-slug="diagnostics-e4018">E4018 - Cannot call a non-function</a></li><li><a href="diagnostics-e4019.html" data-slug="diagnostics-e4019">E4019 - Field access on a non-struct</a></li><li><a href="diagnostics-e4021.html" data-slug="diagnostics-e4021">E4021 - Cannot unwrap a non-optional</a></li><li><a href="diagnostics-e4022.html" data-slug="diagnostics-e4022">E4022 - ? used in a function that does not return Result</a></li><li><a href="diagnostics-e4023.html" data-slug="diagnostics-e4023">E4023 - Error type mismatch in ?</a></li><li><a href="diagnostics-e4024.html" data-slug="diagnostics-e4024">E4024 - Recursive generic instantiation</a></li><li><a href="diagnostics-e4030.html" data-slug="diagnostics-e4030">E4030 - String is not iterable as characters here</a></li><li><a href="diagnostics-e4031.html" data-slug="diagnostics-e4031">E4031 - Non-exhaustive match</a></li><li><a href="diagnostics-e4034.html" data-slug="diagnostics-e4034">E4034 - ? applied to a value that is not a Result or Option</a></li><li><a href="diagnostics-e4035.html" data-slug="diagnostics-e4035">E4035 - ? value type does not match the function's return type</a></li><li><a href="diagnostics-e4036.html" data-slug="diagnostics-e4036">E4036 - if let on a value that is not an Option or Result</a></li><li><a href="diagnostics-families.html" data-slug="diagnostics-families">Diagnostic family guide</a></li><li><a href="diagnostics-messages.html" data-slug="diagnostics-messages">Diagnostic messages catalogue</a></li><li><a href="diagnostics.html" data-slug="diagnostics">Diagnostics documentation</a></li><li><a href="diagnostics-style-guide.html" data-slug="diagnostics-style-guide">Diagnostic message style guide</a></li></ul>
+</div>
+<div class="group" data-group="fleet">
+  <p class="group-title">fleet</p>
+  <ul><li><a href="fleet-metrics.html" data-slug="fleet-metrics">Fleet agent metrics</a></li><li><a href="fleet.html" data-slug="fleet">Fleet — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="guides">
+  <p class="group-title">guides</p>
+  <ul><li><a href="guides-pitfalls.html" data-slug="guides-pitfalls">Setu pitfalls by construct</a></li><li><a href="guides.html" data-slug="guides">Guides</a></li><li><a href="guides-recovery-runbook.html" data-slug="guides-recovery-runbook">Setu recovery runbook: what to do when a gate fails</a></li><li><a href="guides-stdlib-effects.html" data-slug="guides-stdlib-effects">Stdlib effects and complexity</a></li></ul>
+</div>
+<div class="group" data-group="setu-plan">
+  <p class="group-title">setu plan</p>
+  <ul><li><a href="setu-plan-index.html" data-slug="setu-plan-index">Setu Forge documentation set - master index</a></li><li><a href="setu-plan.html" data-slug="setu-plan">Setu Forge - the plan and its documents</a></li></ul>
+</div></nav>
+  <main class="content">
+    <p class="crumbs"><a href="index.html">Setu Forge</a> / diagnostics</p>
+<article class="md"><h1>Diagnostic family guide</h1>
+<p><strong>Doc ID:</strong> DIAG-FAMILIES | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-141.md">WP-141</a> | <strong>Work package:</strong> WP-141</p>
+<blockquote>
+<p>What each diagnostic family means, which codes you meet in it, how to read the message, and how
+to fix the typical case.</p>
+</blockquote>
+<p>The catalogue in this folder gives you one page per code. This page is the layer above it: it
+groups the codes into families, says which pass of the compiler reports each family, and tells you
+what the first thing to try is. Read this page to orient, then open the <code>&lt;CODE&gt;.md</code> page for the
+code you were given.</p>
+<h2>What is in this folder</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+<th>Regenerated by</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>families.md</code></td>
+<td>this page: the per-family guide</td>
+<td>hand-written (WP-141)</td>
+</tr>
+<tr>
+<td><code>E10xx.md</code> … <code>E40xx.md</code></td>
+<td>the generated catalogue: one page per code, 111 pages today</td>
+<td><code>tools/gen-diagnostic-catalogue.mjs</code>, <code>tools/gen-diagnostic-catalogue-e3-e4.mjs</code></td>
+</tr>
+<tr>
+<td><code>messages.md</code></td>
+<td>every record the compiler&#39;s tables define today: 101 codes, 106 records, 11 tables</td>
+<td><code>tools/check-diagnostic-style.mjs --write</code></td>
+</tr>
+<tr>
+<td><code>style-guide.md</code></td>
+<td>the wording rules every message follows</td>
+<td>hand-written (WP-019)</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>the folder index</td>
+<td>hand-written</td>
+</tr>
+</tbody></table></div>
+<p>The specification is not here: the plan holds 320 diagnostic pages under
+<code>docs/setu-plan/02-compiler/diagnostics/</code>, and those pages are read, never edited. A code the
+compiler reports but the plan does not describe is a gap in the plan, not a licence to invent
+wording.</p>
+<h2>How to read a diagnostic</h2>
+<p><code>setuc check</code> prints every diagnostic through one renderer
+(<code>src/diagnostics/text.ts</code>), which looks like this:</p>
+<pre><code>path/to/file.setu:2:9: error[E2001]: Unexpected token
+ 2 |     let x = @
+   |             ^
+   cause: The parser found a token that cannot appear at this point.
+   fix: Remove the token or check the previous line for a missing operator.
+</code></pre>
+<p>Four things are on the screen, and they mean the same in every family:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it tells you</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>error[E2001]</code></td>
+<td>the severity (<code>error</code> or <code>warning</code>) and the stable code. <code>E</code> is always an error, <code>W</code> always a warning</td>
+</tr>
+<tr>
+<td>the title after the code</td>
+<td>the name of the failure, the same words the catalogue page&#39;s heading uses</td>
+</tr>
+<tr>
+<td><code>cause:</code></td>
+<td>what the compiler saw that makes this the right code</td>
+</tr>
+<tr>
+<td><code>fix:</code></td>
+<td>the one thing you do to make it go away, as an instruction</td>
+</tr>
+</tbody></table></div>
+<p>The caret covers the byte span the record carries, so the column in the header and the caret agree.
+If a record has no span, you get the header, the cause and the fix alone.</p>
+<p>Two rules apply across all families:</p>
+<ul>
+<li><strong>Fix the first diagnostic and re-run.</strong> The passes run in one order — lex, parse, lower the
+concrete tree to an AST, resolve names, type check, check effects — and a build continues into
+lowering to HIR and the target&#39;s emitter. A pass that fails suppresses what later passes would
+have said, and a single mistake early in the file can be the cause of the ten after it.</li>
+<li><strong>The code is the stable thing.</strong> The wording of a title, cause or fix may be improved; the code
+in <code>error[E2001]</code> will not change. Quote the code when you ask for help, and look it up here.</li>
+</ul>
+<h2>The families at a glance</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Pass that reports it</th>
+<th>Plan codes</th>
+<th>Catalogue pages</th>
+<th>Compiler records</th>
+<th>Start with</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#e10xx--lexical-errors">E10xx</a> Lexical errors</td>
+<td>lexer</td>
+<td>30</td>
+<td>30</td>
+<td>30</td>
+<td>the exact character the message names</td>
+</tr>
+<tr>
+<td><a href="#e20xx--syntax-errors">E20xx</a> Syntax errors</td>
+<td>parser</td>
+<td>40</td>
+<td>40</td>
+<td>15</td>
+<td>the first error only; look at the token before it</td>
+</tr>
+<tr>
+<td><a href="#e29xx--ast-lowering">E29xx</a> AST lowering</td>
+<td>CST to AST, AST to HIR</td>
+<td>none</td>
+<td>0</td>
+<td>3</td>
+<td>the syntax error the node came from</td>
+</tr>
+<tr>
+<td><a href="#e30xx--name-resolution-errors">E30xx</a> Name resolution errors</td>
+<td>name resolution, imports, traits</td>
+<td>25</td>
+<td>16</td>
+<td>16</td>
+<td>the candidate name, or the missing import</td>
+</tr>
+<tr>
+<td><a href="#e40xx--type-errors">E40xx</a> Type errors</td>
+<td>type check, exhaustiveness, option/result ergonomics</td>
+<td>60</td>
+<td>25</td>
+<td>25</td>
+<td>the two types: what you have, what the position wants</td>
+</tr>
+<tr>
+<td><a href="#e50xx--effect-errors">E50xx</a> Effect errors</td>
+<td>effect check</td>
+<td>20</td>
+<td>0</td>
+<td>0</td>
+<td>the function&#39;s effect list</td>
+</tr>
+<tr>
+<td><a href="#e89xx--javascript-backend">E89xx</a> JavaScript backend</td>
+<td>the JavaScript emitter</td>
+<td>none</td>
+<td>0</td>
+<td>12</td>
+<td>the target and the construct it cannot express</td>
+</tr>
+<tr>
+<td><a href="#w10xx--warnings">W10xx</a> Warnings</td>
+<td>exhaustiveness and lint passes</td>
+<td>45</td>
+<td>0</td>
+<td>1</td>
+<td>the <code>@allow</code> form and its reason comment</td>
+</tr>
+</tbody></table></div>
+<p>&quot;Plan codes&quot; is the count of pages the plan defines for the family; &quot;Catalogue pages&quot; is the count
+of <code>E*.md</code> pages in this folder; &quot;Compiler records&quot; is the count of records the compiler&#39;s own
+tables define, read from <code>messages.md</code>. Where a family shows <code>0</code> pages, the family exists in the
+compiler but no catalogue page has been generated for it yet, and this guide therefore names no
+individual codes in it — see <a href="#gaps-in-this-guide">Gaps</a>.</p>
+<p>The family names are the compiler&#39;s own: <code>tools/check-diagnostic-style.mjs</code> registers eleven
+diagnostic tables under eleven family labels, and the labels are what the table above uses.</p>
+<h2>E10xx — Lexical errors</h2>
+<p><strong>The pass:</strong> the lexer. <strong>Pages:</strong> 30, all implemented. <strong>Plan codes:</strong> 30.</p>
+<p>These are the cheapest errors in the compiler: the text could not be turned into tokens, so
+nothing after the lexer runs. They almost always come from a copy-paste that brought a smart
+quote, a non-breaking space or a Windows line ending into the file. Check the exact character the
+message names, not the line around it. If the file was generated by a tool, re-run the generator
+with UTF-8 and LF line endings rather than patching the character by hand.</p>
+<p><strong>How to read it.</strong> The column in the header points at the byte the lexer stopped on, and the
+title names the literal kind or the character class it could not accept. Every E10xx code is
+reported at the position of the offending byte, so the caret is the whole story.</p>
+<p><strong>Most common codes.</strong> Counted over the compiler&#39;s own error corpus
+(<code>tests/fixtures/corpus/errors</code>, 229 reject cases), the codes that appear most often as the
+<em>first</em> expected diagnostic are E1017 and E1027 (5 cases each), with a wide tie at four cases
+below them (E1024 to E1030 and the literal codes E1001 to E1012). The family is flat: the corpus
+is one case per code rather than a sample of real code, so treat this as &quot;what the corpus covers
+most&quot;, not as a prediction about your file.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Title</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E1014</td>
+<td>Unexpected character</td>
+<td>A character that cannot start any token — usually a smart quote or a non-breaking space pasted from a document. Retype the character in ASCII.</td>
+</tr>
+<tr>
+<td>E1001</td>
+<td>Unterminated string literal</td>
+<td>The lexer reached the end of the line before the closing quote. Close the quote, or write a raw string <code>r&#39;...&#39;</code> when the text contains quotes.</td>
+</tr>
+<tr>
+<td>E1003</td>
+<td>Invalid escape sequence</td>
+<td>A backslash is followed by a character with no defined escape. Use <code>\\</code>, <code>\n</code>, <code>\t</code>, <code>\r</code>, <code>\0</code>, <code>\u{...}</code> or <code>\x..</code>, or write a raw string.</td>
+</tr>
+<tr>
+<td>E1017</td>
+<td>Identifier contains an invalid character</td>
+<td>A hyphen or another non-identifier character in a name. Use an underscore: <code>snake_case</code> for values, <code>PascalCase</code> for types.</td>
+</tr>
+<tr>
+<td>E1027</td>
+<td>Byte literal has an invalid escape</td>
+<td>A <code>b&#39;...&#39;</code> literal holds an escape that is not a byte escape. Use <code>\xNN</code>.</td>
+</tr>
+</tbody></table></div>
+<p><strong>The typical fix.</strong> Delete or retype the character the message names, save the file as UTF-8 with
+LF line endings, and re-run. Nothing else in the file needs to change: an E10xx error never means
+your program&#39;s logic is wrong.</p>
+<h2>E20xx — Syntax errors</h2>
+<p><strong>The pass:</strong> the parser. <strong>Pages:</strong> 40 — 14 implemented, 26 marked &quot;not implemented&quot;.
+<strong>Plan codes:</strong> 40.</p>
+<p>A syntax error means the parser could not build a tree, so every later check is skipped. Fix the
+first one only: the parser reports one error per statement and suppresses the rest to avoid a
+cascade. If the message says &quot;unexpected token&quot;, look at the token <em>before</em> it: a missing comma, a
+missing brace, or an arrow written as <code>-&gt;</code> instead of <code>=&gt;</code>. After a fix, re-run the check rather
+than reading the other messages.</p>
+<p><strong>How to read it.</strong> Prefer E2001 and E2002 as your entry point: they name the token that was found
+and the token that was expected, and everything else in the family is a more specific version of
+the same observation. A page whose at-a-glance row says <code>Implemented | no</code> is a code the plan
+defines and the compiler does not report yet — if you see that page you are reading the spec, not
+a message you can receive.</p>
+<p><strong>Most common codes.</strong> Over the same corpus: E2002 (8 cases), E2001 (6), then a tie at four
+(E2003, E2004, E2005, E2009, E2012).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Title</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E2002</td>
+<td>Expected token</td>
+<td>A specific token — a brace, a colon, a comma — is missing. Insert the token the message names.</td>
+</tr>
+<tr>
+<td>E2001</td>
+<td>Unexpected token</td>
+<td>Remove the token, or check the previous line for a missing operator.</td>
+</tr>
+<tr>
+<td>E2003</td>
+<td>Unclosed delimiter</td>
+<td>An opening bracket has no matching closing bracket. Add the closer, or delete the opener.</td>
+</tr>
+<tr>
+<td>E2012</td>
+<td>Expected block</td>
+<td>A construct that needs <code>{ }</code> was followed by an expression. Wrap the body in braces.</td>
+</tr>
+<tr>
+<td>E2010</td>
+<td>Match arm is missing <code>=&gt;</code></td>
+<td>Insert <code>=&gt;</code> between the pattern and the body.</td>
+</tr>
+<tr>
+<td>E2006</td>
+<td>Missing return type on a function</td>
+<td>Add <code>-&gt; unit</code> for a function that returns nothing, or the real return type.</td>
+</tr>
+</tbody></table></div>
+<p><strong>The typical fix.</strong> Go to the position in the header, fix the one thing it names, and re-run
+before reading anything else. If the fix is not obvious, read the line <em>above</em>: an unclosed
+delimiter is reported where the parser gave up, which is often several lines after the real
+mistake.</p>
+<h2>E29xx — AST lowering</h2>
+<p><strong>The pass:</strong> lowering the concrete syntax tree to the AST, and the AST to the HIR.
+<strong>Compiler records:</strong> 3 (two from the CST-to-AST lowering, one from the HIR lowering).
+<strong>Pages:</strong> 0 — no catalogue page exists for this family yet.</p>
+<p>The parser recovers from a syntax error by keeping a node it cannot fully explain, and the
+lowering then has nothing abstract to build from it; the same family also carries the AST nodes
+that have no HIR form in this lowering. <strong>No individual code is named here</strong>, because this guide
+names only codes that have a catalogue page and none has been generated for this family; the
+records the compiler defines today are listed in <a href="diagnostics-messages.html"><code>messages.md</code></a> with their table.</p>
+<p><strong>How to read it.</strong> An E29xx diagnostic that arrives after a clean parse means the shape of the
+tree is not one the lowering covers. Read the message for the node or the construct it names, and
+treat it as a gap in the lowering: if the source is valid Setu, the report belongs in the
+compiler&#39;s issue tracker, with the smallest source that reproduces it.</p>
+<p><strong>The typical fix.</strong> If a syntax error was reported alongside, fix that and re-run — the E29xx
+error will usually disappear with it. Otherwise rewrite the construct in the form the message
+names, or report it.</p>
+<h2>E30xx — Name resolution errors</h2>
+<p><strong>The pass:</strong> name resolution, the import resolver and trait resolution. <strong>Pages:</strong> 16, all
+implemented. <strong>Plan codes:</strong> 25 — 10 plan codes have no page yet, and one page (E3026) is a code
+the compiler reports that the plan does not define.</p>
+<p>The name exists somewhere, or does not exist at all. The common causes are a missing import, a
+private item, or a name bound in a different scope. The message names the candidate when there is
+one. A cycle in the import graph is reported here as well: move the shared type into a third
+module rather than merging the two modules.</p>
+<p><strong>How to read it.</strong> The title says which of the two situations you are in — <em>unresolved</em> (nothing
+of that name is in scope) or <em>ambiguous</em> (two things are) — and the fix line names the import, the
+module or the trait to look at. Trait bounds and <code>impl</code> blocks are checked here too, so an
+&quot;unknown trait&quot; or a missing method is an E30xx and not an E40xx, even though the code sits in a
+type signature.</p>
+<p><strong>Most common codes.</strong> Over the corpus: E3001 (4 cases), E3008 (3), E3003 (2).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Title</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E3001</td>
+<td>Unresolved name</td>
+<td>Check the spelling, add the import, or declare the item.</td>
+</tr>
+<tr>
+<td>E3008</td>
+<td>Type is not in scope</td>
+<td>A type name used in a signature is not imported. Import the type.</td>
+</tr>
+<tr>
+<td>E3003</td>
+<td>Duplicate declaration</td>
+<td>Two items in one scope have the same name. Rename one of them.</td>
+</tr>
+<tr>
+<td>E3004</td>
+<td>Private item imported</td>
+<td>Make it <code>pub</code> in its module, or use the public API.</td>
+</tr>
+<tr>
+<td>E3007</td>
+<td>Module import cycle</td>
+<td>Move the shared type into a third module.</td>
+</tr>
+<tr>
+<td>E3010</td>
+<td>Trait not implemented for type</td>
+<td>Add an <code>impl</code> block or a <code>@derive</code> for the trait.</td>
+</tr>
+</tbody></table></div>
+<p><strong>The typical fix.</strong> Add the missing import first: it is the cause of most E3001 and E3008 reports,
+and one import can clear a dozen of them. If the name is imported and still unresolved, check that
+it is <code>pub</code> in its module (E3004), then check the scope you are in.</p>
+<h2>E40xx — Type errors</h2>
+<p><strong>The pass:</strong> the type checker, plus the exhaustiveness check and the option/result ergonomics
+table, which the style checker registers as their own tables under this family.
+<strong>Pages:</strong> 25, all implemented. <strong>Plan codes:</strong> 60 — the plan files both the E40xx and the E41xx
+ranges under the family &quot;Type errors (E40xx)&quot;, and 39 of those 60 have no page yet. Four of the
+25 pages (E4031, E4034, E4035, E4036) are codes the compiler reports that the plan does not define.</p>
+<p>A type error says the value you produced is not the value this position needs. Read the two types
+in the title: the left one is what you have, the right one is what the position wants. The fix is
+one of three things: convert the value, change the annotation, or change the function signature.
+Do not add a cast to silence the message: casts are explicit and will fail the next check anyway.</p>
+<p><strong>How to read it.</strong> E4001 to E4005 are the same shape in four positions — a <code>let</code> binding, an
+assignment, a <code>return</code> and an argument — so once you can read one you can read all four. The
+exhaustiveness family is here too: E4031 (a <code>match</code> that does not cover every case) is reported by
+the exhaustiveness pass, not by the type checker, and its page sits in this folder because it is a
+type-level failure about a value&#39;s shape.</p>
+<p><strong>Most common codes.</strong> Over the corpus: E4018 (3 cases), then a long tail at one case each
+(E4001, E4002, E4003, E4004, E4005, E4007, E4010, E4013, E4014, E4016, E4017, E4019, E4021).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Title</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E4001</td>
+<td>Type mismatch in let binding</td>
+<td>Change the annotation, or convert the value.</td>
+</tr>
+<tr>
+<td>E4003</td>
+<td>Type mismatch in return</td>
+<td>Convert the value, or change the return type.</td>
+</tr>
+<tr>
+<td>E4004</td>
+<td>Type mismatch in argument</td>
+<td>Convert the argument, or fix the parameter type.</td>
+</tr>
+<tr>
+<td>E4013</td>
+<td>Condition is not <code>bool</code></td>
+<td>Compare the value explicitly, or call a bool-returning method.</td>
+</tr>
+<tr>
+<td>E4017</td>
+<td>No common type for branches</td>
+<td>Convert the branches to one type.</td>
+</tr>
+<tr>
+<td>E4018</td>
+<td>Cannot call a non-function</td>
+<td>Check the name; a struct needs a method call.</td>
+</tr>
+<tr>
+<td>E4031</td>
+<td>Non-exhaustive match</td>
+<td>Add an arm for the missing case, or add a wildcard arm.</td>
+</tr>
+</tbody></table></div>
+<p><strong>The typical fix.</strong> Name both types out loud before you change anything. If the left one is right
+and the position is wrong, change the annotation or the signature; if the position is right,
+convert the value. &quot;Convert&quot; means a real conversion the language provides — the <code>?</code> operator,
+<code>.map_err</code>, or a constructor — not a cast. If the report is E4031, list the cases of the type you
+are matching on and add the one the message names.</p>
+<h2>E50xx — Effect errors</h2>
+<p><strong>The pass:</strong> the effect check. <strong>Plan codes:</strong> 20. <strong>Compiler records:</strong> 0. <strong>Pages:</strong> 0.</p>
+<p>An effect error means the code does something the signature promised it would not, or the manifest
+does not grant it. Add the effect to the function&#39;s effect list, or remove the call. If the code is
+in a pure function, the fix is to move the effectful part up to the caller. A capability error is a
+manifest change, not a code change.</p>
+<p><strong>No individual code is named here</strong>, because no catalogue page has been generated for this family
+yet; the plan&#39;s own pages for it are under <code>docs/setu-plan/02-compiler/diagnostics/</code>, and the
+records the compiler defines today are listed in <a href="diagnostics-messages.html"><code>messages.md</code></a> — the effect table is
+not among the eleven the style checker registers today, so the family is a spec-only family for
+now.</p>
+<p><strong>The typical fix.</strong> Decide which of the two the message is about. If the function really does the
+effect, add it to the effect list on the signature and let the callers&#39; signatures follow it up the
+call chain. If it does not, move the effectful call out of the function. A capability report is a
+<code>setu.toml</code> manifest change: grant the effect in the manifest, not in the code.</p>
+<h2>E89xx — JavaScript backend</h2>
+<p><strong>The pass:</strong> the JavaScript emitter (<code>src/backend/js/emit.ts</code>). <strong>Compiler records:</strong> 11, all in
+that one table. <strong>Plan codes:</strong> none — the plan files backend codes under its own family, &quot;Backend
+and lowering errors (E80xx)&quot;. <strong>Pages:</strong> 0.</p>
+<p>The program is valid Setu, but this target cannot express it. The message names the target and the
+construct. The fix is to guard the code with <code>when target</code>, to change the type, or to drop that
+target.</p>
+<p><strong>No individual code is named here</strong>, because no catalogue page has been generated for this family
+yet; the eleven records the emitter defines today are listed in <a href="diagnostics-messages.html"><code>messages.md</code></a>.</p>
+<p><strong>How to read it.</strong> Every record in this family is one of four shapes, and the title tells you
+which: a <em>declaration</em> or a <em>construct</em> the emitter does not cover yet; a <em>name</em> the target cannot
+carry (JavaScript has no named arguments, and a reserved word or the emitter&#39;s own tag cannot be
+used as an identifier); a <em>module</em> problem (an import that is not part of the program, a module id
+that is not a JavaScript file path, two modules that would be emitted to one file); or a
+<em>construct</em> the target has no mapping for (an operator with no JavaScript equivalent, a <code>try</code> with
+more than one catch clause).</p>
+<p><strong>The typical fix.</strong> Read the title for which of the four it is. A name collision is fixed by
+renaming — the fix line names the names the emitter reserves. A dropped named argument is fixed by
+passing the argument positionally at the call site. A construct or declaration the emitter does not
+cover is fixed by rewriting it in a form the emitter handles, or by dropping that target for now.</p>
+<h2>W10xx — Warnings</h2>
+<p><strong>The pass:</strong> the exhaustiveness check and the lint passes. <strong>Plan codes:</strong> 45.
+<strong>Compiler records:</strong> 1 — the exhaustiveness pass&#39;s warning for a match arm an earlier arm already
+covers. <strong>Pages:</strong> 0.</p>
+<p>A warning is a smell, not a failure. Every warning has an <code>@allow</code> form, and CI audits every new
+allow for a reason comment. The two groups worth fixing first are the concurrency warnings and the
+error-handling warnings, because they predict runtime failures rather than style complaints.</p>
+<p><strong>No individual code is named here</strong>, because no catalogue page has been generated for this family
+yet; the one record the compiler defines today is listed in <a href="diagnostics-messages.html"><code>messages.md</code></a> and the
+plan&#39;s 45 pages are under <code>docs/setu-plan/02-compiler/diagnostics/</code>.</p>
+<p><strong>How to read it.</strong> The severity is <code>warning</code> and the code begins with <code>W</code>, so a warning never
+fails a build on its own. Read the cause before you allow it: an allow without a reason comment is
+what the CI audit is looking for.</p>
+<p><strong>The typical fix.</strong> Fix the code. If the warning is wrong for your case, add the <code>@allow</code> with the
+reason it is wrong, in the same change.</p>
+<h2>Families the plan defines that the compiler does not report yet</h2>
+<p>The plan defines four more families. None of them has a compiler table today and none has a
+catalogue page, so this guide gives them one line each and names no codes:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Plan codes</th>
+<th>What the plan&#39;s family guide says</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E60xx Ownership and concurrency errors</td>
+<td>25</td>
+<td>Two things happen to one value at the same time, or a value is used after it was handed away. The three fixes are: clone the value, borrow it, or share it behind a lock.</td>
+</tr>
+<tr>
+<td>E70xx Module and package errors</td>
+<td>20</td>
+<td>A path that does not resolve, a version that conflicts, a manifest key that is not known. Fix the manifest first, then re-run the resolver.</td>
+</tr>
+<tr>
+<td>E80xx Backend and lowering errors</td>
+<td>30</td>
+<td>The program is valid Setu, but this target cannot express it. Guard the code with <code>when target</code>, change the type, or drop that target.</td>
+</tr>
+<tr>
+<td>E90xx Agent primitive errors</td>
+<td>25</td>
+<td>An agent block is inconsistent: a tool the policy denies, a budget that is not a positive constant, a handoff payload with the wrong type. The fix is always to make the declaration match the code.</td>
+</tr>
+</tbody></table></div>
+<h2>Gaps in this guide</h2>
+<ul>
+<li><strong>The catalogue covers two of the ten plan families.</strong> <code>docs/diagnostics</code> holds 111 code pages:
+E10xx (30), E20xx (40), E30xx (16) and E40xx (25). The plan defines 320 codes, and 209 of them
+have no page here — the whole E41xx range (30), and parts of E30xx (10) and E40xx (9), plus every
+E50xx, E60xx, E70xx, E80xx, E90xx and W10xx code.</li>
+<li><strong>Five pages are compiler-only codes</strong>, with no plan page: E3026, E4031, E4034, E4035, E4036.
+The plan is the spec and is not edited by the generators; the difference is recorded on the page
+itself.</li>
+<li><strong>Three families are described but not enumerated</strong>: E29xx (3 records), E89xx (12) and W10xx (1)
+are implemented in the compiler with no catalogue page. This page names no code in them, because
+every code this guide names must have a page in this folder.</li>
+<li><strong>&quot;Most common&quot; is corpus frequency, not field frequency.</strong> The counts come from the first
+expected diagnostic of the 229 reject cases in <code>tests/fixtures/corpus/errors</code>, which is the only
+frequency evidence the repository records. No real-world usage data is collected, so the counts
+show what the corpus exercises and nothing about your codebase.</li>
+<li><strong>The plan&#39;s E40xx family is two code ranges.</strong> The plan files E40xx and E41xx under one family
+name, &quot;Type errors (E40xx)&quot;; this guide follows the plan&#39;s family and notes the two ranges.</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="diagnostics.html">Folder index</a> — everything in this directory.</li>
+<li><a href="diagnostics-style-guide.html">Diagnostic message style guide</a> — the wording rules every message follows.</li>
+<li><a href="diagnostics-messages.html">Diagnostic messages catalogue</a> — every record the compiler&#39;s tables define today.</li>
+<li>The plan&#39;s diagnostic catalogue: <code>docs/setu-plan/02-compiler/diagnostics/INDEX.md</code> (320 pages).</li>
+<li>Work package: <code>docs/setu-plan/07-engineering/workpackages/WP-141.md</code>.</li>
+<li>Acceptance test: <code>tests/docs/diagnostic-families.test.ts</code> (<code>docs: per-diagnostic family guide</code>).</li>
+</ul>
+</article>
+    <footer class="foot">
+      <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/diagnostics/families.md">Edit docs/diagnostics/families.md on GitHub</a>
+      <span>·</span>
+      <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
+    </footer>
+  </main>
+</div>
+<script src="site/site.js" defer></script>
+</body>
+</html>

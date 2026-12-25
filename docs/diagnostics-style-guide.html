@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Diagnostic message style guide · Setu Forge</title>
+<meta name="description" content="The Setu language and the setuc compiler: a compiler, a standard library, a runtime for agent code, and a documentation set of 2,210 linked pages." />
+<link rel="stylesheet" href="site/site.css" />
+<script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
+</head>
+<body data-page="diagnostics-style-guide">
+<header class="top">
+  <a class="brand" href="index.html"><span class="dot"></span>Setu Forge</a>
+  <span class="tagline">One source. Eighteen targets. No silent mistakes.</span>
+  <input id="q" type="search" placeholder="Filter pages…" aria-label="Filter pages" />
+  <a class="gh" href="https://github.com/chaudharyvivek1/setu-forge" target="_blank" rel="noreferrer">GitHub ↗</a>
+  <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
+</header>
+<div class="layout">
+  <nav class="side" id="side"><div class="group" data-group="Home">
+  <p class="group-title">Home</p>
+  <ul><li><a href="docs-index.html" data-slug="docs-index">All pages</a></li><li><a href="index.html" data-slug="index">Setu Forge</a></li></ul>
+</div>
+<div class="group" data-group="docs">
+  <p class="group-title">Docs</p>
+  <ul><li><a href="readme.html" data-slug="readme">Documentation index</a></li></ul>
+</div>
+<div class="group" data-group="backends">
+  <p class="group-title">backends</p>
+  <ul><li><a href="backends-feature-matrix.html" data-slug="backends-feature-matrix">Backend feature matrix</a></li><li><a href="backends.html" data-slug="backends">Backends — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="benchmark">
+  <p class="group-title">benchmark</p>
+  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li></ul>
+</div>
+<div class="group" data-group="diagnostics">
+  <p class="group-title">diagnostics</p>
+  <ul><li><a href="diagnostics-e1001.html" data-slug="diagnostics-e1001">E1001 - Unterminated string literal</a></li><li><a href="diagnostics-e1002.html" data-slug="diagnostics-e1002">E1002 - Unterminated block comment</a></li><li><a href="diagnostics-e1003.html" data-slug="diagnostics-e1003">E1003 - Invalid escape sequence</a></li><li><a href="diagnostics-e1004.html" data-slug="diagnostics-e1004">E1004 - Invalid numeric literal</a></li><li><a href="diagnostics-e1005.html" data-slug="diagnostics-e1005">E1005 - Integer literal out of range</a></li><li><a href="diagnostics-e1006.html" data-slug="diagnostics-e1006">E1006 - Invalid hex digit</a></li><li><a href="diagnostics-e1007.html" data-slug="diagnostics-e1007">E1007 - Invalid binary digit</a></li><li><a href="diagnostics-e1008.html" data-slug="diagnostics-e1008">E1008 - Invalid octal digit</a></li><li><a href="diagnostics-e1009.html" data-slug="diagnostics-e1009">E1009 - Empty character literal</a></li><li><a href="diagnostics-e1010.html" data-slug="diagnostics-e1010">E1010 - Character literal too long</a></li><li><a href="diagnostics-e1011.html" data-slug="diagnostics-e1011">E1011 - Invalid unicode escape</a></li><li><a href="diagnostics-e1012.html" data-slug="diagnostics-e1012">E1012 - Unterminated raw string</a></li><li><a href="diagnostics-e1013.html" data-slug="diagnostics-e1013">E1013 - Invalid string interpolation brace</a></li><li><a href="diagnostics-e1014.html" data-slug="diagnostics-e1014">E1014 - Unexpected character</a></li><li><a href="diagnostics-e1015.html" data-slug="diagnostics-e1015">E1015 - Tab in a multi-line string indent</a></li><li><a href="diagnostics-e1016.html" data-slug="diagnostics-e1016">E1016 - Invalid identifier start</a></li><li><a href="diagnostics-e1017.html" data-slug="diagnostics-e1017">E1017 - Identifier contains an invalid character</a></li><li><a href="diagnostics-e1018.html" data-slug="diagnostics-e1018">E1018 - Unterminated template expression</a></li><li><a href="diagnostics-e1019.html" data-slug="diagnostics-e1019">E1019 - Invalid float exponent</a></li><li><a href="diagnostics-e1020.html" data-slug="diagnostics-e1020">E1020 - Float literal out of range</a></li><li><a href="diagnostics-e1021.html" data-slug="diagnostics-e1021">E1021 - Invalid suffix on numeric literal</a></li><li><a href="diagnostics-e1022.html" data-slug="diagnostics-e1022">E1022 - Line continuation not allowed here</a></li><li><a href="diagnostics-e1023.html" data-slug="diagnostics-e1023">E1023 - Nested block comment is not supported</a></li><li><a href="diagnostics-e1024.html" data-slug="diagnostics-e1024">E1024 - Byte order mark after the first byte</a></li><li><a href="diagnostics-e1025.html" data-slug="diagnostics-e1025">E1025 - Non-UTF-8 byte in source</a></li><li><a href="diagnostics-e1026.html" data-slug="diagnostics-e1026">E1026 - Carriage-return-only line ending</a></li><li><a href="diagnostics-e1027.html" data-slug="diagnostics-e1027">E1027 - Byte literal has an invalid escape</a></li><li><a href="diagnostics-e1028.html" data-slug="diagnostics-e1028">E1028 - Shebang line not first line</a></li><li><a href="diagnostics-e1029.html" data-slug="diagnostics-e1029">E1029 - Unknown escape in raw string</a></li><li><a href="diagnostics-e1030.html" data-slug="diagnostics-e1030">E1030 - Comment delimiter inside a doc comment</a></li><li><a href="diagnostics-e2001.html" data-slug="diagnostics-e2001">E2001 - Unexpected token</a></li><li><a href="diagnostics-e2002.html" data-slug="diagnostics-e2002">E2002 - Expected token</a></li><li><a href="diagnostics-e2003.html" data-slug="diagnostics-e2003">E2003 - Unclosed delimiter</a></li><li><a href="diagnostics-e2004.html" data-slug="diagnostics-e2004">E2004 - Missing closing brace</a></li><li><a href="diagnostics-e2005.html" data-slug="diagnostics-e2005">E2005 - Missing else in an if-expression</a></li><li><a href="diagnostics-e2006.html" data-slug="diagnostics-e2006">E2006 - Missing return type on a function</a></li><li><a href="diagnostics-e2007.html" data-slug="diagnostics-e2007">E2007 - Missing parameter type</a></li><li><a href="diagnostics-e2008.html" data-slug="diagnostics-e2008">E2008 - Duplicate parameter name</a></li><li><a href="diagnostics-e2009.html" data-slug="diagnostics-e2009">E2009 - Expected pattern in match arm</a></li><li><a href="diagnostics-e2010.html" data-slug="diagnostics-e2010">E2010 - Match arm is missing =&gt;</a></li><li><a href="diagnostics-e2011.html" data-slug="diagnostics-e2011">E2011 - Empty match is not allowed</a></li><li><a href="diagnostics-e2012.html" data-slug="diagnostics-e2012">E2012 - Expected block</a></li><li><a href="diagnostics-e2013.html" data-slug="diagnostics-e2013">E2013 - break outside a loop</a></li><li><a href="diagnostics-e2014.html" data-slug="diagnostics-e2014">E2014 - continue outside a loop</a></li><li><a href="diagnostics-e2015.html" data-slug="diagnostics-e2015">E2015 - return outside a function</a></li><li><a href="diagnostics-e2016.html" data-slug="diagnostics-e2016">E2016 - await outside an async context</a></li><li><a href="diagnostics-e2017.html" data-slug="diagnostics-e2017">E2017 - yield outside a generator</a></li><li><a href="diagnostics-e2018.html" data-slug="diagnostics-e2018">E2018 - defer in a constant context</a></li><li><a href="diagnostics-e2019.html" data-slug="diagnostics-e2019">E2019 - Attribute must precede a declaration</a></li><li><a href="diagnostics-e2020.html" data-slug="diagnostics-e2020">E2020 - Attribute target is not a declaration</a></li><li><a href="diagnostics-e2021.html" data-slug="diagnostics-e2021">E2021 - Invalid generic parameter list</a></li><li><a href="diagnostics-e2022.html" data-slug="diagnostics-e2022">E2022 - Expected type after a colon</a></li><li><a href="diagnostics-e2023.html" data-slug="diagnostics-e2023">E2023 - Expected expression after operator</a></li><li><a href="diagnostics-e2024.html" data-slug="diagnostics-e2024">E2024 - Double comma in an argument list</a></li><li><a href="diagnostics-e2025.html" data-slug="diagnostics-e2025">E2025 - Assignment target is not a place</a></li><li><a href="diagnostics-e2026.html" data-slug="diagnostics-e2026">E2026 - Invalid let pattern</a></li><li><a href="diagnostics-e2027.html" data-slug="diagnostics-e2027">E2027 - mut in a pattern is not allowed</a></li><li><a href="diagnostics-e2028.html" data-slug="diagnostics-e2028">E2028 - Expected module name</a></li><li><a href="diagnostics-e2029.html" data-slug="diagnostics-e2029">E2029 - Module name does not match path</a></li><li><a href="diagnostics-e2030.html" data-slug="diagnostics-e2030">E2030 - Import must name at least one item</a></li><li><a href="diagnostics-e2031.html" data-slug="diagnostics-e2031">E2031 - Wildcard import is not allowed</a></li><li><a href="diagnostics-e2032.html" data-slug="diagnostics-e2032">E2032 - Duplicate import of the same name</a></li><li><a href="diagnostics-e2033.html" data-slug="diagnostics-e2033">E2033 - Unknown effect name</a></li><li><a href="diagnostics-e2034.html" data-slug="diagnostics-e2034">E2034 - Empty effect list</a></li><li><a href="diagnostics-e2035.html" data-slug="diagnostics-e2035">E2035 - else without if</a></li><li><a href="diagnostics-e2036.html" data-slug="diagnostics-e2036">E2036 - catch without try</a></li><li><a href="diagnostics-e2037.html" data-slug="diagnostics-e2037">E2037 - Two else blocks for one if</a></li><li><a href="diagnostics-e2038.html" data-slug="diagnostics-e2038">E2038 - select arm type mismatch</a></li><li><a href="diagnostics-e2039.html" data-slug="diagnostics-e2039">E2039 - select needs at least one arm</a></li><li><a href="diagnostics-e2040.html" data-slug="diagnostics-e2040">E2040 - Item not allowed in an agent body</a></li><li><a href="diagnostics-e3001.html" data-slug="diagnostics-e3001">E3001 - Unresolved name</a></li><li><a href="diagnostics-e3002.html" data-slug="diagnostics-e3002">E3002 - Ambiguous name</a></li><li><a href="diagnostics-e3003.html" data-slug="diagnostics-e3003">E3003 - Duplicate declaration</a></li><li><a href="diagnostics-e3004.html" data-slug="diagnostics-e3004">E3004 - Private item imported</a></li><li><a href="diagnostics-e3005.html" data-slug="diagnostics-e3005">E3005 - Unknown module</a></li><li><a href="diagnostics-e3006.html" data-slug="diagnostics-e3006">E3006 - Unknown import item</a></li><li><a href="diagnostics-e3007.html" data-slug="diagnostics-e3007">E3007 - Module import cycle</a></li><li><a href="diagnostics-e3008.html" data-slug="diagnostics-e3008">E3008 - Type is not in scope</a></li><li><a href="diagnostics-e3009.html" data-slug="diagnostics-e3009">E3009 - Unknown trait</a></li><li><a href="diagnostics-e3010.html" data-slug="diagnostics-e3010">E3010 - Trait not implemented for type</a></li><li><a href="diagnostics-e3011.html" data-slug="diagnostics-e3011">E3011 - Missing required method for trait</a></li><li><a href="diagnostics-e3012.html" data-slug="diagnostics-e3012">E3012 - Extra method in an impl block</a></li><li><a href="diagnostics-e3013.html" data-slug="diagnostics-e3013">E3013 - Duplicate field in struct</a></li><li><a href="diagnostics-e3015.html" data-slug="diagnostics-e3015">E3015 - Duplicate enum case</a></li><li><a href="diagnostics-e3016.html" data-slug="diagnostics-e3016">E3016 - Duplicate generic parameter</a></li><li><a href="diagnostics-e3026.html" data-slug="diagnostics-e3026">E3026 - Ambiguous impl</a></li><li><a href="diagnostics-e4001.html" data-slug="diagnostics-e4001">E4001 - Type mismatch in let binding</a></li><li><a href="diagnostics-e4002.html" data-slug="diagnostics-e4002">E4002 - Type mismatch in assignment</a></li><li><a href="diagnostics-e4003.html" data-slug="diagnostics-e4003">E4003 - Type mismatch in return</a></li><li><a href="diagnostics-e4004.html" data-slug="diagnostics-e4004">E4004 - Type mismatch in argument</a></li><li><a href="diagnostics-e4005.html" data-slug="diagnostics-e4005">E4005 - Wrong number of arguments</a></li><li><a href="diagnostics-e4007.html" data-slug="diagnostics-e4007">E4007 - Unknown field in struct literal</a></li><li><a href="diagnostics-e4010.html" data-slug="diagnostics-e4010">E4010 - Wrong number of type arguments</a></li><li><a href="diagnostics-e4011.html" data-slug="diagnostics-e4011">E4011 - Type argument does not satisfy bound</a></li><li><a href="diagnostics-e4012.html" data-slug="diagnostics-e4012">E4012 - Cannot infer type</a></li><li><a href="diagnostics-e4013.html" data-slug="diagnostics-e4013">E4013 - Condition is not bool</a></li><li><a href="diagnostics-e4014.html" data-slug="diagnostics-e4014">E4014 - Cannot index this type</a></li><li><a href="diagnostics-e4015.html" data-slug="diagnostics-e4015">E4015 - Index type mismatch</a></li><li><a href="diagnostics-e4016.html" data-slug="diagnostics-e4016">E4016 - Operator not defined for these types</a></li><li><a href="diagnostics-e4017.html" data-slug="diagnostics-e4017">E4017 - No common type for branches</a></li><li><a href="diagnostics-e4018.html" data-slug="diagnostics-e4018">E4018 - Cannot call a non-function</a></li><li><a href="diagnostics-e4019.html" data-slug="diagnostics-e4019">E4019 - Field access on a non-struct</a></li><li><a href="diagnostics-e4021.html" data-slug="diagnostics-e4021">E4021 - Cannot unwrap a non-optional</a></li><li><a href="diagnostics-e4022.html" data-slug="diagnostics-e4022">E4022 - ? used in a function that does not return Result</a></li><li><a href="diagnostics-e4023.html" data-slug="diagnostics-e4023">E4023 - Error type mismatch in ?</a></li><li><a href="diagnostics-e4024.html" data-slug="diagnostics-e4024">E4024 - Recursive generic instantiation</a></li><li><a href="diagnostics-e4030.html" data-slug="diagnostics-e4030">E4030 - String is not iterable as characters here</a></li><li><a href="diagnostics-e4031.html" data-slug="diagnostics-e4031">E4031 - Non-exhaustive match</a></li><li><a href="diagnostics-e4034.html" data-slug="diagnostics-e4034">E4034 - ? applied to a value that is not a Result or Option</a></li><li><a href="diagnostics-e4035.html" data-slug="diagnostics-e4035">E4035 - ? value type does not match the function's return type</a></li><li><a href="diagnostics-e4036.html" data-slug="diagnostics-e4036">E4036 - if let on a value that is not an Option or Result</a></li><li><a href="diagnostics-families.html" data-slug="diagnostics-families">Diagnostic family guide</a></li><li><a href="diagnostics-messages.html" data-slug="diagnostics-messages">Diagnostic messages catalogue</a></li><li><a href="diagnostics.html" data-slug="diagnostics">Diagnostics documentation</a></li><li><a href="diagnostics-style-guide.html" data-slug="diagnostics-style-guide">Diagnostic message style guide</a></li></ul>
+</div>
+<div class="group" data-group="fleet">
+  <p class="group-title">fleet</p>
+  <ul><li><a href="fleet-metrics.html" data-slug="fleet-metrics">Fleet agent metrics</a></li><li><a href="fleet.html" data-slug="fleet">Fleet — generated documentation</a></li></ul>
+</div>
+<div class="group" data-group="guides">
+  <p class="group-title">guides</p>
+  <ul><li><a href="guides-pitfalls.html" data-slug="guides-pitfalls">Setu pitfalls by construct</a></li><li><a href="guides.html" data-slug="guides">Guides</a></li><li><a href="guides-recovery-runbook.html" data-slug="guides-recovery-runbook">Setu recovery runbook: what to do when a gate fails</a></li><li><a href="guides-stdlib-effects.html" data-slug="guides-stdlib-effects">Stdlib effects and complexity</a></li></ul>
+</div>
+<div class="group" data-group="setu-plan">
+  <p class="group-title">setu plan</p>
+  <ul><li><a href="setu-plan-index.html" data-slug="setu-plan-index">Setu Forge documentation set - master index</a></li><li><a href="setu-plan.html" data-slug="setu-plan">Setu Forge - the plan and its documents</a></li></ul>
+</div></nav>
+  <main class="content">
+    <p class="crumbs"><a href="index.html">Setu Forge</a> / diagnostics</p>
+<article class="md"><h1>Diagnostic message style guide</h1>
+<p><strong>Doc ID:</strong> DIAG-STYLE | <strong>Owner:</strong> docs owner | <strong>Work package:</strong> WP-019</p>
+<blockquote>
+<p>The wording rules for every diagnostic message the Setu compiler prints: the title, the cause,
+the fix and the example.</p>
+</blockquote>
+<p>The plan states the rule in one line: <em>&quot;Title, cause, fix, example; the wording rules for each
+field.&quot;</em> (<code>docs/setu-plan/09-process/diagnostic-style.md</code>, PROC-017). This page is the wording
+rule itself: what each field says, what it may not say, and how a machine checks it.</p>
+<p>Everything here is checked against the compiler&#39;s own tables, not against a copy. The rules are
+enforced by <code>tools/check-diagnostic-style.mjs</code> and by the acceptance test
+<code>tests/diagnostics/style.test.ts</code> (<code>diagnostics: message style guide</code>).</p>
+<h2>What a message is</h2>
+<p>One record per diagnostic code, the shape <code>DiagnosticSpec</code> in <code>src/diagnostics/record.ts</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>code</code></td>
+<td>string</td>
+<td>The stable code, <code>E</code> or <code>W</code> and four digits (<code>E1001</code>, <code>W1006</code>).</td>
+</tr>
+<tr>
+<td><code>severity</code></td>
+<td><code>error</code> | <code>warning</code></td>
+<td>Must match the code prefix: <code>E</code> is an error, <code>W</code> is a warning.</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>string</td>
+<td>The name of the failure, on its own, in the index and in the rendered line.</td>
+</tr>
+<tr>
+<td><code>cause</code></td>
+<td>string</td>
+<td>What the compiler saw that makes this the right code.</td>
+</tr>
+<tr>
+<td><code>fix</code></td>
+<td>string</td>
+<td>The one thing the programmer does to make it go away, as an instruction.</td>
+</tr>
+</tbody></table></div>
+<p>The records live in the per-pass tables: <code>src/frontend/lexer.ts</code> (E10xx), <code>parser.ts</code> (E20xx),
+<code>cst-to-ast.ts</code> (E29xx), <code>name-resolution.ts</code> and <code>import-resolver.ts</code> (E30xx),
+<code>src/typecheck/diagnostics.ts</code> (E40xx), <code>src/exhaustiveness/diagnostics.ts</code> (E4031, W1006),
+<code>src/traits/resolve.ts</code> (E30xx), <code>src/option-result/ergonomics.ts</code> (E40xx),
+<code>src/backend/js/emit.ts</code> (E89xx) and <code>src/hir/lower.ts</code> (E2903). The list of tables the checker
+walks is <code>TABLE_SOURCES</code> in the tool; a table added to the compiler is added there, and its
+records join the catalogue the same day.</p>
+<p>The generated catalogue of every message the compiler has today is
+<a href="diagnostics-messages.html">messages.md</a>. The plan&#39;s per-code pages (320 of them, with the authoritative
+<code>Compiler record</code> JSON block) are in <code>docs/setu-plan/02-compiler/diagnostics/</code>.</p>
+<h2>The rules</h2>
+<p><code>DS-01</code> … <code>DS-10</code> are machine-checked: the checker reports a violation and the test fails.
+<code>DS-11</code> and <code>DS-12</code> are reviewed rules — no program can decide them, so the reviewer of the pull
+request does.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Field</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DS-01</td>
+<td>record</td>
+<td>Every record has <code>code</code>, <code>severity</code>, <code>title</code>, <code>cause</code> and <code>fix</code>, each a non-empty string.</td>
+</tr>
+<tr>
+<td>DS-02</td>
+<td>code</td>
+<td>The code is <code>E</code> or <code>W</code> followed by four digits, and the table key is the code.</td>
+</tr>
+<tr>
+<td>DS-03</td>
+<td>severity</td>
+<td>The severity is <code>error</code> or <code>warning</code> and matches the code prefix: <code>E</code> is error, <code>W</code> is warning.</td>
+</tr>
+<tr>
+<td>DS-04</td>
+<td>title</td>
+<td>One line, no trailing period, no double or trailing space, at most 60 characters.</td>
+</tr>
+<tr>
+<td>DS-05</td>
+<td>title</td>
+<td>Sentence case: a capital first letter, a digit, or a language token or keyword when that token is the subject; no capital inside a word unless it is a proper noun, a type name, an acronym or a code token.</td>
+</tr>
+<tr>
+<td>DS-06</td>
+<td>cause</td>
+<td>One line, starts with a capital letter, ends with a period, at most 160 characters.</td>
+</tr>
+<tr>
+<td>DS-07</td>
+<td>cause</td>
+<td>Names what the compiler saw: no vague demonstrative opener (This, That, It, These, Those) and no <code>should</code>, <code>will</code> or <code>must</code>.</td>
+</tr>
+<tr>
+<td>DS-08</td>
+<td>fix</td>
+<td>One line, starts with a capital letter, ends with a period, at most 160 characters, no <code>should</code>, <code>will</code> or <code>must</code>.</td>
+</tr>
+<tr>
+<td>DS-09</td>
+<td>fix</td>
+<td>An imperative sentence: the first word is a verb, not a determiner or a pronoun.</td>
+</tr>
+<tr>
+<td>DS-10</td>
+<td>all</td>
+<td>Plain text: no markdown emphasis, no link, no HTML, no tab, no exclamation mark for emphasis.</td>
+</tr>
+<tr>
+<td>DS-11</td>
+<td>record</td>
+<td>The cause states the observation in the present tense and the fix does not restate the cause.</td>
+</tr>
+<tr>
+<td>DS-12</td>
+<td>record</td>
+<td>The wording matches the plan&#39;s <code>Compiler record</code> for the same code; a record the plan does not carry is reported as a gap.</td>
+</tr>
+</tbody></table></div>
+<h3>The title</h3>
+<ul>
+<li><strong>Name the failure, not the repair.</strong> &quot;Unterminated string literal&quot;, not &quot;Close the quote&quot;.
+The title is what a reader sees in a list of diagnostics, with no fix beside it.</li>
+<li><strong>No trailing period, no second sentence.</strong> The title is a noun phrase: a capital first letter,
+everything else lower case except proper nouns and the language&#39;s own names.</li>
+<li><strong>A token or a keyword may be the subject.</strong> Three codes name the <code>?</code> operator and one names
+<code>if let</code>, so the title opens with that token in lower case: <code>? applied to a value that is not a Result or Option</code> (E4034), <code>if let on a value that is not an Option or Result</code> (E4036). The
+keywords a title may open with are listed in <code>TITLE_KEYWORDS</code> in the checker.</li>
+<li><strong>At most 60 characters.</strong> The longest title today is 54.</li>
+</ul>
+<h3>The cause</h3>
+<ul>
+<li><strong>Say what the compiler saw</strong>, in the present tense, about the source in front of it. &quot;The
+lexer reached the end of the line before the closing quote.&quot; — not &quot;This is invalid&quot;, not &quot;The
+compiler cannot continue&quot;, not a statement about the work package.</li>
+<li><strong>No vague subject.</strong> &quot;This&quot;, &quot;That&quot;, &quot;It&quot;, &quot;These&quot; and &quot;Those&quot; as the opening word hide the
+observation; name the construct instead. (One record still breaks this: see Deviations.)</li>
+<li><strong>One sentence, ending with a period</strong>, at most 160 characters. A second sentence belongs in
+the fix.</li>
+<li><strong>No <code>should</code>, <code>will</code> or <code>must</code>.</strong> The cause reports; the fix instructs.</li>
+<li><strong>Name the concrete thing when the pass knows it.</strong> The record is a template and the pass
+appends the concrete token, path or name at render time (<code>buildDiagnostic</code> in
+<code>src/diagnostics/record.ts</code> appends <code>detail</code> to the cause). The template says &quot;the literal&quot;,
+the detail says which.</li>
+</ul>
+<h3>The fix</h3>
+<ul>
+<li><strong>An imperative sentence.</strong> It opens with a verb and ends with a period: &quot;Close the quote, or
+write a raw string r&#39;...&#39; when the text contains quotes.&quot; Never &quot;The quote should be closed&quot;,
+never &quot;You can close the quote&quot;.</li>
+<li><strong>One thing to do</strong>, with the alternative in the same sentence when there is a real choice.</li>
+<li><strong>Do not restate the cause.</strong> The reader has read the cause; the fix is the next action.</li>
+<li><strong>Point at the language, not at the compiler.</strong> &quot;Declare the effect, or fix the spelling.&quot; —
+not &quot;Report this as a compiler defect&quot; except for the one record that <em>is</em> a defect
+(<code>unknownDiagnosticRecord</code>).</li>
+<li><strong>At most 160 characters</strong>, one line, plain text.</li>
+</ul>
+<h3>The example</h3>
+<p>PROC-017 names four fields: title, cause, fix <strong>and example</strong>. The record shape has three text
+fields. The example is not part of the record — it lives beside it, in the plan:</p>
+<ul>
+<li>the plan page for the code carries the worked case and the &quot;How to see it&quot; command
+(<code>docs/setu-plan/02-compiler/diagnostics/E1001.md</code>), and</li>
+<li>the golden test named on that page (<code>G-E1001</code>) pins the exact message the compiler prints.</li>
+</ul>
+<p>So the rule for the example is a rule about the plan page, not about the table: a message may not
+ship without the plan page that shows it (DS-12), and the example must show a source that
+produces that code and that code only. <strong>This is a conflict inside the plan itself</strong> — PROC-017
+asks for four fields, and the plan&#39;s own <code>Compiler record</code> JSON block on every diagnostic page
+carries three (<code>title</code>, <code>cause</code>, <code>fix</code>). It is recorded in <code>summary.md</code> for WP-019; the plan
+(<code>docs/setu-plan/**</code>) is the spec and is not edited.</p>
+<h3>Words that may carry a capital</h3>
+<p>A capital letter inside a word is allowed only for a proper noun, the language&#39;s own names, an
+acronym, or a code token. The checker accepts the words in <code>IDENTIFIER_WORDS</code>:</p>
+<p><code>API</code>, <code>AST</code>, <code>BOM</code>, <code>CR</code>, <code>CRLF</code>, <code>FFFF</code>, <code>HIR</code>, <code>JavaScript</code>, <code>LF</code>, <code>Option</code>, <code>PascalCase</code>,
+<code>Result</code>, <code>Setu</code>, <code>SIR</code>, <code>UTF</code>, <code>xNN</code></p>
+<p>A token that contains a digit or a hyphen (<code>0-9a-fA-F</code>, <code>UTF-8</code>) is a code token and is skipped.
+A new proper noun or a new type name is added to that list in the same pull request that needs
+it — never by loosening the rule.</p>
+<h3>Plain text</h3>
+<p>The record is rendered by the text renderer and serialised by the JSON and SARIF renderers, in a
+terminal, in an editor and in CI. It carries no markdown: no <code>**emphasis**</code>, no
+<code>[link](target)</code>, no HTML tag, no tab, and no exclamation mark for emphasis. A code token is
+written in backticks (<code>`pub`</code>) or in plain ASCII quotes (<code>&#39;...&#39;</code>), both of which the existing
+messages use.</p>
+<h2>Deviations</h2>
+<p>A record that breaks a rule is a defect. It is fixed in the work package that owns the message,
+not by weakening the rule. Where a record breaks a rule today and WP-019 does not own the file
+(<code>src/**</code> and <code>docs/setu-plan/**</code> are outside it), the deviation is listed here and in
+<code>DEVIATIONS</code> in the checker, so the test stays green and the defect stays visible.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Rule</th>
+<th>Deviation</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E8901</td>
+<td>DS-07</td>
+<td>The cause opens with &quot;This&quot; and describes the work package, not the source: <em>&quot;This work package emits functions, constants, structs, enums and type aliases only.&quot;</em> The cause should name the declaration the backend cannot emit.</td>
+<td><code>src/backend/js/emit.ts</code>; the plan has no E8901 page</td>
+</tr>
+</tbody></table></div>
+<p>An entry is valid only while the record still breaks the rule: the test fails if a listed
+deviation has been fixed and the entry left behind, and it fails if a record outside the list
+breaks a rule. The list is one code long today.</p>
+<h2>Duplicate codes</h2>
+<p>Five codes are defined in two tables — <code>E4004</code>, <code>E4011</code>, <code>E4016</code>, <code>E4017</code> and <code>E4021</code> appear in
+<code>src/typecheck/diagnostics.ts</code> and again in <code>src/option-result/ergonomics.ts</code> (or
+<code>src/traits/resolve.ts</code>). The copies carry identical text, so the reader sees the same message
+whichever table answers; the checker reports a duplicate whose copies differ. The tables are
+owned by other work packages, so WP-019 records the overlap rather than merging it.</p>
+<h2>Running the check</h2>
+<pre><code class="language-bash">npm run build                                   # the checker reads dist/src
+node tools/check-diagnostic-style.mjs           # check every record; exit 1 on a violation
+node tools/check-diagnostic-style.mjs --write   # regenerate docs/diagnostics/messages.md, then check
+node --test dist/tests/                         # the acceptance test, with the rest of the suite
+</code></pre>
+<p>The tool is plain Node 20 ESM with no dependency, so it runs in CI without a build step of its
+own. It also fails when <code>docs/diagnostics/messages.md</code> is out of date: the catalogue is a
+generated file, and a message that changes without the catalogue changing fails the check.</p>
+<h2>Adding a message</h2>
+<ol>
+<li>Take the wording from the plan page for the code (the <code>Compiler record</code> JSON block). If the
+page does not exist, the code is a gap — record it, do not invent the page.</li>
+<li>Put the record in the pass&#39;s table, in code order, with the code as the key.</li>
+<li>Check the four fields against DS-01 … DS-10 by eye, then run the checker.</li>
+<li>Run <code>node tools/check-diagnostic-style.mjs --write</code> and commit the regenerated
+<code>docs/diagnostics/messages.md</code> in the same change.</li>
+<li>Add the golden test the plan page names, and the example that goes with it.</li>
+</ol>
+</article>
+    <footer class="foot">
+      <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/diagnostics/style-guide.md">Edit docs/diagnostics/style-guide.md on GitHub</a>
+      <span>·</span>
+      <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
+    </footer>
+  </main>
+</div>
+<script src="site/site.js" defer></script>
+</body>
+</html>
