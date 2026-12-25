@@ -1,0 +1,19 @@
+// WP-054 fixture: an async fn is a goroutine. Calling it returns the task handle at once — a
+// chan any of capacity 1 — and the body runs in a `go func() { ... }()` statement. The sync
+// function beside it is an ordinary Go func.
+async fn total(n: int) -> int {
+  let mut i = 0
+  let mut sum = 0
+  while i < n {
+    sum += i
+    i += 1
+  }
+  return sum
+}
+
+fn double(x: int) -> int {
+  return x * 2
+}
+
+print(total(10))
+print(double(4))

@@ -1,0 +1,15 @@
+// WP-054 fixture: the concurrency constructs the HIR cannot carry yet. A task group is an
+// agent's task item, and an agent is E8991 in this backend, so the task is never emitted;
+// `spawn { ... }` and `await(x)` do not parse at all (E2001), so no fixture can spell them and
+// they stay emitter-level (src/backend/go/concurrency.ts). The async fn beside them is emitted.
+async fn ping(n: int) -> int {
+  return n
+}
+
+agent Worker {
+  task run() -> int {
+    return 1
+  }
+}
+
+print(ping(2))

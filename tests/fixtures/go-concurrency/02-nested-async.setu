@@ -1,0 +1,12 @@
+// WP-054 fixture: an async fn that calls another async fn. The outer body runs in its own
+// goroutine and starts the inner one from there; both calls return their task handles at once.
+async fn inner(n: int) -> int {
+  return n + 1
+}
+
+async fn outer(n: int) -> int {
+  let handle = inner(n)
+  return handle
+}
+
+print(outer(1))

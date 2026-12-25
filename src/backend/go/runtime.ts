@@ -86,7 +86,22 @@
  * and the panic message names what went wrong; `setuMust` reports the error it was handed the
  * same way.
  *
- * Plan: BACK-005 (Go backend), PASS-035 (runtime shim selector), WP-052, WP-053.
+ * ## Concurrency (WP-054)
+ *
+ * The goroutine and channel mapping (`src/backend/go/concurrency.ts`) needs two helpers the
+ * target does not spell the same way as the plan does: `setuAwait(handle)`, the receive from the
+ * task channel a spawn or an async fn returned, and `setuSend(target, value)`, a send in
+ * expression position, where Go has no send expression. They live in `GO_CONCURRENCY_SOURCE`, a
+ * separate piece of source the emitter splices in only when the module uses a concurrency
+ * construct (`runtimeLines({ concurrency: true })`), so a module without one emits the text it
+ * emitted before this work package. Neither helper imports a package the shim does not already
+ * import, and both report through `setuFail`.
+ *
+ *   setuChanOf(value, where)   the value as a Go channel, or a panic naming the operation
+ *   setuSend(target, value)    `ch <- value` in expression position; returns none
+ *   setuAwait(handle)          `<-ch`: the task's value, or a panic when the channel is closed
+ *
+ * Plan: BACK-005 (Go backend), PASS-035 (runtime shim selector), WP-052, WP-053, WP-054.
  */
 
 /** The prefix every helper of the runtime shim starts with. Emitted Setu names never start with
@@ -622,7 +637,51 @@ func setuBadOperands(op string, left any, right any) any {
 	return nil
 }`;
 
+/** The concurrency helpers (WP-054), as Go source: the two helpers the goroutine and channel
+ * mapping reaches for, plus the type check they share. Spliced into the emitted file after the
+ * base shim when `runtimeLines({ concurrency: true })` is asked for it — that is, when the module
+ * declares an async function or uses a channel. */
+export const GO_CONCURRENCY_SOURCE: string = `// ---- Setu concurrency helpers (WP-054) ----
+
+// setuChanOf is a value that must be a Setu channel, as that channel. A Setu channel is a
+// chan any, because every Setu value in this backend is an any.
+func setuChanOf(value any, where string) chan any {
+	ch, ok := value.(chan any)
+	if !ok {
+		setuFail(where + ": not a channel: " + setuShow(value))
+	}
+	return ch
+}
+
+// setuSend sends a value on a Setu channel: the expression form of Go's send statement, for a
+// send written where Go needs a value. It returns none.
+func setuSend(target any, value any) any {
+	setuChanOf(target, "send") <- value
+	return setuNoneValue
+}
+
+// setuAwait awaits a task handle: the receive from the task channel a spawn or an async fn
+// returned. The goroutine sends the body's value on that channel, so the receive blocks until
+// the body finishes. A closed channel is a failure, not a value.
+func setuAwait(handle any) any {
+	value, ok := <-setuChanOf(handle, "await")
+	if !ok {
+		setuFail("await: the task channel is closed")
+	}
+	return value
+}`;
+
+/** Options of one runtime shim selection. */
+export interface GoRuntimeOptions {
+  /** True to splice the concurrency helpers (`GO_CONCURRENCY_SOURCE`) into the shim. The emitter
+   *  asks for them only when the module uses a concurrency construct (WP-054), so a module that
+   *  does not emits exactly the shim it emitted before. */
+  readonly concurrency?: boolean;
+}
+
 /** The runtime shim's source as a list of lines, without a trailing newline. */
-export function runtimeLines(): readonly string[] {
-  return GO_RUNTIME_SOURCE.split("\n");
+export function runtimeLines(options: GoRuntimeOptions = {}): readonly string[] {
+  const base = GO_RUNTIME_SOURCE.split("\n");
+  if (options.concurrency !== true) return base;
+  return [...base, ...GO_CONCURRENCY_SOURCE.split("\n")];
 }
