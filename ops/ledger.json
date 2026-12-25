@@ -875,10 +875,10 @@
    "area": "backend",
    "title": "WP-088 - Rust backend: ownership and Arc mapping",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 2"
   },
   "WP-089": {
    "phase": 5,
@@ -935,50 +935,50 @@
    "area": "backend",
    "title": "WP-094 - SQL backend: query and schema modules",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 2"
   },
   "WP-095": {
    "phase": 5,
    "area": "backend",
    "title": "WP-095 - PHP backend: emitter",
    "estimate": "7 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 2"
   },
   "WP-096": {
    "phase": 5,
    "area": "backend",
    "title": "WP-096 - Ruby backend: emitter",
    "estimate": "7 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 2"
   },
   "WP-097": {
    "phase": 5,
    "area": "backend",
    "title": "WP-097 - Lua backend: emitter",
    "estimate": "7 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 2"
   },
   "WP-098": {
    "phase": 5,
    "area": "backend",
    "title": "WP-098 - Dart backend: emitter",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 2"
   },
   "WP-099": {
    "phase": 5,
@@ -1501,7 +1501,7 @@
    "note": "phase 3 batch 11"
   }
  },
- "updated_at": "2026-12-25T16:30:33Z",
+ "updated_at": "2026-12-25T17:57:30Z",
  "order": [
   "WP-001",
   "WP-002",

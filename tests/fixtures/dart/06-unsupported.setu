@@ -1,0 +1,50 @@
+// WP-098 fixture: the constructs this work package does not emit. Each one is reported with a
+// stable E96xx diagnostic, and the rest of the module is still emitted.
+import "std/io"
+
+enum Shape {
+  Circle(int),
+  Square
+}
+
+trait Greeter {
+  fn greet(name: Text) -> Text
+}
+
+impl Greeter for Box {
+  fn greet(name: Text) -> Text {
+    name
+  }
+}
+
+struct Box {
+  value: int
+}
+
+async fn fetch(url: Text) -> Text {
+  url
+}
+
+fn named(a: int) -> int {
+  a
+}
+
+fn unsupported(a: int) -> int {
+  defer cleanup()
+  guard a > 0 else {
+    return 0
+  }
+  try {
+    risky()
+  } catch err {
+    log(err)
+  }
+  let picked = match a {
+    Point { x } => 1
+    _ => 2
+    0 => 3
+  }
+  let box = Box(1, 2)
+  let q = nope(1)
+  return named(a: 1) + a + 1
+}

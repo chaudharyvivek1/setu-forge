@@ -1,0 +1,38 @@
+// WP-094 fixture: the filter shapes — two guards joined with AND, a guard that is an OR, a
+// guard that is a negation, a guard on a boolean parameter, and an unconditional return.
+struct Item {
+  id: int
+  sku: string
+  price: float
+  in_stock: bool
+}
+
+fn cheap_or_new(max: float) -> list[Item] {
+  for item in Item {
+    if item.price < max or item.id == 0 {
+      return item
+    }
+  }
+}
+
+fn stocked_item() -> list[Item] {
+  for item in Item {
+    if item.in_stock == true {
+      return item
+    }
+  }
+}
+
+fn sku_of(sku: string) -> list[string] {
+  for item in Item {
+    if item.sku == sku and item.in_stock != false {
+      return item.sku
+    }
+  }
+}
+
+fn any_item() -> list[Item] {
+  for item in Item {
+    return item
+  }
+}

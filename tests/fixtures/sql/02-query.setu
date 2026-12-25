@@ -1,0 +1,30 @@
+// WP-094 fixture: a query module — a struct is the table, a fn is a SELECT.
+struct User {
+  id: int
+  name: string
+  role: string
+  active: bool
+  score: float
+}
+
+fn active_users(role: string) -> list[User] {
+  for u in User {
+    if u.active == true and u.role == role {
+      return u
+    }
+  }
+}
+
+fn user_names() -> list[string] {
+  for u in User {
+    return u.name
+  }
+}
+
+fn by_score(minimum: float) -> list[User] {
+  for u in User {
+    if u.score >= minimum {
+      return u
+    }
+  }
+}

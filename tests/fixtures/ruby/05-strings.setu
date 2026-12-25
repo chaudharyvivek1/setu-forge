@@ -1,0 +1,22 @@
+// WP-096 fixture: a raw string, a triple-quoted string, a byte literal, a char, numbers.
+let raw = r"a\b"
+let banner = """
+line one
+line two
+"""
+let b = b'a'
+let ch = 'x'
+let price = "cost: $5"
+let template = "a #{b} c"
+let half = 0.5
+let whole = 017
+let ratio = 1.25
+print(raw)
+print(banner)
+print(b)
+print(ch)
+print(price)
+print(template)
+print(half)
+print(whole)
+print(ratio)

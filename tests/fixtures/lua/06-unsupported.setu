@@ -1,0 +1,37 @@
+// WP-097 fixture: the constructs this work package does not emit. Each one is reported with a
+// stable E99xx diagnostic, and the rest of the module is still emitted.
+import "std/io"
+
+struct Point {
+  x: int
+  y: int
+}
+
+enum Colour {
+  Red,
+  Blue
+}
+
+async fn fetch() -> int {
+  1
+}
+
+fn unsupported(a: int) -> int {
+  defer cleanup()
+  guard a > 0 else {
+    return 0
+  }
+  try {
+    risky()
+  } catch err {
+    log(err)
+  }
+  let picked = match a {
+    Colour.Red => 1
+    _ => 2
+  }
+  return a + 1
+}
+
+print(mystery(1, 2))
+print(Point(1, 2).missing())

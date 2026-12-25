@@ -42,6 +42,35 @@
  * slice of references. A call through a value is the shim's `setu_call(&callee, &[&a, &b])`, and
  * a call of a function this module declares is a direct Rust call `f(&a, &b)`.
  *
+ * ## Ownership and shared values (WP-088)
+ *
+ * The mapping table is `src/backend/rust/ownership.ts`. Two ownership signals reach the emitter,
+ * because the front end parses them as ordinary expressions and the ownership checker (PASS-012)
+ * reads the same two:
+ *
+ *   - `Shared.new(v)` is `setu_shared_new(&v)` — a `V::Shared(std::sync::Arc<std::sync::Mutex<V>>)`,
+ *     the `Arc<Mutex<T>>` BACK-006 names for `Shared` (LANG-081). With option `shared: "rc"` it is
+ *     `setu_shared_local(&v)`, the single-threaded `V::Local(std::rc::Rc<std::cell::RefCell<V>>)`.
+ *     A `Shared` behaves like the value it holds: the shim's `setu_show`, `setu_eq`, `setu_field`,
+ *     `setu_index`, `setu_iter`, `setu_truthy` and `setu_type_name` look through the handle
+ *     (`setu_deref`, which takes the lock) first;
+ *   - the borrow operations `x.borrow()` / `x.borrow_mut()` and their free-call forms `borrow(x)` /
+ *     `borrow_mut(x)` are the borrows the ownership checker records. In an argument position a
+ *     borrow is the Rust reference `&x` to the owner's own value — no copy, and a function that
+ *     returns its parameter returns a reference to the caller's value. Bound to a name it is
+ *     `setu_borrow(&x)` / `setu_borrow_mut(&x)`, a clone of the handle, because a binding in the
+ *     erased model is a `V` and not a lifetime. A mutable borrow is the same `&x`: the erased `V`
+ *     mutates through its own interior mutability, so the reference is `&V` and not `&mut V`.
+ *
+ * A *shared place* is a binding the emitter can see holds a `Shared` value — a parameter or a `let`
+ * annotated `Shared[T]`, or a `let` whose initialiser is `Shared.new(...)`. It is tracked per
+ * scope so the module that uses one carries the mapping table as a comment block at the top of the
+ * emitted file, and the same table is exported as `RUST_OWNERSHIP_MAPPING`.
+ *
+ * The option `ownership: false` turns the mapping off and leaves `Shared.new` and the borrows to
+ * the WP-087 E9104 report, so the WP-087 text is preserved byte for byte for a module that uses
+ * them.
+ *
  * ## What is emitted
  *
  *   - the header comment, then the crate attribute `#![allow(...)]` for the lints the erased
@@ -217,6 +246,7 @@ import type {
   HirIfExpr,
   HirIfStmt,
   HirLambda,
+  HirLetStmt,
   HirLiteral,
   HirMatchExpr,
   HirMatchArm,
@@ -241,8 +271,27 @@ import {
   RUST_BACKEND_DIAGNOSTIC_RECORDS,
   type RustBackendDiagnosticCode,
 } from "./diagnostics.js";
+import {
+  BORROW_METHOD,
+  BORROW_MUT_METHOD,
+  SHARED_CONSTRUCTOR_METHOD,
+  SHARED_CONSTRUCTOR_OBJECT,
+  SHARED_READ_HELPER,
+  rustBorrowRef,
+  rustBorrowValue,
+  rustOwnershipCommentLines,
+  rustSharedNew,
+  type RustSharedForm,
+} from "./ownership.js";
 
 export { RUST_BACKEND_DIAGNOSTIC_RECORDS, type RustBackendDiagnosticCode };
+
+export {
+  RUST_OWNERSHIP_MAPPING,
+  formatRustOwnershipTable,
+  rustSharedType,
+  type RustOwnershipMapping,
+} from "./ownership.js";
 
 // ---- operators ---------------------------------------------------------------------------------
 
@@ -428,6 +477,15 @@ export interface RustEmitOptions {
    *  instead, for a caller that compiles `RUST_RUNTIME_SOURCE` as the module `setu_runtime` of
    *  its own crate. */
   readonly runtime?: "inline" | "none";
+  /** The form a Setu `Shared[T]` takes: `"arc"` (the default, and the form BACK-006 names) is
+   *  `std::sync::Arc<std::sync::Mutex<V>>`, for a value shared across tasks; `"rc"` is the
+   *  single-threaded `std::rc::Rc<std::cell::RefCell<V>>`. */
+  readonly shared?: RustSharedForm;
+  /** True (the default) maps `Shared.new`, the borrow operations `x.borrow()` / `x.borrow_mut()`
+   *  and their free-call forms to the ownership mapping of `src/backend/rust/ownership.ts` and
+   *  writes the mapping table at the top of a module that uses one of them; `false` leaves them
+   *  to the WP-087 E9104 report, so the WP-087 text is preserved byte for byte. */
+  readonly ownership?: boolean;
 }
 
 /** The result of emitting one module: the Rust text and the pass's own diagnostics. */
@@ -459,13 +517,29 @@ class RustEmitter {
   /** The scopes of the lambda bindings in the function being emitted, innermost last. */
   private readonly scopes: Set<string>[] = [];
 
-  constructor(private readonly inlineRuntime: boolean) {}
+  /** The shared places (`Shared[T]`) of each scope, innermost last, so a borrow of one is known
+   *  to be a borrow of a shared value. Pushed and popped with `scopes`. */
+  private readonly sharedPlaces: Set<string>[] = [];
+
+  /** True once the module has used one of the ownership constructs, so the mapping table is
+   *  written at the top of the file only for a module that needs it. */
+  private usesOwnership = false;
+
+  /** The line the ownership mapping table is spliced at: just after the header comments. */
+  private tableIndex = 0;
+
+  constructor(
+    private readonly inlineRuntime: boolean,
+    private readonly ownership: boolean,
+    private readonly shared: RustSharedForm,
+  ) {}
 
   // ---- the module ---------------------------------------------------------------------------
 
   emitModule(module: HirModule): string {
     this.line("// Generated by the Setu Rust backend (WP-087). Do not edit.");
     if (module.name !== null) this.line(`// Setu module: ${module.name}`);
+    this.tableIndex = this.lines.length;
     this.line(`#![allow(${ALLOW_LINTS})]`);
     for (const declaration of module.declarations) {
       if (declaration.kind === "function") {
@@ -500,6 +574,13 @@ class RustEmitter {
     this.emitBlockDiscard(module.init, 1);
     this.popScope();
     this.line("}");
+    // The ownership and Arc mapping table, as a comment block at the top of the file, for a module
+    // that used one of the constructs of the mapping. Splice it after the header comments, so the
+    // crate attribute is still the first item of the file.
+    if (this.usesOwnership) {
+      const table = ["", ...rustOwnershipCommentLines(), ""];
+      this.lines.splice(this.tableIndex, 0, ...table);
+    }
     const body: string[] = [];
     for (const text of this.lines) {
       if (
@@ -580,6 +661,7 @@ class RustEmitter {
     this.pushScope();
     for (const param of fn.params) {
       if (param.type !== null && param.type.kind === "fnType") this.bindFunction(param.name);
+      if (this.isSharedType(param.type)) this.bindShared(param.name);
     }
     this.emitBlockValue(fn.body, 1);
     this.popScope();
@@ -663,7 +745,7 @@ class RustEmitter {
     }
     if (this.isPrintCall(node)) {
       // `setu_print` returns nothing, so the call stands alone and the block's value is `V::None`.
-      this.line(this.expr(node), depth);
+      this.line(`${this.expr(node)};`, depth);
       this.line(RUNTIME_NONE, depth);
       return;
     }
@@ -700,6 +782,7 @@ class RustEmitter {
           return;
         }
         if (this.isCallable(initializer)) this.bindFunction(stmt.name);
+        if (this.isSharedValue(stmt, initializer)) this.bindShared(stmt.name);
         const rendered = this.expr(initializer);
         // A parameter is `&V`, so `let out = text` must clone: the local is a `V` and it is
         // assigned and returned as one (rustc E0308 otherwise). A bare variable name is the only
@@ -959,13 +1042,35 @@ class RustEmitter {
   private call(node: HirCall, prefix: readonly string[] = []): string {
     const args = [...prefix];
     for (const arg of node.args) this.argument(arg, args);
+    // A borrow used as a value: `x.borrow()` / `x.borrow_mut()` and their free-call forms. At an
+    // argument position `argument` has already written the Rust reference `&x`; here the borrow is
+    // a value, so it is the shim's clone of the handle. A borrow of a shared place reads the value
+    // under its lock (`setu_deref`), and a mutable borrow of one is a write, which has no form.
+    const borrow = this.ownership && prefix.length === 0 ? this.borrowOf(node) : null;
+    if (borrow !== null) {
+      this.usesOwnership = true;
+      const place = rustIdent(borrow.place);
+      if (this.isSharedPlace(borrow.place)) {
+        if (borrow.kind === "shared") return `${SHARED_READ_HELPER}(&${place})`;
+        this.report("E9102", node.span, "mutable borrow of a Shared value");
+        return `setu_method_call(&${place}, ${rustString(BORROW_MUT_METHOD)}, &[])`;
+      }
+      return rustBorrowValue(place, borrow.kind);
+    }
     return this.callee(node.callee, args, node.span);
   }
 
   /** One argument, appended to `args` as a reference to the value. Rust has no named arguments,
-   *  so the name is reported (E9107) and the value is emitted in positional order. */
+   *  so the name is reported (E9107) and the value is emitted in positional order. A borrow in
+   *  this position is the Rust reference the borrow stands for (`&x`), not a copy. */
   private argument(arg: HirArg, args: string[]): void {
     if (arg.name !== null) this.report("E9107", arg.span, `argument '${arg.name}'`);
+    const borrow = this.ownership ? this.borrowOf(arg.value) : null;
+    if (borrow !== null) {
+      this.usesOwnership = true;
+      args.push(rustBorrowRef(borrow.place));
+      return;
+    }
     args.push(`&${this.expr(arg.value)}`);
   }
 
@@ -997,6 +1102,11 @@ class RustEmitter {
       const enumName = this.enumNameOf(callee);
       if (enumName !== null) {
         return `setu_enum_of(${[rustString(enumName), rustString(callee.name), `&[${list}]`].join(", ")})`;
+      }
+      // `Shared.new(v)`: a shared value in the form the `shared` option names.
+      if (this.ownership && this.isSharedNew(callee, args.length)) {
+        this.usesOwnership = true;
+        return rustSharedNew(list, this.shared);
       }
       const receiver = `&${this.expr(callee.object)}`;
       const helper = RESULT_METHODS[callee.name];
@@ -1246,10 +1356,75 @@ class RustEmitter {
 
   private pushScope(): void {
     this.scopes.push(new Set<string>());
+    this.sharedPlaces.push(new Set<string>());
   }
 
   private popScope(): void {
     this.scopes.pop();
+    this.sharedPlaces.pop();
+  }
+
+  /** True when a type annotation names a Setu `Shared[T]`. */
+  private isSharedType(type: HirType | null): boolean {
+    return type !== null && type.kind === "typeRef" && type.name === SHARED_CONSTRUCTOR_OBJECT;
+  }
+
+  /** True when a `let` binds a shared value: annotated `Shared[T]`, or initialised by
+   *  `Shared.new(...)`. Such a binding is a shared place of the scope it is declared in. */
+  private isSharedValue(stmt: HirLetStmt, initializer: HirExpr): boolean {
+    if (this.isSharedType(stmt.type)) return true;
+    if (initializer.kind !== "call") return false;
+    const callee = initializer.callee;
+    if (callee.kind !== "member") return false;
+    return this.isSharedNew(callee, initializer.args.length);
+  }
+
+  /** True when a member callee is `Shared.new` with one argument: the constructor of a shared
+   *  value (LANG-081). `Shared` must not be a name this module declares. */
+  private isSharedNew(callee: HirMember, argCount: number): boolean {
+    if (callee.object.kind !== "ident") return false;
+    if (callee.object.name !== SHARED_CONSTRUCTOR_OBJECT) return false;
+    if (callee.name !== SHARED_CONSTRUCTOR_METHOD) return false;
+    if (argCount !== 1) return false;
+    if (this.functions.has(SHARED_CONSTRUCTOR_OBJECT)) return false;
+    if (this.constants.has(SHARED_CONSTRUCTOR_OBJECT)) return false;
+    if (this.enums.has(SHARED_CONSTRUCTOR_OBJECT)) return false;
+    return true;
+  }
+
+  /** The borrow a call expression is, or `null`: `x.borrow()` / `x.borrow_mut()` on a place, and
+   *  the free-call forms `borrow(x)` / `borrow_mut(x)` — the same two operations the ownership
+   *  checker reads (PASS-012). A free call is a borrow only when the module declares no function
+   *  of that name, the rule the checker applies. */
+  private borrowOf(node: HirExpr): { kind: "shared" | "mutable"; place: string } | null {
+    if (node.kind !== "call") return null;
+    const callee = node.callee;
+    if (callee.kind === "member") {
+      if (node.args.length !== 0) return null;
+      if (callee.object.kind !== "ident") return null;
+      const kind = borrowKindOf(callee.name);
+      if (kind === null) return null;
+      return { kind, place: callee.object.name };
+    }
+    if (callee.kind === "ident") {
+      const kind = borrowKindOf(callee.name);
+      if (kind === null || node.args.length !== 1) return null;
+      if (this.functions.has(callee.name) || this.constants.has(callee.name)) return null;
+      if (this.isLocalFunction(callee.name)) return null;
+      const arg = node.args[0];
+      if (arg === undefined || arg.value.kind !== "ident") return null;
+      return { kind, place: arg.value.name };
+    }
+    return null;
+  }
+
+  private bindShared(name: string): void {
+    const scope = this.sharedPlaces[this.sharedPlaces.length - 1];
+    if (scope !== undefined) scope.add(name);
+  }
+
+  private isSharedPlace(name: string): boolean {
+    return this.sharedPlaces.some((scope) => scope.has(name));
   }
 
   /** Emit into a fresh buffer and return its text: what a lambda body, an `if` expression body and
@@ -1292,12 +1467,24 @@ class RustEmitter {
  * Pure: the same module and options always give the same text and the same diagnostics. The text
  * ends in one newline. See the module comment for what is emitted and what is reported. */
 export function emitRustModule(module: HirModule, options: RustEmitOptions = {}): RustEmitResult {
-  const emitter = new RustEmitter((options.runtime ?? "inline") === "inline");
+  const emitter = new RustEmitter(
+    (options.runtime ?? "inline") === "inline",
+    options.ownership ?? true,
+    options.shared ?? "arc",
+  );
   const code = emitter.emitModule(module);
   return { code, diagnostics: emitter.diagnostics };
 }
 
 // ---- name helpers ------------------------------------------------------------------------------
+
+/** The borrow operation a method or function name is: `borrow` is a shared borrow and `borrow_mut`
+ *  a mutable one, the two names `BORROW_OPERATIONS` of the ownership checker reads. */
+function borrowKindOf(name: string): "shared" | "mutable" | null {
+  if (name === BORROW_METHOD) return "shared";
+  if (name === BORROW_MUT_METHOD) return "mutable";
+  return null;
+}
 
 /** The Rust spelling of a Setu name. A name that is a Rust keyword, a Rust predeclared type or
  *  macro name, `main` or a name the runtime shim uses gets one trailing underscore, at every use,

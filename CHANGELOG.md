@@ -4,6 +4,12 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-098: Dart backend emitter
+- WP-097: Lua backend emitter
+- WP-096: Ruby backend emitter
+- WP-095: PHP backend emitter
+- WP-094: SQL backend — query and schema modules
+- WP-088: Rust backend ownership and Arc mapping
 - WP-093: WASM backend with a linear memory runtime
 - WP-092: Kotlin backend emitter and coroutines
 - WP-091: Swift backend emitter

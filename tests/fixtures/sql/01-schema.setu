@@ -1,0 +1,17 @@
+// WP-094 fixture: a schema module — structs only, one CREATE TABLE per struct.
+struct User {
+  id: int
+  name: string
+  score: float
+  active: bool
+}
+
+struct Order {
+  id: int
+  total: float
+  note: string?
+}
+
+struct Tag {
+  label: string
+}
