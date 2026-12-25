@@ -1,0 +1,5 @@
+module plain
+
+fn double(n: int) -> int {
+  n + n
+}

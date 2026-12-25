@@ -1,0 +1,20 @@
+// WP-049 fixture: the Option and Result basics, through the runtime shim.
+fn safe_div(a: int, b: int) -> Result[int, Text] {
+  if b == 0 {
+    return Err("divide by zero")
+  }
+  return Ok(a / b)
+}
+
+print(safe_div(10, 2).unwrapOr(0))
+print(safe_div(1, 0).unwrapOr(-1))
+print(safe_div(1, 0).isErr())
+print(safe_div(6, 3).unwrap())
+
+let maybe = Some(7)
+print(maybe.unwrapOr(0))
+print(maybe.isSome())
+
+let nothing = None
+print(nothing.unwrapOr(9))
+print(nothing.isNone())

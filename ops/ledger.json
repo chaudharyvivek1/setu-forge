@@ -485,10 +485,10 @@
    "area": "backend",
    "title": "WP-049 - Java backend: emitter",
    "estimate": "9 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 1"
   },
   "WP-050": {
    "phase": 3,
@@ -515,10 +515,10 @@
    "area": "backend",
    "title": "WP-052 - Go backend: emitter",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 1"
   },
   "WP-053": {
    "phase": 3,
@@ -545,20 +545,20 @@
    "area": "middle",
    "title": "WP-055 - Monomorphiser",
    "estimate": "7 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 1"
   },
   "WP-056": {
    "phase": 3,
    "area": "middle",
    "title": "WP-056 - Closure conversion",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 1"
   },
   "WP-057": {
    "phase": 3,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-24T18:24:53Z",
+ "updated_at": "2026-12-25T03:42:36Z",
  "order": [
   "WP-001",
   "WP-002",

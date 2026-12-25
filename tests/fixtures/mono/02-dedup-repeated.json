@@ -1,0 +1,78 @@
+{
+  "what": "Three requests for id[int] make one copy; the two repeats are cache hits.",
+  "functions": [
+    {
+      "name": "id",
+      "typeParams": [
+        "T"
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": "T"
+        }
+      ],
+      "result": "T",
+      "body": {
+        "kind": "var",
+        "name": "x"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "kind": "function",
+      "callee": "id",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        10,
+        14
+      ]
+    },
+    {
+      "kind": "function",
+      "callee": "id",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        20,
+        24
+      ]
+    },
+    {
+      "kind": "function",
+      "callee": "id",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        30,
+        34
+      ]
+    },
+    {
+      "kind": "function",
+      "callee": "id",
+      "typeArgs": [
+        "string"
+      ],
+      "span": [
+        40,
+        44
+      ]
+    }
+  ],
+  "expect": {
+    "functions": [
+      "id$int",
+      "id$string"
+    ],
+    "structs": [],
+    "diagnostics": [],
+    "truncated": false,
+    "cacheHits": 2
+  }
+}

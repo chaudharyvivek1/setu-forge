@@ -1,0 +1,58 @@
+{
+  "what": "grow[T] calls grow[list[T]]: every step is a new type argument, so the depth bound of 64 (VER-015) stops it.",
+  "functions": [
+    {
+      "name": "grow",
+      "typeParams": [
+        "T"
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": "T"
+        }
+      ],
+      "result": "T",
+      "body": {
+        "kind": "call",
+        "callee": "grow",
+        "typeArgs": [
+          "list[T]"
+        ],
+        "args": [
+          {
+            "kind": "var",
+            "name": "x"
+          }
+        ],
+        "span": [
+          40,
+          60
+        ]
+      }
+    }
+  ],
+  "requests": [
+    {
+      "kind": "function",
+      "callee": "grow",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        80,
+        90
+      ]
+    }
+  ],
+  "expect": {
+    "functions": 64,
+    "structs": [],
+    "diagnostics": [
+      "E4032"
+    ],
+    "truncated": true,
+    "cacheHits": 0,
+    "refusals": 1
+  }
+}

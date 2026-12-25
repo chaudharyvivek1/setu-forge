@@ -1,0 +1,59 @@
+{
+  "what": "id[T] asked for two type arguments: E4010, and the well-formed request still gets its copy.",
+  "functions": [
+    {
+      "name": "id",
+      "typeParams": [
+        "T"
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": "T"
+        }
+      ],
+      "result": "T",
+      "body": {
+        "kind": "var",
+        "name": "x"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "kind": "function",
+      "callee": "id",
+      "typeArgs": [
+        "int",
+        "string"
+      ],
+      "span": [
+        10,
+        20
+      ]
+    },
+    {
+      "kind": "function",
+      "callee": "id",
+      "typeArgs": [
+        "string"
+      ],
+      "span": [
+        30,
+        34
+      ]
+    }
+  ],
+  "expect": {
+    "functions": [
+      "id$string"
+    ],
+    "structs": [],
+    "diagnostics": [
+      "E4010"
+    ],
+    "truncated": false,
+    "cacheHits": 0,
+    "refusals": 1
+  }
+}

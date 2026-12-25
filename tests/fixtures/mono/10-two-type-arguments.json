@@ -1,0 +1,62 @@
+{
+  "what": "map[K, V] at [string, int] is map$string$int; a let type naming V is substituted too.",
+  "functions": [
+    {
+      "name": "map",
+      "typeParams": [
+        "K",
+        "V"
+      ],
+      "params": [
+        {
+          "name": "xs",
+          "type": "list[K]"
+        },
+        {
+          "name": "f",
+          "type": "fn(K) -> V"
+        }
+      ],
+      "result": "list[V]",
+      "body": {
+        "kind": "let",
+        "name": "out",
+        "type": "list[V]",
+        "value": {
+          "kind": "var",
+          "name": "xs"
+        },
+        "body": {
+          "kind": "var",
+          "name": "out"
+        }
+      }
+    }
+  ],
+  "requests": [
+    {
+      "kind": "function",
+      "callee": "map",
+      "typeArgs": [
+        "string",
+        "int"
+      ],
+      "span": [
+        20,
+        30
+      ]
+    }
+  ],
+  "expect": {
+    "functions": [
+      "map$string$int"
+    ],
+    "structs": [],
+    "diagnostics": [],
+    "truncated": false,
+    "cacheHits": 0,
+    "depths": {
+      "map$string$int": 0
+    }
+  }
+}

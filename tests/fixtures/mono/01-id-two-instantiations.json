@@ -1,0 +1,56 @@
+{
+  "what": "One generic function, two type arguments: one copy per distinct combination.",
+  "functions": [
+    {
+      "name": "id",
+      "typeParams": [
+        "T"
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": "T"
+        }
+      ],
+      "result": "T",
+      "body": {
+        "kind": "var",
+        "name": "x"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "kind": "function",
+      "callee": "id",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        10,
+        14
+      ]
+    },
+    {
+      "kind": "function",
+      "callee": "id",
+      "typeArgs": [
+        "string"
+      ],
+      "span": [
+        20,
+        24
+      ]
+    }
+  ],
+  "expect": {
+    "functions": [
+      "id$int",
+      "id$string"
+    ],
+    "structs": [],
+    "diagnostics": [],
+    "truncated": false,
+    "cacheHits": 0
+  }
+}

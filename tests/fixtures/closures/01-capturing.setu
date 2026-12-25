@@ -1,0 +1,7 @@
+module capturing
+
+fn adder(n: int) -> int {
+  let step: int = 2
+  let add = fn(x: int) { x + n + step }
+  add(3)
+}

@@ -1,0 +1,8 @@
+module mutablecapture
+
+fn counter() -> int {
+  let mut total: int = 0
+  let bump = fn(d: int) { total += d }
+  bump(1)
+  total
+}

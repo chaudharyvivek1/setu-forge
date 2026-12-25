@@ -1,0 +1,55 @@
+{
+  "what": "A call to a name that declares no type parameters (print) is left alone: the pass does not resolve it.",
+  "functions": [
+    {
+      "name": "id",
+      "typeParams": [
+        "T"
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": "T"
+        }
+      ],
+      "result": "T",
+      "body": {
+        "kind": "call",
+        "callee": "print",
+        "typeArgs": [],
+        "args": [
+          {
+            "kind": "var",
+            "name": "x"
+          }
+        ],
+        "span": [
+          40,
+          48
+        ]
+      }
+    }
+  ],
+  "requests": [
+    {
+      "kind": "function",
+      "callee": "id",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        60,
+        64
+      ]
+    }
+  ],
+  "expect": {
+    "functions": [
+      "id$int"
+    ],
+    "structs": [],
+    "diagnostics": [],
+    "truncated": false,
+    "cacheHits": 0
+  }
+}

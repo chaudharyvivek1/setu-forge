@@ -1,0 +1,67 @@
+{
+  "what": "show[T: Show] asked for int (an impl exists) and for Point (no impl): E4011, and no copy for Point.",
+  "functions": [
+    {
+      "name": "show",
+      "typeParams": [
+        {
+          "name": "T",
+          "bound": "Show"
+        }
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": "T"
+        }
+      ],
+      "result": "string",
+      "body": {
+        "kind": "var",
+        "name": "x"
+      }
+    }
+  ],
+  "impls": [
+    {
+      "trait": "Show",
+      "type": "int"
+    }
+  ],
+  "requests": [
+    {
+      "kind": "function",
+      "callee": "show",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        70,
+        74
+      ]
+    },
+    {
+      "kind": "function",
+      "callee": "show",
+      "typeArgs": [
+        "Point"
+      ],
+      "span": [
+        80,
+        86
+      ]
+    }
+  ],
+  "expect": {
+    "functions": [
+      "show$int"
+    ],
+    "structs": [],
+    "diagnostics": [
+      "E4011"
+    ],
+    "truncated": false,
+    "cacheHits": 0,
+    "refusals": 1
+  }
+}
