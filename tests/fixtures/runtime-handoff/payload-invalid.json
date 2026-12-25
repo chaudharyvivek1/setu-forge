@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "taskId": "AGT-0103",
+  "goal": "Hand the session to a fresh agent with the state, not the transcript",
+  "done": [
+    "handoff payload schema and size cap written, npm test green"
+  ],
+  "next": [
+    "run the handoff queue against the fixture payloads"
+  ],
+  "openQuestions": [],
+  "keyFiles": [
+    {
+      "path": "src/runtime/handoff-queue.ts",
+      "why": "the queue the handoff waits in"
+    },
+    {
+      "path": "src/handoff/payload.ts"
+    }
+  ],
+  "ledgerSummary": {
+    "total": 9,
+    "planned": 1,
+    "applied": 1,
+    "verified": 1,
+    "failed": 1
+  },
+  "checkpoint": {
+    "taskId": "AGT-0104",
+    "step": 7
+  }
+}

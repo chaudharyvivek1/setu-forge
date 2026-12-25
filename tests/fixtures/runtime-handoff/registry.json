@@ -1,0 +1,34 @@
+{
+  "generatedBy": "tools/gen_registry.py",
+  "source": "docs/setu-plan/05-agents",
+  "count": 3,
+  "byLevel": {
+    "unit owner": 3
+  },
+  "byGroup": {
+    "runtime": 3
+  },
+  "agents": [
+    {
+      "id": "AGT-0103",
+      "name": "fleet-registry-agent",
+      "doc": "docs/setu-plan/05-agents/fleet-registry-agent.md",
+      "group": "runtime",
+      "level": "unit owner"
+    },
+    {
+      "id": "AGT-0104",
+      "name": "handoff-agent",
+      "doc": "docs/setu-plan/05-agents/handoff-agent.md",
+      "group": "runtime",
+      "level": "unit owner"
+    },
+    {
+      "id": "AGT-0107",
+      "name": "runtime-agent",
+      "doc": "docs/setu-plan/05-agents/runtime-agent.md",
+      "group": "runtime",
+      "level": "unit owner"
+    }
+  ]
+}
