@@ -1,0 +1,54 @@
+{
+  "name": "04-enum-partial-fail",
+  "note": "A match missing a variant: the default branch is a fail node and the witness names Blue.",
+  "subject": "%c",
+  "subjectType": {
+    "kind": "named",
+    "name": "Colour"
+  },
+  "arms": [
+    {
+      "pattern": {
+        "kind": "enumPat",
+        "enumName": "Colour",
+        "variant": "Red"
+      },
+      "body": "red"
+    },
+    {
+      "pattern": {
+        "kind": "enumPat",
+        "enumName": "Colour",
+        "variant": "Green"
+      },
+      "body": "green"
+    }
+  ],
+  "expect": {
+    "tree": "test %c : tag [column 0]\n  Colour.Red ->\n    leaf #0 \"red\" <= Colour.Red\n  Colour.Green ->\n    leaf #1 \"green\" <= Colour.Green\n  default ->\n    fail (no arm matches this value)\n",
+    "tests": 1,
+    "leaves": 2,
+    "exhaustive": false,
+    "witness": "Colour.Blue",
+    "unreachable": [],
+    "diagnostics": [],
+    "walks": [
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "enum:Colour.Red",
+          "args": []
+        },
+        "arm": 0
+      },
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "enum:Colour.Blue",
+          "args": []
+        },
+        "arm": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "02-two-arm-bool",
+  "note": "bool has two constructors and both are named: one value test, two cases, no default.",
+  "subject": "%b",
+  "subjectType": {
+    "kind": "prim",
+    "name": "bool"
+  },
+  "arms": [
+    {
+      "pattern": {
+        "kind": "literalPat",
+        "literalKind": "bool",
+        "text": "true"
+      },
+      "body": "yes"
+    },
+    {
+      "pattern": {
+        "kind": "literalPat",
+        "literalKind": "bool",
+        "text": "false"
+      },
+      "body": "no"
+    }
+  ],
+  "expect": {
+    "tree": "test %b : value [column 0]\n  true ->\n    leaf #0 \"yes\" <= true\n  false ->\n    leaf #1 \"no\" <= false\n",
+    "tests": 1,
+    "leaves": 2,
+    "exhaustive": true,
+    "witness": null,
+    "unreachable": [],
+    "diagnostics": [],
+    "walks": [
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "bool:true",
+          "args": []
+        },
+        "arm": 0
+      },
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "bool:false",
+          "args": []
+        },
+        "arm": 1
+      }
+    ]
+  }
+}
