@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "taskId": "long-task-301",
+  "goal": "Resume a session from a handoff payload and rebuild its context",
+  "done": [
+    "the resume context type and the four checks written in src/handoff/resume.ts",
+    "the acceptance test written in tests/handoff/resume.test.ts"
+  ],
+  "next": [
+    "run npm run build && npm test",
+    "run GITHUB_ACTIONS=1 bash tools/verify.sh"
+  ],
+  "openQuestions": [
+    "a checkpoint at a later step than the reference: stale reference, or a newer checkpoint? a warning either way"
+  ],
+  "keyFiles": [
+    {
+      "path": "src/handoff/resume.ts",
+      "why": "resumeSession and rebuildContext"
+    },
+    {
+      "path": "src/handoff/payload.ts",
+      "why": "parseHandoff and the size cap"
+    },
+    {
+      "path": "src/checkpoint/writer.ts",
+      "why": "lastCheckpointFor"
+    }
+  ],
+  "ledgerSummary": {
+    "total": 3,
+    "planned": 0,
+    "applied": 0,
+    "verified": 2,
+    "failed": 1,
+    "lines": [
+      "L1 verified src/handoff/resume.ts",
+      "L2 verified tests/handoff/resume.test.ts",
+      "L3 failed tests/handoff/resume.test.ts"
+    ]
+  },
+  "checkpoint": {
+    "taskId": "long-task-301",
+    "step": 5,
+    "path": "ops/checkpoints/long-task-301-step5.json"
+  },
+  "assumptions": [
+    "the payload a fresh session reads is the text renderHandoff wrote"
+  ],
+  "lastGate": {
+    "name": "npm test",
+    "ok": true,
+    "step": 5
+  }
+}
