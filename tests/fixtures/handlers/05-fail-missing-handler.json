@@ -1,0 +1,61 @@
+{
+  "name": "05-fail-missing-handler",
+  "note": "A perform with no handler in force and no declaration for the effect: E5021.",
+  "program": {
+    "functions": [
+      {
+        "name": "main",
+        "params": [],
+        "effects": [],
+        "body": {
+          "kind": "let",
+          "name": "n",
+          "value": {
+            "kind": "perform",
+            "effect": "net",
+            "operation": "fetch",
+            "args": [
+              {
+                "kind": "call",
+                "callee": "urlOf",
+                "args": []
+              }
+            ],
+            "span": [
+              8,
+              20
+            ]
+          },
+          "body": {
+            "kind": "call",
+            "callee": "print",
+            "args": [
+              {
+                "kind": "var",
+                "name": "n"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "functions": [
+      "fn main() = let n = perform net.fetch(urlOf()); print(n)"
+    ],
+    "effects": {
+      "main": []
+    },
+    "diagnostics": [
+      {
+        "code": "E5021",
+        "span": [
+          8,
+          20
+        ],
+        "detail": "perform net.fetch in main"
+      }
+    ]
+  }
+}

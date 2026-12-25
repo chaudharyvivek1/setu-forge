@@ -1,0 +1,94 @@
+{
+  "name": "06-fail-handler-missing-case",
+  "note": "A handler in force for the effect that does not name the operation performed under it: E5022, and the effect stays in the effect set.",
+  "program": {
+    "functions": [
+      {
+        "name": "main",
+        "params": [],
+        "effects": [
+          "net"
+        ],
+        "body": {
+          "kind": "handle",
+          "effect": "net",
+          "handler": {
+            "name": "FakeNet",
+            "effect": "net",
+            "cases": [
+              {
+                "operation": "post",
+                "params": [
+                  "url"
+                ],
+                "body": {
+                  "kind": "resume",
+                  "value": {
+                    "kind": "const",
+                    "value": true
+                  },
+                  "span": [
+                    0,
+                    0
+                  ]
+                }
+              }
+            ]
+          },
+          "body": {
+            "kind": "let",
+            "name": "n",
+            "value": {
+              "kind": "perform",
+              "effect": "net",
+              "operation": "fetch",
+              "args": [
+                {
+                  "kind": "call",
+                  "callee": "urlOf",
+                  "args": []
+                }
+              ],
+              "span": [
+                8,
+                20
+              ]
+            },
+            "body": {
+              "kind": "call",
+              "callee": "print",
+              "args": [
+                {
+                  "kind": "var",
+                  "name": "n"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "functions": [
+      "fn main() = __handled_main_1(__handler_net_FakeNet)",
+      "handler __handler_net_FakeNet : net FakeNet { case post(url, k) => k(true) }",
+      "handled __handled_main_1(h1) [h1: net] = h1.fetch(urlOf(), lambda __k1(n) => print(n))"
+    ],
+    "effects": {
+      "main": [
+        "net"
+      ]
+    },
+    "diagnostics": [
+      {
+        "code": "E5022",
+        "span": [
+          8,
+          20
+        ],
+        "detail": "net.fetch in __handler_net_FakeNet"
+      }
+    ]
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "name": "02-two-operations",
+  "note": "A handler with two operations, performed in sequence: each perform becomes a handler call with its own continuation, and the handler function has one case per operation in the definition's order.",
+  "program": {
+    "functions": [
+      {
+        "name": "main",
+        "params": [],
+        "effects": [
+          "net"
+        ],
+        "body": {
+          "kind": "handle",
+          "effect": "net",
+          "handler": {
+            "name": "FakeNet",
+            "effect": "net",
+            "cases": [
+              {
+                "operation": "get",
+                "params": [
+                  "url"
+                ],
+                "body": {
+                  "kind": "resume",
+                  "value": {
+                    "kind": "call",
+                    "callee": "cachedGet",
+                    "args": [
+                      {
+                        "kind": "var",
+                        "name": "url"
+                      }
+                    ]
+                  },
+                  "span": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              {
+                "operation": "post",
+                "params": [
+                  "url",
+                  "body"
+                ],
+                "body": {
+                  "kind": "resume",
+                  "value": {
+                    "kind": "const",
+                    "value": "ok"
+                  },
+                  "span": [
+                    0,
+                    0
+                  ]
+                }
+              }
+            ]
+          },
+          "body": {
+            "kind": "let",
+            "name": "a",
+            "value": {
+              "kind": "perform",
+              "effect": "net",
+              "operation": "get",
+              "args": [
+                {
+                  "kind": "call",
+                  "callee": "urlOf",
+                  "args": []
+                }
+              ],
+              "span": [
+                10,
+                15
+              ]
+            },
+            "body": {
+              "kind": "let",
+              "name": "b",
+              "value": {
+                "kind": "perform",
+                "effect": "net",
+                "operation": "post",
+                "args": [
+                  {
+                    "kind": "call",
+                    "callee": "urlOf",
+                    "args": []
+                  },
+                  {
+                    "kind": "var",
+                    "name": "a"
+                  }
+                ],
+                "span": [
+                  30,
+                  40
+                ]
+              },
+              "body": {
+                "kind": "call",
+                "callee": "combine",
+                "args": [
+                  {
+                    "kind": "var",
+                    "name": "a"
+                  },
+                  {
+                    "kind": "var",
+                    "name": "b"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "functions": [
+      "fn main() = __handled_main_1(__handler_net_FakeNet)",
+      "handler __handler_net_FakeNet : net FakeNet { case get(url, k) => k(cachedGet(url)) | case post(url, body, k) => k(\"ok\") }",
+      "handled __handled_main_1(h1) [h1: net] = h1.get(urlOf(), lambda __k1(a) => h1.post(urlOf(), a, lambda __k2(b) => combine(a, b)))"
+    ],
+    "effects": {
+      "main": []
+    },
+    "diagnostics": []
+  }
+}
