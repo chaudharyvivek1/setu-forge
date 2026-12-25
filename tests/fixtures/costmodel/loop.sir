@@ -1,0 +1,18 @@
+fn sum_to() -> int {
+  entry:
+      const %n = 100 : int
+      const %one = 1 : int
+      const %zero = 0 : int
+      jump loop
+  loop:
+      phi %i = [entry: %zero, body: %next]
+      phi %acc = [entry: %zero, body: %acc2]
+      cmp %c = %i < %n : bool
+      branch %c ? body : exit
+  body:
+      add %acc2 = %acc + %i : int
+      add %next = %i + %one : int
+      jump loop
+  exit:
+      return %acc
+}

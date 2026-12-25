@@ -1,0 +1,17 @@
+fn grow(%n: int) -> int {
+  entry:
+      const %zero = 0 : int
+      const %one = 1 : int
+      list_new %xs = list[int]() : unit
+      jump loop
+  loop:
+      phi %i = [entry: %zero, body: %next]
+      cmp %c = %i < %n : bool
+      branch %c ? body : exit
+  body:
+      list_push %xs, %i : unit
+      add %next = %i + %one : int
+      jump loop
+  exit:
+      return %i
+}

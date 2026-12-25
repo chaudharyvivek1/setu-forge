@@ -1,0 +1,6 @@
+fn tolerant(%a: int) -> int {
+  entry:
+      add %0 = %a + %a : int
+  next:
+      jump nowhere
+}
