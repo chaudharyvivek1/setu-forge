@@ -1,0 +1,32 @@
+// The baseline plus one new public signature: `sum` is added and nothing frozen is touched. An
+// addition is allowed — the freeze stops the API being taken away, not the API growing — so the
+// gate passes and reports the addition as evidence.
+
+module geometry
+
+pub fn add(a: int, b: int) -> int {
+  a + b
+}
+
+pub fn scale(value: float, factor: float) -> float {
+  value * factor
+}
+
+pub fn label(n: int) -> string {
+  match n {
+    0 => "zero"
+    _ => "many"
+  }
+}
+
+pub fn describe(names: list[string]) -> string {
+  "many"
+}
+
+pub fn sum(xs: list[int]) -> int {
+  0
+}
+
+fn helper(n: int) -> int {
+  n
+}

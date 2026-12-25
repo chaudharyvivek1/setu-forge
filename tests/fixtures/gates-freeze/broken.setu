@@ -1,0 +1,13 @@
+// A source the front end cannot read: the parameter list of `add` is never closed. The freeze
+// gate must not report every frozen signature as removed — it must fail and say the source does
+// not parse.
+
+module geometry
+
+pub fn add(a: int, b: int -> int {
+  a + b
+}
+
+pub fn label(n: int) -> string {
+  "many"
+}

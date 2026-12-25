@@ -1,0 +1,28 @@
+// The frozen baseline of the signature-freeze gate (WP-120): the public surface of a module
+// before the change. `pub` marks the four exported functions; `helper` is private and is not
+// part of the freeze.
+
+module geometry
+
+pub fn add(a: int, b: int) -> int {
+  a + b
+}
+
+pub fn scale(value: float, factor: float) -> float {
+  value * factor
+}
+
+pub fn label(n: int) -> string {
+  match n {
+    0 => "zero"
+    _ => "many"
+  }
+}
+
+pub fn describe(names: list[string]) -> string {
+  "many"
+}
+
+fn helper(n: int) -> int {
+  n
+}
