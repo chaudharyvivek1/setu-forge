@@ -532,7 +532,7 @@ test("rust backend: the runtime option", () => {
   const separate = emitRustModule(hirOf(source), { runtime: "none" });
   assert.ok(!separate.code.includes("pub enum V {"));
   assert.ok(separate.code.includes(RUNTIME_IMPORT_LINE));
-  assert.ok(separate.code.includes("fn main() {\n    setu_print(&[&V::Int(1)])\n}"));
+  assert.ok(separate.code.includes("fn main() {\n    setu_print(&[&V::Int(1)]);\n}"));
   // The shim is the same text either way: the option only decides where it is written.
   assert.equal(RUST_RUNTIME_SOURCE.split("\n").length, runtimeLines().length);
 });
