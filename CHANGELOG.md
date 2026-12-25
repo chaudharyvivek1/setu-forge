@@ -4,6 +4,12 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-093: WASM backend with a linear memory runtime
+- WP-092: Kotlin backend emitter and coroutines
+- WP-091: Swift backend emitter
+- WP-090: C++ backend emitter with std::expected
+- WP-089: C# backend emitter
+- WP-087: Rust backend emitter
 - WP-149: long-task metrics dashboard from traces
 - WP-147: summary diff — what changed since the last read
 - WP-139: fleet agent metrics page generated from traces

@@ -865,10 +865,10 @@
    "area": "backend",
    "title": "WP-087 - Rust backend: emitter",
    "estimate": "9 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 1"
   },
   "WP-088": {
    "phase": 5,
@@ -885,50 +885,50 @@
    "area": "backend",
    "title": "WP-089 - C# backend: emitter",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 1"
   },
   "WP-090": {
    "phase": 5,
    "area": "backend",
    "title": "WP-090 - C++ backend: emitter and std::expected",
    "estimate": "9 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 1"
   },
   "WP-091": {
    "phase": 5,
    "area": "backend",
    "title": "WP-091 - Swift backend: emitter",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 1"
   },
   "WP-092": {
    "phase": 5,
    "area": "backend",
    "title": "WP-092 - Kotlin backend: emitter and coroutines",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 1"
   },
   "WP-093": {
    "phase": 5,
    "area": "backend",
    "title": "WP-093 - WASM backend: linear memory runtime",
    "estimate": "10 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 1"
   },
   "WP-094": {
    "phase": 5,
@@ -1501,7 +1501,7 @@
    "note": "phase 3 batch 11"
   }
  },
- "updated_at": "2026-12-25T15:09:00Z",
+ "updated_at": "2026-12-25T16:30:33Z",
  "order": [
   "WP-001",
   "WP-002",
