@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "description": "One context budget fixture for WP-146: two allocations of a 4000-token window (spillover on and off) with the expected allocation recorded, and one 300-token window with a pack of eight items that the per-bucket trim cuts (one item dropped, two truncated), with the expected report, kept ids and pack hash.",
+  "allocation": {
+    "options": {
+      "total": 4000,
+      "reservePercent": 15,
+      "allowSpillover": true,
+      "requests": [
+        {
+          "bucket": "task",
+          "request": 120,
+          "priority": 3
+        },
+        {
+          "bucket": "ledger",
+          "request": 400,
+          "priority": 2
+        },
+        {
+          "bucket": "files",
+          "request": 2600,
+          "priority": 1
+        },
+        {
+          "bucket": "gates",
+          "request": 340,
+          "priority": 4
+        }
+      ]
+    },
+    "expected": {
+      "total": 4000,
+      "reservePercent": 15,
+      "reserve": 600,
+      "allocatable": 3400,
+      "buckets": [
+        {
+          "bucket": "task",
+          "request": 120,
+          "priority": 3,
+          "share": 170,
+          "granted": 120,
+          "denied": 0,
+          "reason": null,
+          "spillover": 0
+        },
+        {
+          "bucket": "ledger",
+          "request": 400,
+          "priority": 2,
+          "share": 340,
+          "granted": 400,
+          "denied": 0,
+          "reason": null,
+          "spillover": 60
+        },
+        {
+          "bucket": "files",
+          "request": 2600,
+          "priority": 1,
+          "share": 2040,
+          "granted": 2540,
+          "denied": 60,
+          "reason": "budget-exhausted",
+          "spillover": 500
+        },
+        {
+          "bucket": "gates",
+          "request": 340,
+          "priority": 4,
+          "share": 340,
+          "granted": 340,
+          "denied": 0,
+          "reason": null,
+          "spillover": 0
+        }
+      ],
+      "requested": 3460,
+      "granted": 3400,
+      "denied": 60,
+      "spilloverUsed": 560,
+      "unused": 0,
+      "rendered": [
+        "context budget: 4000 tokens, reserve 600 (15%), allocatable 3400",
+        "requested 3460, granted 3400, denied 60, spillover 560, unused 0",
+        "  task: requested 120, share 170, granted 120, denied 0, spillover 0",
+        "  ledger: requested 400, share 340, granted 400, denied 0, spillover 60",
+        "  files: requested 2600, share 2040, granted 2540, denied 60 (budget-exhausted), spillover 500",
+        "  gates: requested 340, share 340, granted 340, denied 0, spillover 0"
+      ]
+    }
+  },
+  "allocationNoSpillover": {
+    "options": {
+      "total": 4000,
+      "reservePercent": 15,
+      "allowSpillover": false,
+      "requests": [
+        {
+          "bucket": "task",
+          "request": 120,
+          "priority": 3
+        },
+        {
+          "bucket": "ledger",
+          "request": 400,
+          "priority": 2
+        },
+        {
+          "bucket": "files",
+          "request": 2600,
+          "priority": 1
+        },
+        {
+          "bucket": "gates",
+          "request": 340,
+          "priority": 4
+        }
+      ]
+    },
+    "expected": {
+      "total": 4000,
+      "reservePercent": 15,
+      "reserve": 600,
+      "allocatable": 3400,
+      "buckets": [
+        {
+          "bucket": "task",
+          "request": 120,
+          "priority": 3,
+          "share": 170,
+          "granted": 120,
+          "denied": 0,
+          "reason": null,
+          "spillover": 0
+        },
+        {
+          "bucket": "ledger",
+          "request": 400,
+          "priority": 2,
+          "share": 340,
+          "granted": 340,
+          "denied": 60,
+          "reason": "over-share",
+          "spillover": 0
+        },
+        {
+          "bucket": "files",
+          "request": 2600,
+          "priority": 1,
+          "share": 2040,
+          "granted": 2040,
+          "denied": 560,
+          "reason": "over-share",
+          "spillover": 0
+        },
+        {
+          "bucket": "gates",
+          "request": 340,
+          "priority": 4,
+          "share": 340,
+          "granted": 340,
+          "denied": 0,
+          "reason": null,
+          "spillover": 0
+        }
+      ],
+      "requested": 3460,
+      "granted": 2840,
+      "denied": 620,
+      "spilloverUsed": 0,
+      "unused": 560,
+      "rendered": [
+        "context budget: 4000 tokens, reserve 600 (15%), allocatable 3400",
+        "requested 3460, granted 2840, denied 620, spillover 0, unused 560",
+        "  task: requested 120, share 170, granted 120, denied 0, spillover 0",
+        "  ledger: requested 400, share 340, granted 340, denied 60 (over-share), spillover 0",
+        "  files: requested 2600, share 2040, granted 2040, denied 560 (over-share), spillover 0",
+        "  gates: requested 340, share 340, granted 340, denied 0, spillover 0"
+      ]
+    }
+  },
+  "trim": {
+    "pack": {
+      "name": "budget-turn-4",
+      "model": "setu-1",
+      "items": [
+        {
+          "id": "task",
+          "kind": "note",
+          "label": "task",
+          "priority": 10,
+          "pinned": true,
+          "text": "Fix the failing test in src/order/settle.setu: settle() returns the wrong total when the invoice has a discount line. Do not change the public signature of settle."
+        },
+        {
+          "id": "ledger/latest",
+          "kind": "note",
+          "priority": 6,
+          "text": "step 4 of 6: edited src/order/settle.setu; the build gate passed, the test gate failed on settle.discount."
+        },
+        {
+          "id": "ledger/assumption-1",
+          "kind": "note",
+          "priority": 4,
+          "text": "assumption: the discount is a percentage of the invoice subtotal, never of the running total. It is an integer percent, and the subtotal is already rounded to whole money units."
+        },
+        {
+          "id": "src/order/settle.setu",
+          "kind": "source",
+          "label": "src/order/settle.setu",
+          "priority": 5,
+          "text": "module order.settle\n\npub fn settle(invoice: Invoice, discount: Discount) -> Money {\n  var total: Money = invoice.subtotal\n  if discount.percent > 0 {\n    total = total - invoice.subtotal * discount.percent / 100\n  }\n  return total\n}\n"
+        },
+        {
+          "id": "src/order/money.setu",
+          "kind": "source",
+          "label": "src/order/money.setu",
+          "priority": 4,
+          "text": "module order.money\n\npub struct Money { cents: Int }\n\npub fn minus(a: Money, b: Money) -> Money { Money { cents: a.cents - b.cents } }\n"
+        },
+        {
+          "id": "src/order/invoice.setu",
+          "kind": "source",
+          "label": "src/order/invoice.setu",
+          "priority": 3,
+          "text": "module order.invoice\n\npub struct Invoice { subtotal: Money, lines: List<Line>, currency: String }\n\npub fn subtotal(invoice: Invoice) -> Money { invoice.subtotal }\n"
+        },
+        {
+          "id": "src/order/discount.setu",
+          "kind": "source",
+          "label": "src/order/discount.setu",
+          "priority": 2,
+          "text": "module order.discount\n\npub struct Discount { percent: Int, code: String }\n\npub fn applies(discount: Discount, invoice: Invoice) -> Bool { discount.percent > 0 }\n"
+        },
+        {
+          "id": "gate/build",
+          "kind": "tool-result",
+          "priority": 1,
+          "text": "gate build: pass, 1.9s\ngate test: fail, 3 tests, 1 failing (order.settle.discount)\n"
+        }
+      ]
+    },
+    "bucketOf": {
+      "task": "task",
+      "ledger/latest": "ledger",
+      "ledger/assumption-1": "ledger",
+      "src/order/settle.setu": "files",
+      "src/order/money.setu": "files",
+      "src/order/invoice.setu": "files",
+      "src/order/discount.setu": "files",
+      "gate/build": "gates"
+    },
+    "allocationOptions": {
+      "total": 300,
+      "reservePercent": 0,
+      "allowSpillover": false,
+      "shares": {
+        "task": 15,
+        "ledger": 20,
+        "files": 40,
+        "gates": 7
+      },
+      "requests": [
+        {
+          "bucket": "task",
+          "request": 100,
+          "priority": 10
+        },
+        {
+          "bucket": "ledger",
+          "request": 100,
+          "priority": 6
+        },
+        {
+          "bucket": "files",
+          "request": 200,
+          "priority": 2
+        },
+        {
+          "bucket": "gates",
+          "request": 100,
+          "priority": 1
+        }
+      ]
+    },
+    "policy": "trim-then-drop",
+    "expected": {
+      "tokensBefore": 309,
+      "tokensAfter": 242,
+      "freed": 67,
+      "fits": true,
+      "overBy": 0,
+      "hash": "sha256:76f54e6f24042fbfe99be2d772d97df83514404fb58378a94af48df7c9f4f086",
+      "keptIds": [
+        "task",
+        "ledger/latest",
+        "ledger/assumption-1",
+        "src/order/settle.setu",
+        "src/order/money.setu",
+        "src/order/invoice.setu",
+        "gate/build"
+      ],
+      "buckets": [
+        {
+          "bucket": "task",
+          "granted": 45,
+          "tokensBefore": 41,
+          "tokensAfter": 41,
+          "fits": true,
+          "overBy": 0,
+          "freed": 0,
+          "dropped": []
+        },
+        {
+          "bucket": "ledger",
+          "granted": 60,
+          "tokensBefore": 72,
+          "tokensAfter": 60,
+          "fits": true,
+          "overBy": 0,
+          "freed": 12,
+          "dropped": [
+            {
+              "id": "ledger/assumption-1",
+              "kind": "note",
+              "priority": 4,
+              "tokens": 12,
+              "reason": "truncated",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "bucket": "files",
+          "granted": 120,
+          "tokensBefore": 175,
+          "tokensAfter": 120,
+          "fits": true,
+          "overBy": 0,
+          "freed": 55,
+          "dropped": [
+            {
+              "id": "src/order/discount.setu",
+              "kind": "source",
+              "priority": 2,
+              "tokens": 41,
+              "reason": "dropped",
+              "index": 3
+            },
+            {
+              "id": "src/order/invoice.setu",
+              "kind": "source",
+              "priority": 3,
+              "tokens": 14,
+              "reason": "truncated",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "bucket": "gates",
+          "granted": 21,
+          "tokensBefore": 21,
+          "tokensAfter": 21,
+          "fits": true,
+          "overBy": 0,
+          "freed": 0,
+          "dropped": []
+        }
+      ],
+      "rendered": [
+        "context budget trim: 309 -> 242 tokens, budget 300, fits",
+        "  task: 41 -> 41 tokens, granted 45, fits, gave up nothing",
+        "  ledger: 72 -> 60 tokens, granted 60, fits, 1 item given up",
+        "    - note ledger/assumption-1 (priority 4): truncated, 12 tokens",
+        "  files: 175 -> 120 tokens, granted 120, fits, 2 items given up",
+        "    - source src/order/discount.setu (priority 2): dropped, 41 tokens",
+        "    - source src/order/invoice.setu (priority 3): truncated, 14 tokens",
+        "  gates: 21 -> 21 tokens, granted 21, fits, gave up nothing"
+      ]
+    }
+  }
+}
