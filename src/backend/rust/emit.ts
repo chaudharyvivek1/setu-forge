@@ -745,7 +745,7 @@ class RustEmitter {
     }
     if (this.isPrintCall(node)) {
       // `setu_print` returns nothing, so the call stands alone and the block's value is `V::None`.
-      this.line(this.expr(node), depth);
+      this.line(`${this.expr(node)};`, depth);
       this.line(RUNTIME_NONE, depth);
       return;
     }
