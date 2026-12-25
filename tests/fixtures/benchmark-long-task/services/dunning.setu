@@ -1,0 +1,16 @@
+// Billing — the dunning step an overdue invoice is on.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module dunning
+
+const FIRST_REMINDER_DAYS = 7
+const SECOND_REMINDER_DAYS = 21
+
+pub fn dunningStep(days: int) -> Text {
+  if days < FIRST_REMINDER_DAYS {
+    return "none"
+  }
+  if days < SECOND_REMINDER_DAYS {
+    return "reminder"
+  }
+  "final-notice"
+}

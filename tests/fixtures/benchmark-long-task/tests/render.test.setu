@@ -1,0 +1,17 @@
+// Billing — the render tests.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module render_test
+
+import "billing/invoice" as invoice
+import "billing/render" as render
+import "billing/status" as status
+import "std/test"
+
+test "a rendered invoice names the invoice" {
+  let record = invoice.sampleInvoice()
+  assertTrue(render.renderInvoice(record, status.Status.Draft).startsWith("invoice "))
+}
+
+test "an amount is formatted with its locale" {
+  assertEqual(render.formatAmount(1000, "en-IN"), "1000 en-IN")
+}

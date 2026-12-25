@@ -1,0 +1,18 @@
+// Billing — the module that wires the billing services together.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module billing
+
+import "billing/invoice" as invoice
+import "billing/render" as render
+import "billing/status" as status
+import "billing/tax" as tax
+
+pub fn billingLine(record: invoice.Invoice) -> Text {
+  let text = render.renderInvoice(record, status.Status.Draft)
+  text = text.concat(" / ", tax.taxLabel(record))
+  text
+}
+
+pub fn billingIsEmpty(record: invoice.Invoice) -> bool {
+  invoice.describeInvoice(record) == ""
+}

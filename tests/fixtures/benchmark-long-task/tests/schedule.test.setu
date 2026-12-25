@@ -1,0 +1,14 @@
+// Billing — the schedule tests.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module schedule_test
+
+import "billing/schedule" as schedule
+import "std/test"
+
+test "an invoice is due in thirty days" {
+  assertEqual(schedule.dueInDays(0), 30)
+}
+
+test "the schedule label names the days" {
+  assertEqual(schedule.scheduleLabel(0), "30 days")
+}

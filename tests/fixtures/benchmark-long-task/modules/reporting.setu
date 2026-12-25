@@ -1,0 +1,15 @@
+// Billing — the module that reports on a batch of invoices.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module reporting
+
+import "billing/invoice" as invoice
+import "billing/summary" as summary
+
+pub fn reportLine(records: [invoice.Invoice]) -> Text {
+  let text = summary.summaryLine(records)
+  text.concat(" reported")
+}
+
+pub fn reportIsEmpty(records: [invoice.Invoice]) -> bool {
+  summary.summaryIsEmpty(records)
+}

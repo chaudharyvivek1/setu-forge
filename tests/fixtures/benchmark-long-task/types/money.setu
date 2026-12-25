@@ -1,0 +1,20 @@
+// Billing — an amount and the locale it is written in.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module money
+
+struct Money {
+  amount: int
+  locale: Text
+}
+
+pub fn moneyOf(amount: int, locale: Text) -> Money {
+  Money { amount: amount, locale: locale }
+}
+
+pub fn addMoney(left: Money, right: Money) -> Money {
+  Money { amount: left.amount + right.amount, locale: left.locale }
+}
+
+pub fn moneyIsZero(money: Money) -> bool {
+  money.amount == 0
+}

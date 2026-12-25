@@ -1,0 +1,16 @@
+// Billing — the currency a billing module is configured for.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module currency
+
+const DEFAULT_CURRENCY = "INR"
+
+pub fn currencyOf(configured: Text) -> Text {
+  if configured == "" {
+    return DEFAULT_CURRENCY
+  }
+  configured
+}
+
+pub fn currencyLabel(configured: Text) -> Text {
+  currencyOf(configured).concat(" currency")
+}

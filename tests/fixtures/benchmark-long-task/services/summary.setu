@@ -1,0 +1,15 @@
+// Billing — the summary line of a batch of invoices.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module summary
+
+import "billing/invoice" as invoice
+import "std/text"
+
+pub fn summaryLine(records: [invoice.Invoice]) -> Text {
+  let text = "invoices "
+  text.concat(formatInt(length(records)))
+}
+
+pub fn summaryIsEmpty(records: [invoice.Invoice]) -> bool {
+  length(records) == 0
+}

@@ -1,0 +1,20 @@
+// Billing — the pagination every list endpoint uses.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module pagination
+
+const DEFAULT_LIMIT = 50
+const MAX_LIMIT = 200
+
+pub fn limitOf(requested: int) -> int {
+  if requested <= 0 {
+    return DEFAULT_LIMIT
+  }
+  if requested > MAX_LIMIT {
+    return MAX_LIMIT
+  }
+  requested
+}
+
+pub fn nextCursor(offset: int, limit: int) -> Text {
+  "offset ".concat(formatInt(offset + limit))
+}

@@ -1,0 +1,21 @@
+// Billing — the customer an invoice is issued to.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module customer
+
+struct Customer {
+  id: Text
+  name: Text
+  active: bool
+}
+
+pub fn sampleCustomer() -> Customer {
+  Customer { id: "cus-0001", name: "Acme", active: true }
+}
+
+pub fn customerName(customer: Customer) -> Text {
+  customer.name
+}
+
+pub fn customerIsActive(customer: Customer) -> bool {
+  customer.active
+}

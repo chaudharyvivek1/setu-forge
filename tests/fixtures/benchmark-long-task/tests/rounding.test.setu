@@ -1,0 +1,14 @@
+// Billing — the rounding tests.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module rounding_test
+
+import "billing/rounding" as rounding
+import "std/test"
+
+test "a half step rounds up" {
+  assertEqual(rounding.roundHalfUp(105, 10), 110)
+}
+
+test "a zero step changes nothing" {
+  assertEqual(rounding.roundHalfUp(105, 0), 105)
+}

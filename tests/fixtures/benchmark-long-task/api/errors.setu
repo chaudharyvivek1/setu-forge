@@ -1,0 +1,15 @@
+// Billing — the error bodies the billing endpoints return.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module errors
+
+const NOT_FOUND = "not-found"
+const BAD_REQUEST = "bad-request"
+
+pub fn errorBody(code: Text, message: Text) -> Text {
+  let text = code
+  text.concat(": ", message)
+}
+
+pub fn isKnownError(code: Text) -> bool {
+  code == NOT_FOUND || code == BAD_REQUEST
+}

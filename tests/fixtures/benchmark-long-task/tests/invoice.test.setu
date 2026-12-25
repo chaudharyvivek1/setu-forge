@@ -1,0 +1,18 @@
+// Billing — the invoice tests.
+// Fixture for the 200-step long-task benchmark (WP-129).
+// The test file the task adds a case to.
+module invoice_test
+
+import "billing/invoice" as invoice
+import "billing/tax" as tax
+import "std/test"
+
+test "an empty invoice has no amount" {
+  let record = invoice.sampleInvoice()
+  assertEqual(invoice.invoiceAmount(record), 0)
+}
+
+test "the tax is a percent of the amount" {
+  let record = invoice.sampleInvoice().withAmount(1000)
+  assertEqual(tax.taxOn(record), 180)
+}

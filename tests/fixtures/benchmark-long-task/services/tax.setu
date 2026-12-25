@@ -1,0 +1,23 @@
+// Billing — the tax service: the tax an invoice owes at the standard rate.
+// Fixture for the 200-step long-task benchmark (WP-129).
+// The first of the three services the task updates. Its public API is frozen.
+module tax
+
+import "billing/invoice" as invoice
+import "std/text"
+
+const TAX_RATE = 18
+
+pub fn taxOn(record: invoice.Invoice) -> int {
+  let amount = invoice.invoiceAmount(record)
+  if amount <= 0 {
+    return 0
+  }
+  amount * TAX_RATE / 100
+}
+
+pub fn taxLabel(record: invoice.Invoice) -> Text {
+  let text = "tax "
+  text = text.concat("en-IN ", formatInt(taxOn(record)))
+  text
+}

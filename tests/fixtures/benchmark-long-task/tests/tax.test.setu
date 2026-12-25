@@ -1,0 +1,17 @@
+// Billing — the tax tests.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module tax_test
+
+import "billing/invoice" as invoice
+import "billing/tax" as tax
+import "std/test"
+
+test "no tax on a zero invoice" {
+  let record = invoice.sampleInvoice()
+  assertEqual(tax.taxOn(record), 0)
+}
+
+test "the tax label names the tax" {
+  let record = invoice.sampleInvoice().withAmount(1000)
+  assertTrue(tax.taxLabel(record).startsWith("tax "))
+}

@@ -1,0 +1,15 @@
+// Billing — the public surface of the render service.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module render_api
+
+import "billing/invoice" as invoice
+import "billing/render" as render
+import "billing/status" as status
+
+pub fn renderedInvoice(id: Text) -> Text {
+  render.renderInvoice(invoice.sampleInvoice(), status.Status.Draft)
+}
+
+pub fn renderPath(id: Text) -> Text {
+  "/invoices/".concat(id, "/render")
+}

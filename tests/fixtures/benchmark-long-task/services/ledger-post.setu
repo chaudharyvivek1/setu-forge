@@ -1,0 +1,13 @@
+// Billing — posting a ledger line to the progress ledger.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module ledger_post
+
+import "billing/ledger_entry" as ledger_entry
+
+pub fn postEntry(entry: ledger_entry.LedgerEntry) -> ledger_entry.LedgerEntry {
+  entry
+}
+
+pub fn postedLabel(entry: ledger_entry.LedgerEntry) -> Text {
+  ledger_entry.entryLabel(entry)
+}

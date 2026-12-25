@@ -1,0 +1,15 @@
+// Billing — one batch of invoices posted together.
+// Fixture for the 200-step long-task benchmark (WP-129).
+module batch
+
+import "billing/invoice" as invoice
+import "std/text"
+
+pub fn batchSize(records: [invoice.Invoice]) -> int {
+  length(records)
+}
+
+pub fn batchLabel(records: [invoice.Invoice]) -> Text {
+  let text = "batch "
+  text.concat(formatInt(batchSize(records)))
+}

@@ -1,0 +1,27 @@
+// Billing — the discount service: the reduction an invoice earns at a percent rate.
+// Fixture for the 200-step long-task benchmark (WP-129).
+// The second of the three services the task updates. Its public API is frozen.
+module discount
+
+import "billing/invoice" as invoice
+import "std/text"
+
+const MAX_DISCOUNT = 90
+
+pub fn discountOn(record: invoice.Invoice, percent: int) -> int {
+  let rate = percent
+  if rate < 0 {
+    return 0
+  }
+  if rate > MAX_DISCOUNT {
+    rate = MAX_DISCOUNT
+  }
+  let amount = invoice.invoiceAmount(record)
+  amount * rate / 100
+}
+
+pub fn discountLabel(record: invoice.Invoice, percent: int) -> Text {
+  let text = "discount "
+  text = text.concat(record.locale, " ", formatInt(discountOn(record, percent)))
+  text
+}
