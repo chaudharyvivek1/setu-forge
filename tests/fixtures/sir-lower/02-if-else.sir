@@ -1,0 +1,24 @@
+fn bigger(%a: int, %b: int) -> int {
+  entry:
+      cmp %0 = %b < %a : bool
+      branch %0 ? then : else
+  then:
+      return %a
+  else:
+      return %b
+}
+fn label(%n: int) -> string {
+  entry:
+      const %0 = 10 : int
+      cmp %1 = %0 < %n : bool
+      branch %1 ? if.then : if.else
+  if.then:
+      const %2 = "big" : string
+      jump if.join
+  if.else:
+      const %3 = "small" : string
+      jump if.join
+  if.join:
+      phi %4 = [if.then: %2, if.else: %3] : string
+      return %4
+}

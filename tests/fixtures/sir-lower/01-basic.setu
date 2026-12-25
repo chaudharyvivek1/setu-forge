@@ -1,0 +1,11 @@
+// sir-lower 01 — a small function: a literal, a let, arithmetic and a call.
+fn add(a: int, b: int) -> int {
+  let sum = a + b
+  let doubled = sum * 2
+  return doubled
+}
+
+fn main() -> int {
+  let n = add(1, 2)
+  return n
+}

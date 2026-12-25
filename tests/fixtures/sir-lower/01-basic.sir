@@ -1,0 +1,14 @@
+fn add(%a: int, %b: int) -> int {
+  entry:
+      add %0 = %a + %b : int
+      const %1 = 2 : int
+      mul %2 = %0 * %1 : int
+      return %2
+}
+fn main() -> int {
+  entry:
+      const %0 = 1 : int
+      const %1 = 2 : int
+      call %2 = add(%0, %1) : int
+      return %2
+}

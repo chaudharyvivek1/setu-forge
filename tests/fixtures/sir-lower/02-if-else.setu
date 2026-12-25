@@ -1,0 +1,13 @@
+// sir-lower 02 — an if/else statement and an if expression used as a value.
+fn bigger(a: int, b: int) -> int {
+  if a > b {
+    return a
+  } else {
+    return b
+  }
+}
+
+fn label(n: int) -> string {
+  let name = if n > 10 { "big" } else { "small" }
+  return name
+}
