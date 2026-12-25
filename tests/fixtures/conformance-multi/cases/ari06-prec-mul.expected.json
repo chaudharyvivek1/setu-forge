@@ -1,0 +1,10 @@
+{
+  "id": "ari06-prec-mul",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "14",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

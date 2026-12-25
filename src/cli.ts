@@ -10,11 +10,17 @@
  *     setuc run   <file.setu>
  *     setuc explain <file.setu>
  *     setuc fmt   <file.setu> [--check] [--write]
+ *     setuc sir   <file.setu> [--passes <a,b,c>] [--verify|--no-verify] [--format text|json]
  *     setuc ledger add <ledger-file> --file <path> --check <name> [--span <span>] [--note <text>] [--id <id>]
  *     setuc ledger verify <ledger-file> <id> --check <name>
  *     setuc ledger status <ledger-file>
  *     setuc --version
  *     setuc --help
+ *
+ * The `sir` command is GAP-2: it wires the HIR to SIR lowering of `src/sir/lower.ts` (GAP-1) and
+ * the SIR passes of `src/passes/` into the command surface. It prints the SIR text of
+ * `src/sir/text.ts`, optionally after the named passes, and reports the diagnostics of the
+ * front end, the HIR lowering, the SIR lowering and the verifier on stderr.
  *
  * The `ledger` command is WP-112, "Ledger: CLI to add and verify a line". It is the command
  * surface of the progress ledger of WP-111 (`src/ledger/`): `add` writes a planned line before
@@ -86,7 +92,7 @@ import { pathToFileURL } from "node:url";
 import { emitJsModule } from "./backend/js/emit.js";
 import { emitPyModule } from "./backend/py/emit.js";
 import { emitTsModule } from "./backend/ts/emit.js";
-import { SETUC_TOOL_NAME, renderDiagnosticJson } from "./diagnostics/json.js";
+import { SETUC_TOOL_NAME, buildDiagnosticJson, renderDiagnosticJson } from "./diagnostics/json.js";
 import { fromDiagnostic, positionAt, type DiagnosticRecord } from "./diagnostics/record.js";
 import { renderSarifLog } from "./diagnostics/sarif.js";
 import { renderDiagnostics } from "./diagnostics/text.js";
@@ -118,6 +124,14 @@ import {
   writeLedger,
   type LedgerIssue,
 } from "./ledger/writer.js";
+import {
+  PASS_NAMES,
+  lowerAndOptimise,
+  lowerHirToSir,
+  type LowerDiagnostic,
+  type PassName,
+} from "./sir/lower.js";
+import { printModule } from "./sir/text.js";
 import { checkExpressions } from "./typecheck/check.js";
 import { checkDeclarations } from "./typecheck/decls.js";
 import { compareTypeCheckDiagnostics } from "./typecheck/diagnostics.js";
@@ -134,6 +148,7 @@ Usage:
   setuc run <file.setu>
   setuc explain <file.setu>
   setuc fmt <file.setu> [--check] [--write]
+  setuc sir <file.setu> [--passes <a,b,c>] [--verify|--no-verify] [--format text|json]
   setuc ledger add <ledger-file> --file <path> --check <name> [--span <span>] [--note <text>] [--id <id>]
   setuc ledger verify <ledger-file> <id> --check <name>
   setuc ledger status <ledger-file>
@@ -149,6 +164,11 @@ Commands:
   explain  Print a compact JSON description of the module: its items and their types.
   fmt      Lay the file out in the canonical Setu style and print the result. --check prints a
            diff and exits 1 when the file is not formatted; --write rewrites the file in place.
+  sir      Lower the file to SIR (HIR to SIR) and print the SIR text. --passes <a,b,c> runs the
+           named SIR passes in order (const-fold, cse, dce, drop, match-lower, escape, loop-opt,
+           inline); --verify, the default, runs the SIR verifier on the lowered module and
+           --no-verify turns that off (a pass always verifies the module it returns). --format
+           json prints one JSON document: the SIR text, the passes that ran and the diagnostics.
   ledger   The progress ledger of a long task (LONG-016): one line per intended change, in
            \`id | file | span | check | status | note\`. Three subcommands:
              add     Append a planned line. --file and --check are required; --span defaults to
@@ -192,6 +212,15 @@ export type Target = "js" | "py" | "ts";
 
 /** Every target `--target` accepts, in the order the usage names them. */
 export const TARGETS: readonly Target[] = ["js", "py", "ts"];
+
+/** The output formats `sir` can print. */
+export type SirFormat = "text" | "json";
+
+/** Every format `sir --format` accepts, in the order the usage names them. */
+export const SIR_FORMATS: readonly SirFormat[] = ["text", "json"];
+
+/** Every SIR pass `sir --passes` accepts, in the order the usage names them. */
+export const SIR_PASSES: readonly PassName[] = PASS_NAMES;
 
 /** How long a `run` program may execute before it is stopped, in milliseconds. */
 export const RUN_TIMEOUT_MS = 10_000;
@@ -1023,6 +1052,151 @@ function runFormat(argv: readonly string[], io: CliIo): CliResult {
   return { code: 0, stdout: formatted, stderr: "" };
 }
 
+// ---- sir: the HIR to SIR lowering and the SIR passes (GAP-2) ----------------------------------
+
+/** The schema version of the `sir --format json` document. */
+export const SIR_JSON_SCHEMA_VERSION = 1;
+
+/** One pass run in the `sir --format json` document. */
+export interface SirPassJson {
+  readonly pass: string;
+  readonly changed: boolean;
+  readonly verified: boolean;
+  readonly detail: string;
+}
+
+function isSirFormat(value: string): value is SirFormat {
+  return (SIR_FORMATS as readonly string[]).includes(value);
+}
+
+/** The `--passes` list of one `sir` run, or the usage error to report. */
+function parsePassList(value: string): PassName[] | { readonly error: string } {
+  const passes: PassName[] = [];
+  for (const raw of value.split(",")) {
+    const name = raw.trim();
+    if (name === "") {
+      return { error: `setuc sir: --passes has an empty pass name (expected ${PASS_NAMES.join(", ")})` };
+    }
+    if (!(PASS_NAMES as readonly string[]).includes(name)) {
+      return { error: `setuc sir: unknown pass '${name}' (expected ${PASS_NAMES.join(", ")})` };
+    }
+    passes.push(name as PassName);
+  }
+  return passes;
+}
+
+/** One diagnostic of the SIR lowering as the shared record shape the renderers print. A
+ *  lowering diagnostic has no severity of its own: every `SIR-LOWER-*` code is an error, because
+ *  it reports a construct the lowering could not lower or a module that does not verify. A
+ *  diagnostic with no span is placed at the start of the file. */
+function sirDiagnosticRecord(
+  diagnostic: LowerDiagnostic,
+  file: string,
+  source: string,
+): DiagnosticRecord {
+  return fromDiagnostic(
+    {
+      code: diagnostic.code,
+      severity: "error",
+      title: diagnostic.title,
+      cause: diagnostic.cause,
+      fix: diagnostic.fix,
+      span: diagnostic.span ?? { start: 0, end: 0 },
+    },
+    file,
+    source,
+  );
+}
+
+/** `setuc sir <file.setu> [--passes <a,b,c>] [--verify|--no-verify] [--format text|json]`.
+ *
+ * Runs the pipeline to HIR (`analyzeSource`, then `lowerAst`), lowers the HIR to SIR
+ * (`lowerHirToSir`, or `lowerAndOptimise` when `--passes` names the passes to run) and prints the
+ * SIR text. The SIR owns stdout; every diagnostic goes to stderr, as in `build`. A front-end
+ * error blocks the lowering (exit 1, nothing on stdout); a diagnostic of the SIR lowering or a
+ * module the verifier rejects is reported and exits 1, with the SIR that was produced still on
+ * stdout. A diagnostic of an analysis pass (name resolution, type check, effects) is reported
+ * and counted but does not block, the rule `build` and `run` follow. */
+function runSir(argv: readonly string[], io: CliIo): CliResult {
+  const parsed = parseArgs(argv, [
+    { name: "passes", takesValue: true },
+    { name: "verify", takesValue: false },
+    { name: "no-verify", takesValue: false },
+    { name: "format", takesValue: true },
+  ]);
+  if (!parsed.ok) return usageError(`setuc sir: ${parsed.message}`);
+  const file = singleFile("sir", parsed.positional);
+  if (typeof file !== "string") return usageError(file.error);
+
+  const format = parsed.options.get("format") ?? "text";
+  if (!isSirFormat(format)) {
+    return usageError(`setuc sir: unknown format '${format}' (expected ${SIR_FORMATS.join(", ")})`);
+  }
+  const wantsVerify = parsed.options.has("verify");
+  const wantsNoVerify = parsed.options.has("no-verify");
+  if (wantsVerify && wantsNoVerify) {
+    return usageError("setuc sir: --verify and --no-verify cannot be combined");
+  }
+  const verify = !wantsNoVerify;
+
+  const passesOption = parsed.options.get("passes");
+  let passes: readonly PassName[] = [];
+  if (passesOption !== undefined) {
+    const named = parsePassList(passesOption);
+    if (!Array.isArray(named)) return usageError(named.error);
+    passes = named;
+  }
+
+  const source = readSource("sir", file, io);
+  if (isErrorResult(source)) return usageError(source.error);
+
+  const analysis = analyzeSource(source);
+  const hir = lowerAst(analysis.ast);
+  const frontRecords = [...toRecords(analysis.diagnostics, file, source), ...toRecords(hir.diagnostics, file, source)];
+  const frontErrors =
+    countDiagnostics(analysis.emissionDiagnostics).errors + countDiagnostics(hir.diagnostics).errors;
+  if (analysis.blocked || frontErrors > 0) {
+    return {
+      code: 1,
+      stdout: "",
+      stderr: `${renderDiagnostics(frontRecords, { [file]: source })}setuc sir: ${file}: ${frontErrors} error(s) in the emission passes; no SIR output written\n`,
+    };
+  }
+
+  const optimised = passes.length > 0 ? lowerAndOptimise(hir.hir, { passes, lower: { verify } }) : null;
+  const lowered = optimised ?? lowerHirToSir(hir.hir, { verify });
+  const sirText = printModule(lowered.sir);
+  const loweringRecords = lowered.diagnostics.map((diagnostic) => sirDiagnosticRecord(diagnostic, file, source));
+  const records = [...frontRecords, ...loweringRecords];
+  const passRuns = optimised?.passes ?? [];
+  const failed = loweringRecords.length > 0 || !lowered.verified;
+
+  if (format === "json") {
+    const document = {
+      schemaVersion: SIR_JSON_SCHEMA_VERSION,
+      file,
+      verified: lowered.verified,
+      passes: passRuns.map((run): SirPassJson => ({
+        pass: run.pass,
+        changed: run.changed,
+        verified: run.verified,
+        detail: run.detail,
+      })),
+      sir: sirText,
+      diagnostics: buildDiagnosticJson(records, { toolVersion: SETUC_VERSION }),
+    };
+    return { code: failed ? 1 : 0, stdout: `${JSON.stringify(document, null, 2)}\n`, stderr: "" };
+  }
+
+  const diagnosticText = records.length === 0 ? "" : renderDiagnostics(records, { [file]: source });
+  const failureText = failed
+    ? `setuc sir: ${file}: the SIR lowering reported ${loweringRecords.length} error(s)${
+        lowered.verified ? "" : "; the module did not verify"
+      }\n`
+    : "";
+  return { code: failed ? 1 : 0, stdout: sirText, stderr: `${diagnosticText}${failureText}` };
+}
+
 // ---- ledger: the progress ledger command (WP-112) --------------------------------------------
 
 /** The subcommands `setuc ledger` takes, in the order the usage names them. */
@@ -1278,6 +1452,7 @@ export function run(argv: readonly string[], io: CliIo = defaultIo): CliResult {
     command === "run" ||
     command === "explain" ||
     command === "fmt" ||
+    command === "sir" ||
     command === "ledger"
   ) {
     if (rest.includes("--help") || rest.includes("-h")) {
@@ -1287,6 +1462,7 @@ export function run(argv: readonly string[], io: CliIo = defaultIo): CliResult {
     if (command === "build") return runBuild(rest, io);
     if (command === "run") return runProgram(rest, io);
     if (command === "fmt") return runFormat(rest, io);
+    if (command === "sir") return runSir(rest, io);
     if (command === "ledger") return runLedger(rest, io);
     return runExplain(rest, io);
   }

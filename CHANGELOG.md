@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- GAP-6: Zig E88xx catalogue pages (catalogue 304 pages)
+- GAP-5: all 40 diagnostic record tables registered; 68 wording violations fixed; messages.md regenerated (288 codes, 296 records)
+- GAP-4: multi-target conformance runner — js 200/200, py 171/200, ts compile-only
+- GAP-2: `setuc sir` — the HIR to SIR lowering and the SIR passes are reachable from the CLI
 - GAP-3: generated catalogue pages for the new diagnostic families (111 -> 295 pages)
 - GAP-1: HIR to SIR lowering — the SIR passes are now reachable from source
 - WP-110: bootstrap — a Setu-written lexer

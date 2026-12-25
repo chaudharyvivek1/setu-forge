@@ -1,0 +1,7 @@
+// loop01-while-count — a while loop counting up.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mut i = 0
+while i < 3 {
+  print(i)
+  i += 1
+}

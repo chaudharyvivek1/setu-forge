@@ -52,6 +52,35 @@ export const TABLE_SOURCES = Object.freeze([
   { id: "option-result", module: "option-result/ergonomics.js", exportName: "ERGONOMICS_RECORDS", family: "E40xx ergonomics" },
   { id: "backend-js", module: "backend/js/emit.js", exportName: "JS_BACKEND_DIAGNOSTIC_RECORDS", family: "E89xx JavaScript backend" },
   { id: "hir", module: "hir/lower.js", exportName: "HIR_DIAGNOSTIC_RECORDS", family: "E2903 HIR" },
+  { id: "mono", module: "mono/diagnostics.js", exportName: "MONO_DIAGNOSTIC_RECORDS", family: "E30xx / E40xx monomorphisation" },
+  { id: "effects", module: "effects/check.js", exportName: "DIAGNOSTIC_RECORDS", family: "E50xx effects" },
+  { id: "capabilities", module: "effects/capabilities.js", exportName: "CAPABILITY_DIAGNOSTIC_RECORDS", family: "E50xx capabilities" },
+  { id: "contracts", module: "contracts/check.js", exportName: "DIAGNOSTIC_RECORDS", family: "E50xx / W10xx contracts" },
+  { id: "handlers", module: "handlers/lower.js", exportName: "HANDLER_DIAGNOSTIC_RECORDS", family: "E50xx handlers" },
+  { id: "ownership", module: "ownership/check.js", exportName: "DIAGNOSTIC_RECORDS", family: "E60xx ownership" },
+  { id: "concurrency", module: "concurrency/check.js", exportName: "DIAGNOSTIC_RECORDS", family: "E60xx concurrency" },
+  { id: "closures", module: "closures/convert.js", exportName: "CLOSURE_DIAGNOSTIC_RECORDS", family: "W1047 closures" },
+  { id: "duplicates", module: "duplicates/check.js", exportName: "DUPLICATE_DIAGNOSTIC_RECORDS", family: "W1050 duplicates" },
+  { id: "migrate", module: "migrate/deprecation.js", exportName: "DEPRECATION_DIAGNOSTIC_RECORDS", family: "W10xx deprecation" },
+  { id: "agents", module: "agents/check.js", exportName: "AGENT_DIAGNOSTIC_RECORDS", family: "E90xx agents" },
+  { id: "prompt", module: "agents/prompt.js", exportName: "PROMPT_DIAGNOSTIC_RECORDS", family: "E90xx prompt" },
+  { id: "summary", module: "summary/emit.js", exportName: "SUMMARY_DIAGNOSTIC_RECORDS", family: "SUM-W0xx summary" },
+  { id: "backend-wasm", module: "backend/wasm/diagnostics.js", exportName: "WASM_BACKEND_DIAGNOSTIC_RECORDS", family: "E894x WASM backend" },
+  { id: "backend-ts", module: "backend/ts/diagnostics.js", exportName: "TS_BACKEND_DIAGNOSTIC_RECORDS", family: "E895x TypeScript backend" },
+  { id: "backend-dart", module: "backend/dart/diagnostics.js", exportName: "DART_BACKEND_DIAGNOSTIC_RECORDS", family: "E896x Dart backend" },
+  { id: "backend-py", module: "backend/py/emit.js", exportName: "PY_BACKEND_DIAGNOSTIC_RECORDS", family: "E897x Python backend" },
+  { id: "backend-java", module: "backend/java/emit.js", exportName: "JAVA_BACKEND_DIAGNOSTIC_RECORDS", family: "E898x Java backend" },
+  { id: "backend-go", module: "backend/go/emit.js", exportName: "GO_BACKEND_DIAGNOSTIC_RECORDS", family: "E899x Go backend" },
+  { id: "backend-zig", module: "backend/zig/diagnostics.js", exportName: "ZIG_BACKEND_DIAGNOSTIC_RECORDS", family: "E88xx Zig backend" },
+  { id: "backend-rust", module: "backend/rust/diagnostics.js", exportName: "RUST_BACKEND_DIAGNOSTIC_RECORDS", family: "E91xx Rust backend" },
+  { id: "backend-cs", module: "backend/cs/diagnostics.js", exportName: "CS_BACKEND_DIAGNOSTIC_RECORDS", family: "E92xx C# backend" },
+  { id: "backend-cpp", module: "backend/cpp/diagnostics.js", exportName: "CPP_BACKEND_DIAGNOSTIC_RECORDS", family: "E93xx C++ backend" },
+  { id: "backend-swift", module: "backend/swift/diagnostics.js", exportName: "SWIFT_BACKEND_DIAGNOSTIC_RECORDS", family: "E94xx Swift backend" },
+  { id: "backend-kotlin", module: "backend/kotlin/diagnostics.js", exportName: "KOTLIN_BACKEND_DIAGNOSTIC_RECORDS", family: "E95xx Kotlin backend" },
+  { id: "backend-sql", module: "backend/sql/diagnostics.js", exportName: "SQL_BACKEND_DIAGNOSTIC_RECORDS", family: "E96xx SQL backend" },
+  { id: "backend-php", module: "backend/php/diagnostics.js", exportName: "PHP_BACKEND_DIAGNOSTIC_RECORDS", family: "E97xx PHP backend" },
+  { id: "backend-ruby", module: "backend/ruby/diagnostics.js", exportName: "RUBY_BACKEND_DIAGNOSTIC_RECORDS", family: "E98xx Ruby backend" },
+  { id: "backend-lua", module: "backend/lua/diagnostics.js", exportName: "LUA_BACKEND_DIAGNOSTIC_RECORDS", family: "E99xx Lua backend" },
 ]);
 
 /**
@@ -85,17 +114,28 @@ export const MACHINE_RULES = Object.freeze(RULES.filter((r) => r.machine).map((r
  */
 export const IDENTIFIER_WORDS = Object.freeze([
   "API", "AST", "BOM", "CR", "CRLF", "FFFF", "HIR", "JavaScript", "LF", "Option", "PascalCase",
-  "Result", "Setu", "SIR", "UTF", "xNN",
+  "PHP", "Result", "Setu", "SIR", "TypeScript", "UTF", "WASI", "WASM", "WebAssembly", "xNN",
 ]);
 
 /**
  * Keywords a title may open with in lower case, because the keyword is the subject of the
- * message (E4036: "if let on a value that is not an Option or Result").
+ * message (E4036: "if let on a value that is not an Option or Result"; E5008: "pure function
+ * calls an impure function", where `pure` is the keyword that makes the function pure).
  */
 export const TITLE_KEYWORDS = Object.freeze([
   "if", "let", "match", "for", "while", "loop", "fn", "type", "struct", "enum", "trait", "impl",
-  "import", "pub", "return", "where", "when", "case", "as", "in", "else",
+  "import", "pub", "return", "where", "when", "case", "as", "in", "else", "pure",
 ]);
+
+/**
+ * The one reason the four summary codes are recorded as a deviation: the summary format numbers its
+ * own warnings in the SUM-Wnnn namespace, not in the compiler's E/W and four digits.
+ */
+const SUMMARY_CODE_DEVIATION =
+  "The code is SUM-Wnnn, the summary format's own namespace, not E or W and four digits: WP-040 " +
+  "numbers the four summary warnings there, the summary format prints the code and " +
+  "tests/summary/emit.test.ts asserts it, so the code is not renamed. Recorded for GAP-5; the " +
+  "record lives in src/summary/emit.ts and has no plan page.";
 
 /**
  * Records that are known to break a rule, with the reason, and are left as they are.
@@ -105,12 +145,20 @@ export const TITLE_KEYWORDS = Object.freeze([
  * deviation here is a defect to fix in the work package that owns the message, not a licence for
  * a new message to break the same rule: an entry is only valid while the record still breaks it,
  * which the test checks.
+ *
+ * The four SUM-Wnnn entries are the codes the summary format numbers for itself (WP-040): DS-02
+ * asks for E or W and four digits, and the summary codes are neither, which is recorded rather
+ * than fixed. Every other entry is a wording defect in a record GAP-5 does not own.
  */
 export const DEVIATIONS = Object.freeze({
   E8901:
     "The cause opens with 'This' and describes the work package rather than the source the compiler saw " +
     "(\"This work package emits functions, constants, structs, enums and type aliases only.\"). " +
     "Recorded for WP-019; the record lives in src/backend/js/emit.ts and has no plan page.",
+  "SUM-W001": SUMMARY_CODE_DEVIATION,
+  "SUM-W002": SUMMARY_CODE_DEVIATION,
+  "SUM-W003": SUMMARY_CODE_DEVIATION,
+  "SUM-W004": SUMMARY_CODE_DEVIATION,
 });
 
 /** The allowed lengths of a message field. */
@@ -345,8 +393,8 @@ export function renderCatalogue(loaded) {
   lines.push("");
   lines.push(`**Codes:** ${report.codeCount} · **Records:** ${report.recordCount} · **Tables:** ${report.tables.length}`);
   lines.push("");
-  lines.push("One row per code. Where a code is defined in two tables, the Table column names both; the");
-  lines.push("copies carry the same text.");
+  lines.push("One row per code. Where a code is defined in more than one table, the Table column names");
+  lines.push("each of them; the copies carry the same text.");
   lines.push("");
   lines.push("## Records by code");
   lines.push("");
@@ -369,11 +417,13 @@ export function renderCatalogue(loaded) {
   lines.push("## Notes");
   lines.push("");
   lines.push(`- ${report.recordCount} records carry ${report.codeCount} distinct codes; the table above has one row per code.`);
-  if (report.duplicates.length === 0) {
-    lines.push("- No code is defined in two tables.");
+  const shared = rows.filter((row) => row.tables.length > 1);
+  if (shared.length === 0) {
+    lines.push("- No code is defined in more than one table.");
   } else {
     lines.push(
-      `- ${report.duplicates.length} codes are defined in two tables (${report.duplicates.map((d) => d.code).join(", ")}); ` +
+      `- ${shared.length} codes are defined in more than one table (` +
+        `${shared.map((row) => `${row.record.code} in ${row.tables.join(" and ")}`).join(", ")}); ` +
         "the copies carry the same text; the checker reports a duplicate whose copies differ.",
     );
   }

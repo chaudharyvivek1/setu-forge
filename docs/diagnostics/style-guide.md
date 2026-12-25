@@ -143,10 +143,14 @@ not by weakening the rule. Where a record breaks a rule today and WP-019 does no
 | Code | Rule | Deviation | Where |
 |---|---|---|---|
 | E8901 | DS-07 | The cause opens with "This" and describes the work package, not the source: *"This work package emits functions, constants, structs, enums and type aliases only."* The cause should name the declaration the backend cannot emit. | `src/backend/js/emit.ts`; the plan has no E8901 page |
+| SUM-W001 | DS-02 | The summary-format record is coded `SUM-W001`, its own namespace, not `E`/`W` + four digits. | `src/summary/format.ts`; internal code, no plan page |
+| SUM-W002 | DS-02 | The summary-format record is coded `SUM-W002`, its own namespace, not `E`/`W` + four digits. | `src/summary/format.ts`; internal code, no plan page |
+| SUM-W003 | DS-02 | The summary-format record is coded `SUM-W003`, its own namespace, not `E`/`W` + four digits. | `src/summary/format.ts`; internal code, no plan page |
+| SUM-W004 | DS-02 | The summary-format record is coded `SUM-W004`, its own namespace, not `E`/`W` + four digits. | `src/summary/format.ts`; internal code, no plan page |
 
 An entry is valid only while the record still breaks the rule: the test fails if a listed
 deviation has been fixed and the entry left behind, and it fails if a record outside the list
-breaks a rule. The list is one code long today.
+breaks a rule. The list is five codes long today (E8901 and the four SUM-W records).
 
 ## Duplicate codes
 

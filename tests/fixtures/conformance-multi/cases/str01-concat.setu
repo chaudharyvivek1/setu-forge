@@ -1,0 +1,3 @@
+// str01-concat — string concatenation.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print("setu" + " forge")

@@ -1,0 +1,4 @@
+// opt01-some-unwrap — Some and unwrap.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let o = Some(5)
+print(o.unwrap())

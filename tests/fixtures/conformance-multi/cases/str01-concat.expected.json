@@ -1,0 +1,10 @@
+{
+  "id": "str01-concat",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "setu forge",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

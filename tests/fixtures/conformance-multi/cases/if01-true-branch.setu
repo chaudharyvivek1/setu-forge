@@ -1,0 +1,5 @@
+// if01-true-branch — the then branch is taken.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+if 1 < 2 {
+  print("then")
+}

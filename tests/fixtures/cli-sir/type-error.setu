@@ -1,0 +1,7 @@
+// GAP-2 fixture: a type error. The type checker reports it, and the SIR lowering still lowers
+// the module (an analysis diagnostic does not block the emission passes, as in `build`).
+fn wrong() -> int {
+  "not an int"
+}
+
+print(wrong())

@@ -1,0 +1,10 @@
+{
+  "id": "let02-mut-assign",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "9",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}
