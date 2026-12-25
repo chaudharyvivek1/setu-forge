@@ -1,0 +1,30 @@
+// WP-099 fixture: operators and their precedence, a closure that captures a binding, an if
+// expression, a pipe, strings.
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn twice(n: int) -> int {
+  n * 2
+}
+
+let factor = 3
+let inc = fn(x: int) { x + 1 }
+let scale = fn(x: int) { x * factor }
+let big = if add(1, 2) > 2 { "big" } else { "small" }
+
+print(add(2, 3))
+print(inc(41))
+print(scale(7))
+print(big)
+print(1 + 2 * 3 - 4)
+print((1 + 2) * 3)
+print(-5 + 3)
+print(!false)
+print("setu" + " forge")
+print(5 |> inc)
+print(twice(2) + add(1, 1))
+print(true and !false)
+print(2 == 2)
+print(2 != 3)
+print("a\tb")
