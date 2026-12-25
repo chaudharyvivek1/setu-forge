@@ -1,0 +1,6 @@
+{
+  "lockPaths": [
+    { "fn": "deposit", "path": "entry", "locks": ["accounts", "ledger"] },
+    { "fn": "withdraw", "path": "entry", "locks": ["ledger", "accounts"] }
+  ]
+}

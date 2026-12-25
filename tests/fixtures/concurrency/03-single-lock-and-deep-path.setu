@@ -1,0 +1,7 @@
+// WP-069 fixture — one lock taken on two paths, then a third lock taken inside the second: clean.
+fn main() -> int {
+  let a = Mutex.new(0)
+  let b = Mutex.new(0)
+  let c = Mutex.new(0)
+  a.with(fn(x) b.with(fn(y) c.with(fn(z) x + y + z)))
+}

@@ -1,0 +1,7 @@
+{
+  "lockPaths": [
+    { "fn": "stepOne", "path": "entry", "locks": ["a", "b"] },
+    { "fn": "stepTwo", "path": "entry", "locks": ["b", "c"] },
+    { "fn": "stepThree", "path": "entry", "locks": ["c", "a"] }
+  ]
+}

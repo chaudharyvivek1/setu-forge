@@ -1,0 +1,6 @@
+{
+  "lockOrders": [
+    { "holder": "Account", "locks": ["accounts", "ledger"] },
+    { "holder": "Ledger", "locks": ["ledger", "accounts"] }
+  ]
+}

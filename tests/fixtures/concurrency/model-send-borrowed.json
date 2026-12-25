@@ -1,0 +1,5 @@
+{
+  "sends": [
+    { "fn": "main", "channel": "tx", "value": "user", "kind": "borrowed", "type": "User" }
+  ]
+}
