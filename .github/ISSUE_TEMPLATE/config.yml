@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: The plan (specification)
+    url: https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/INDEX.md
+    about: The 2,210-page plan is the specification — check it before filing an issue.
+  - name: Work package ledger
+    url: https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/ledger.json
+    about: What is planned, in progress and merged.
+  - name: Security issue
+    url: https://github.com/chaudharyvivek1/setu-forge/blob/main/SECURITY.md
+    about: Report vulnerabilities by email, not as an issue.
