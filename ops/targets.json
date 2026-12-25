@@ -1,69 +1,70 @@
 {
-  "source": "docs/Setu_Master_Plan.pdf (v0.2, 24 December 2026) and docs/setu-plan/00-overview/success-metrics.md",
-  "note": "The numbers the plan is measured against. The cycle reads these to decide whether the project has reached its goal. 'current' is updated by the cycle from the ledger and the code.",
-  "targets": [
-    {
-      "id": "T-WP",
-      "metric": "work packages merged",
-      "target": 150,
-      "current": 0,
-      "measure": "python3 tools/ledger.py status"
-    },
-    {
-      "id": "T-DIAG",
-      "metric": "diagnostic codes implemented (of 320 documented)",
-      "target": 320,
-      "current": 0,
-      "measure": "diagnostics emitted by setuc with a golden test"
-    },
-    {
-      "id": "T-TARGETS",
-      "metric": "backends green on the conformance corpus",
-      "target": 18,
-      "current": 0,
-      "measure": "conformance runner, per target"
-    },
-    {
-      "id": "T-CORPUS",
-      "metric": "conformance cases",
-      "target": 1600,
-      "current": 0,
-      "measure": "corpus count (400 core, 400 type/effect, 300 stdlib, 150 concurrency, 100 agent, 250 regression)"
-    },
-    {
-      "id": "T-PHASE",
-      "metric": "phases whose exit gate is met",
-      "target": 6,
-      "current": 0,
-      "measure": "docs/setu-plan/00-overview/roadmap.md"
-    },
-    {
-      "id": "T-DOCS",
-      "metric": "documentation pages",
-      "target": 2210,
-      "current": 2210,
-      "measure": "find docs/setu-plan -name '*.md' | wc -l"
-    },
-    {
-      "id": "T-AGENTS",
-      "metric": "sub-agents in the fleet registry",
-      "target": 1017,
-      "current": 1017,
-      "measure": "python3 tools/gen_registry.py --check"
-    },
-    {
-      "id": "T-ADRS",
-      "metric": "decision records",
-      "target": 90,
-      "current": 90,
-      "measure": "docs/setu-plan/07-engineering/adr"
-    },
-    {
-      "id": "T-TESTS",
-      "metric": "test plans",
-      "target": 70,
-      "current": 70,
-      "measure": "docs/setu-plan/08-testing"
-    }
-  ]
+ "source": "docs/Setu_Master_Plan.pdf (v0.2, 24 December 2026) and docs/setu-plan/00-overview/success-metrics.md",
+ "note": "The numbers the plan is measured against. The cycle reads these to decide whether the project has reached its goal. 'current' is updated by the cycle from the ledger and the code. Updated 2026-12-25 by the audit: T-DIAG counts codes referenced in src; T-TARGETS counts backends with an emitter (5) — only JS is green on the conformance corpus; T-PHASE 0: no phase exit gate is formally met (see ops/runs/audit-2026-12-25.md).",
+ "targets": [
+  {
+   "id": "T-WP",
+   "metric": "work packages merged",
+   "target": 150,
+   "current": 70,
+   "measure": "python3 tools/ledger.py status"
+  },
+  {
+   "id": "T-DIAG",
+   "metric": "diagnostic codes implemented (of 320 documented)",
+   "target": 320,
+   "current": 147,
+   "measure": "diagnostics emitted by setuc with a golden test"
+  },
+  {
+   "id": "T-TARGETS",
+   "metric": "backends green on the conformance corpus",
+   "target": 18,
+   "current": 5,
+   "measure": "conformance runner, per target"
+  },
+  {
+   "id": "T-CORPUS",
+   "metric": "conformance cases",
+   "target": 1600,
+   "current": 429,
+   "measure": "corpus count (400 core, 400 type/effect, 300 stdlib, 150 concurrency, 100 agent, 250 regression)"
+  },
+  {
+   "id": "T-PHASE",
+   "metric": "phases whose exit gate is met",
+   "target": 6,
+   "current": 0,
+   "measure": "docs/setu-plan/00-overview/roadmap.md"
+  },
+  {
+   "id": "T-DOCS",
+   "metric": "documentation pages",
+   "target": 2210,
+   "current": 2210,
+   "measure": "find docs/setu-plan -name '*.md' | wc -l"
+  },
+  {
+   "id": "T-AGENTS",
+   "metric": "sub-agents in the fleet registry",
+   "target": 1017,
+   "current": 1017,
+   "measure": "python3 tools/gen_registry.py --check"
+  },
+  {
+   "id": "T-ADRS",
+   "metric": "decision records",
+   "target": 90,
+   "current": 90,
+   "measure": "docs/setu-plan/07-engineering/adr"
+  },
+  {
+   "id": "T-TESTS",
+   "metric": "test plans",
+   "target": 70,
+   "current": 70,
+   "measure": "docs/setu-plan/08-testing"
+  }
+ ],
+ "updated_at": "2026-12-25"
 }
