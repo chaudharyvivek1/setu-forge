@@ -636,7 +636,7 @@ test("rust backend: an assignment as a block's value is a statement and a read-b
   // it writes is the block's tail expression: no diagnostic, and the value is still produced.
   const result = compile("fn bump(n: int) -> int {\n  let mut y = n\n  y = 1\n}\n\nprint(bump(0))\n");
   assert.deepEqual(codesOf(result), []);
-  assert.ok(result.code.includes("    let mut y = n;\n    y = V::Int(1);\n    y\n}\n"));
+  assert.ok(result.code.includes("    let mut y = n.clone();\n    y = V::Int(1);\n    y\n}\n"));
   assert.deepEqual(structuralIssues(result.code, "assign-value"), []);
 
   // A compound assignment reads the place and writes it back through the shim.

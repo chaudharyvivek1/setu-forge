@@ -700,7 +700,15 @@ class RustEmitter {
           return;
         }
         if (this.isCallable(initializer)) this.bindFunction(stmt.name);
-        this.line(`let ${mut}${name} = ${this.expr(initializer)};`, depth);
+        const rendered = this.expr(initializer);
+        // A parameter is `&V`, so `let out = text` must clone: the local is a `V` and it is
+        // assigned and returned as one (rustc E0308 otherwise). A bare variable name is the only
+        // case — a constant is a call and a function value is a closure expression.
+        const init =
+          initializer.kind === "ident" && rendered === rustIdent(initializer.name)
+            ? `${rendered}.clone()`
+            : rendered;
+        this.line(`let ${mut}${name} = ${init};`, depth);
         return;
       }
       case "exprStmt": {
