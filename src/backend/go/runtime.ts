@@ -47,6 +47,14 @@
  *   setuUnwrap(v) / setuUnwrapOr(v, fallback) / setuUnwrapOrElse(v, thunk) / setuUnwrapErr(v) /
  *   setuExpect(v, message)
  *
+ *   -- error returns (WP-053; the emitter's `errors: "go"` mode) --
+ *   setuError                     the Go error a Setu Err payload becomes; its Error() is the
+ *                                 Setu printable form of the payload
+ *   setuErrorOf(v)                the Err payload of a Result value as a Go error
+ *   setuToResult(v)               a Setu Result value as Go's (T, error) pair
+ *   setuMust(v, err)              the checked call where the error cannot be returned: panics
+ *                                 with the error's message
+ *
  *   -- operators --
  *   setuAdd/setuSub/setuMul/setuDiv/setuMod(left, right)
  *   setuNeg(v) / setuPos(v) / setuNot(v) / setuTruthy(v)
@@ -69,11 +77,16 @@
  * ## Errors
  *
  * An accessor on an absent value and every type mismatch panic with a message prefixed
- * `setu: `. Go's `error` returns are the plan's mapping for Setu exceptions (BACK-005) and
- * belong to WP-053 (error return lowering); until then a failing helper panics, which is the
- * honest form of the same thing, and the panic message names what went wrong.
+ * `setu: `. Go's `error` returns are the plan's mapping for Setu exceptions (BACK-005): a
+ * function that returns `Result[T, E]` is lowered to Go's `(T, error)` when the emitter runs in
+ * its `errors: "go"` mode (WP-053), and the four helpers above are what that lowering calls —
+ * `setuErrorOf` builds the Go error from a Setu `Err` payload, `setuToResult` converts a Setu
+ * Result value into the pair, and `setuMust` is the checked call in a position that cannot
+ * return the error. A failing helper still panics, which is the honest form of the same thing,
+ * and the panic message names what went wrong; `setuMust` reports the error it was handed the
+ * same way.
  *
- * Plan: BACK-005 (Go backend), PASS-035 (runtime shim selector), WP-052.
+ * Plan: BACK-005 (Go backend), PASS-035 (runtime shim selector), WP-052, WP-053.
  */
 
 /** The prefix every helper of the runtime shim starts with. Emitted Setu names never start with
@@ -112,6 +125,55 @@ func setuIsSome(value any) bool { tag, ok := value.(setuTag); return ok && tag.t
 func setuIsNone(value any) bool { tag, ok := value.(setuTag); return ok && tag.tag == "none" }
 func setuIsOk(value any) bool { tag, ok := value.(setuTag); return ok && tag.tag == "ok" }
 func setuIsErr(value any) bool { tag, ok := value.(setuTag); return ok && tag.tag == "err" }
+
+// ---- error returns (WP-053) ----
+
+// setuError is the Go error a Setu Err payload becomes at a function boundary the emitter
+// lowered to Go's (T, error). It keeps the payload, so the error a Setu program built is the
+// error its caller can print or read back.
+type setuError struct {
+	value any
+}
+
+// Error is Go's error interface: the Setu printable form of the payload.
+func (e setuError) Error() string { return setuShow(e.value) }
+
+// setuErrorOf converts the payload of a Setu Err into a Go error. A payload that already is a
+// Go error is passed through unchanged.
+func setuErrorOf(value any) error {
+	if err, ok := value.(error); ok {
+		return err
+	}
+	return setuError{value: value}
+}
+
+// setuToResult converts a Setu Result value into Go's (T, error) pair: an Err tag becomes the
+// zero value and the error, an Ok tag its value and nil, and any other value a success. It is
+// what a Result-returning function returns when the returned expression is not a literal Ok or
+// Err, so a Result that travelled through an if-expression or a local binding still lands in the
+// pair the caller checks.
+func setuToResult(value any) (any, error) {
+	if tag, ok := value.(setuTag); ok {
+		switch tag.tag {
+		case "err":
+			return nil, setuErrorOf(tag.value)
+		case "ok":
+			return tag.value, nil
+		}
+	}
+	return value, nil
+}
+
+// setuMust is the checked call of a Result-returning function in a position where the error
+// cannot be returned: it takes the pair as its two arguments and panics with the error's message
+// when the call failed. Go passes a multi-valued call as the arguments of a call whose
+// parameters have that shape, so the emitter writes setuMust(f(x)) around the call.
+func setuMust(value any, err error) any {
+	if err != nil {
+		setuFail(err.Error())
+	}
+	return value
+}
 
 // setuPresent reports whether a tag carries a value: Some or Ok.
 func setuPresent(value any) bool {

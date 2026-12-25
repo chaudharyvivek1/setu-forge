@@ -1,0 +1,12 @@
+// WP-051 fixture: the concurrency constructs the HIR cannot carry yet. A task lives inside an
+// agent, and an agent is E8981 in this backend, so the task is never emitted; a channel and a
+// task group have no HIR node at all. The async fn beside them is still emitted.
+async fn ping(n: int) -> int {
+  return n
+}
+
+agent Worker {
+  task run() -> int {
+    return 1
+  }
+}

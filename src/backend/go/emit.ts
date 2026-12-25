@@ -8,7 +8,9 @@
  * `let`/`const`, `return`, function declarations, closures (a Setu lambda), the pipe operator,
  * string literals and the Option/Result constructors and accessors of the runtime shim. Structs,
  * enums, traits, impls and agents are a later package (E8991); `match`, `defer`, `guard`,
- * `throw` and `try` are E8992. Goroutines and channels are WP-054; error returns are WP-053.
+ * `throw` and `try` are E8992. Goroutines and channels are WP-054; error returns are WP-053 and
+ * live behind the `errors` option (`"shim"` by default, `"go"` for the lowering described under
+ * "Error returns" below), so the text this file emitted for WP-052 is unchanged.
  *
  * ## Input: the HIR
  *
@@ -91,12 +93,53 @@
  *     declaration, a reference, a parameter and a `for` binding. The rule is applied
  *     consistently, so the rename never changes what a program means.
  *
+ * ## Error returns: `errors: "go"` (WP-053)
+ *
+ * BACK-005 maps a Setu exception to a Go error return. Setu's errors are values, not exceptions:
+ * `Result[T, E]`. With `errors: "go"` the emitter lowers that one type at the function boundary,
+ * and leaves the rest of the WP-052 value model alone:
+ *
+ *   - a function whose declared result is `Result[T, E]` is emitted with Go's `(T, error)`
+ *     result: `func f(a any) (any, error)`. T is erased to `any` like every other Setu value
+ *     (there is no type mapping yet) and E is Go's `error`;
+ *   - `return Ok(x)` is `return x, nil`; `return Err(e)` is `return nil, setuErrorOf(e)` — the
+ *     zero value of T is `nil`, the zero of `any` — and a bare `return`, or a body that falls off
+ *     its end, is `return nil, nil`;
+ *   - a `return` of a call of another Result-returning function is Go's own `return f(args)`,
+ *     which passes both results on: the shape Go gives error propagation;
+ *   - a `return` of anything else goes through `setuToResult(v)`, which reads a Setu Result value
+ *     (the shim's `ok`/`err` tag) as the pair and passes any other value through as a success. A
+ *     Result that travelled through an if-expression or a local binding therefore still lands in
+ *     the pair;
+ *   - a call of a Result-returning function at a statement boundary (`let x = f(..)`, `x = f(..)`,
+ *     `f(..)` alone) is checked: the pair is bound to `setuResultValue, setuResultErr` in a block
+ *     of its own, then `if setuResultErr != nil { return nil, setuResultErr }` inside a
+ *     Result-returning function, and `if setuResultErr != nil { setuFail(setuResultErr.Error()) }`
+ *     — the panic every helper reports through — anywhere else, because a function that does not
+ *     return Result has no error to return;
+ *   - a call in expression position (an argument, an operand) cannot be a two-valued expression
+ *     in Go, so it is `setuMust(f(args))`: the same check, reported through the same panic;
+ *   - inside a function body a Result value is still the runtime shim's tag: `let r = Ok(n)` is
+ *     `var r any = setuOk(n)` and `r.isOk()`/`r.unwrap()` keep working. Go's `(T, error)` is the
+ *     function boundary only.
+ *
+ * `?` (LANG-068) is the propagation operator, and the HIR has no node for it: `src/hir/lower.ts`
+ * reports E2903 and lowers the operand in its place. So there is no `?` in the HIR for this
+ * emitter to lower, and the propagation is emitted at every checked call site instead — the
+ * `if setuResultErr != nil { return nil, setuResultErr }` above is what `x?` would have become.
+ * When the HIR gains a node for it, the lowering is that same check at the place the node sits.
+ *
+ * The mode is one option: `errors: "shim"` (the default) is WP-052's lowering, byte for byte,
+ * where a Result is the shim's tag and a function returns `any`. `errors: "go"` changes the
+ * signature of a Result-returning function and its call sites, and nothing else: a function that
+ * returns `int` or `Option[T]` is emitted exactly as before.
+ *
  * ## What is not emitted (each reported, never silent)
  *
  * A construct outside this work package's scope is left out of the Go and reported with a stable
  * E89xx diagnostic, so the caller can see that the output is incomplete. E89xx is the range the
  * backends own: the JavaScript backend holds E8901-E8911, the TypeScript backend E8951-E8960, the
- * Python backend E8971-E8975, and the Go backend takes the next free block, E8991-E8996.
+ * Python backend E8971-E8975, and the Go backend takes the next free block, E8991-E8997.
  *
  *   E8991  a declaration this package does not emit (struct, enum, trait, impl, agent)
  *   E8992  an expression or statement this package does not emit (`match`, `defer`, `guard`,
@@ -112,14 +155,18 @@
  *          packages yet; the import is kept as a comment)
  *   E8996  a named call argument (Go has no named arguments; the value is emitted in positional
  *          order, the name is dropped)
+ *   E8997  a Result-returning function used as a value in `errors: "go"` mode (its Go type is
+ *          `func(...) (any, error)`, so a call through the value cannot be checked)
  *
  * ## Gaps (what a reader of the emitted file should know)
  *
  *   - everything is `any`, so no Go type is checked at compile time: a Setu type error surfaces as
  *     a runtime panic from a helper, not as a Go compile error. Typed emission arrives with the
  *     package that maps Setu types;
- *   - a failing helper panics (`setu: ...`). BACK-005 maps Setu exceptions to error returns; that
- *     lowering is WP-053, and `throw`/`try`/`catch` are E8992 until it lands;
+ *   - a failing helper panics (`setu: ...`). BACK-005 maps Setu exceptions to error returns: that
+ *     is the `errors: "go"` mode of WP-053, which lowers a Result-returning function and its call
+ *     sites to Go's `(T, error)`; `throw`/`try`/`catch` are still E8992, and in the default mode
+ *     a failing helper still panics;
  *   - `async fn` is E8992: goroutines and channels are WP-054. The function is still emitted, as
  *     an ordinary `func`;
  *   - a struct or an enum is E8991, so a field is reachable only on a `map[string]any` the module
@@ -148,6 +195,32 @@
  *   - `match` is E8992, so an Option or a Result can be built, compared, unwrapped and printed
  *     but not destructured;
  *   - types, generics and effects are erased: no Go type declaration is emitted yet.
+ *
+ * Gaps of the `errors: "go"` mode in particular:
+ *
+ *   - T is `any`, so the value half of the pair is not typed and `return nil, nil` is the zero
+ *     value of every T. E is Go's `error` whatever the Setu error type is; the payload is kept
+ *     inside `setuError`, whose `Error()` is the Setu printable form, and it is not typed;
+ *   - an error that reaches a function that does not return Result — `main`, or any function
+ *     whose declared result is not Result — cannot be returned, so the emitted Go panics with
+ *     the error's message (`setuFail`). That is the honest form of the failure, not a silent
+ *     drop, but it is a panic and not a Go error the caller of `main` could inspect;
+ *   - a call of a Result-returning function in expression position is `setuMust(f(args))` and
+ *     panics on an error for the same reason: Go has no two-valued expression, and the emitter
+ *     does not hoist the call into a temporary in front of its statement;
+ *   - a Result-returning function used as a value (rather than called) is E8997: its Go type is
+ *     `func(...) (any, error)`, so a call through the binding could not be checked;
+ *   - a lambda's Go type is `func(...) any`, so a `return` inside a lambda that sits in a
+ *     Result-returning function returns one value, and a checked call inside it reports the
+ *     error rather than propagating it out of the enclosing function;
+ *   - `?` has no HIR node (`src/hir/lower.ts` reports E2903 and drops it), so propagation is
+ *     emitted per checked call site and there is nothing to emit for the operator itself;
+ *   - the Go `error` a Result-returning function returns is not comparable to a Setu value: a
+ *     Setu `Err(e)` payload is reachable through the Go error's `Error()` text (or the
+ *     `setuError` value), not through `.unwrapErr()` on a Result tag, because the pair has no
+ *     tag. A caller that wants the tag back is in the default `errors: "shim"` mode;
+ *   - a module in `errors: "go"` mode is not a superset of the same module in `errors: "shim"`:
+ *     the two signatures differ, so a caller of the emitted Go must pick one.
  *
  * Plan: BACK-005 (Go backend), PASS-036 (code emitter), WP-052.
  */
@@ -184,7 +257,14 @@ import {
 
 /** The diagnostic codes the Go emitter reports. E89xx is the range the backends own; the Go
  *  backend takes the free block after the Python backend's E8971-E8975. */
-export type GoBackendDiagnosticCode = "E8991" | "E8992" | "E8993" | "E8994" | "E8995" | "E8996";
+export type GoBackendDiagnosticCode =
+  | "E8991"
+  | "E8992"
+  | "E8993"
+  | "E8994"
+  | "E8995"
+  | "E8996"
+  | "E8997";
 
 /** The stable records of those codes. Title, cause and fix follow the diagnostic style guide:
  *  what is wrong, why, and what to do about it. */
@@ -241,6 +321,15 @@ export const GO_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
       "Go has no named arguments, so the argument value is emitted in positional order and its name is dropped.",
     fix: "Pass the argument positionally, or wait for the package that maps named arguments.",
   },
+  E8997: {
+    code: "E8997",
+    severity: "error",
+    title: "Result-returning function used as a value",
+    cause:
+      "In error-return mode a function that returns Result[T, E] has Go's (T, error) signature, so a use of it as a value has no checkable Go type.",
+    fix:
+      "Call the function directly, or wrap it in a lambda, and wait for the package that lowers function values with error returns.",
+  },
 };
 
 /** Options of one emit run. */
@@ -249,6 +338,19 @@ export interface GoEmitOptions {
    *  `go run module.go` compiles it on its own; `"none"` omits both, for a caller that links the
    *  shim in as a file of the same package. */
   readonly runtime?: "inline" | "none";
+  /** How a Setu `Result[T, E]` is lowered (WP-053).
+   *
+   *  `"shim"` (the default) is the WP-052 value model: a Result is the runtime shim's tag, the
+   *  function still returns `any`, and the caller unwraps or tests the tag. The text WP-052's
+   *  tests assert is this mode, byte for byte.
+   *
+   *  `"go"` is Go's own error return: a function whose declared result is `Result[T, E]` is
+   *  emitted as `func f(params) (any, error)` (T erased to `any` like every other Setu value, E
+   *  carried as Go's `error`), `return Ok(x)` as `return x, nil`, `return Err(e)` as
+   *  `return nil, setuErrorOf(e)`, and every call of such a function at a statement boundary is
+   *  checked (`if setuResultErr != nil { ... }`). The header of this file states the mode's
+   *  rules and its gaps. */
+  readonly errors?: "shim" | "go";
 }
 
 /** The result of emitting one module: the Go text and the pass's own diagnostics. */
@@ -407,7 +509,20 @@ class GoEmitter {
    *  discarded explicitly (Go rejects a local that is declared and not used). */
   private mentioned: Set<string> | null = null;
 
-  constructor(private readonly inlineRuntime: boolean) {}
+  /** The module's functions whose declared result is `Result[T, E]`: the ones the `errors: "go"`
+   *  mode gives Go's `(any, error)` signature, and the ones a call site checks. */
+  private readonly resultFunctions: Set<string> = new Set();
+
+  /** True while the statements being emitted are the body of a Result-returning function in
+   *  `errors: "go"` mode, so a `return` has two operands and a checked call propagates by
+   *  returning. False inside a lambda or an if-expression closure, whose Go type is
+   *  `func(...) any` and which therefore cannot return an error. */
+  private resultReturn = false;
+
+  constructor(
+    private readonly inlineRuntime: boolean,
+    private readonly goErrors: boolean,
+  ) {}
 
   // ---- the module ---------------------------------------------------------------------------
 
@@ -423,7 +538,9 @@ class GoEmitter {
       this.line(")");
     }
     for (const declaration of module.declarations) {
-      if (declaration.kind === "function") this.functions.add(declaration.name);
+      if (declaration.kind !== "function") continue;
+      this.functions.add(declaration.name);
+      if (isResultType(declaration.returnType)) this.resultFunctions.add(declaration.name);
     }
     this.emitImports(module);
     if (this.inlineRuntime) {
@@ -512,13 +629,19 @@ class GoEmitter {
     const params = fn.params
       .map((param) => `${goIdent(param.name)} ${goParamType(param.type)}`)
       .join(", ");
-    this.line(`func ${goIdent(fn.name)}(${params}) any {`);
+    // `errors: "go"`: a function that returns Result[T, E] has Go's (T, error) result, with T
+    // erased to `any` like every other Setu value and E carried as Go's `error`.
+    const result = this.goErrors && this.resultFunctions.has(fn.name);
+    this.line(`func ${goIdent(fn.name)}(${params}) ${result ? "(any, error)" : "any"} {`);
     this.mentioned = mentionedNames(fn.body);
     this.pushScope();
     for (const param of fn.params) {
       if (param.type !== null && param.type.kind === "fnType") this.bindFunction(param.name);
     }
+    const outer = this.resultReturn;
+    this.resultReturn = result;
     this.emitBlockBody(fn.body, 1, "return");
+    this.resultReturn = outer;
     this.popScope();
     this.mentioned = null;
     this.line("}");
@@ -539,24 +662,42 @@ class GoEmitter {
     if (value !== null) {
       if (value.kind === "assign") {
         this.emitAssign(value, depth);
-        if (mode === "return") this.line(`return ${this.placeText(value)}`, depth);
+        if (mode === "return") {
+          const place = this.placeText(value);
+          this.line(
+            this.resultReturn ? `return setuToResult(${place})` : `return ${place}`,
+            depth,
+          );
+        }
         return;
       }
-      const text = this.expr(value);
       if (this.isPrintCall(value)) {
         // `setuPrint` returns nothing, so it can never be a `return` operand: the call stands
         // alone and the body returns `nil`.
-        this.line(text, depth);
-        if (mode === "return") this.line("return nil", depth);
+        this.line(this.expr(value), depth);
+        if (mode === "return") {
+          this.line(this.resultReturn ? "return nil, nil" : "return nil", depth);
+        }
         return;
       }
+      if (mode === "return" && this.resultReturn) {
+        this.line(this.resultReturnText(value), depth);
+        return;
+      }
+      const text = this.expr(value);
       if (mode === "return") this.line(`return ${text}`, depth);
       else this.discard(value, text, depth);
       return;
     }
     // A body that already ends in a `return` needs no second one; Go's terminating-statement
-    // rule accepts an unreachable statement, but the emitted file reads better without it.
-    if (mode === "return" && !this.endsInReturn(before)) this.line("return nil", depth);
+    // rule accepts an unreachable statement, but the emitted file reads better without it. A
+    // `return` whose value is a multi-line expression (a lambda, an if expression) does not end
+    // the emitted lines with `return`, so the last statement is checked as well.
+    const last = block.statements[block.statements.length - 1];
+    const returned = last !== undefined && last.kind === "returnStmt";
+    if (mode === "return" && !returned && !this.endsInReturn(before)) {
+      this.line(this.resultReturn ? "return nil, nil" : "return nil", depth);
+    }
   }
 
   /** True when the lines emitted since `before` end in a `return` statement. */
@@ -595,6 +736,18 @@ class GoEmitter {
           this.discardUnusedBinding(stmt.name, name, depth);
           return;
         }
+        if (this.isResultCall(stmt.initializer)) {
+          // `errors: "go"`: the call is checked, so the error is returned (in a Result-returning
+          // function) or reported (anywhere else) before the binding is used.
+          this.line(`var ${name} any`, depth);
+          this.emitCheckedCall(
+            this.call(stmt.initializer),
+            name === "_" ? "" : `${name} = setuResultValue`,
+            depth,
+          );
+          if (name !== "_") this.discardUnusedBinding(stmt.name, name, depth);
+          return;
+        }
         const callable = this.isCallable(stmt.initializer);
         const text = this.expr(stmt.initializer);
         if (callable) this.bindFunction(stmt.name);
@@ -609,6 +762,10 @@ class GoEmitter {
         const expression = stmt.expression;
         if (expression.kind === "assign") {
           this.emitAssign(expression, depth);
+          return;
+        }
+        if (this.isResultCall(expression)) {
+          this.emitCheckedCall(this.call(expression), "", depth);
           return;
         }
         this.discard(expression, this.expr(expression), depth);
@@ -628,6 +785,10 @@ class GoEmitter {
         this.emitForStmt(stmt.pattern, stmt.iterable, stmt.body, stmt.span, depth);
         return;
       case "returnStmt":
+        if (this.resultReturn) {
+          this.line(this.resultReturnText(stmt.value), depth);
+          return;
+        }
         this.line(
           stmt.value === null ? "return nil" : `return ${this.expr(stmt.value)}`,
           depth,
@@ -732,8 +893,16 @@ class GoEmitter {
       this.line("// assignment with an operator the Go backend does not map.", depth);
       return;
     }
-    const value = this.expr(node.value);
     const target = node.target;
+    if (op === "=" && this.isResultCall(node.value)) {
+      // `errors: "go"`: the call is checked before the place is written.
+      const assign = this.placeAssign(target);
+      if (assign !== null) {
+        this.emitCheckedCall(this.call(node.value), assign, depth);
+        return;
+      }
+    }
+    const value = this.expr(node.value);
     if (target.kind === "ident") {
       const name = goIdent(target.name);
       if (op === "=") this.line(`${name} = ${value}`, depth);
@@ -800,9 +969,18 @@ class GoEmitter {
       case "ident":
         // A bare `None` is the runtime's empty Option, the same value the literal `none` gives.
         if (node.name === "None") return RUNTIME_NONE;
+        if (this.isResultFunctionName(node.name)) {
+          // A Result-returning function has Go's (T, error) type in this mode, so a use of it as
+          // a value has no Go type a call site could be checked against (E8997).
+          this.report("E8997", node.span, `function '${node.name}'`);
+        }
         return goIdent(node.name);
-      case "call":
-        return this.call(node);
+      case "call": {
+        const text = this.call(node);
+        // A pair cannot be an operand: in expression position the call is checked by `setuMust`,
+        // which panics with the error's message when the call failed.
+        return this.isResultCall(node) ? `setuMust(${text})` : text;
+      }
       case "binary":
         return this.binary(node);
       case "unary":
@@ -811,8 +989,10 @@ class GoEmitter {
         return this.ifExpr(node);
       case "lambda":
         return this.lambda(node);
-      case "pipe":
-        return this.pipe(node);
+      case "pipe": {
+        const text = this.pipe(node);
+        return this.isResultPipe(node) ? `setuMust(${text})` : text;
+      }
       case "member":
         return `setuField(${this.expr(node.object)}, ${goString(node.name)})`;
       case "index":
@@ -941,7 +1121,12 @@ class GoEmitter {
   /** An `if` expression as an immediately-invoked function literal: Go has no conditional
    *  expression, and the closure is the form that keeps the branches lazy. */
   private ifExpr(node: HirIfExpr): string {
+    // The closure's Go type is `func() any`: inside it a `return` has one operand, so the
+    // error-return context of the enclosing function does not reach it.
+    const outer = this.resultReturn;
+    this.resultReturn = false;
     const inner = this.capture(() => this.emitIfExprBody(node, 1));
+    this.resultReturn = outer;
     return `func() any {\n${inner}\n}()`;
   }
 
@@ -988,6 +1173,8 @@ class GoEmitter {
       .map((param) => `${goIdent(param.name)} ${goParamType(param.type)}`)
       .join(", ");
     const body = node.body;
+    const outer = this.resultReturn;
+    this.resultReturn = false;
     const inner = this.capture(() => {
       this.pushScope();
       for (const param of node.params) {
@@ -1003,6 +1190,7 @@ class GoEmitter {
       }
       this.popScope();
     });
+    this.resultReturn = outer;
     return `func(${params}) any {\n${inner}\n}`;
   }
 
@@ -1017,6 +1205,99 @@ class GoEmitter {
     }
     this.report("E8992", node.span, "pipe into a non-callable expression");
     return "nil";
+  }
+
+  // ---- error returns (`errors: "go"`, WP-053) ------------------------------------------------
+
+  /** True when the name is a module function whose declared result is `Result[T, E]`. */
+  private isResultFunctionName(name: string): boolean {
+    if (!this.goErrors) return false;
+    return this.resultFunctions.has(name) && !this.isLocalFunction(name);
+  }
+
+  /** True when the expression is a direct call of a Result-returning module function: the call
+   *  the `errors: "go"` mode lowers to Go's (T, error) pair. */
+  private isResultCall(node: HirExpr): node is HirCall {
+    if (!this.goErrors) return false;
+    if (node.kind !== "call" || node.callee.kind !== "ident") return false;
+    return this.isResultFunctionName(node.callee.name);
+  }
+
+  /** True when a pipe's right side names a Result-returning module function, so `x |> f` is a
+   *  call of one and has to be checked like any other. */
+  private isResultPipe(node: HirPipe): boolean {
+    if (!this.goErrors) return false;
+    const right = node.right;
+    if (right.kind === "call") return this.isResultCall(right);
+    if (right.kind === "ident") return this.isResultFunctionName(right.name);
+    return false;
+  }
+
+  /** The statement that writes the checked call's value into an assignment target, or `null`
+   *  when the target is not a place this backend writes (reported by `emitAssign`). */
+  private placeAssign(target: HirExpr): string | null {
+    if (target.kind === "ident") return `${goIdent(target.name)} = setuResultValue`;
+    if (target.kind === "index") {
+      return `_ = setuIndexSet(${this.expr(target.object)}, ${this.expr(target.index)}, setuResultValue)`;
+    }
+    if (target.kind === "member") {
+      return `_ = setuFieldSet(${this.expr(target.object)}, ${goString(target.name)}, setuResultValue)`;
+    }
+    return null;
+  }
+
+  /** The checked call of a Result-returning function. The call's two results are bound to a pair
+   *  of locals in a block of their own — so any number of checked calls can sit in one Go block
+   *  without a redeclaration — and the error is returned when the enclosing function returns
+   *  Result, and reported (`setuFail`, the panic every helper uses) when it does not. `assign` is
+   *  the statement that writes the value on, or empty when the caller discards it.
+   *
+   *  This is where a Setu `?` would land. The HIR has no node for `?` (`src/hir/lower.ts` reports
+   *  E2903 and drops it), so the propagation is emitted at every call site of a Result-returning
+   *  function inside a Result-returning function instead. */
+  private emitCheckedCall(callText: string, assign: string, depth: number): void {
+    this.line("{", depth);
+    this.line(
+      assign.length === 0
+        ? `_, setuResultErr := ${callText}`
+        : `setuResultValue, setuResultErr := ${callText}`,
+      depth + 1,
+    );
+    this.line("if setuResultErr != nil {", depth + 1);
+    if (this.resultReturn) this.line("return nil, setuResultErr", depth + 2);
+    else this.line("setuFail(setuResultErr.Error())", depth + 2);
+    this.line("}", depth + 1);
+    if (assign.length > 0) this.line(assign, depth + 1);
+    this.line("}", depth);
+  }
+
+  /** The `return` of a value from a function whose Go result is (T, error). */
+  private resultReturnText(value: HirExpr | null): string {
+    if (value === null) return "return nil, nil";
+    const direct = this.directResultReturn(value);
+    if (direct !== null) return direct;
+    return `return setuToResult(${this.expr(value)})`;
+  }
+
+  /** The `return` forms that need no conversion: `Ok(x)` is `return x, nil`, `Err(e)` is
+   *  `return nil, setuErrorOf(e)`, and a call of another Result-returning function is Go's own
+   *  `return f(args)`, which passes both results on unchanged. Anything else is `null` here and
+   *  goes through `setuToResult`, so a Result value that travelled through an if-expression or a
+   *  local binding still lands in the pair. */
+  private directResultReturn(value: HirExpr): string | null {
+    if (value.kind !== "call" || value.callee.kind !== "ident") return null;
+    const name = value.callee.name;
+    if (name === "Ok" || name === "Err") {
+      const arg = value.args.length === 1 ? value.args[0] : undefined;
+      if (arg === undefined) return null;
+      if (arg.name !== null) this.report("E8996", arg.span, `argument '${arg.name}'`);
+      const payload = this.expr(arg.value);
+      return name === "Ok"
+        ? `return ${payload}, nil`
+        : `return nil, setuErrorOf(${payload})`;
+    }
+    if (this.isResultCall(value)) return `return ${this.call(value)}`;
+    return null;
   }
 
   // ---- helpers of the emitter ----------------------------------------------------------------
@@ -1088,7 +1369,10 @@ class GoEmitter {
  * Pure: the same module and options always give the same text and the same diagnostics. The
  * text ends in one newline. See the module comment for what is emitted and what is reported. */
 export function emitGoModule(module: HirModule, options: GoEmitOptions = {}): GoEmitResult {
-  const emitter = new GoEmitter((options.runtime ?? "inline") === "inline");
+  const emitter = new GoEmitter(
+    (options.runtime ?? "inline") === "inline",
+    (options.errors ?? "shim") === "go",
+  );
   const code = emitter.emitModule(module);
   return { code, diagnostics: emitter.diagnostics };
 }
@@ -1103,6 +1387,13 @@ function goIdent(name: string): string {
     return `${name}_`;
   }
   return name;
+}
+
+/** True when a Setu type annotation is `Result[T, E]`: the result type the `errors: "go"` mode
+ *  lowers to Go's (T, error). The type arguments are not inspected — this backend erases every
+ *  Setu type — so a `Result` written with any arguments counts. */
+function isResultType(type: HirType): boolean {
+  return type.kind === "typeRef" && type.name === "Result";
 }
 
 /** The Go type of one parameter. Every parameter is `any`, except a parameter the Setu source

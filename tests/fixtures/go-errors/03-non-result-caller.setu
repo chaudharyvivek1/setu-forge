@@ -1,0 +1,15 @@
+// WP-053 fixture: a function that does not return Result cannot propagate the error of a checked
+// call, so the emitted Go reports it with the runtime shim's panic.
+fn pick(n: int) -> Result[int, Text] {
+  if n > 0 {
+    return Ok(n)
+  }
+  return Err("not positive")
+}
+
+fn report(n: int) -> int {
+  let v = pick(n)
+  return v + 1
+}
+
+print(report(2))

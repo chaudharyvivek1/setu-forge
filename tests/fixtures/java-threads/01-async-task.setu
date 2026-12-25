@@ -1,0 +1,18 @@
+// WP-051 fixture: an async fn is started on a Java virtual thread, and calling it returns the
+// task handle at once. The sync function beside it is an ordinary static method.
+async fn total(n: int) -> int {
+  let mut i = 0
+  let mut sum = 0
+  while i < n {
+    sum += i
+    i += 1
+  }
+  return sum
+}
+
+fn double(x: int) -> int {
+  return x * 2
+}
+
+print(total(10))
+print(double(4))

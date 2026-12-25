@@ -1,0 +1,20 @@
+// WP-053 fixture: the error of a checked call is returned out of a Result-returning function, and
+// a Result-returning function called in return position passes Go's pair straight on.
+fn parse_step(n: int) -> Result[int, Text] {
+  if n < 0 {
+    return Err("negative")
+  }
+  return Ok(n)
+}
+
+fn doubled(n: int) -> Result[int, Text] {
+  let step = parse_step(n)
+  return Ok(step * 2)
+}
+
+fn direct(n: int) -> Result[int, Text] {
+  return parse_step(n)
+}
+
+print(doubled(4))
+print(direct(3))

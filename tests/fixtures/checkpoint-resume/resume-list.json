@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "checkpoints": [
+    {
+      "schemaVersion": 1,
+      "taskId": "long-task-300",
+      "step": 2,
+      "nextStep": "3: write the checkpoint writer",
+      "lastGreenTest": {
+        "step": 2,
+        "command": "npm test",
+        "ok": true
+      },
+      "ledger": [
+        {
+          "check": "npm test",
+          "file": "src/checkpoint/schema.ts",
+          "line": 1,
+          "span": "1-120",
+          "status": "verified"
+        },
+        {
+          "check": "npm test",
+          "file": "src/checkpoint/writer.ts",
+          "line": 2,
+          "span": "1-90",
+          "status": "applied"
+        }
+      ],
+      "assumptions": [
+        {
+          "expiresAtStep": 8,
+          "id": "A-1",
+          "text": "the suite stays under 60s"
+        }
+      ],
+      "files": [
+        {
+          "path": "src/checkpoint/schema.ts",
+          "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "path": "src/checkpoint/writer.ts",
+          "hash": "2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      ],
+      "effects": {
+        "clock": [
+          {
+            "step": 1,
+            "instant": "2026-01-31T09:00:00Z"
+          }
+        ],
+        "randomness": [
+          {
+            "step": 2,
+            "value": 0.5
+          }
+        ],
+        "tools": [
+          {
+            "step": 2,
+            "tool": "run_tests",
+            "answer": {
+              "failed": 0,
+              "passed": 12
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "taskId": "long-task-300",
+      "step": 4,
+      "nextStep": "5: add the resume plan",
+      "lastGreenTest": {
+        "step": 4,
+        "command": "npm test",
+        "ok": true
+      },
+      "ledger": [
+        {
+          "check": "npm test",
+          "file": "src/checkpoint/schema.ts",
+          "line": 1,
+          "span": "1-120",
+          "status": "verified"
+        },
+        {
+          "check": "npm test",
+          "file": "src/checkpoint/writer.ts",
+          "line": 2,
+          "span": "1-90",
+          "status": "verified"
+        }
+      ],
+      "assumptions": [
+        {
+          "expiresAtStep": 8,
+          "id": "A-1",
+          "text": "the suite stays under 60s"
+        }
+      ],
+      "files": [
+        {
+          "path": "src/checkpoint/schema.ts",
+          "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "path": "src/checkpoint/writer.ts",
+          "hash": "3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "path": "tests/checkpoint/resume.test.ts",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ],
+      "effects": {
+        "clock": [
+          {
+            "step": 1,
+            "instant": "2026-01-31T09:00:00Z"
+          },
+          {
+            "step": 4,
+            "instant": "2026-01-31T09:04:30.250Z"
+          }
+        ],
+        "randomness": [
+          {
+            "step": 2,
+            "value": 0.5
+          }
+        ],
+        "tools": [
+          {
+            "step": 2,
+            "tool": "run_tests",
+            "answer": {
+              "failed": 0,
+              "passed": 12
+            }
+          },
+          {
+            "step": 4,
+            "tool": "run_tests",
+            "answer": {
+              "failed": 0,
+              "passed": 18
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "taskId": "long-task-300",
+      "step": 6,
+      "nextStep": "7: write the fixtures",
+      "lastGreenTest": {
+        "step": 6,
+        "command": "npm test",
+        "ok": true
+      },
+      "ledger": [
+        {
+          "check": "npm test",
+          "file": "src/checkpoint/schema.ts",
+          "line": 1,
+          "span": "1-120",
+          "status": "verified"
+        },
+        {
+          "check": "npm test",
+          "file": "src/checkpoint/writer.ts",
+          "line": 2,
+          "span": "1-90",
+          "status": "verified"
+        },
+        {
+          "check": "npm test",
+          "file": "tests/checkpoint/resume.test.ts",
+          "line": 3,
+          "span": "1-40",
+          "status": "applied"
+        },
+        {
+          "check": "none",
+          "file": "tests/fixtures/checkpoint-resume/resume-list.json",
+          "line": 1,
+          "span": "1-80",
+          "status": "planned"
+        }
+      ],
+      "assumptions": [
+        {
+          "expiresAtStep": 8,
+          "id": "A-1",
+          "text": "the suite stays under 60s"
+        }
+      ],
+      "files": [
+        {
+          "path": "src/checkpoint/schema.ts",
+          "hash": "5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        {
+          "path": "src/checkpoint/writer.ts",
+          "hash": "3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "path": "tests/checkpoint/resume.test.ts",
+          "hash": "4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ],
+      "effects": {
+        "clock": [
+          {
+            "step": 1,
+            "instant": "2026-01-31T09:00:00Z"
+          },
+          {
+            "step": 4,
+            "instant": "2026-01-31T09:04:30.250Z"
+          }
+        ],
+        "randomness": [
+          {
+            "step": 2,
+            "value": 0.5
+          }
+        ],
+        "tools": [
+          {
+            "step": 2,
+            "tool": "run_tests",
+            "answer": {
+              "failed": 0,
+              "passed": 12
+            }
+          },
+          {
+            "step": 4,
+            "tool": "run_tests",
+            "answer": {
+              "failed": 0,
+              "passed": 18
+            }
+          },
+          {
+            "step": 6,
+            "tool": "run_tests",
+            "answer": {
+              "failed": 0,
+              "passed": 24
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "taskId": "long-task-301",
+      "step": 3,
+      "nextStep": null,
+      "ledger": [
+        {
+          "check": "none",
+          "file": "README.md",
+          "line": 1,
+          "span": "1-1",
+          "status": "planned"
+        }
+      ],
+      "files": [],
+      "effects": {
+        "clock": [],
+        "randomness": [],
+        "tools": []
+      }
+    }
+  ]
+}

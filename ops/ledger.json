@@ -505,10 +505,10 @@
    "area": "backend",
    "title": "WP-051 - Java backend: virtual threads mapping",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 4"
   },
   "WP-052": {
    "phase": 3,
@@ -525,10 +525,10 @@
    "area": "backend",
    "title": "WP-053 - Go backend: error return lowering",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 4"
   },
   "WP-054": {
    "phase": 3,
@@ -635,10 +635,10 @@
    "area": "infra",
    "title": "WP-064 - LSP: diagnostics and hover",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 4"
   },
   "WP-065": {
    "phase": 3,
@@ -1145,10 +1145,10 @@
    "area": "longtask",
    "title": "WP-115 - Checkpoint: resume from a checkpoint",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 4"
   },
   "WP-116": {
    "phase": 3,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-25T05:34:38Z",
+ "updated_at": "2026-12-25T06:38:27Z",
  "order": [
   "WP-001",
   "WP-002",
