@@ -11,6 +11,7 @@ wins and the guide says so.
 | Guide | What it covers |
 |---|---|
 | [Pitfalls by construct](pitfalls.md) | The mistake, what the compiler prints for it, and the form that is accepted instead, for each core construct: `let` and `const`, `if` and `else`, `match`, loops, functions, closures, Option and Result, structs and enums, effects, generics, `?` propagation and `if let`. |
+| [Migrating between Setu language versions](migration.md) | How a program moves from one language version to the next: the plan's versioning and deprecation rules, the register of deprecated forms (`DEPRECATION_TABLE` in `src/migrate/deprecation.ts`), and the mechanical rewrites `migrate` performs. |
 | [Stdlib effects and complexity](stdlib-effects.md) | Which effect set each standard library module declares and what the plan says each operation costs. The standard library is planned, not implemented. |
 | [Recovery runbook](recovery-runbook.md) | What to do when a gate fails, for each failure mode the plan's recovery playbook names: symptom, first check, action and stop rule, grounded in the gates (`src/gates`), the mistake budget (`src/budget`), the ledger, checkpoint and assumption modules, and `bash tools/verify.sh`. Says which failure modes have no tooling yet. |
 
