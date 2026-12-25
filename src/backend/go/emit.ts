@@ -8,7 +8,9 @@
  * `let`/`const`, `return`, function declarations, closures (a Setu lambda), the pipe operator,
  * string literals and the Option/Result constructors and accessors of the runtime shim. Structs,
  * enums, traits, impls and agents are a later package (E8991); `match`, `defer`, `guard`,
- * `throw` and `try` are E8992. Goroutines and channels are WP-054; error returns are WP-053 and
+ * `throw` and `try` are E8992. Goroutines and channels are WP-054 and live behind the
+ * `goroutines` option (`"erased"` by default, `"go"` for the mapping described under "Goroutines
+ * and channels" below); error returns are WP-053 and
  * live behind the `errors` option (`"shim"` by default, `"go"` for the lowering described under
  * "Error returns" below), so the text this file emitted for WP-052 is unchanged.
  *
@@ -134,6 +136,75 @@
  * signature of a Result-returning function and its call sites, and nothing else: a function that
  * returns `int` or `Option[T]` is emitted exactly as before.
  *
+ * ## Goroutines and channels (`goroutines: "go"`, WP-054)
+ *
+ * BACK-005's feature matrix maps Setu's `async` construct to a goroutine, and the language
+ * reference maps a channel to Go's `chan`: a channel is a `chan T`, a send is `ch <- v` and a
+ * receive is `<-ch`. The mapping itself lives in `src/backend/go/concurrency.ts` (the table
+ * `GO_CONCURRENCY_MAPPING` and the emitter-level functions the mapping is written with); this is
+ * what the emitter writes in the `goroutines: "go"` mode.
+ *
+ * An `async fn` is a Go function that returns its task handle at once. Its body is the body of a
+ * function literal that a `go func() { ... }()` statement runs, and the handle is a `chan any` of
+ * capacity 1 that the goroutine sends the body's value on:
+ *
+ *   func total(n any) any {
+ *       setuChan := make(chan any, 1)
+ *       go func() {
+ *           setuChan <- func() any {
+ *               return sum
+ *           }()
+ *       }()
+ *       return setuChan
+ *   }
+ *
+ * The capacity of 1 is what makes the goroutine safe to start even when the handle is never
+ * awaited: the send never blocks. An await is one receive from that channel, which the shim's
+ * `setuAwait(handle)` does; Setu source cannot spell `await` yet (the parser rejects the keyword
+ * and the HIR has no node for it), so `setuAwait` is reached from Go, exactly as the Java
+ * backend's `SetuRuntime.await` is. `spawn { ... }` does not parse either, so `goSpawnOpen` /
+ * `goSpawnClose` — the two lines an async body is wrapped in — are the emitter-level form the
+ * node will lower to.
+ *
+ * The channel constructs *are* in the HIR, because the front end already parses them as ordinary
+ * types, calls and method calls, and the mode maps them:
+ *
+ *   channel[int] as a type      chan any (a parameter or a let annotated with it)
+ *   channel[int](capacity: 16)  make(chan any, 16); channel[int]() is make(chan any)
+ *   tx.send(v), in a statement  tx <- v
+ *   tx.send(v), in a value      setuSend(tx, v), because Go has no send expression
+ *   rx.recv()                   <-tx
+ *
+ * A send or a receive is mapped only on a receiver the emitter knows is a channel: a parameter
+ * or a `let` annotated `channel[T]`, or a `let` bound to a channel constructor. Anything else
+ * keeps the WP-052 treatment (`setuMethodCall` and E8994), because this backend has no struct
+ * methods of its own and so cannot tell a `send` method from a channel's. A `let` bound to a
+ * channel keeps the channel type (`var tx chan any = make(chan any, 16)`) rather than `any`,
+ * because Go rejects a send on an `any`.
+ *
+ * The mode is one option, `goroutines`: `"erased"` (the default) is the WP-052 treatment, byte
+ * for byte, where an `async fn` is reported E8992 and emitted as an ordinary `func` and a
+ * channel is a call the backend does not map; `"go"` is the mapping above. The concurrency
+ * helpers (`GO_CONCURRENCY_SOURCE`) are spliced into the runtime shim only when the mode is on
+ * and the module uses a concurrency construct, so no other module's text changes.
+ *
+ * Gaps of the mode:
+ *
+ *   - a task handle is `any` like every other Setu value, so an await on something that is not a
+ *     task panics at the `setuAwait` type check rather than failing to compile;
+ *   - the task's value and a channel's element are erased to `any`, so no Go type checks a send;
+ *   - a receive on a closed channel yields `nil`, Go's zero value for `any`, not the Setu `none`
+ *     the channels reference asks for (`docs/setu-plan/01-language/reference/channels.md`).
+ *     Go's two-value receive is the form that tells the two apart; the emitted `<-ch` does not
+ *     use it, and this is recorded as a gap rather than hidden;
+ *   - `spawn`, `await` and a task group have no HIR node, so nothing in a Setu module can reach
+ *     them: `spawn { ... }` and `await(x)` are parse errors (E2001), and a task group is an
+ *     agent's `task` item, which is E8991;
+ *   - in `errors: "go"` mode an `async fn` still returns the handle as `any`, not `(any, error)`:
+ *     the body's value travels on the task channel, so the pair has nothing to carry and a
+ *     Result value in an async body is the shim's tag. A synchronous Result-returning function
+ *     is unaffected by the mode.
+ *
  * ## What is not emitted (each reported, never silent)
  *
  * A construct outside this work package's scope is left out of the Go and reported with a stable
@@ -143,7 +214,8 @@
  *
  *   E8991  a declaration this package does not emit (struct, enum, trait, impl, agent)
  *   E8992  an expression or statement this package does not emit (`match`, `defer`, `guard`,
- *          `throw`, `try`, an `async fn` (WP-054), an assignment used as an expression, a
+ *          `throw`, `try`, an `async fn` in the default `goroutines: "erased"` mode, an
+ *          assignment used as an expression, a
  *          compound assignment to an index or a field, a for-loop pattern other than a name or
  *          `_`, a pipe whose right side is not callable, a byte literal the emitter cannot read)
  *   E8993  an operator with no Go mapping
@@ -167,8 +239,9 @@
  *     is the `errors: "go"` mode of WP-053, which lowers a Result-returning function and its call
  *     sites to Go's `(T, error)`; `throw`/`try`/`catch` are still E8992, and in the default mode
  *     a failing helper still panics;
- *   - `async fn` is E8992: goroutines and channels are WP-054. The function is still emitted, as
- *     an ordinary `func`;
+ *   - `async fn` is E8992 in the default `goroutines: "erased"` mode: goroutines and channels
+ *     are WP-054 and live behind `goroutines: "go"` (see "Goroutines and channels" above). The
+ *     function is still emitted, as an ordinary `func`;
  *   - a struct or an enum is E8991, so a field is reachable only on a `map[string]any` the module
  *     was handed from elsewhere: `p.x` emits `setuField(p, "x")`, which reads a record;
  *   - an index read is bounds-checked by the shim (`setuIndex`), so a Go slice does not panic on
@@ -222,7 +295,7 @@
  *   - a module in `errors: "go"` mode is not a superset of the same module in `errors: "shim"`:
  *     the two signatures differ, so a caller of the emitted Go must pick one.
  *
- * Plan: BACK-005 (Go backend), PASS-036 (code emitter), WP-052.
+ * Plan: BACK-005 (Go backend), PASS-036 (code emitter), WP-052, WP-053, WP-054.
  */
 
 import type { DiagnosticSpec } from "../../diagnostics/record.js";
@@ -239,6 +312,7 @@ import type {
   HirIfExpr,
   HirIfStmt,
   HirLambda,
+  HirLetStmt,
   HirLiteral,
   HirModule,
   HirPattern,
@@ -248,6 +322,20 @@ import type {
   HirUnary,
 } from "../../hir/hir.js";
 import { hirChildren, type HirNode } from "../../hir/hir.js";
+import {
+  CAPACITY_ARG,
+  CHANNEL_TYPE_NAME,
+  RECV_METHOD,
+  SEND_METHOD,
+  TASK_CHANNEL,
+  goChannelNew,
+  goChannelType,
+  goRecv,
+  goSend,
+  goSendCall,
+  goSpawnClose,
+  goSpawnOpen,
+} from "./concurrency.js";
 import {
   RUNTIME_IMPORTS,
   RUNTIME_NONE,
@@ -351,6 +439,18 @@ export interface GoEmitOptions {
    *  checked (`if setuResultErr != nil { ... }`). The header of this file states the mode's
    *  rules and its gaps. */
   readonly errors?: "shim" | "go";
+  /** How a Setu concurrency construct is lowered (WP-054).
+   *
+   *  `"erased"` (the default) is the WP-052 treatment, byte for byte: an `async fn` is reported
+   *  E8992 and emitted as an ordinary Go function, and a channel is a call or a method this
+   *  backend does not map (E8994).
+   *
+   *  `"go"` is the mapping of `docs/setu-plan/04-backends/go.md` and
+   *  `src/backend/go/concurrency.ts`: an `async fn` returns its task handle at once and its body
+   *  runs in a `go func() { ... }()` goroutine; `channel[T]` is a `chan any`, the constructor is
+   *  `make(chan any, n)`, a send is `ch <- v` and a receive is `<-ch`. The header of this file
+   *  states the mode's rules and its gaps. */
+  readonly goroutines?: "erased" | "go";
 }
 
 /** The result of emitting one module: the Go text and the pass's own diagnostics. */
@@ -505,6 +605,11 @@ class GoEmitter {
   /** The scopes of the lambdas bound in the function being emitted, innermost last. */
   private readonly scopes: Set<string>[] = [];
 
+  /** The channel bindings of the function being emitted, innermost last: a parameter or a `let`
+   *  the emitter knows holds a Setu channel, so a `send` or a `recv` on it is Go's send or
+   *  receive. Only the `goroutines: "go"` mode fills this in (WP-054). */
+  private readonly channelScopes: Set<string>[] = [];
+
   /** The names the body of the function being emitted mentions, so an unused `let` can be
    *  discarded explicitly (Go rejects a local that is declared and not used). */
   private mentioned: Set<string> | null = null;
@@ -522,6 +627,7 @@ class GoEmitter {
   constructor(
     private readonly inlineRuntime: boolean,
     private readonly goErrors: boolean,
+    private readonly goroutines: boolean,
   ) {}
 
   // ---- the module ---------------------------------------------------------------------------
@@ -540,12 +646,16 @@ class GoEmitter {
     for (const declaration of module.declarations) {
       if (declaration.kind !== "function") continue;
       this.functions.add(declaration.name);
+      // An async function in the goroutine mode returns its task handle as `any`, never Go's
+      // `(any, error)` pair: the body's value travels on the task channel, not on a return.
+      if (this.goroutines && declaration.async) continue;
       if (isResultType(declaration.returnType)) this.resultFunctions.add(declaration.name);
     }
     this.emitImports(module);
     if (this.inlineRuntime) {
       this.line("");
-      for (const runtimeLine of runtimeLines()) this.line(runtimeLine);
+      const concurrency = this.goroutines && moduleUsesConcurrency(module);
+      for (const runtimeLine of runtimeLines({ concurrency })) this.line(runtimeLine);
     }
     if (module.declarations.length > 0) {
       this.line("");
@@ -625,9 +735,9 @@ class GoEmitter {
   }
 
   private emitFunction(fn: HirFunction): void {
-    if (fn.async) this.report("E8992", fn.span, `async fn '${fn.name}'`);
+    if (fn.async && !this.goroutines) this.report("E8992", fn.span, `async fn '${fn.name}'`);
     const params = fn.params
-      .map((param) => `${goIdent(param.name)} ${goParamType(param.type)}`)
+      .map((param) => `${goIdent(param.name)} ${goParamType(param.type, this.goroutines)}`)
       .join(", ");
     // `errors: "go"`: a function that returns Result[T, E] has Go's (T, error) result, with T
     // erased to `any` like every other Setu value and E carried as Go's `error`.
@@ -637,15 +747,36 @@ class GoEmitter {
     this.pushScope();
     for (const param of fn.params) {
       if (param.type !== null && param.type.kind === "fnType") this.bindFunction(param.name);
+      if (this.goroutines && param.type !== null && isChannelType(param.type)) {
+        this.bindChannel(param.name);
+      }
     }
     const outer = this.resultReturn;
     this.resultReturn = result;
-    this.emitBlockBody(fn.body, 1, "return");
+    if (fn.async && this.goroutines) this.emitGoroutineBody(fn.body);
+    else this.emitBlockBody(fn.body, 1, "return");
     this.resultReturn = outer;
     this.popScope();
     this.mentioned = null;
     this.line("}");
     this.line("");
+  }
+
+  /** The body of an `async fn` in the `goroutines: "go"` mode (WP-054): a task channel of capacity
+   *  1, the body as a function literal that a `go func() { ... }()` statement runs and sends the
+   *  literal's value on the channel, and the channel returned as the task handle. The capacity of
+   *  1 is what makes the goroutine safe to start when the handle is never awaited: the send never
+   *  blocks. The body is an ordinary block inside the literal, so it may block. */
+  private emitGoroutineBody(body: HirBlock): void {
+    this.line(`${TASK_CHANNEL} := ${goChannelNew("1")}`, 1);
+    this.line(goSpawnOpen(), 1);
+    this.line(`${TASK_CHANNEL} <- func() any {`, 2);
+    this.pushScope();
+    this.emitBlockBody(body, 3, "return");
+    this.popScope();
+    this.line("}()", 2);
+    this.line(goSpawnClose(), 1);
+    this.line(`return ${TASK_CHANNEL}`, 1);
   }
 
   // ---- statements ---------------------------------------------------------------------------
@@ -731,8 +862,12 @@ class GoEmitter {
     switch (stmt.kind) {
       case "letStmt": {
         const name = goIdent(stmt.name);
+        // WP-054: a `let` bound to a channel constructor, or annotated `channel[T]`, keeps the
+        // channel type — Go rejects a send on an `any` — and is remembered as a channel, so a
+        // `send` or a `recv` on it is Go's send or receive.
+        const channel = this.goroutines && this.channelBinding(stmt);
         if (stmt.initializer === null) {
-          this.line(`var ${name} any`, depth);
+          this.line(channel ? `var ${name} ${goChannelType("any")}` : `var ${name} any`, depth);
           this.discardUnusedBinding(stmt.name, name, depth);
           return;
         }
@@ -752,7 +887,11 @@ class GoEmitter {
         const text = this.expr(stmt.initializer);
         if (callable) this.bindFunction(stmt.name);
         this.line(
-          callable ? `var ${name} = ${text}` : `var ${name} any = ${text}`,
+          channel
+            ? `var ${name} ${goChannelType("any")} = ${text}`
+            : callable
+              ? `var ${name} = ${text}`
+              : `var ${name} any = ${text}`,
           depth,
         );
         this.discardUnusedBinding(stmt.name, name, depth);
@@ -762,6 +901,10 @@ class GoEmitter {
         const expression = stmt.expression;
         if (expression.kind === "assign") {
           this.emitAssign(expression, depth);
+          return;
+        }
+        // WP-054: `tx.send(v)` as a statement is Go's send statement `tx <- v`.
+        if (this.goroutines && expression.kind === "call" && this.emitChannelSend(expression, depth)) {
           return;
         }
         if (this.isResultCall(expression)) {
@@ -1039,11 +1182,43 @@ class GoEmitter {
 
   /** `callee(args...)`, with `prefix` emitted as the leading arguments (what a pipe supplies). */
   private call(node: HirCall, prefix: readonly string[] = []): string {
+    // WP-054: `channel[T](capacity: n)` and `channel(n)` are Go's `make(chan any, n)`.
+    if (this.goroutines && prefix.length === 0 && isChannelCtor(node)) return this.channelNew(node);
     const args = [...prefix];
     for (const arg of node.args) {
       this.argument(arg, args);
     }
     return this.callee(node.callee, args, node.span);
+  }
+
+  /** The channel constructor: `make(chan any, capacity)`, or `make(chan any)` when the Setu source
+   *  gave no capacity. The type argument of `channel[T]` is erased like every other Setu type, and
+   *  the capacity is the one argument — named `capacity`, as the channels reference writes it, or
+   *  positional. */
+  private channelNew(node: HirCall): string {
+    if (node.args.length > 1) {
+      this.report("E8992", node.span, `channel constructor with ${node.args.length} arguments`);
+    }
+    const first = node.args[0];
+    if (first === undefined) return goChannelNew(null);
+    if (first.name !== null && first.name !== CAPACITY_ARG) {
+      this.report("E8996", first.span, `argument '${first.name}'`);
+    }
+    return goChannelNew(this.expr(first.value));
+  }
+
+  /** `tx.send(v)` as a statement: Go's send statement `tx <- v`. Returns false when the expression
+   *  is not a send on a channel the emitter knows, so the caller falls through to the ordinary
+   *  call path. */
+  private emitChannelSend(node: HirCall, depth: number): boolean {
+    const callee = node.callee;
+    if (callee.kind !== "member" || callee.name !== SEND_METHOD) return false;
+    if (callee.object.kind !== "ident" || !this.isChannel(callee.object.name)) return false;
+    const arg = node.args[0];
+    if (node.args.length !== 1 || arg === undefined) return false;
+    if (arg.name !== null) this.report("E8996", arg.span, `argument '${arg.name}'`);
+    this.line(goSend(goIdent(callee.object.name), this.expr(arg.value)), depth);
+    return true;
   }
 
   /** One argument, appended to `args`. Go has no named arguments, so the name is reported
@@ -1069,6 +1244,17 @@ class GoEmitter {
       return `setuUnsupported(${[goString(name), ...args].join(", ")})`;
     }
     if (callee.kind === "member") {
+      // WP-054: a `send` or a `recv` on a receiver the emitter knows is a channel is Go's own
+      // receive expression; a send in expression position is the shim's `setuSend`, because Go
+      // has no send expression.
+      if (this.goroutines && callee.object.kind === "ident" && this.isChannel(callee.object.name)) {
+        const channel = goIdent(callee.object.name);
+        if (callee.name === RECV_METHOD && args.length === 0) return goRecv(channel);
+        const sent = args[0];
+        if (callee.name === SEND_METHOD && args.length === 1 && sent !== undefined) {
+          return goSendCall(channel, sent);
+        }
+      }
       const receiver = this.expr(callee.object);
       const helper = RESULT_METHODS[callee.name];
       if (helper !== undefined) return `${helper}(${[receiver, ...args].join(", ")})`;
@@ -1167,10 +1353,11 @@ class GoEmitter {
 
   /** A Setu lambda as a Go function literal. Its parameters are `any` and its result is `any`,
    *  the erased shape every other function has; the variable it is bound to keeps the function
-   *  type, so a call to it compiles. */
+   *  type, so a call to it compiles. A `channel[T]` parameter keeps the channel type in the
+   *  `goroutines: "go"` mode, as a function's parameter does. */
   private lambda(node: HirLambda): string {
     const params = node.params
-      .map((param) => `${goIdent(param.name)} ${goParamType(param.type)}`)
+      .map((param) => `${goIdent(param.name)} ${goParamType(param.type, this.goroutines)}`)
       .join(", ");
     const body = node.body;
     const outer = this.resultReturn;
@@ -1179,6 +1366,9 @@ class GoEmitter {
       this.pushScope();
       for (const param of node.params) {
         if (param.type !== null && param.type.kind === "fnType") this.bindFunction(param.name);
+        if (this.goroutines && param.type !== null && isChannelType(param.type)) {
+          this.bindChannel(param.name);
+        }
       }
       if (body.kind === "block") {
         this.emitBlockBody(body, 1, "return");
@@ -1323,10 +1513,34 @@ class GoEmitter {
 
   private pushScope(): void {
     this.scopes.push(new Set<string>());
+    this.channelScopes.push(new Set<string>());
   }
 
   private popScope(): void {
     this.scopes.pop();
+    this.channelScopes.pop();
+  }
+
+  /** Remember a name as a Setu channel (WP-054), in the innermost scope. */
+  private bindChannel(name: string): void {
+    const scope = this.channelScopes[this.channelScopes.length - 1];
+    if (scope !== undefined) scope.add(name);
+  }
+
+  /** True when the emitter knows the name holds a Setu channel. */
+  private isChannel(name: string): boolean {
+    return this.channelScopes.some((scope) => scope.has(name));
+  }
+
+  /** True when the `let` binds a channel — its initializer is a channel constructor, or its type
+   *  annotation is `channel[T]` — and remembers it as one. */
+  private channelBinding(stmt: HirLetStmt): boolean {
+    const initializer = stmt.initializer;
+    const channel =
+      (initializer !== null && initializer.kind === "call" && isChannelCtor(initializer)) ||
+      (stmt.type !== null && isChannelType(stmt.type));
+    if (channel) this.bindChannel(stmt.name);
+    return channel;
   }
 
   /** Emit into a fresh buffer and return its text: what a lambda body, an `if` expression body
@@ -1372,6 +1586,7 @@ export function emitGoModule(module: HirModule, options: GoEmitOptions = {}): Go
   const emitter = new GoEmitter(
     (options.runtime ?? "inline") === "inline",
     (options.errors ?? "shim") === "go",
+    (options.goroutines ?? "erased") === "go",
   );
   const code = emitter.emitModule(module);
   return { code, diagnostics: emitter.diagnostics };
@@ -1396,11 +1611,66 @@ function isResultType(type: HirType): boolean {
   return type.kind === "typeRef" && type.name === "Result";
 }
 
+/** True when a Setu type annotation is `channel[T]`: the channel type the `goroutines: "go"`
+ *  mode lowers to Go's `chan any`. The element type is not inspected — this backend erases every
+ *  Setu type — so a `channel` written with any argument (or none) counts. */
+function isChannelType(type: HirType): boolean {
+  return type.kind === "typeRef" && type.name === CHANNEL_TYPE_NAME;
+}
+
+/** True when the call is a Setu channel constructor: `channel[T](capacity: n)`, which lowers to a
+ *  call whose callee is an index of the ident `channel`, or `channel(n)`, whose callee is the
+ *  ident itself. */
+function isChannelCtor(node: HirCall): boolean {
+  const callee = node.callee;
+  if (callee.kind === "ident") return callee.name === CHANNEL_TYPE_NAME;
+  return (
+    callee.kind === "index" &&
+    callee.object.kind === "ident" &&
+    callee.object.name === CHANNEL_TYPE_NAME
+  );
+}
+
+/** True when the module uses a concurrency construct, so the concurrency helpers of the runtime
+ *  shim are needed: an `async fn`, a `channel[T]` type or constructor, or a `send` / `recv`
+ *  method. The scan is deliberately generous — an extra unused helper function is legal Go, a
+ *  missing one is a compile error — and it runs only in the `goroutines: "go"` mode. */
+function moduleUsesConcurrency(module: HirModule): boolean {
+  let found = false;
+  const visit = (node: HirNode): void => {
+    if (found) return;
+    switch (node.kind) {
+      case "function":
+        if (node.async) found = true;
+        break;
+      case "typeRef":
+        if (node.name === CHANNEL_TYPE_NAME) found = true;
+        break;
+      case "ident":
+        if (node.name === CHANNEL_TYPE_NAME) found = true;
+        break;
+      case "member":
+        if (node.name === SEND_METHOD || node.name === RECV_METHOD) found = true;
+        break;
+      default:
+        break;
+    }
+    if (found) return;
+    for (const child of hirChildren(node)) visit(child);
+  };
+  visit(module);
+  return found;
+}
+
 /** The Go type of one parameter. Every parameter is `any`, except a parameter the Setu source
  *  annotated as a function type: that one keeps its Go function type, so a call to it compiles
- *  (`fn(int) -> int` becomes `func(any) any`). */
-function goParamType(type: HirType | null): string {
-  if (type === null || type.kind !== "fnType") return "any";
+ *  (`fn(int) -> int` becomes `func(any) any`), and — in the `goroutines: "go"` mode — a
+ *  parameter annotated `channel[T]`, which becomes `chan any`, because Go rejects a send on an
+ *  `any`. */
+function goParamType(type: HirType | null, goroutines: boolean): string {
+  if (type === null) return "any";
+  if (goroutines && isChannelType(type)) return goChannelType("any");
+  if (type.kind !== "fnType") return "any";
   const params = type.params.map(() => "any").join(", ");
   return `func(${params}) any`;
 }

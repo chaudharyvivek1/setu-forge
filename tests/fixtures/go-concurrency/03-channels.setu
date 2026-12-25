@@ -1,0 +1,30 @@
+// WP-054 fixture: the channel mapping. `channel[int](capacity: 16)` is Go's make(chan any, 16),
+// a send is Go's send statement and a receive is Go's receive expression. A parameter annotated
+// channel[int] is declared chan any, because Go rejects a send on an any.
+fn fill(ch: channel[int], n: int) -> int {
+  ch.send(n)
+  return n
+}
+
+fn drain(ch: channel[int]) -> int {
+  let v = ch.recv()
+  return v
+}
+
+fn relay() -> int {
+  let tx = channel[int](capacity: 16)
+  tx.send(7)
+  let got = tx.recv()
+  let unbuffered = channel[int]()
+  unbuffered.send(got)
+  let last = unbuffered.recv()
+  return last
+}
+
+fn send_in_a_value() -> int {
+  let ch = channel[int](capacity: 2)
+  let sent = ch.send(3)
+  return 1
+}
+
+print(relay())

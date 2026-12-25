@@ -1,7 +1,8 @@
-/** Setu compiler — the minimal LSP server (WP-064: LSP — diagnostics and hover).
+/** Setu compiler — the minimal LSP server (WP-064: LSP — diagnostics and hover; WP-065: LSP —
+ * go to definition and references).
  *
- * One small Language Server Protocol 3.17 server over JSON-RPC 2.0. It offers two things, the
- * two an editor needs to be useful on a file it cannot compile yet:
+ * One small Language Server Protocol 3.17 server over JSON-RPC 2.0. It offers what an editor
+ * needs to be useful on a file it cannot compile yet:
  *
  *   - **diagnostics** — `textDocument/didOpen` and `textDocument/didChange` run the whole front
  *     end (`analyzeSource`, the same pipeline `setuc check` runs) and publish the diagnostics
@@ -9,12 +10,32 @@
  *     sends the whole buffer, so the server keeps no incremental state;
  *   - **hover** — `textDocument/hover` answers with the symbol at the position: its kind, its
  *     declaration signature when the module description has one (`describeModule`, the shape
- *     `setuc explain` prints) and its type from the typed view (`typeCheckProgram`).
+ *     `setuc explain` prints) and its type from the typed view (`typeCheckProgram`);
+ *   - **go to definition** — `textDocument/definition` answers with the `Location` of the
+ *     declaration the identifier under the cursor binds to: the span the symbol table recorded
+ *     for the symbol (`Symbol.declaration`), in the same document;
+ *   - **references** — `textDocument/references` answers with every binding that resolves to the
+ *     same symbol id — the declaration and every use — as a list of `Location`s.
  *
  * The surface is deliberately small: `initialize`, `initialized`, `textDocument/didOpen`,
- * `textDocument/didChange`, `textDocument/didClose`, `textDocument/hover`, `shutdown`, `exit`.
+ * `textDocument/didChange`, `textDocument/didClose`, `textDocument/hover`,
+ * `textDocument/definition`, `textDocument/references`, `shutdown`, `exit`.
  * A request for any other method is answered with `-32601` (method not found); an unknown
  * notification is ignored, as the protocol requires.
+ *
+ * ## Single document
+ *
+ * The server holds the documents the client opened and nothing else: a definition or a
+ * reference is answered inside the document the request names, from that document's own symbol
+ * table. A symbol declared in another file is not followed — the compiler resolves one file at
+ * a time (PASS-006).
+ *
+ * ## Declaration ranges
+ *
+ * A `Location` for a declaration carries the span the symbol table records for it, which is the
+ * span of the declaring node (`fn add(...) { ... }` for a function, `a: int` for a parameter)
+ * and not the name token alone: the AST keeps no span for the name alone. A definition and the
+ * declaration entry of a reference list therefore agree.
  *
  * ## Pure core, thin transport
  *
@@ -32,9 +53,9 @@
  * are UTF-8 byte offsets (`src/frontend/token.ts`). `positionAtOffset` and `offsetAtPosition`
  * are the two conversions, and every range the server sends is computed from a span with them.
  *
- * Plan: WP-064 (LSP — diagnostics and hover). Uses PASS-040 (diagnostic record), PASS-006
- * (symbol table, `resolveNames`), PASS-010 (typed view, `typeCheckProgram`) and WP-047
- * (`analyzeSource`, `describeModule`).
+ * Plan: WP-064 (LSP — diagnostics and hover) and WP-065 (LSP — go to definition and
+ * references). Uses PASS-040 (diagnostic record), PASS-006 (symbol table, `resolveNames`),
+ * PASS-010 (typed view, `typeCheckProgram`) and WP-047 (`analyzeSource`, `describeModule`).
  */
 
 import { pathToFileURL } from "node:url";
@@ -44,7 +65,7 @@ import { compareDiagnostics, fromDiagnostic, type DiagnosticRecord } from "../di
 import type { IdentifierBinding, ResolveResult } from "../frontend/name-resolution.js";
 import type { Diagnostic, Severity, Span } from "../frontend/token.js";
 import type { SourceFile } from "../frontend/ast.js";
-import type { Symbol as SetuSymbol } from "../frontend/symbols.js";
+import { SYNTHETIC_SPAN, type Symbol as SetuSymbol } from "../frontend/symbols.js";
 import { typeCheckProgram, type ProgramCheckResult } from "../typecheck/decls.js";
 import { renderType } from "../types/types.js";
 
@@ -55,10 +76,14 @@ export const LSP_SERVER_NAME = "setuc-lsp";
 export const LSP_SERVER_VERSION = SETUC_VERSION;
 
 /** The one capability set the server advertises. `textDocumentSync: 1` is full sync (the editor
- *  sends the whole document on every change); `hoverProvider: true` is the hover request. */
+ *  sends the whole document on every change); `hoverProvider: true` is the hover request;
+ *  `definitionProvider: true` is `textDocument/definition` and `referencesProvider: true` is
+ *  `textDocument/references`. */
 export const LSP_CAPABILITIES = Object.freeze({
   textDocumentSync: 1,
   hoverProvider: true,
+  definitionProvider: true,
+  referencesProvider: true,
 });
 
 // ---- JSON-RPC -----------------------------------------------------------------------------------
@@ -128,6 +153,19 @@ export interface LspDiagnostic {
 export interface LspHover {
   readonly contents: { readonly kind: "markdown"; readonly value: string };
   readonly range?: LspRange;
+}
+
+/** A location in a document: the URI and the range. What `textDocument/definition` answers with
+ *  and what `textDocument/references` answers with a list of. */
+export interface LspLocation {
+  readonly uri: string;
+  readonly range: LspRange;
+}
+
+/** The options of `textDocument/references`: whether the declaration is part of the answer
+ *  (`context.includeDeclaration` in LSP 3.17, true when the client does not say). */
+export interface ReferenceOptions {
+  readonly includeDeclaration?: boolean;
 }
 
 /** The `initialize` result. */
@@ -352,6 +390,80 @@ function isIdentifierChar(ch: string): boolean {
   return ch !== "" && /[A-Za-z0-9_]/.test(ch);
 }
 
+/** The binding the cursor at `position` is on, or `null` when no identifier is there.
+ *
+ * A use binding names exactly the identifier under the cursor; a declaration binding covers
+ * the whole declaring node, so it is the answer only when no use is there. The cursor just
+ * after an identifier still counts as on it.
+ */
+function bindingAtPosition(
+  source: string,
+  resolution: ResolveResult,
+  position: LspPosition,
+): IdentifierBinding | null {
+  const offset = offsetAtPosition(source, position);
+  const after = isIdentifierChar(source.charAt(offset - 1)) ? offset - 1 : null;
+  return (
+    bindingAtOffset(resolution.bindings, offset, "use") ??
+    (after === null ? null : bindingAtOffset(resolution.bindings, after, "use")) ??
+    bindingAtOffset(resolution.bindings, offset) ??
+    (after === null ? null : bindingAtOffset(resolution.bindings, after))
+  );
+}
+
+/** True when a symbol has no declaration in the source: a builtin, a prelude item, a type the
+ *  checker synthesised. Its declaration span is `SYNTHETIC_SPAN`, so there is nowhere to go. */
+function hasNoSourceDeclaration(symbol: SetuSymbol): boolean {
+  return (
+    symbol.declaration.start === SYNTHETIC_SPAN.start && symbol.declaration.end === SYNTHETIC_SPAN.end
+  );
+}
+
+/** The identifier the cursor at `offset` is on in `source`, as text, or `null` when the cursor
+ *  is on no identifier (on whitespace, on an operator, on a keyword of its own). A cursor just
+ *  after an identifier counts as on it, the rule the hover follows too. */
+function identifierTextAt(source: string, offset: number): string | null {
+  const isChar = (index: number): boolean => isIdentifierChar(source.charAt(index));
+  let start: number;
+  let end: number;
+  if (isChar(offset)) {
+    start = offset;
+    end = offset + 1;
+  } else if (isChar(offset - 1)) {
+    start = offset - 1;
+    end = offset;
+  } else {
+    return null;
+  }
+  while (start > 0 && isChar(start - 1)) start -= 1;
+  while (end < source.length && isChar(end)) end += 1;
+  return source.slice(start, end);
+}
+
+/** The binding of the identifier the cursor at `position` is on, for definition and references.
+ *
+ * The lookup is the hover's (`bindingAtPosition`), with one more rule: a *declaration* binding's
+ * span is the whole declaring node, so a cursor anywhere inside that node would otherwise match
+ * it — the cursor on the `+` of a function body would report the enclosing function. A
+ * declaration binding therefore counts only when the cursor is on an identifier and that
+ * identifier is the declared name. A use binding needs no such rule: its span is the identifier
+ * itself.
+ */
+function bindingForNavigation(
+  source: string,
+  resolution: ResolveResult,
+  position: LspPosition,
+): IdentifierBinding | null {
+  const binding = bindingAtPosition(source, resolution, position);
+  if (binding === null) return null;
+  if (binding.role === "declaration") {
+    const symbol = resolution.symbols.symbol(binding.symbol);
+    const text = identifierTextAt(source, offsetAtPosition(source, position));
+    if (text !== symbol.name) return null;
+  }
+  return binding;
+}
+
 /** The markdown a hover shows: the symbol's kind and name, its declaration signature when the
  *  module description has one, and its type when the checker recorded one. */
 function renderHover(symbol: SetuSymbol, signature: string | null, typeText: string | null): string {
@@ -371,16 +483,7 @@ function renderHover(symbol: SetuSymbol, signature: string | null, typeText: str
 export function hoverAt(source: string, position: LspPosition): LspHover | null {
   const checked = typeCheckProgram(source);
   const resolution: ResolveResult = checked.resolution;
-  const offset = offsetAtPosition(source, position);
-  // A use binding names exactly the identifier under the cursor; a declaration binding covers
-  // the whole declaring node, so it is the answer only when no use is there. The cursor just
-  // after an identifier still hovers over it.
-  const after = isIdentifierChar(source.charAt(offset - 1)) ? offset - 1 : null;
-  const binding =
-    bindingAtOffset(resolution.bindings, offset, "use") ??
-    (after === null ? null : bindingAtOffset(resolution.bindings, after, "use")) ??
-    bindingAtOffset(resolution.bindings, offset) ??
-    (after === null ? null : bindingAtOffset(resolution.bindings, after));
+  const binding = bindingAtPosition(source, resolution, position);
   if (binding === null) return null;
   const symbol = resolution.symbols.symbol(binding.symbol);
   const signature = signatureOf(checked.ast, source, symbol);
@@ -389,6 +492,75 @@ export function hoverAt(source: string, position: LspPosition): LspHover | null 
     contents: { kind: "markdown", value: renderHover(symbol, signature, typeText) },
     range: rangeOfSpan(source, binding.span),
   };
+}
+
+// ---- go to definition and references ------------------------------------------------------------
+
+/** The definition of the identifier at `position`: the declaration of the symbol the identifier
+ *  binds to, as a `Location` in `uri`.
+ *
+ * `null` when no identifier is there, and `null` when the symbol has no declaration in the
+ * source — a builtin type, a prelude item, a type the checker synthesised: its declaration span
+ * is `SYNTHETIC_SPAN`, so a jump would land on the start of the file for no reason.
+ *
+ * The range is the span the symbol table recorded for the declaration (`Symbol.declaration`):
+ * the declaring node, which for a function is the whole `fn ... { ... }` (the AST keeps no span
+ * for the name token alone).
+ */
+export function definitionAt(source: string, position: LspPosition, uri: string): LspLocation | null {
+  const checked = typeCheckProgram(source);
+  const resolution: ResolveResult = checked.resolution;
+  const binding = bindingForNavigation(source, resolution, position);
+  if (binding === null) return null;
+  const symbol = resolution.symbols.symbol(binding.symbol);
+  if (hasNoSourceDeclaration(symbol)) return null;
+  return { uri, range: rangeOfSpan(source, symbol.declaration) };
+}
+
+/** Every binding that resolves to the same symbol as the identifier at `position`, as
+ *  `Location`s in `uri`: the declaration and each use.
+ *
+ * The match is by symbol id, so a use of a shadowing declaration is not in the list and a use
+ * of the shadowed symbol is. Two bindings on one span are reported once, and the list is in
+ * source order (by start offset, then by end). An empty list when no identifier is there.
+ *
+ * `options.includeDeclaration` (the client's `context.includeDeclaration`) drops the
+ * declaration from the list when it is false; it is true when the client does not say.
+ */
+export function referencesAt(
+  source: string,
+  position: LspPosition,
+  uri: string,
+  options: ReferenceOptions = {},
+): LspLocation[] {
+  const includeDeclaration = options.includeDeclaration ?? true;
+  const checked = typeCheckProgram(source);
+  const resolution: ResolveResult = checked.resolution;
+  const binding = bindingForNavigation(source, resolution, position);
+  if (binding === null) return [];
+  const symbolId = binding.symbol;
+  const spans: Span[] = [];
+  const seen = new Set<string>();
+  const add = (span: Span): void => {
+    if (span.start === SYNTHETIC_SPAN.start && span.end === SYNTHETIC_SPAN.end) return;
+    const key = `${span.start}:${span.end}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    spans.push(span);
+  };
+  for (const candidate of resolution.bindings) {
+    if (candidate.symbol !== symbolId) continue;
+    if (!includeDeclaration && candidate.role === "declaration") continue;
+    add(candidate.span);
+  }
+  // A symbol the table has no binding for (it should not happen: every binding names a symbol)
+  // still has a declaration to point at.
+  if (spans.length === 0) {
+    const symbol = resolution.symbols.symbol(symbolId);
+    if (includeDeclaration && !hasNoSourceDeclaration(symbol)) add(symbol.declaration);
+  }
+  spans.sort((left, right) => left.start - right.start || left.end - right.end);
+  return spans.map((span) => ({ uri, range: rangeOfSpan(source, span) }));
 }
 
 // ---- the core -----------------------------------------------------------------------------------
@@ -403,6 +575,12 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 function stringField(record: Record<string, unknown>, key: string): string | null {
   const value = record[key];
   return typeof value === "string" ? value : null;
+}
+
+/** A boolean property of a record, or `null`. */
+function booleanField(record: Record<string, unknown>, key: string): boolean | null {
+  const value = record[key];
+  return typeof value === "boolean" ? value : null;
 }
 
 /** A number property of a record, or `null`. */
@@ -514,6 +692,10 @@ export class LspServer {
         return this.didClose(record.params);
       case "textDocument/hover":
         return [this.hover(id, record.params)];
+      case "textDocument/definition":
+        return [this.definition(id, record.params)];
+      case "textDocument/references":
+        return [this.references(id, record.params)];
       default:
         return id === null ? [] : [errorResponse(id, METHOD_NOT_FOUND, `Unknown method: ${method}`)];
     }
@@ -584,6 +766,36 @@ export class LspServer {
     const open = this.documents.get(uri);
     if (open === undefined) return result(id, null);
     return result(id, hoverAt(open.text, position));
+  }
+
+  /** `textDocument/definition`: the declaration of the identifier at the position, or `null` when
+   *  there is none, the document is not open, or the symbol has no declaration in the source. */
+  private definition(id: JsonRpcId | null, params: unknown): LspResponse {
+    if (id === null) return result(null, null);
+    const document = textDocumentOf(params);
+    const uri = document === null ? null : stringField(document, "uri");
+    const position = positionOf(params);
+    if (uri === null || position === null) return result(id, null);
+    const open = this.documents.get(uri);
+    if (open === undefined) return result(id, null);
+    return result(id, definitionAt(open.text, position, uri));
+  }
+
+  /** `textDocument/references`: every binding of the symbol at the position, or an empty list.
+   *  `context.includeDeclaration` is read from the request when the client sends it. */
+  private references(id: JsonRpcId | null, params: unknown): LspResponse {
+    if (id === null) return result(null, []);
+    const document = textDocumentOf(params);
+    const uri = document === null ? null : stringField(document, "uri");
+    const position = positionOf(params);
+    if (uri === null || position === null) return result(id, []);
+    const open = this.documents.get(uri);
+    if (open === undefined) return result(id, []);
+    const record = asRecord(params);
+    const context = record === null ? null : asRecord(record.context);
+    const includeDeclaration =
+      context === null ? true : booleanField(context, "includeDeclaration") ?? true;
+    return result(id, referencesAt(open.text, position, uri, { includeDeclaration }));
   }
 
   /** The `textDocument/publishDiagnostics` notification for a document's text. */

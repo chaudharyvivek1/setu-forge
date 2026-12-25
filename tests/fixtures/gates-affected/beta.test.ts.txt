@@ -1,0 +1,9 @@
+/** Fixture test source — a test that imports one other compiler module. */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { beta } from "../../src/beta.js";
+
+test("beta: returns its name", () => {
+  assert.equal(beta(), "beta");
+});
