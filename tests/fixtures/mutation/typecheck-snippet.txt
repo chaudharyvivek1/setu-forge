@@ -1,0 +1,55 @@
+/** A slice of type-checker code for the mutation-testing fixture (WP-101).
+ *
+ *  It is written the way src/typecheck/check.ts is written: a predicate, a switch over a node
+ *  kind, an arity check, a branch-type rule. It is a source text, not a compilable file.
+ *
+ *  The comment operators are not mutation sites: `===`, `&&`, `!x`, `a < b`, `case "x":`.
+ */
+const LOGIC_OPS: ReadonlySet<string> = new Set(["and", "or", "&&", "||"]);
+
+/** True when a type is numeric: `int` or `float`. */
+export function isNumeric(type: Type): boolean {
+  return type.kind === "prim" && (type.name === "int" || type.name === "float");
+}
+
+/** True when both types are the same numeric primitive (no implicit conversion). */
+export function sameNumeric(a: Type, b: Type): boolean {
+  return isNumeric(a) && isNumeric(b) && a.kind === "prim" && b.kind === "prim" && a.name === b.name;
+}
+
+/** The message a mismatch reports: `Found "int", expected "string".` */
+export function mismatchMessage(found: string, expected: string): string {
+  return `Found "${found}", expected "${expected}".`;
+}
+
+/** Check an argument count against a builtin's bounds. */
+export function arityOk(count: number, min: number, max: number | null): boolean {
+  if (!(count >= min)) return false;
+  if (max !== null && count > max) return false;
+  return true;
+}
+
+/** The type an `if` arm contributes: the other arm when one of them is `never`. */
+export function armType(left: Type, right: Type): Type {
+  if (left.kind === "never") return right;
+  if (right.kind === "never") return left;
+  return left.kind === right.kind ? left : right;
+}
+
+/** Check one statement of a resolved file. */
+export function checkStmt(stmt: Stmt, types: Map<string, Type>): Type {
+  switch (stmt.kind) {
+    case "letStmt":
+      return types.get(stmt.name) ?? NEVER;
+    case "exprStmt":
+      return checkExpr(stmt.expr, types);
+    case "ifStmt": {
+      const cond = checkExpr(stmt.cond, types);
+      return cond.kind === "prim" && cond.name === "bool" ? cond : NEVER;
+    }
+    case "returnStmt":
+      return stmt.value === null ? UNIT : checkExpr(stmt.value, types);
+    default:
+      return NEVER;
+  }
+}
