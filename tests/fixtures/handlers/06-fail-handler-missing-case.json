@@ -1,6 +1,6 @@
 {
   "name": "06-fail-handler-missing-case",
-  "note": "A handler in force for the effect that does not name the operation performed under it: E5022, and the effect stays in the effect set.",
+  "note": "A handler in force for the effect that does not name the operation performed under it: E5025, and the effect stays in the effect set.",
   "program": {
     "functions": [
       {
@@ -82,7 +82,7 @@
     },
     "diagnostics": [
       {
-        "code": "E5022",
+        "code": "E5025",
         "span": [
           8,
           20

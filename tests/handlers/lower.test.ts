@@ -18,7 +18,7 @@
  *   2. the fixtures: every JSON fixture in tests/fixtures/handlers/ lowers to the functions, the
  *      effect sets and the diagnostics its `expect` block states;
  *   3. the model: the term kinds, the builders, the renderers, and the handler IR itself;
- *   4. the checks: E5021, E5022 and E5023, their records and the detail text;
+ *   4. the checks: E5024, E5025 and E5026, their records and the detail text;
  *   5. determinism and purity: the same input gives the same program, and the input is not
  *      modified;
  *   6. the bridge: the effect set the effect checker computes for a source file is the set the
@@ -473,7 +473,7 @@ test("effect handlers: every fixture covers the terms it names", () => {
     for (const diagnostic of lowered.diagnostics) diagnostics.add(diagnostic.code);
   }
   assert.deepEqual([...seen].sort(), ["function", "handled", "handler"]);
-  assert.deepEqual([...diagnostics].sort(), ["E5021", "E5022", "E5023"]);
+  assert.deepEqual([...diagnostics].sort(), ["E5024", "E5025", "E5026"]);
 });
 
 // ---- 3. the model -------------------------------------------------------------------------------
@@ -797,7 +797,7 @@ test("effect handlers: a program with several functions keeps them in source ord
 // ---- 4. the checks ------------------------------------------------------------------------------
 
 test("effect handlers: the diagnostic records follow the style guide", () => {
-  assert.deepEqual([...HANDLER_CODES], ["E5021", "E5022", "E5023"]);
+  assert.deepEqual([...HANDLER_CODES], ["E5024", "E5025", "E5026"]);
   for (const code of HANDLER_CODES) {
     const record = HANDLER_DIAGNOSTIC_RECORDS[code];
     assert.equal(record.code, code);
@@ -823,12 +823,12 @@ test("effect handlers: the diagnostic records follow the style guide", () => {
     assert.doesNotMatch(record.fix, /[*_`<>!]/);
   }
   // The records are the plan's two PASS-023 checks plus the resume rule.
-  assert.equal(HANDLER_DIAGNOSTIC_RECORDS.E5021.title, "Effect operation with no handler");
-  assert.equal(HANDLER_DIAGNOSTIC_RECORDS.E5022.title, "Handler has no case for the operation");
-  assert.equal(HANDLER_DIAGNOSTIC_RECORDS.E5023.title, "Resume outside a handler case");
+  assert.equal(HANDLER_DIAGNOSTIC_RECORDS.E5024.title, "Effect operation with no handler");
+  assert.equal(HANDLER_DIAGNOSTIC_RECORDS.E5025.title, "Handler has no case for the operation");
+  assert.equal(HANDLER_DIAGNOSTIC_RECORDS.E5026.title, "Resume outside a handler case");
 });
 
-test("effect handlers: the missing-handler check (E5021)", () => {
+test("effect handlers: the missing-handler check (E5024)", () => {
   const span: Span = { start: 8, end: 20 };
   // No handler and no declaration: the operation cannot be lowered.
   const unhandled = lowerHandlers(
@@ -839,7 +839,7 @@ test("effect handlers: the missing-handler check (E5021)", () => {
   assert.equal(unhandled.diagnostics.length, 1);
   const diagnostic: HandlerDiagnostic | undefined = unhandled.diagnostics[0];
   assert.ok(diagnostic);
-  assert.equal(diagnostic.code, "E5021");
+  assert.equal(diagnostic.code, "E5024");
   assert.equal(diagnostic.title, "Effect operation with no handler");
   assert.equal(diagnostic.detail, "perform net.fetch in main");
   assert.deepEqual(diagnostic.span, span);
@@ -868,11 +868,11 @@ test("effect handlers: the missing-handler check (E5021)", () => {
   );
   assert.deepEqual(
     wrongEffect.diagnostics.map((d) => d.code),
-    ["E5021"],
+    ["E5024"],
   );
 });
 
-test("effect handlers: the handler type mismatch check (E5022)", () => {
+test("effect handlers: the handler type mismatch check (E5025)", () => {
   const span: Span = { start: 8, end: 20 };
   const wrongCase = handlerDef("FakeNet", "net", [
     handlerCase("post", ["url"], resumeTerm(constTerm(true))),
@@ -894,7 +894,7 @@ test("effect handlers: the handler type mismatch check (E5022)", () => {
   assert.equal(lowered.diagnostics.length, 1);
   const diagnostic = lowered.diagnostics[0];
   assert.ok(diagnostic);
-  assert.equal(diagnostic.code, "E5022");
+  assert.equal(diagnostic.code, "E5025");
   assert.equal(diagnostic.title, "Handler has no case for the operation");
   assert.equal(diagnostic.detail, "net.fetch in __handler_net_FakeNet");
   assert.deepEqual(diagnostic.span, span);
@@ -902,7 +902,7 @@ test("effect handlers: the handler type mismatch check (E5022)", () => {
   assert.deepEqual(lowered.effects.get("main"), effectSetOf(["net"]));
 });
 
-test("effect handlers: the resume check (E5023)", () => {
+test("effect handlers: the resume check (E5026)", () => {
   // A resume in a handled body: the continuation is not in scope there.
   const lowered = lowerHandlers(
     handlerProgram([
@@ -917,7 +917,7 @@ test("effect handlers: the resume check (E5023)", () => {
   assert.equal(lowered.diagnostics.length, 1);
   const diagnostic = lowered.diagnostics[0];
   assert.ok(diagnostic);
-  assert.equal(diagnostic.code, "E5023");
+  assert.equal(diagnostic.code, "E5026");
   assert.equal(diagnostic.detail, "resume in main");
   assert.deepEqual(diagnostic.span, { start: 3, end: 12 });
   // The term is kept as a call of `resume`, never dropped.
@@ -949,8 +949,8 @@ test("effect handlers: diagnostics are ordered by span, then code, then detail",
   assert.deepEqual(
     lowered.diagnostics.map((d) => [d.code, d.span.start]),
     [
-      ["E5021", 5],
-      ["E5021", 20],
+      ["E5024", 5],
+      ["E5024", 20],
     ],
   );
   // The comparator is a total order and the pass reports in it.
@@ -959,10 +959,10 @@ test("effect handlers: diagnostics are ordered by span, then code, then detail",
     sorted.map((d) => d.detail),
     lowered.diagnostics.map((d) => d.detail),
   );
-  const built = handlerDiagnostic("E5021", { start: 0, end: 1 }, "perform net.fetch in main");
-  assert.equal(built.code, "E5021");
+  const built = handlerDiagnostic("E5024", { start: 0, end: 1 }, "perform net.fetch in main");
+  assert.equal(built.code, "E5024");
   assert.equal(built.severity, "error");
-  assert.equal(built.fix, HANDLER_DIAGNOSTIC_RECORDS.E5021.fix);
+  assert.equal(built.fix, HANDLER_DIAGNOSTIC_RECORDS.E5024.fix);
 });
 
 // ---- 6. the bridge with the effect checker ------------------------------------------------------

@@ -1,6 +1,6 @@
 {
   "name": "05-fail-missing-handler",
-  "note": "A perform with no handler in force and no declaration for the effect: E5021.",
+  "note": "A perform with no handler in force and no declaration for the effect: E5024.",
   "program": {
     "functions": [
       {
@@ -49,7 +49,7 @@
     },
     "diagnostics": [
       {
-        "code": "E5021",
+        "code": "E5024",
         "span": [
           8,
           20

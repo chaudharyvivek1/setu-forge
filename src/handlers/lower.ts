@@ -58,7 +58,7 @@
  * 4. **A `perform` with no handler in force stays a `perform`.** The operation leaves the
  *    function, so it stays in the lowered IR for the caller's handler to resolve — that is the
  *    sound direction: the effect stays in the function's set (see 5). If the function does not
- *    declare the effect either, the operation cannot be lowered at all and E5021 is reported.
+ *    declare the effect either, the operation cannot be lowered at all and E5024 is reported.
  * 5. **The handled effect disappears from the effect set of the enclosing function.** For each
  *    function, an effect `E` of its set is removed when the function performs `E` at least once
  *    and *every* `perform` of `E` in its body is discharged — that is, a handler for `E` is in
@@ -68,11 +68,11 @@
  *
  * ## Checks and failures
  *
- *   - `E5021` — an effect operation is performed with no handler in force for its effect and the
+ *   - `E5024` — an effect operation is performed with no handler in force for its effect and the
  *     function does not declare the effect: PASS-023's "missing handler";
- *   - `E5022` — a handler is in force for the effect but its case list does not name the
+ *   - `E5025` — a handler is in force for the effect but its case list does not name the
  *     operation: PASS-023's "handler type mismatch";
- *   - `E5023` — `resume` appears where no handler case encloses it (outside a handler body, or
+ *   - `E5026` — `resume` appears where no handler case encloses it (outside a handler body, or
  *     in the body a `handle` covers, where the continuation is not in scope).
  *
  * The three codes are provisional: the plan's diagnostic catalogue
@@ -352,7 +352,7 @@ export interface LoweredProgram {
 // ---- 3. diagnostics -----------------------------------------------------------------------------
 
 /** The diagnostic codes this pass reports. Provisional: see the module comment. */
-export type HandlerDiagnosticCode = "E5021" | "E5022" | "E5023";
+export type HandlerDiagnosticCode = "E5024" | "E5025" | "E5026";
 
 /** The fixed fields of one diagnostic record (`DiagnosticSpec` in `src/diagnostics/record.ts`). */
 export interface HandlerDiagnosticRecord {
@@ -368,22 +368,22 @@ export interface HandlerDiagnosticRecord {
  *  compiler saw, and a fix that is an instruction. */
 export const HANDLER_DIAGNOSTIC_RECORDS: Readonly<Record<HandlerDiagnosticCode, HandlerDiagnosticRecord>> =
   Object.freeze({
-    E5021: Object.freeze({
-      code: "E5021",
+    E5024: Object.freeze({
+      code: "E5024",
       severity: "error" as const,
       title: "Effect operation with no handler",
       cause: "An effect operation is performed with no handler in force and no effect declared.",
       fix: "Install a handler for the effect or declare the effect on the function.",
     }),
-    E5022: Object.freeze({
-      code: "E5022",
+    E5025: Object.freeze({
+      code: "E5025",
       severity: "error" as const,
       title: "Handler has no case for the operation",
       cause: "A handler in force for the effect does not name the operation performed under it.",
       fix: "Add a case for the operation to the handler.",
     }),
-    E5023: Object.freeze({
-      code: "E5023",
+    E5026: Object.freeze({
+      code: "E5026",
       severity: "error" as const,
       title: "Resume outside a handler case",
       cause: "A resume appears where no handler case encloses it.",
@@ -393,9 +393,9 @@ export const HANDLER_DIAGNOSTIC_RECORDS: Readonly<Record<HandlerDiagnosticCode, 
 
 /** The codes this pass can report, in plan order. */
 export const HANDLER_CODES: readonly HandlerDiagnosticCode[] = Object.freeze([
-  "E5021",
-  "E5022",
-  "E5023",
+  "E5024",
+  "E5025",
+  "E5026",
 ] as const);
 
 /** A diagnostic of this pass: the record, the span, and the names the pass saw. */
@@ -561,7 +561,7 @@ class Lowerer {
         if (caseCtx === null) {
           // No handler case encloses the resume: the continuation it names is not in scope.
           this.diagnostics.push(
-            handlerDiagnostic("E5023", term.span, `resume in ${ctx.name}`),
+            handlerDiagnostic("E5026", term.span, `resume in ${ctx.name}`),
           );
           return { kind: "call", callee: "resume", args: [value] };
         }
@@ -648,7 +648,7 @@ class Lowerer {
       if (!hasEffect(ctx.declared, term.effect)) {
         this.diagnostics.push(
           handlerDiagnostic(
-            "E5021",
+            "E5024",
             term.span,
             `perform ${term.effect}.${term.operation} in ${ctx.name}`,
           ),
@@ -661,7 +661,7 @@ class Lowerer {
       this.count(ctx.undischarged, term.effect);
       this.diagnostics.push(
         handlerDiagnostic(
-          "E5022",
+          "E5025",
           term.span,
           `${term.effect}.${term.operation} in ${frame.handlerFunction}`,
         ),
@@ -693,7 +693,7 @@ class Lowerer {
     ctx.handledCounter += 1;
     const handledName = `__handled_${ctx.name}_${ctx.handledCounter}`;
     // The handled body is a function of its own: the handler cases' continuations are not in
-    // scope in it, so `resume` there is E5023.
+    // scope in it, so `resume` there is E5026.
     const body = this.lowerTerm(term.body, inner, ctx, null);
     this.generated.push({
       kind: "handled",
