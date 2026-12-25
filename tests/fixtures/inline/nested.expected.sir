@@ -1,0 +1,37 @@
+fn leaf(%a: int) -> int {
+  entry:
+      const %0 = 2 : int
+      add %1 = %a + %0 : int
+      return %1
+}
+fn mid(%a: int) -> int {
+  entry:
+      jump inl0.entry
+  inl0.entry:
+      const %3 = 2 : int
+      add %4 = %a + %3 : int
+      copy %0 = %4 : int
+      jump inl0.cont
+  inl0.cont:
+      const %1 = 1 : int
+      add %2 = %0 + %1 : int
+      return %2
+}
+fn main(%x: int) -> int {
+  entry:
+      jump inl1.entry
+  inl1.entry:
+      jump inl1.inl0.entry
+  inl1.inl0.entry:
+      const %1 = 2 : int
+      add %2 = %x + %1 : int
+      copy %3 = %2 : int
+      jump inl1.inl0.cont
+  inl1.inl0.cont:
+      const %4 = 1 : int
+      add %5 = %3 + %4 : int
+      copy %0 = %5 : int
+      jump inl1.cont
+  inl1.cont:
+      return %0
+}

@@ -1,0 +1,13 @@
+fn small(%a: int) -> int {
+  entry:
+      const %0 = 1 : int
+      add %1 = %a + %0 : int
+      return %1
+}
+fn main(%x: int) -> int {
+  entry:
+      call %0 = %small(%x) : int
+      call %1 = %small(%0) : int
+      call %2 = %small(%1) : int
+      return %2
+}

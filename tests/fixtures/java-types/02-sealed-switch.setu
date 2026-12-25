@@ -1,0 +1,26 @@
+// WP-050 fixture: a Setu enum is a sealed interface with a record per variant, and a match over
+// it is a Java switch expression.
+// kind: run — compiles clean, prints what it prints and exits 0.
+enum Shape {
+  Circle(float),
+  Rect(float, float),
+  Empty
+}
+
+fn describe(s: Shape) -> Text {
+  match s {
+    Shape.Circle => "circle"
+    Shape.Rect => "rect"
+    Shape.Empty => "empty"
+  }
+}
+
+let circle = Shape.Circle(2.5)
+print(circle)
+print(describe(circle))
+print(describe(Shape.Rect(2.0, 3.0)))
+print(describe(Shape.Empty))
+print(circle.tag)
+print(Shape.Rect(3, 4).payload[1])
+print(Shape.Circle(1.5) == Shape.Circle(1.5))
+print(Shape.Empty == Shape.Empty)

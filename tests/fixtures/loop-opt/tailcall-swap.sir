@@ -1,0 +1,11 @@
+fn spin(%a: int, %b: int) -> int {
+  entry:
+      const %0 = 0 : int
+      cmp %1 = %a < %0
+      branch %1 ? done : step
+  step:
+      call %2 = %spin(%b, %a) : int
+      return %2
+  done:
+      return %b
+}

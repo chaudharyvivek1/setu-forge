@@ -1,0 +1,13 @@
+fn named(%a: int) -> int {
+  entry:
+      add %sum = %a + %a : int
+      const %0 = 1 : int
+      add %1 = %sum + %0 : int
+      return %1
+}
+fn main(%x: int) -> int {
+  entry:
+      call %0 = %named(%x) : int
+      call %1 = %ext(%0) : int
+      return %1
+}

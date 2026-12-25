@@ -1,0 +1,29 @@
+fn inc(%a: int) -> int {
+  entry:
+      const %0 = 1 : int
+      add %1 = %a + %0 : int
+      return %1
+}
+fn main(%n: int) -> int {
+  entry:
+      const %0 = 0 : int
+      const %1 = 0 : int
+      jump loop
+  loop:
+      phi %2 = [entry: %0, inl0.cont: %4]
+      phi %3 = [entry: %1, inl0.cont: %5]
+      cmp %6 = %3 < %n : bool
+      branch %6 ? latch : exit
+  latch:
+      jump inl0.entry
+  inl0.entry:
+      const %7 = 1 : int
+      add %8 = %2 + %7 : int
+      copy %4 = %8 : int
+      jump inl0.cont
+  inl0.cont:
+      const %5 = 1 : int
+      jump loop
+  exit:
+      return %2
+}

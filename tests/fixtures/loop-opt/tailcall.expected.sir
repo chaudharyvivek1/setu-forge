@@ -1,0 +1,16 @@
+fn countdown(%n: int, %acc: int) -> int {
+  entry.preheader:
+      const %0 = 1 : int
+      jump entry
+  entry:
+      cmp %1 = %n < %0
+      branch %1 ? done : step
+  step:
+      mul %2 = %acc * %n
+      sub %3 = %n - %0
+      copy %n = %3
+      copy %acc = %2
+      jump entry
+  done:
+      return %acc
+}

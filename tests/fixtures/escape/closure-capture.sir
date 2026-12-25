@@ -1,0 +1,7 @@
+fn capture() -> int {
+  entry:
+      alloc %0 = new T
+      closure_new %c = fn(%a) { ... } captures [%0]
+      const %r = 0 : int
+      return %r
+}

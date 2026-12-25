@@ -1,0 +1,8 @@
+fn local() -> int {
+  entry:
+      alloc %0 = new T
+      const %v = 7 : int
+      field_set %0.x = %v
+      field_get %r = %0.x : int
+      return %r
+}

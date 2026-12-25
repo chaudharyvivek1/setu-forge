@@ -1,0 +1,12 @@
+fn stays() -> int {
+  entry:
+      alloc %0 = new T
+      const %n = 1 : int
+      field_set %0.x = %n
+      return %n
+}
+fn leaves() -> T {
+  entry:
+      alloc %0 = new T
+      return %0
+}

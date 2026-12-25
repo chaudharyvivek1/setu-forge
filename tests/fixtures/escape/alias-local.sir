@@ -1,0 +1,7 @@
+fn aliasLocal() -> int {
+  entry:
+      alloc %0 = new T
+      copy %1 = %0
+      field_get %r = %1.x : int
+      return %r
+}

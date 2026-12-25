@@ -1,0 +1,19 @@
+fn fact(%n: int) -> int {
+  entry:
+      const %0 = 1 : int
+      cmp %1 = %n < %0 : bool
+      branch %1 ? base : step
+  base:
+      return %0
+  step:
+      const %2 = 1 : int
+      sub %3 = %n - %2 : int
+      call %4 = %fact(%3) : int
+      mul %5 = %n * %4 : int
+      return %5
+}
+fn main(%n: int) -> int {
+  entry:
+      call %0 = %fact(%n) : int
+      return %0
+}

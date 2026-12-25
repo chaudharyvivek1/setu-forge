@@ -1,0 +1,9 @@
+fn store(%out: Box) -> int {
+  entry:
+      alloc %a = new T
+      alloc %b = new T
+      field_set %out.slot = %a
+      field_set %b.slot = %a
+      const %r = 0 : int
+      return %r
+}

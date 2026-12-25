@@ -1,0 +1,7 @@
+fn existing() -> int {
+  entry:
+      stack_alloc %s = T
+      const %n = 0 : int
+      field_set %s.x = %n
+      return %n
+}

@@ -1,0 +1,7 @@
+fn nested() -> T {
+  entry:
+      alloc %a = new T
+      alloc %b = new T
+      field_set %b.inner = %a
+      return %b
+}

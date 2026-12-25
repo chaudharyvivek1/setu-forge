@@ -1,0 +1,17 @@
+// WP-050 fixture: a Setu struct is a Java record.
+// kind: run — compiles clean, prints what it prints and exits 0.
+struct Point {
+  x: int,
+  y: int
+}
+
+let origin = Point(0, 0)
+let a = Point(1, 2)
+let b = Point(1, 2)
+
+print(a)
+print(a.x)
+print(a.y)
+print(a == b)
+print(a == origin)
+print(Point(a.x + b.x, a.y + b.y))
