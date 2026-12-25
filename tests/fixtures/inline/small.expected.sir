@@ -1,0 +1,16 @@
+fn add2(%a: int, %b: int) -> int {
+  entry:
+      add %0 = %a + %b : int
+      return %0
+}
+fn main(%x: int) -> int {
+  entry:
+      const %0 = 1 : int
+      jump inl0.entry
+  inl0.entry:
+      add %2 = %x + %0 : int
+      copy %1 = %2 : int
+      jump inl0.cont
+  inl0.cont:
+      return %1
+}

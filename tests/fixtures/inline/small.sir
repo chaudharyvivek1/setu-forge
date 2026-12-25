@@ -1,0 +1,11 @@
+fn add2(%a: int, %b: int) -> int {
+  entry:
+      add %0 = %a + %b : int
+      return %0
+}
+fn main(%x: int) -> int {
+  entry:
+      const %0 = 1 : int
+      call %1 = %add2(%x, %0) : int
+      return %1
+}

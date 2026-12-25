@@ -1,0 +1,39 @@
+fn sum(%n: int) -> int {
+  entry:
+      const %0 = 0 : int
+      const %1 = 0 : int
+      jump loop
+  loop:
+      phi %2 = [entry: %0, body: %4]
+      phi %3 = [entry: %1, body: %5]
+      cmp %6 = %3 < %n : bool
+      branch %6 ? body : exit
+  body:
+      add %4 = %2 + %3 : int
+      add %5 = %3 + %1 : int
+      jump loop
+  exit:
+      return %2
+}
+fn main(%n: int) -> int {
+  entry:
+      jump inl0.entry
+  inl0.entry:
+      const %1 = 0 : int
+      const %2 = 0 : int
+      jump inl0.loop
+  inl0.loop:
+      phi %3 = [inl0.entry: %1, inl0.body: %4]
+      phi %5 = [inl0.entry: %2, inl0.body: %6]
+      cmp %7 = %5 < %n : bool
+      branch %7 ? inl0.body : inl0.exit
+  inl0.body:
+      add %4 = %3 + %5 : int
+      add %6 = %5 + %2 : int
+      jump inl0.loop
+  inl0.exit:
+      copy %0 = %3 : int
+      jump inl0.cont
+  inl0.cont:
+      return %0
+}

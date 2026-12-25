@@ -1,0 +1,20 @@
+fn named(%a: int) -> int {
+  entry:
+      add %sum = %a + %a : int
+      const %0 = 1 : int
+      add %1 = %sum + %0 : int
+      return %1
+}
+fn main(%x: int) -> int {
+  entry:
+      jump inl0.entry
+  inl0.entry:
+      add %_inl0_sum = %x + %x : int
+      const %2 = 1 : int
+      add %3 = %_inl0_sum + %2 : int
+      copy %0 = %3 : int
+      jump inl0.cont
+  inl0.cont:
+      call %1 = %ext(%0) : int
+      return %1
+}

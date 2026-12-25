@@ -1,0 +1,27 @@
+fn pick(%a: int, %b: int) -> int {
+  entry:
+      cmp %0 = %a < %b : bool
+      branch %0 ? less : more
+  less:
+      return %a
+  more:
+      return %b
+}
+fn main(%x: int) -> int {
+  entry:
+      const %0 = 3 : int
+      jump inl0.entry
+  inl0.entry:
+      cmp %3 = %x < %0 : bool
+      branch %3 ? inl0.less : inl0.more
+  inl0.less:
+      jump inl0.merge
+  inl0.more:
+      jump inl0.merge
+  inl0.merge:
+      phi %1 = [inl0.less: %x, inl0.more: %0] : int
+      jump inl0.cont
+  inl0.cont:
+      add %2 = %1 + %0 : int
+      return %2
+}

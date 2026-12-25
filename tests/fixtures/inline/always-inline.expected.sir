@@ -1,0 +1,21 @@
+fn big(%a: int) -> int {
+  entry:
+      const %0 = 1 : int
+      add %1 = %a + %0 : int
+      add %2 = %1 + %0 : int
+      add %3 = %2 + %0 : int
+      return %3
+}
+fn main(%x: int) -> int {
+  entry:
+      jump inl0.entry
+  inl0.entry:
+      const %1 = 1 : int
+      add %2 = %x + %1 : int
+      add %3 = %2 + %1 : int
+      add %4 = %3 + %1 : int
+      copy %0 = %4 : int
+      jump inl0.cont
+  inl0.cont:
+      return %0
+}
