@@ -134,7 +134,8 @@ import type {
   HirVariant,
 } from "../../hir/hir.js";
 import { TS_BACKEND_DIAGNOSTIC_RECORDS, type TsBackendDiagnosticCode } from "./diagnostics.js";
-import { RUNTIME_NAME, runtimeLines } from "./runtime.js";
+import { RUNTIME_NAME, runtimeLines } from "./runtime.js"
+import { canonicalIntLiteral } from "../literals.js";
 import { TsTypeWriter } from "./types.js";
 
 export type { TsBackendDiagnosticCode } from "./diagnostics.js";
@@ -570,8 +571,24 @@ class TsEmitter {
     }
   }
 
+  /**
+   * E8961: a `let` at the top of the function body that re-declares a parameter name. Setu lets a
+   * local shadow a parameter; TypeScript has one flat scope per function, so the emitted
+   * `const a = 5` inside `function f(a)` would be a redeclaration.
+   */
+  private checkShadowedParams(fn: HirFunction): void {
+    const params = new Set(fn.params.map((param) => param.name));
+    if (params.size === 0) return;
+    for (const statement of fn.body.statements) {
+      if (statement.kind === "letStmt" && params.has(statement.name)) {
+        this.report("E8961", statement.span, `\`${statement.name}\``);
+      }
+    }
+  }
+
   private emitFunction(fn: HirFunction): void {
     this.checkBounds(fn.generics);
+    this.checkShadowedParams(fn);
     const params = fn.params.map((param) => this.paramText(param.name, param.type)).join(", ");
     const generics = typeParamList(fn.generics);
     const prefix = `${fn.exported ? "export " : ""}${fn.async ? "async " : ""}`;
@@ -771,6 +788,7 @@ class TsEmitter {
         return { text: String(value), prec: PREC.primary };
       }
       case "int":
+        return { text: canonicalIntLiteral(node.text), prec: PREC.primary };
       case "float":
       case "string":
       case "char":
