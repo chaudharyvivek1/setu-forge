@@ -678,7 +678,7 @@ class RustEmitter {
       return;
     }
     if (this.isPrintCall(node)) {
-      this.line(this.expr(node), depth);
+      this.line(`${this.expr(node)};`, depth);
       return;
     }
     this.line(`let _ = ${this.expr(node)};`, depth);
