@@ -1,0 +1,20 @@
+// WP-093 fixture: operator precedence, unary, an if expression and float arithmetic.
+fn grade(score: int) -> int {
+  let label = if score > 90 { 1 } else { 0 }
+  let penalty = -label
+  let bonus = 2 + 3 * 4 % 5
+  (bonus - penalty) / 2
+}
+
+fn ratio(a: float, b: float) -> float {
+  a / b + 1.5
+}
+
+fn check(a: int, b: int) -> bool {
+  a < b and a != b or !(a == b)
+}
+
+print(grade(95))
+print(grade(40))
+print(ratio(3.0, 2.0))
+print(check(1, 2))

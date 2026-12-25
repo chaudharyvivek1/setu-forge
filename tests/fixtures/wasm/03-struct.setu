@@ -1,0 +1,33 @@
+// WP-093 fixture: a struct is a pointer into linear memory, its fields laid out in declaration
+// order; a constructor allocates, a field read loads, a field write stores.
+struct Point {
+  x: int
+  y: int
+}
+
+struct Segment {
+  start: Point
+  finish: Point
+  weight: float
+}
+
+fn move_x(p: Point, dx: int) -> Point {
+  p.x = p.x + dx
+  p
+}
+
+fn length_squared(s: Segment) -> int {
+  let dx = s.finish.x - s.start.x
+  let dy = s.finish.y - s.start.y
+  dx * dx + dy * dy
+}
+
+let origin = Point(0, 0)
+let a = Point(3, 4)
+let seg = Segment(origin, a, 1.5)
+
+print(a.x)
+print(a.y)
+print(length_squared(seg))
+print(move_x(a, 10).x)
+print(seg.weight)

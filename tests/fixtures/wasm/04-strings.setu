@@ -1,0 +1,19 @@
+// WP-093 fixture: a string is an i32 pointer to a record `[len:i32][bytes]` in the data
+// segment; equality is structural, through the runtime's $__setu_str_eq.
+const GREETING = "setu forge"
+
+fn same(a: string, b: string) -> bool {
+  a == b
+}
+
+fn pick(flag: bool) -> string {
+  let answer = if flag { "yes" } else { "no" }
+  answer
+}
+
+print(GREETING)
+print(same("setu forge", GREETING))
+print(same("setu", "forge"))
+print(pick(true))
+print(pick(false))
+print("tab\tand \"quote\"")
