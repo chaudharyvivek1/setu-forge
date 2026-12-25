@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "description": "One context pack for the context pack acceptance test: a pinned task note, a source file, its summary, a diagnostic, a tool result and a scratch note, with the expected tokens, hashes and trim result.",
+  "model": "setu-1",
+  "name": "repair-turn-3",
+  "budget": 200,
+  "items": [
+    {
+      "id": "task",
+      "kind": "note",
+      "label": "task",
+      "priority": 10,
+      "pinned": true,
+      "text": "Fix the failing test in src/order/settle.setu: settle() returns the wrong total when the invoice has a discount line. Do not change the public signature."
+    },
+    {
+      "id": "src/order/settle.setu",
+      "kind": "source",
+      "label": "src/order/settle.setu",
+      "priority": 5,
+      "text": "module order.settle\n\npub fn settle(invoice: Invoice, discount: Discount) -> Money {\n  var total: Money = invoice.subtotal\n  if discount.percent > 0 {\n    total = total - invoice.subtotal * discount.percent / 100\n  }\n  return total\n}\n"
+    },
+    {
+      "id": "summary/order.settle",
+      "kind": "summary",
+      "label": "src/order/settle.setu",
+      "priority": 3,
+      "text": "{\"module\":\"order.settle\",\"items\":[{\"kind\":\"fn\",\"name\":\"settle\",\"pub\":true,\"params\":[{\"name\":\"invoice\",\"type\":\"Invoice\"},{\"name\":\"discount\",\"type\":\"Discount\"}],\"returns\":\"Money\"}]}"
+    },
+    {
+      "id": "diag/E4102",
+      "kind": "diagnostic",
+      "priority": 2,
+      "text": "{\"code\":\"E4102\",\"severity\":\"error\",\"message\":\"type mismatch: expected Money, found Int\",\"file\":\"src/order/settle.setu\",\"line\":7,\"column\":10}"
+    },
+    {
+      "id": "tool/ls",
+      "kind": "tool-result",
+      "priority": 1,
+      "text": "src/order/settle.setu\nsrc/order/invoice.setu\nsrc/order/discount.setu\ntests/order/settle.test.ts\n"
+    },
+    {
+      "id": "scratch",
+      "kind": "note",
+      "priority": 0,
+      "text": "Scratch note: I first suspected the discount branch, but the discount is applied with integer division. Re-check the Money arithmetic in the subtotal path before editing anything else in this module."
+    }
+  ],
+  "expected": {
+    "tokens": 252,
+    "hash": "sha256:c470e231ee8e0c9ae05e42e0781e63d67b244cf25d86aa6ac92937a3e5c90bd8",
+    "itemHashes": {
+      "task": "sha256:d842da2feb640218e7892163a3e4095f5324620fb1812f02cc0ea69b491db800",
+      "src/order/settle.setu": "sha256:206bc292648608b1e84de52ec62008391f07579cf283bc8d88baf6dd453d03d4",
+      "summary/order.settle": "sha256:bf42e35cc02a8bdab29352284380102171f190de447eb4a711502cd135b99f26",
+      "diag/E4102": "sha256:7221b693036b4b0a5260fdbd72d97f54893edcb897115192a981342c8c801047",
+      "tool/ls": "sha256:924a5675f37da5ef1c878fdd9f2b7a71a0cb4caae4ad4102ff2a21151533a1b6",
+      "scratch": "sha256:c679fc95f52c0f0ccf531c879eb384745760be6d47cea551d8892cbe72219177"
+    },
+    "itemTokens": {
+      "task": 39,
+      "src/order/settle.setu": 59,
+      "summary/order.settle": 45,
+      "diag/E4102": 35,
+      "tool/ls": 24,
+      "scratch": 50
+    },
+    "trim": {
+      "budget": 200,
+      "tokensBefore": 252,
+      "tokensAfter": 178,
+      "fits": true,
+      "overBy": 0,
+      "freed": 74,
+      "dropped": [
+        {
+          "id": "scratch",
+          "kind": "note",
+          "priority": 0,
+          "tokens": 50,
+          "reason": "dropped",
+          "index": 5
+        },
+        {
+          "id": "tool/ls",
+          "kind": "tool-result",
+          "priority": 1,
+          "tokens": 24,
+          "reason": "dropped",
+          "index": 4
+        }
+      ],
+      "keptIds": [
+        "task",
+        "src/order/settle.setu",
+        "summary/order.settle",
+        "diag/E4102"
+      ],
+      "hash": "sha256:dfdf47c768b1985227d16a6744ddd30d1f0e87a4dd5aa64ed3ba0a3057a0130c"
+    }
+  }
+}
