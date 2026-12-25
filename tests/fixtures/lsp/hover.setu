@@ -1,0 +1,8 @@
+// WP-064 fixture: a function and a call, for the hover request.
+module hover
+
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+print(add(1, 2))
