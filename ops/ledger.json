@@ -1395,40 +1395,40 @@
    "area": "docs",
    "title": "WP-140 - Doc depth: per-construct pitfalls pass",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 10"
   },
   "WP-141": {
    "phase": 3,
    "area": "docs",
    "title": "WP-141 - Doc depth: per-diagnostic family guide",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 10"
   },
   "WP-142": {
    "phase": 3,
    "area": "docs",
    "title": "WP-142 - Doc depth: backend feature matrix generator",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 10"
   },
   "WP-143": {
    "phase": 3,
    "area": "docs",
    "title": "WP-143 - Doc depth: stdlib effects and complexity pass",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 10"
   },
   "WP-144": {
    "phase": 3,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-25T09:04:54Z",
+ "updated_at": "2026-12-25T09:34:06Z",
  "order": [
   "WP-001",
   "WP-002",

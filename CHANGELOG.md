@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-143: stdlib effects and complexity guide
+- WP-142: backend feature matrix generator and page
+- WP-141: per-diagnostic family guide
+- WP-140: per-construct pitfalls guide
 - WP-137: fleet handoff validation against the payload schema
 - WP-136: fleet owner check in CI — every document has an owner
 - WP-135: fleet per-group budget defaults and enforcement
