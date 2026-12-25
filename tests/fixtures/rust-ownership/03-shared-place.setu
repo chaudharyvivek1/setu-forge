@@ -1,0 +1,12 @@
+// WP-088: a parameter or a let annotated Shared[T] is a shared place: a shared borrow of one
+// reads the value under its lock.
+fn read(s: Shared[int]) -> int {
+  let v = s.borrow()
+  v
+}
+
+let counter = Shared.new(0)
+let other: Shared[int] = Shared.new(1)
+print(read(counter))
+print(read(other))
+print(counter.borrow())

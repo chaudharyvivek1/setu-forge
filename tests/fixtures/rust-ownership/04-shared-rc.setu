@@ -1,0 +1,5 @@
+// WP-088: the same shared value in the single-threaded form, compiled with shared: "rc".
+let counter = Shared.new(0)
+let v = counter.borrow()
+print(counter)
+print(v)

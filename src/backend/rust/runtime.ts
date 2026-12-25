@@ -43,6 +43,24 @@
  * every helper takes `&V`. The consequence is that a Setu value is reference-counted and single
  * threaded: the shim uses `Rc`, not `Arc`, and a value is not `Send`.
  *
+ * ## Shared values (WP-088)
+ *
+ * A Setu `Shared[T]` (LANG-081) is the one value the plan gives an atomic count:
+ * `V::Shared(std::sync::Arc<std::sync::Mutex<V>>)`, built by `setu_shared_new` — the
+ * `Arc<Mutex<T>>` BACK-006 names. The single-threaded form, `V::Local(std::rc::Rc<
+ * std::cell::RefCell<V>>)` built by `setu_shared_local`, is the `shared: "rc"` option of the
+ * emitter. Both are mutable shared values: the mutex (or the `RefCell`'s borrow flag) is the
+ * interior mutability. `setu_deref` reads the value under the lock, and every helper that reads
+ * a value — `setu_show`, `setu_type_name`, `setu_eq`, `setu_field`, `setu_index`, `setu_iter`,
+ * `setu_truthy` — looks through a shared handle first, so a `Shared` behaves like the value it
+ * holds. A borrow bound to a name is `setu_borrow` / `setu_borrow_mut`: a clone of the handle,
+ * because a binding in the erased model is a `V` and not a reference. The mapping table is
+ * `src/backend/rust/ownership.ts`.
+ *
+ * The limit of the `Arc` form: `V` holds `Rc` in three variants, so `V` is neither `Send` nor
+ * `Sync`, and an `Arc<Mutex<V>>` is `Send` in form and not in fact. No emitted program can reach
+ * that bound today (the HIR has no `spawn` node, so nothing is sent to a thread).
+ *
  * ## Errors
  *
  * An accessor on an absent value and every type mismatch panic with a message prefixed `setu: `,
@@ -90,12 +108,20 @@
  *   setu_enum_of(enum_name, variant, args)
  *   setu_is_struct(v, name) / setu_is_variant(v, enum_name, variant)
  *
+ *   -- ownership and shared values (WP-088) --
+ *   SetuShared / SetuLocal      Arc<Mutex<V>> / Rc<RefCell<V>>, the two shared forms
+ *   setu_shared_new(v)          a shared value in the Send form (Shared.new)
+ *   setu_shared_local(v)        a shared value in the single-threaded form
+ *   setu_deref(v)               the value a shared handle holds, read under its lock
+ *   setu_borrow(v) / setu_borrow_mut(v)  a borrow bound to a name: a clone of the handle
+ *
  *   -- the unsupported paths and the panic --
  *   setu_unsupported(name, args)  a call the emitter could not map
  *   setu_method_call(recv, name, args)  a method the emitter could not map
  *   setu_fail(message)            the panic every helper reports through
  *
- * Plan: BACK-006 (Rust backend), PASS-035 (runtime shim selector), WP-087.
+ * Plan: BACK-006 (Rust backend), PASS-035 (runtime shim selector), LANG-081 (shared state),
+ * WP-087, WP-088.
  */
 
 /** The prefix every helper of the runtime shim starts with. Emitted Setu names never start with
@@ -136,10 +162,19 @@ export const RUNTIME_LINES: readonly string[] = [
   "    Func(SetuFn),",
   "    Struct(String, std::rc::Rc<std::cell::RefCell<Vec<(String, V)>>>),",
   "    Enum(String, String, Vec<V>),",
+  "    Shared(std::sync::Arc<std::sync::Mutex<V>>),",
+  "    Local(std::rc::Rc<std::cell::RefCell<V>>),",
   "}",
   "",
   "/// A Setu function value: a closure over erased arguments, each passed by reference.",
   "pub type SetuFn = std::rc::Rc<dyn Fn(&[&V]) -> V>;",
+  "",
+  "/// A Setu Shared[T] in the Send form: the atomically reference-counted handle a shared",
+  "/// value carries when it is shared across tasks (the default).",
+  "pub type SetuShared = std::sync::Arc<std::sync::Mutex<V>>;",
+  "",
+  "/// A Setu Shared[T] in the single-threaded form (the shared: \"rc\" option).",
+  "pub type SetuLocal = std::rc::Rc<std::cell::RefCell<V>>;",
   "",
   "/// The panic every helper reports through.",
   "pub fn setu_fail(message: &str) -> ! {",
@@ -148,6 +183,9 @@ export const RUNTIME_LINES: readonly string[] = [
   "",
   "/// The name of a value's type, for an error message.",
   "pub fn setu_type_name(value: &V) -> &'static str {",
+  "    if matches!(value, V::Shared(_) | V::Local(_)) {",
+  "        return setu_type_name(&setu_deref(value));",
+  "    }",
   "    match value {",
   '        V::Null => "none",',
   '        V::Bool(_) => "bool",',
@@ -161,11 +199,15 @@ export const RUNTIME_LINES: readonly string[] = [
   '        V::Func(_) => "fn",',
   '        V::Struct(_, _) => "struct",',
   '        V::Enum(_, _, _) => "enum",',
+  '        V::Shared(_) | V::Local(_) => "Shared",',
   "    }",
   "}",
   "",
   "/// The printable form of a value: what `print` writes.",
   "pub fn setu_show(value: &V) -> String {",
+  "    if matches!(value, V::Shared(_) | V::Local(_)) {",
+  "        return setu_show(&setu_deref(value));",
+  "    }",
   "    match value {",
   '        V::Null => "none".to_string(),',
   "        V::Bool(inner) => inner.to_string(),",
@@ -205,6 +247,7 @@ export const RUNTIME_LINES: readonly string[] = [
   '                format!("{}.{}({})", name, variant, parts.join(", "))',
   "            }",
   "        }",
+  '        V::Shared(_) | V::Local(_) => "Shared".to_string(),',
   "    }",
   "}",
   "",
@@ -239,6 +282,9 @@ export const RUNTIME_LINES: readonly string[] = [
   "",
   "/// Structural equality: what a Setu `==` lowers to.",
   "pub fn setu_eq(left: &V, right: &V) -> bool {",
+  "    if matches!(left, V::Shared(_) | V::Local(_)) || matches!(right, V::Shared(_) | V::Local(_)) {",
+  "        return setu_eq(&setu_deref(left), &setu_deref(right));",
+  "    }",
   "    match (left, right) {",
   "        (V::Null, V::Null) => true,",
   "        (V::None, V::None) => true,",
@@ -396,6 +442,9 @@ export const RUNTIME_LINES: readonly string[] = [
   "/// Setu truth: `none`, `false`, zero, an empty text, an empty list and an empty record are",
   "/// false, and every other value is true.",
   "pub fn setu_truthy(value: &V) -> bool {",
+  "    if matches!(value, V::Shared(_) | V::Local(_)) {",
+  "        return setu_truthy(&setu_deref(value));",
+  "    }",
   "    match value {",
   "        V::Null | V::None => false,",
   "        V::Bool(inner) => *inner,",
@@ -475,6 +524,9 @@ export const RUNTIME_LINES: readonly string[] = [
   "/// The value at `index` of a text (a one-character text), a list or a record (a field name),",
   "/// bounds-checked: an out-of-range index is a panic naming the index and the length.",
   "pub fn setu_index(target: &V, index: &V) -> V {",
+  "    if matches!(target, V::Shared(_) | V::Local(_)) {",
+  "        return setu_index(&setu_deref(target), index);",
+  "    }",
   "    match (target, index) {",
   "        (V::Text(text), V::Int(at)) => {",
   "            let chars: Vec<char> = text.chars().collect();",
@@ -555,6 +607,9 @@ export const RUNTIME_LINES: readonly string[] = [
   "",
   "/// Read the field `name` of a record or a struct value.",
   "pub fn setu_field(target: &V, name: &str) -> V {",
+  "    if matches!(target, V::Shared(_) | V::Local(_)) {",
+  "        return setu_field(&setu_deref(target), name);",
+  "    }",
   "    match target {",
   "        V::Record(fields) => match setu_lookup(&fields.borrow(), name) {",
   "            Some(value) => value,",
@@ -593,6 +648,9 @@ export const RUNTIME_LINES: readonly string[] = [
   "",
   "/// The items a `for` loop visits: a list's items, a text's characters, a record's field names.",
   "pub fn setu_iter(value: &V) -> Vec<V> {",
+  "    if matches!(value, V::Shared(_) | V::Local(_)) {",
+  "        return setu_iter(&setu_deref(value));",
+  "    }",
   "    match value {",
   "        V::List(items) => items.borrow().iter().cloned().collect(),",
   '        V::Text(text) => text.chars().map(|ch| V::Text(ch.to_string())).collect(),',
@@ -756,6 +814,45 @@ export const RUNTIME_LINES: readonly string[] = [
   "        setu_type_name(receiver),",
   '        parts.join(", ")',
   "    ))",
+  "}",
+  "",
+  "// ---- Setu ownership and Arc helpers (WP-088) ----",
+  "",
+  "/// Shared.new(v): a shared value in the Send form, Arc<Mutex<V>> holding a copy of v.",
+  "pub fn setu_shared_new(value: &V) -> V {",
+  "    V::Shared(std::sync::Arc::new(std::sync::Mutex::new(value.clone())))",
+  "}",
+  "",
+  "/// Shared.new(v) in the single-threaded form: Rc<RefCell<V>> holding a copy of v.",
+  "pub fn setu_shared_local(value: &V) -> V {",
+  "    V::Local(std::rc::Rc::new(std::cell::RefCell::new(value.clone())))",
+  "}",
+  "",
+  "/// The value a shared handle holds, read under its lock: the one place the shim looks",
+  "/// through a Shared/Local wrapper. Every helper that reads a value looks through it first,",
+  "/// so a Shared behaves like the value it holds. A value that is not shared is cloned.",
+  "pub fn setu_deref(value: &V) -> V {",
+  "    match value {",
+  "        V::Shared(cell) => match cell.lock() {",
+  "            Ok(guard) => guard.clone(),",
+  "            Err(poisoned) => poisoned.into_inner().clone(),",
+  "        },",
+  "        V::Local(cell) => (*std::cell::RefCell::borrow(&**cell)).clone(),",
+  "        other => other.clone(),",
+  "    }",
+  "}",
+  "",
+  "/// A borrow bound to a name: x.borrow(). A binding in the erased model is a V and not a",
+  "/// reference, so the borrow is a clone of the handle (for a Shared value an Arc/Rc clone:",
+  "/// the same cell). At a call argument the emitter writes the Rust reference &x instead.",
+  "pub fn setu_borrow(place: &V) -> V {",
+  "    place.clone()",
+  "}",
+  "",
+  "/// A mutable borrow bound to a name: x.borrow_mut(). Same as setu_borrow: the erased V",
+  "/// mutates through its own interior mutability, so the handle is the same value.",
+  "pub fn setu_borrow_mut(place: &V) -> V {",
+  "    place.clone()",
   "}",
 ];
 

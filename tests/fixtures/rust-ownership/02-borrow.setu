@@ -1,0 +1,16 @@
+// WP-088: a borrow in an argument position is the Rust reference &x; bound to a name it is a
+// clone of the handle.
+fn twice(n: int) -> int {
+  n + n
+}
+
+fn show(n: int) -> unit {
+  print(n.borrow())
+}
+
+let value = 21
+let r = value.borrow()
+print(r)
+show(value.borrow())
+print(twice(value.borrow_mut()))
+print(value.borrow() + 1)

@@ -1,0 +1,5 @@
+// WP-088: what the ownership mapping does not emit, one diagnostic each.
+let counter = Shared.new(0)
+let w = counter.borrow_mut()
+print(w)
+print(counter.take())

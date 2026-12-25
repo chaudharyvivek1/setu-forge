@@ -1,0 +1,8 @@
+// WP-088: a Shared value is Arc<Mutex<V>> (BACK-006) and behaves like the value it holds.
+let counter = Shared.new(0)
+let label = Shared.new("setu")
+
+print(counter)
+print(label)
+print(counter.borrow())
+print(label == label)
