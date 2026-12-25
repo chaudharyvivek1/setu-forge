@@ -985,60 +985,60 @@
    "area": "backend",
    "title": "WP-099 - Zig backend: emitter",
    "estimate": "9 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 3"
   },
   "WP-100": {
    "phase": 5,
    "area": "testing",
    "title": "WP-100 - Differential fuzzer and 10k programs a week",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 3"
   },
   "WP-101": {
    "phase": 5,
    "area": "testing",
    "title": "WP-101 - Mutation testing on the type checker",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 3"
   },
   "WP-102": {
    "phase": 5,
    "area": "verify",
    "title": "WP-102 - Formal proof obligations for the type checker core",
    "estimate": "10 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 3"
   },
   "WP-103": {
    "phase": 5,
    "area": "verify",
    "title": "WP-103 - Model checking of the concurrency lowering",
    "estimate": "8 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 3"
   },
   "WP-104": {
    "phase": 5,
    "area": "ops",
    "title": "WP-104 - Per-target performance benchmark and ratios",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 3"
   },
   "WP-105": {
    "phase": 5,
@@ -1501,7 +1501,7 @@
    "note": "phase 3 batch 11"
   }
  },
- "updated_at": "2026-12-25T17:57:30Z",
+ "updated_at": "2026-12-25T19:14:23Z",
  "order": [
   "WP-001",
   "WP-002",

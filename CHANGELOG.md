@@ -4,6 +4,12 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-104: per-target performance benchmark and ratios
+- WP-103: bounded model checking of the concurrency lowering
+- WP-102: formal proof obligations for the type checker core
+- WP-101: mutation testing on the type checker
+- WP-100: differential fuzzer
+- WP-099: Zig backend emitter
 - WP-098: Dart backend emitter
 - WP-097: Lua backend emitter
 - WP-096: Ruby backend emitter
