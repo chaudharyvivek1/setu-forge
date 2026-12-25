@@ -1295,10 +1295,10 @@
    "area": "testing",
    "title": "WP-130 - Long-task benchmark: baseline run and report",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 5"
   },
   "WP-131": {
    "phase": 4,
@@ -1385,10 +1385,10 @@
    "area": "ops",
    "title": "WP-139 - Fleet: agent metrics page generated from traces",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 5"
   },
   "WP-140": {
    "phase": 3,
@@ -1465,10 +1465,10 @@
    "area": "infra",
    "title": "WP-147 - Summary diff: what changed since the last read",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 5"
   },
   "WP-148": {
    "phase": 3,
@@ -1485,10 +1485,10 @@
    "area": "ops",
    "title": "WP-149 - Long-task metrics dashboard from traces",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 5"
   },
   "WP-150": {
    "phase": 3,
@@ -1501,7 +1501,7 @@
    "note": "phase 3 batch 11"
   }
  },
- "updated_at": "2026-12-25T14:01:21Z",
+ "updated_at": "2026-12-25T15:09:00Z",
  "order": [
   "WP-001",
   "WP-002",
