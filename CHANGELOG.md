@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-119: gate runner — affected-test gate
+- WP-116: assumption log — record, expiry, re-check
+- WP-065: LSP go to definition and references
+- WP-054: Go backend goroutine and channel mapping
 - WP-115: checkpoint resume
 - WP-064: minimal LSP server — diagnostics and hover
 - WP-053: Go backend error-return lowering

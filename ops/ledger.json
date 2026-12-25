@@ -535,10 +535,10 @@
    "area": "backend",
    "title": "WP-054 - Go backend: goroutine and channel mapping",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 5"
   },
   "WP-055": {
    "phase": 3,
@@ -645,10 +645,10 @@
    "area": "infra",
    "title": "WP-065 - LSP: go to definition and references",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 5"
   },
   "WP-066": {
    "phase": 3,
@@ -1155,10 +1155,10 @@
    "area": "longtask",
    "title": "WP-116 - Assumption log: record, expiry and re-check",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 5"
   },
   "WP-117": {
    "phase": 3,
@@ -1185,10 +1185,10 @@
    "area": "longtask",
    "title": "WP-119 - Gate runner: affected-test gate",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 5"
   },
   "WP-120": {
    "phase": 3,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-25T06:38:27Z",
+ "updated_at": "2026-12-25T07:09:15Z",
  "order": [
   "WP-001",
   "WP-002",
