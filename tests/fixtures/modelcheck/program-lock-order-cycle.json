@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "name": "left",
+      "steps": [
+        { "op": "acquire", "lock": "a" },
+        { "op": "acquire", "lock": "b" },
+        { "op": "release", "lock": "b" },
+        { "op": "release", "lock": "a" }
+      ]
+    },
+    {
+      "name": "right",
+      "steps": [
+        { "op": "acquire", "lock": "b" },
+        { "op": "acquire", "lock": "a" },
+        { "op": "release", "lock": "a" },
+        { "op": "release", "lock": "b" }
+      ]
+    }
+  ]
+}

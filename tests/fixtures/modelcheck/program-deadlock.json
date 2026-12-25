@@ -1,0 +1,19 @@
+{
+  "tasks": [
+    {
+      "name": "sender",
+      "steps": [
+        { "op": "send", "channel": "one", "message": "x" },
+        { "op": "send", "channel": "one", "message": "y" }
+      ]
+    },
+    {
+      "name": "receiver",
+      "steps": [{ "op": "recv", "channel": "two" }]
+    }
+  ],
+  "channels": [
+    { "name": "one", "capacity": 1 },
+    { "name": "two", "capacity": 1 }
+  ]
+}

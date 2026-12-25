@@ -1,0 +1,12 @@
+{
+  "tasks": [
+    {
+      "name": "pump",
+      "steps": [
+        { "op": "send", "channel": "buf", "message": "tick" },
+        { "op": "jump", "to": 0 }
+      ]
+    }
+  ],
+  "channels": [{ "name": "buf", "capacity": 8 }]
+}
