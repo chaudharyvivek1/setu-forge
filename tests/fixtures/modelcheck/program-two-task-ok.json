@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "name": "main",
+      "steps": [
+        { "op": "acquire", "lock": "a" },
+        { "op": "send", "channel": "jobs", "message": "job-1" },
+        { "op": "release", "lock": "a" }
+      ]
+    },
+    {
+      "name": "worker",
+      "steps": [
+        { "op": "await" },
+        { "op": "recv", "channel": "jobs" },
+        { "op": "acquire", "lock": "a" },
+        { "op": "release", "lock": "a" }
+      ]
+    }
+  ],
+  "channels": [{ "name": "jobs", "capacity": 1 }]
+}

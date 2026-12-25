@@ -1,0 +1,31 @@
+// WP-099 fixture: a nested block, a for loop over a text, indexing, a match over literals and
+// a defer, which Zig maps to its own `defer`.
+fn shout(text: Text) -> Text {
+  defer print("shouted")
+  let mut out = text
+  {
+    let inner = text + "!"
+    out = inner
+  }
+  out
+}
+
+for ch in "abc" {
+  print(ch)
+}
+
+print(shout("hi"))
+print("setu"[1])
+
+let label = match 2 {
+  1 => "one"
+  2 => "two"
+  _ => "many"
+}
+print(label)
+
+let other = match 9 {
+  1 => "one"
+  _ => "many"
+}
+print(other)

@@ -1,0 +1,26 @@
+// WP-104 performance program: 100,000 string concatenations, then 200,000 indexed
+// character tests over the result.
+fn repeat_join(n: int) -> string {
+  let mut out = ""
+  let mut i = 0
+  while i < n {
+    out = out + "ab"
+    i += 1
+  }
+  return out
+}
+
+fn count_a(text: string, n: int) -> int {
+  let mut count = 0
+  let mut i = 0
+  while i < n {
+    if text[i] == "a" {
+      count += 1
+    }
+    i += 1
+  }
+  return count
+}
+
+let text = repeat_join(100000)
+print(count_a(text, 200000))

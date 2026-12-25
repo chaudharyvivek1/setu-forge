@@ -1,0 +1,12 @@
+// WP-104 performance program: a while loop over 20,000,000 integers.
+fn sum_loop(n: int) -> int {
+  let mut total = 0
+  let mut i = 1
+  while i <= n {
+    total += i
+    i += 1
+  }
+  return total
+}
+
+print(sum_loop(20000000))

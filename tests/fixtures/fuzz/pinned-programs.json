@@ -1,0 +1,20 @@
+{
+  "note": "Programs the differential fuzzer generated from three program seeds, with the stdout both the JavaScript and the Python backend printed. generateProgram(seed).source must equal `source`, and both backends must print `stdout`.",
+  "programs": [
+    {
+      "seed": 11,
+      "source": "// setu-fuzz program, seed 11\nfn f0(a: int, b: int) -> int {\n  let mut t0 = (a * b)\n  return (t0 * 0)\n}\n\nlet v1 = ((((0 + 7) / 10) - 0.5) / 2.5)\nlet v2 = (((8 + 4) / 3) * (v1 + 4.5))\nprint(0.25)\nif ((-3 * 5) <= 2) {\n  print(((-5 + f0(-3, 7)) / 4))\n  print(((3 - 6) * (-3 * 12)))\n  print((6 >= (1 + 4)))\n}\nelse {\n  print(!(((2.25 + 7.25) >= 10.5)))\n}\n",
+      "stdout": "0.25\n-1.25\n108\ntrue\n"
+    },
+    {
+      "seed": 29,
+      "source": "// setu-fuzz program, seed 29\nlet mut v0 = 1\nlet v1 = 0.25\nprint(((8 + v0) * -(-3)))\n",
+      "stdout": "27\n"
+    },
+    {
+      "seed": 47,
+      "source": "// setu-fuzz program, seed 47\nfn f0(a: int, b: int) -> int {\n  return ((4 - -3) - 4)\n}\n\nif ((f0(6, 8) - f0(2, -5)) >= -1) {\n  print(\"gamma\")\n}\nelse {\n  print(\"yz\")\n  print(3.75)\n  print((0.25 <= ((12 / 3) + ((5 - 1) / 10))))\n}\nlet mut v0 = (12 + 2)\nlet v1 = (\"x\" + \" \" + \"beta\")\nif (true and (v0 <= v0)) {\n  v0 = 0\n}\n",
+      "stdout": "gamma\n"
+    }
+  ]
+}

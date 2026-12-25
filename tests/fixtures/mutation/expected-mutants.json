@@ -1,0 +1,195 @@
+{
+  "note": "The mutants generateMutants must produce for typecheck-snippet.txt, in order (WP-101).",
+  "file": "typecheck-snippet.txt",
+  "mutants": [
+    {
+      "operator": "equality",
+      "line": 12,
+      "column": 20,
+      "original": "===",
+      "replacement": "!=="
+    },
+    {
+      "operator": "logical",
+      "line": 12,
+      "column": 31,
+      "original": "&&",
+      "replacement": "||"
+    },
+    {
+      "operator": "equality",
+      "line": 12,
+      "column": 45,
+      "original": "===",
+      "replacement": "!=="
+    },
+    {
+      "operator": "logical",
+      "line": 12,
+      "column": 55,
+      "original": "||",
+      "replacement": "&&"
+    },
+    {
+      "operator": "equality",
+      "line": 12,
+      "column": 68,
+      "original": "===",
+      "replacement": "!=="
+    },
+    {
+      "operator": "logical",
+      "line": 17,
+      "column": 23,
+      "original": "&&",
+      "replacement": "||"
+    },
+    {
+      "operator": "logical",
+      "line": 17,
+      "column": 39,
+      "original": "&&",
+      "replacement": "||"
+    },
+    {
+      "operator": "equality",
+      "line": 17,
+      "column": 49,
+      "original": "===",
+      "replacement": "!=="
+    },
+    {
+      "operator": "logical",
+      "line": 17,
+      "column": 60,
+      "original": "&&",
+      "replacement": "||"
+    },
+    {
+      "operator": "equality",
+      "line": 17,
+      "column": 70,
+      "original": "===",
+      "replacement": "!=="
+    },
+    {
+      "operator": "logical",
+      "line": 17,
+      "column": 81,
+      "original": "&&",
+      "replacement": "||"
+    },
+    {
+      "operator": "equality",
+      "line": 17,
+      "column": 91,
+      "original": "===",
+      "replacement": "!=="
+    },
+    {
+      "operator": "negation",
+      "line": 27,
+      "column": 7,
+      "original": "!",
+      "replacement": ""
+    },
+    {
+      "operator": "comparison",
+      "line": 27,
+      "column": 15,
+      "original": ">=",
+      "replacement": ">"
+    },
+    {
+      "operator": "equality",
+      "line": 28,
+      "column": 11,
+      "original": "!==",
+      "replacement": "==="
+    },
+    {
+      "operator": "logical",
+      "line": 28,
+      "column": 20,
+      "original": "&&",
+      "replacement": "||"
+    },
+    {
+      "operator": "comparison",
+      "line": 28,
+      "column": 29,
+      "original": ">",
+      "replacement": ">="
+    },
+    {
+      "operator": "equality",
+      "line": 34,
+      "column": 17,
+      "original": "===",
+      "replacement": "!=="
+    },
+    {
+      "operator": "equality",
+      "line": 35,
+      "column": 18,
+      "original": "===",
+      "replacement": "!=="
+    },
+    {
+      "operator": "equality",
+      "line": 36,
+      "column": 20,
+      "original": "===",
+      "replacement": "!=="
+    },
+    {
+      "operator": "case",
+      "line": 44,
+      "column": 5,
+      "original": "case \"exprStmt\":",
+      "replacement": ""
+    },
+    {
+      "operator": "case",
+      "line": 46,
+      "column": 5,
+      "original": "case \"ifStmt\":",
+      "replacement": ""
+    },
+    {
+      "operator": "equality",
+      "line": 48,
+      "column": 24,
+      "original": "===",
+      "replacement": "!=="
+    },
+    {
+      "operator": "logical",
+      "line": 48,
+      "column": 35,
+      "original": "&&",
+      "replacement": "||"
+    },
+    {
+      "operator": "equality",
+      "line": 48,
+      "column": 48,
+      "original": "===",
+      "replacement": "!=="
+    },
+    {
+      "operator": "case",
+      "line": 50,
+      "column": 5,
+      "original": "case \"returnStmt\":",
+      "replacement": ""
+    },
+    {
+      "operator": "equality",
+      "line": 51,
+      "column": 25,
+      "original": "===",
+      "replacement": "!=="
+    }
+  ]
+}

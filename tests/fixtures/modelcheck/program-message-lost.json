@@ -1,0 +1,16 @@
+{
+  "tasks": [
+    {
+      "name": "producer",
+      "steps": [
+        { "op": "send", "channel": "out", "message": "m1" },
+        { "op": "send", "channel": "out", "message": "m2" }
+      ]
+    },
+    {
+      "name": "consumer",
+      "steps": [{ "op": "recv", "channel": "out" }]
+    }
+  ],
+  "channels": [{ "name": "out", "capacity": 2 }]
+}

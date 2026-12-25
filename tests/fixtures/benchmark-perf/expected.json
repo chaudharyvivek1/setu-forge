@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "programs": [
+    {
+      "id": "loop-sum",
+      "kind": "loop",
+      "title": "a while loop over 20,000,000 integers, summed",
+      "file": "loop-sum.setu",
+      "expectedOutput": "200000010000000"
+    },
+    {
+      "id": "recursive-fib",
+      "kind": "recursion",
+      "title": "naive double recursion, fib(30)",
+      "file": "recursive-fib.setu",
+      "expectedOutput": "832040"
+    },
+    {
+      "id": "string-build",
+      "kind": "string",
+      "title": "100,000 string concatenations, then 200,000 indexed character tests",
+      "file": "string-build.setu",
+      "expectedOutput": "100000"
+    }
+  ]
+}

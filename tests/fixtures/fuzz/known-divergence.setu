@@ -1,0 +1,10 @@
+// WP-100 fixture: a program the two backends genuinely disagree on.
+//
+// `%` on a negative int: JavaScript takes the sign of the dividend, Python the sign of the
+// divisor. The generator in src/fuzz/generator.ts never writes `%` for exactly this reason
+// (EXCLUDED_CONSTRUCTS), so a divergence the fuzzer reports is not a restatement of this one.
+//
+// Both backends compile this program with no diagnostic and both run it. The JavaScript module
+// prints `-1` then `2`; the Python module prints `2` then `2`.
+print(-7 % 3)
+print(2 % 5)
