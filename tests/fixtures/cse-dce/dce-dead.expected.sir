@@ -1,0 +1,4 @@
+fn dead(%a: int, %b: int) -> int {
+  entry:
+      return %a
+}

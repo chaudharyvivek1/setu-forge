@@ -1,0 +1,8 @@
+fn unreachable_use(%a: int) -> int {
+  entry:
+      mul %0 = %a * %a : int
+      return %a
+  orphan:
+      sub %1 = %0 - %a : int
+      return %1
+}

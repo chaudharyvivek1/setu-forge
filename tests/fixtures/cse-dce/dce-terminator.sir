@@ -1,0 +1,4 @@
+fn terminator(%a: int) -> int {
+  entry:
+      return %a
+}

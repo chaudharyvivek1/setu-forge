@@ -1,0 +1,11 @@
+fn dominating(%c: bool, %a: int, %b: int) -> int {
+  entry:
+      mul %0 = %a * %b : int
+      branch %c ? left : right
+  left:
+      const %2 = 1 : int
+      sub %3 = %0 - %2 : int
+      return %3
+  right:
+      return %0
+}

@@ -1,0 +1,7 @@
+fn dedupe(%a: int, %b: int) -> int {
+  entry:
+      mul %0 = %a * %b : int
+      const %1 = 2 : int
+      mul %3 = %0 * %1 : int
+      return %3
+}
