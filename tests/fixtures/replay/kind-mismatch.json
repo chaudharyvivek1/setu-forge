@@ -1,0 +1,56 @@
+{
+  "taskId": "replay-case-5",
+  "note": "the re-run draws a random number at step 1 where the recording read the clock: the tape cannot answer and the replay aborts there",
+  "recording": {
+    "taskId": "long-task-200",
+    "steps": [
+      {
+        "kind": "clock",
+        "instant": "2026-01-31T09:00:00Z"
+      },
+      {
+        "kind": "clock",
+        "instant": "2026-01-31T09:00:01Z"
+      },
+      {
+        "kind": "tool",
+        "tool": "read_file",
+        "args": {
+          "path": "src/a.ts"
+        },
+        "answer": "export const a = 1;"
+      }
+    ],
+    "failure": null
+  },
+  "run": [
+    {
+      "call": "clock"
+    },
+    {
+      "call": "random"
+    },
+    {
+      "call": "tool",
+      "tool": "read_file",
+      "args": {
+        "path": "src/a.ts"
+      }
+    }
+  ],
+  "expect": {
+    "reproduced": false,
+    "recordedSteps": 3,
+    "replayedSteps": 1,
+    "aborted": true,
+    "divergences": [
+      1
+    ],
+    "first": {
+      "step": 1,
+      "field": "unanswered",
+      "message": "the tape answers a clock read where the re-run asked for a random draw"
+    },
+    "failure": null
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "taskId": "replay-case-1",
+  "note": "the recorded answers reproduce a five-step run exactly: two clock reads, a file read, a random draw and a model call",
+  "recording": {
+    "taskId": "long-task-200",
+    "steps": [
+      {
+        "kind": "clock",
+        "instant": "2026-01-31T09:00:00Z"
+      },
+      {
+        "kind": "tool",
+        "tool": "read_file",
+        "args": {
+          "path": "src/a.ts"
+        },
+        "answer": "export const a = 1;"
+      },
+      {
+        "kind": "random",
+        "value": 0.25
+      },
+      {
+        "kind": "llm",
+        "prompt": "plan the edit",
+        "response": "rename a to b"
+      },
+      {
+        "kind": "clock",
+        "instant": "2026-01-31T09:00:01Z"
+      }
+    ],
+    "failure": null
+  },
+  "run": [
+    {
+      "call": "clock"
+    },
+    {
+      "call": "tool",
+      "tool": "read_file",
+      "args": {
+        "path": "src/a.ts"
+      }
+    },
+    {
+      "call": "random"
+    },
+    {
+      "call": "llm",
+      "prompt": "plan the edit"
+    },
+    {
+      "call": "clock"
+    }
+  ],
+  "expect": {
+    "reproduced": true,
+    "recordedSteps": 5,
+    "replayedSteps": 5,
+    "aborted": false,
+    "divergences": [],
+    "first": null,
+    "failure": {
+      "recorded": null,
+      "replayed": null,
+      "same": true
+    }
+  }
+}
