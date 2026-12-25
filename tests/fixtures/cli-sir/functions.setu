@@ -1,0 +1,14 @@
+// GAP-2 fixture: functions the SIR lowering handles, with arithmetic the const-fold pass folds.
+module calc
+
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn compute(n: int) -> int {
+  let a = 2 + 3
+  let b = a * 2
+  b + n
+}
+
+print(compute(10))
