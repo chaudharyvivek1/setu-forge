@@ -1,0 +1,13 @@
+fn overflow() -> int {
+  entry:
+      const %0 = 9223372036854775807 : int
+      const %1 = 1 : int
+      add %2 = %0 + %1 : int
+      const %3 = 8 : int
+      const %4 = 0 : int
+      div %5 = %3 / %4 : int
+      const %6 = 1.0 : float
+      const %7 = 0.0 : float
+      fdiv %8 = %6 / %7 : float
+      return %2
+}
