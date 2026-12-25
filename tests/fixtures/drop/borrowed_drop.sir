@@ -1,0 +1,5 @@
+fn release(%f: File) -> unit {
+  entry:
+      drop %f
+      return
+}

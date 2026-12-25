@@ -1,0 +1,9 @@
+fn build(%x: int) -> int {
+  entry:
+      struct_new %0 = Point { x: %x }
+      struct_new %1 = File { handle: %x }
+      move %2 = %1
+      call %3 = use(%2) : int
+      drop %2
+      return %3
+}

@@ -1,0 +1,10 @@
+fn serve(%req: int) -> int {
+  entry:
+      alloc %0 = new Socket
+      call %1 = handle(%0, %req) : int
+      call %_defer0 = log(%req)
+      call %_defer1 = flush(%0)
+      call %_defer2 = close(%0)
+      drop %0
+      return %1
+}

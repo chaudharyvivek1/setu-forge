@@ -1,0 +1,10 @@
+fn guarded(%p: string) -> int {
+  entry:
+      alloc %0 = new File
+      try_start handler
+      call %1 = read(%0) : int
+      try_end
+      return %1
+  handler:
+      return %1
+}

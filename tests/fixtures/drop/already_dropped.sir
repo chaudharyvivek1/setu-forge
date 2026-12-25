@@ -1,0 +1,7 @@
+fn read_once(%p: string) -> int {
+  entry:
+      alloc %0 = new File
+      call %1 = read(%0) : int
+      drop %0
+      return %1
+}

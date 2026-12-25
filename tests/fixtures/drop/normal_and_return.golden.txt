@@ -1,0 +1,19 @@
+fn read_all(%path: string) -> int {
+  entry:
+      alloc %0 = new File
+      call %1 = open(%0, %path) : bool
+      drop %0
+      branch %1 ? body : failed
+  body:
+      alloc %2 = new Buffer
+      call %3 = read(%2) : int
+      drop %2
+      jump done
+  done:
+      alloc %4 = new Buffer
+      drop %4
+      return %3
+  failed:
+      alloc %5 = new Error
+      throw %5
+}

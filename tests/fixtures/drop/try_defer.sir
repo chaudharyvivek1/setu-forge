@@ -1,0 +1,11 @@
+fn guarded_defer(%p: string) -> int {
+  entry:
+      alloc %0 = new File
+      defer_push close(%0)
+      try_start handler
+      call %1 = read(%0) : int
+      try_end
+      return %1
+  handler:
+      return %1
+}
