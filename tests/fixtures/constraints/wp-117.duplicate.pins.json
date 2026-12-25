@@ -1,0 +1,26 @@
+{
+  "format": "setu-constraint-pins",
+  "version": 1,
+  "pins": [
+    {
+      "id": "C1",
+      "statement": "do not change the public API",
+      "rule": "public-api-frozen",
+      "enforcement": {
+        "kind": "check",
+        "check": "npm run typecheck"
+      },
+      "status": "pinned"
+    },
+    {
+      "id": "C1",
+      "statement": "the ledger writer stays pure",
+      "rule": "ledger-writer-pure",
+      "enforcement": {
+        "kind": "gate",
+        "gate": "compile-gate"
+      },
+      "status": "pinned"
+    }
+  ]
+}
