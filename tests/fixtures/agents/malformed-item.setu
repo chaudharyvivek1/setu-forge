@@ -1,0 +1,5 @@
+// A tools item that holds a record, and a budget item that holds a list: E9030 for each.
+agent Confused {
+  tools: { read: true }
+  budget: [10]
+}

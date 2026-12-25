@@ -1,0 +1,14 @@
+// Two live mutable borrows of one place at the same time.
+struct Point {
+  x: int,
+}
+
+type Ref = Point
+
+fn main() -> unit {
+  let a: Point = Point.new()
+  let m = a.borrow_mut()
+  let n = a.borrow_mut()
+  print(m)
+  print(n)
+}

@@ -1,0 +1,6 @@
+// Neither a tools item nor a budget item: E9001.
+agent Bare {
+  task run(x: Text) -> Text {
+    echo(x)
+  }
+}

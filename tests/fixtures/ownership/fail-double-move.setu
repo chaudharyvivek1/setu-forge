@@ -1,0 +1,12 @@
+// The same value is moved into two bindings: a double move.
+struct Point {
+  x: int,
+}
+
+fn main() -> unit {
+  let a: Point = Point.new()
+  let b: Point = a
+  let c: Point = a
+  print(b)
+  print(c)
+}

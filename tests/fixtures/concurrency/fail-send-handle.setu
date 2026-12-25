@@ -1,0 +1,7 @@
+// WP-069 fixture — sending a mutex handle on a channel: E6007.
+fn main() -> int {
+  let guard = Mutex.new(0)
+  let tx = channel[int](16)
+  tx.send(guard)
+  0
+}

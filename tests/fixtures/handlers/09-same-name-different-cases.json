@@ -1,0 +1,152 @@
+{
+  "name": "09-same-name-different-cases",
+  "note": "Two different handler definitions that share a name: the second handler function is named with a _2 suffix.",
+  "program": {
+    "functions": [
+      {
+        "name": "main",
+        "params": [],
+        "effects": [
+          "net"
+        ],
+        "body": {
+          "kind": "seq",
+          "first": {
+            "kind": "handle",
+            "effect": "net",
+            "handler": {
+              "name": "FakeNet",
+              "effect": "net",
+              "cases": [
+                {
+                  "operation": "fetch",
+                  "params": [
+                    "url"
+                  ],
+                  "body": {
+                    "kind": "resume",
+                    "value": {
+                      "kind": "call",
+                      "callee": "cached",
+                      "args": [
+                        {
+                          "kind": "var",
+                          "name": "url"
+                        }
+                      ]
+                    },
+                    "span": [
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ]
+            },
+            "body": {
+              "kind": "let",
+              "name": "a",
+              "value": {
+                "kind": "perform",
+                "effect": "net",
+                "operation": "fetch",
+                "args": [
+                  {
+                    "kind": "call",
+                    "callee": "urlA",
+                    "args": []
+                  }
+                ],
+                "span": [
+                  8,
+                  20
+                ]
+              },
+              "body": {
+                "kind": "call",
+                "callee": "use",
+                "args": [
+                  {
+                    "kind": "var",
+                    "name": "a"
+                  }
+                ]
+              }
+            }
+          },
+          "then": {
+            "kind": "handle",
+            "effect": "net",
+            "handler": {
+              "name": "FakeNet",
+              "effect": "net",
+              "cases": [
+                {
+                  "operation": "fetch",
+                  "params": [
+                    "url"
+                  ],
+                  "body": {
+                    "kind": "resume",
+                    "value": {
+                      "kind": "call",
+                      "callee": "offline",
+                      "args": []
+                    },
+                    "span": [
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ]
+            },
+            "body": {
+              "kind": "let",
+              "name": "b",
+              "value": {
+                "kind": "perform",
+                "effect": "net",
+                "operation": "fetch",
+                "args": [
+                  {
+                    "kind": "call",
+                    "callee": "urlB",
+                    "args": []
+                  }
+                ],
+                "span": [
+                  50,
+                  62
+                ]
+              },
+              "body": {
+                "kind": "call",
+                "callee": "use",
+                "args": [
+                  {
+                    "kind": "var",
+                    "name": "b"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "functions": [
+      "fn main() = __handled_main_1(__handler_net_FakeNet); __handled_main_2(__handler_net_FakeNet_2)",
+      "handler __handler_net_FakeNet : net FakeNet { case fetch(url, k) => k(cached(url)) }",
+      "handled __handled_main_1(h1) [h1: net] = h1.fetch(urlA(), lambda __k1(a) => use(a))",
+      "handler __handler_net_FakeNet_2 : net FakeNet { case fetch(url, k) => k(offline()) }",
+      "handled __handled_main_2(h2) [h2: net] = h2.fetch(urlB(), lambda __k2(b) => use(b))"
+    ],
+    "effects": {
+      "main": []
+    },
+    "diagnostics": []
+  }
+}

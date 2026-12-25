@@ -1,0 +1,7 @@
+// An `int` is a copy type: reading it into a new binding does not move it.
+fn main() -> unit {
+  let a: int = 1
+  let b: int = a
+  print(a)
+  print(b)
+}

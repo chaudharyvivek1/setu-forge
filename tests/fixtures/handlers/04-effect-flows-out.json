@@ -1,0 +1,56 @@
+{
+  "name": "04-effect-flows-out",
+  "note": "A perform with no handler in force: the operation stays a perform for the caller's handler to resolve and net stays in the effect set.",
+  "program": {
+    "functions": [
+      {
+        "name": "main",
+        "params": [],
+        "effects": [
+          "net"
+        ],
+        "body": {
+          "kind": "let",
+          "name": "n",
+          "value": {
+            "kind": "perform",
+            "effect": "net",
+            "operation": "fetch",
+            "args": [
+              {
+                "kind": "call",
+                "callee": "urlOf",
+                "args": []
+              }
+            ],
+            "span": [
+              8,
+              20
+            ]
+          },
+          "body": {
+            "kind": "call",
+            "callee": "print",
+            "args": [
+              {
+                "kind": "var",
+                "name": "n"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "functions": [
+      "fn main() = let n = perform net.fetch(urlOf()); print(n)"
+    ],
+    "effects": {
+      "main": [
+        "net"
+      ]
+    },
+    "diagnostics": []
+  }
+}

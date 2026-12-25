@@ -1,0 +1,5 @@
+// `steps` is not one of the caps LANG-117 names: W1051 (a warning, not an error).
+agent Stepper {
+  tools: [run_tests]
+  budget: { steps: 10 }
+}

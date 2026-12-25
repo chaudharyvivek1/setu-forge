@@ -1,0 +1,13 @@
+// A shared borrow of a local, with the place only read while the borrow is live: clean.
+struct Point {
+  x: int,
+}
+
+type Ref = Point
+
+fn peek() -> unit {
+  let a: Point = Point.new()
+  let r = a.borrow()
+  print(r)
+  print(a)
+}

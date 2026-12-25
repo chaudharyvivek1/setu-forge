@@ -1,0 +1,135 @@
+{
+  "name": "03-nested-handlers",
+  "note": "Nested handlers of two effects: each handle adds a handler parameter to the handled function, the inner handled function receives both handlers, and the innermost handler wins for the operation it handles while the outer one still handles its own.",
+  "program": {
+    "functions": [
+      {
+        "name": "main",
+        "params": [],
+        "effects": [
+          "net",
+          "time"
+        ],
+        "body": {
+          "kind": "handle",
+          "effect": "net",
+          "handler": {
+            "name": "FakeNet",
+            "effect": "net",
+            "cases": [
+              {
+                "operation": "fetch",
+                "params": [
+                  "url"
+                ],
+                "body": {
+                  "kind": "resume",
+                  "value": {
+                    "kind": "call",
+                    "callee": "cached",
+                    "args": [
+                      {
+                        "kind": "var",
+                        "name": "url"
+                      }
+                    ]
+                  },
+                  "span": [
+                    0,
+                    0
+                  ]
+                }
+              }
+            ]
+          },
+          "body": {
+            "kind": "let",
+            "name": "n",
+            "value": {
+              "kind": "perform",
+              "effect": "net",
+              "operation": "fetch",
+              "args": [
+                {
+                  "kind": "call",
+                  "callee": "urlOf",
+                  "args": []
+                }
+              ],
+              "span": [
+                12,
+                20
+              ]
+            },
+            "body": {
+              "kind": "handle",
+              "effect": "time",
+              "handler": {
+                "name": "FakeTime",
+                "effect": "time",
+                "cases": [
+                  {
+                    "operation": "now",
+                    "params": [],
+                    "body": {
+                      "kind": "resume",
+                      "value": {
+                        "kind": "const",
+                        "value": 42
+                      },
+                      "span": [
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              },
+              "body": {
+                "kind": "let",
+                "name": "t",
+                "value": {
+                  "kind": "perform",
+                  "effect": "time",
+                  "operation": "now",
+                  "args": [],
+                  "span": [
+                    40,
+                    45
+                  ]
+                },
+                "body": {
+                  "kind": "call",
+                  "callee": "use",
+                  "args": [
+                    {
+                      "kind": "var",
+                      "name": "n"
+                    },
+                    {
+                      "kind": "var",
+                      "name": "t"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "functions": [
+      "fn main() = __handled_main_1(__handler_net_FakeNet)",
+      "handler __handler_net_FakeNet : net FakeNet { case fetch(url, k) => k(cached(url)) }",
+      "handler __handler_time_FakeTime : time FakeTime { case now(k) => k(42) }",
+      "handled __handled_main_2(h1, h2) [h2: time] = h2.now(lambda __k2(t) => use(n, t))",
+      "handled __handled_main_1(h1) [h1: net] = h1.fetch(urlOf(), lambda __k1(n) => __handled_main_2(h1, __handler_time_FakeTime))"
+    ],
+    "effects": {
+      "main": []
+    },
+    "diagnostics": []
+  }
+}

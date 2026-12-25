@@ -1,0 +1,12 @@
+// The function returns a borrow of one of its own locals: the borrow outlives its owner.
+struct Point {
+  x: int,
+}
+
+type Ref = Point
+
+fn leak() -> Ref {
+  let a: Point = Point.new()
+  let r = a.borrow()
+  return r
+}

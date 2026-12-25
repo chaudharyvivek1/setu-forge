@@ -1,0 +1,10 @@
+// A move hands the value to the new owner, and the new owner is the one that is read.
+struct Point {
+  x: int,
+}
+
+fn main() -> unit {
+  let a: Point = Point.new()
+  let b: Point = a
+  print(b)
+}

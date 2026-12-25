@@ -1,0 +1,10 @@
+// WP-069 fixture — two paths take the same two locks in the same order: clean.
+fn main() -> int {
+  let accounts = Mutex.new(0)
+  let ledger = Mutex.new(0)
+  if overdrawn {
+    accounts.with(fn(a) ledger.with(fn(l) a + l))
+  } else {
+    accounts.with(fn(a) ledger.with(fn(l) a - l))
+  }
+}

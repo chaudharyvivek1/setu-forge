@@ -1,0 +1,10 @@
+// The caller owns a parameter, so a borrow of a parameter may be returned.
+struct Point {
+  x: int,
+}
+
+type Ref = Point
+
+fn first(p: Point) -> Ref {
+  return p.borrow()
+}

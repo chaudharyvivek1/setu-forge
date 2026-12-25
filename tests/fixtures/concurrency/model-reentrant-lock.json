@@ -1,0 +1,5 @@
+{
+  "lockPaths": [
+    { "fn": "main", "path": "entry", "locks": ["accounts", "accounts", "ledger"] }
+  ]
+}

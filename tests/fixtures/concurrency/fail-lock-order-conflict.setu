@@ -1,0 +1,10 @@
+// WP-069 fixture — the two branches take the same two locks in opposite orders: E6010.
+fn main() -> int {
+  let accounts = Mutex.new(0)
+  let ledger = Mutex.new(0)
+  if deposit {
+    accounts.with(fn(a) ledger.with(fn(l) a + l))
+  } else {
+    ledger.with(fn(l) accounts.with(fn(a) a + l))
+  }
+}

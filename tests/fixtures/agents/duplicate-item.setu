@@ -1,0 +1,7 @@
+// Two tools items and two budget items in one agent: E9026 for each repeat.
+agent Twice {
+  tools: [read_source]
+  tools: [run_tests]
+  budget: { tokens: 100 }
+  budget: { tokens: 200 }
+}
