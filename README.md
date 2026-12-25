@@ -1,10 +1,13 @@
 # Setu Forge
 
-The Setu language and the `setuc` compiler — from the master plan:
+The Setu language and the `setuc` compiler, built from the master plan:
 
 > One source. Eighteen targets. No silent mistakes.
 > A compiler, a standard library, a runtime for agent code, and a documentation set of
 > 2,210 linked pages.
+
+**Status:** phases 0, 1 and 2 complete (54 of 150 work packages merged); phase 3 in progress.
+The ledger is the source of truth: `python3 tools/ledger.py status`.
 
 ## What is in this repository
 
@@ -12,42 +15,68 @@ The Setu language and the `setuc` compiler — from the master plan:
 |---|---|
 | [`docs/setu-plan/`](docs/setu-plan/INDEX.md) | the plan: 2,210 linked pages — language, compiler, stdlib, backends, agents, verification, engineering, testing, process, research, long-task reliability |
 | [`docs/Setu_Master_Plan.pdf`](docs/Setu_Master_Plan.pdf) | the 25-page master plan (v0.2, 24 December 2026) |
+| [`docs/diagnostics/`](docs/diagnostics/) | the generated diagnostic catalogue (E10xx–E40xx) and the message style guide |
+| [`docs/benchmark/`](docs/benchmark/) | the token benchmark report (v1) |
+| [`src/`](src/) | the `setuc` compiler in TypeScript (Node 20) |
+| [`tests/`](tests/) | the test suite and the fixtures (corpus, SIR, backend, …) |
 | [`agents/`](agents/README.md) | the fleet registry (1,017 sub-agents, generated from the plan) and the 7 cycle roles |
-| [`ops/CYCLE.md`](ops/CYCLE.md) | the eight scheduled lanes and the pipeline they form |
-| [`ops/lanes.json`](ops/lanes.json) | one scheduled task per lane: schedule, cron id, runbook |
-| [`ops/lanes/`](ops/lanes/) | the runbook of each lane |
-| [`ops/ledger.json`](ops/ledger.json) | one entry per work package (150): status, branch, round |
-| [`ops/targets.json`](ops/targets.json) | the numbers the plan is measured against |
-| [`ops/runs/`](ops/runs/) | one report per round |
-| [`src/`](src/) | the `setuc` compiler (TypeScript, Node 20) |
-| [`tools/`](tools/) | registry generator, ledger, doc check, verification gate |
+| [`ops/`](ops/) | the work-package ledger (150 packages), targets, cycle runbook, per-round reports |
+| [`tools/`](tools/) | registry generator, ledger, doc check, verification gate, catalogue generators |
+| [`grammar/`](grammar/setu.ebnf) | the grammar file the parser and formatter are generated from |
 
-## How the project moves
+## The compiler
 
-The work is split into **eight scheduled lanes**, one cron each, staggered through a
-15-minute round. A work package walks the pipeline, one lane per stage:
+```
+ source .setu
+    lexer → parser → CST → AST → name resolution → type check → effect check → HIR
+    HIR → SIR (84 opcodes, textual form, verifier) → optimisation passes
+    SIR/HIR → backends: JavaScript, Python, TypeScript, Java, Go
+```
 
-| Lane | Minute | Status it reads → writes |
-|---|---:|---|
-| research | 0 | `pending` → `briefed` |
-| implement | 2 | `briefed` → `implemented` |
-| verify | 5 | `implemented` → `verified` / `needs-fix` |
-| review | 7 | `verified` → `reviewed` / `needs-fix` |
-| bug-fix | 9 | `needs-fix` → `implemented` / `blocked` |
-| integrate | 11 | `reviewed` → `merged` / `blocked` |
-| docs | 13 | `merged` → changelog line |
-| report | 14 | round report, Drive sync, deadline |
-
-Every lane fires every 15 minutes for the nine-hour window in `ops/state.json`.
-
-`main` is never red: nothing merges unless `bash tools/verify.sh` is green on the branch and
-again after the merge; a merge that breaks the gate is reverted in the same run.
+| Area | Module |
+|---|---|
+| frontend | `src/frontend/` — lexer, parser, CST, AST, name resolution, import resolver, formatter |
+| types | `src/types/`, `src/typecheck/`, `src/exhaustiveness/`, `src/traits/`, `src/option-result/` |
+| effects, contracts | `src/effects/`, `src/contracts/` |
+| middle end | `src/hir/`, `src/sir/`, `src/mono/`, `src/closures/`, `src/passes/` |
+| backends | `src/backend/{js,py,ts,java,go}/` |
+| support | `src/diagnostics/`, `src/sourcemap/`, `src/summary/`, `src/incremental/`, `src/build/`, `src/conformance/`, `src/benchmark/`, `src/ledger/`, `src/checkpoint/`, `src/gates/` |
+| CLI | `src/cli.ts` — `setuc check`, `build`, `run`, `explain`, `fmt`, `ledger` |
 
 ## Quick start
 
 ```bash
 npm install
-bash tools/verify.sh          # the gate
-python3 tools/ledger.py status
-node dist/src/main.js --version
+bash tools/verify.sh            # the gate: typecheck, build, tests, docs, determinism
+python3 tools/ledger.py status  # where the project is
+node dist/src/cli.js --version
+node dist/src/cli.js check examples/hello.setu
 ```
+
+`setuc check` runs lex → parse → lower → name resolution → type check → effects and prints
+diagnostics as text, JSON or SARIF (`--format json|sarif`). `setuc build --target js,py,ts`
+emits a target; `setuc run` builds and runs the JavaScript; `setuc explain` prints a compact
+module description; `setuc fmt` formats.
+
+## How the project moves
+
+- **The ledger** (`ops/ledger.json`) lists all 150 work packages and their status. A package
+  moves `pending → briefed → implemented → verified → reviewed → merged` (or `needs-fix`,
+  `blocked`).
+- **One work package, one branch, one gate.** Nothing merges unless `bash tools/verify.sh`
+  exits 0 on the branch and again after the merge on `main`.
+- **The plan is the spec.** `docs/setu-plan/**` is never edited to make a check pass.
+- **Commits** are conventional, authored as the owner (`ops/owner.json`), with the work
+  package id in the footer: `feat(frontend): lexer` + `WP: WP-002`.
+- The scheduled lanes that run the same pipeline automatically are described in
+  [`ops/CYCLE.md`](ops/CYCLE.md).
+
+## Contributing
+
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md). Issues and pull requests have templates in
+`.github/`. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md); report security issues
+as described in [`SECURITY.md`](SECURITY.md).
+
+## Licence
+
+[MIT](LICENSE) © Vivek Chaudhary.
