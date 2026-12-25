@@ -1,0 +1,60 @@
+{
+  "source": "// the input the failing step ran\nprint(1 + 2)\n",
+  "expectation": {
+    "kind": "run",
+    "targets": [
+      "js"
+    ],
+    "expectStdout": "3",
+    "expectExitCode": 0,
+    "expectDiagnostics": []
+  },
+  "recording": {
+    "taskId": "long-task-200",
+    "steps": [
+      {
+        "kind": "clock",
+        "instant": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "kind": "tool",
+        "tool": "read_file",
+        "args": {
+          "path": "src/frontend/lexer.ts"
+        },
+        "answer": {
+          "lines": 412
+        }
+      }
+    ],
+    "failure": "gate failed: npm test exited 1"
+  },
+  "checkpoint": {
+    "schemaVersion": 1,
+    "taskId": "long-task-200",
+    "step": 40,
+    "ledger": [
+      {
+        "step": 40,
+        "status": "applied",
+        "what": "read the lexer keyword table"
+      }
+    ],
+    "files": [
+      {
+        "path": "src/frontend/lexer.ts",
+        "hash": "9f2c1a7e4b6d8c0f2a1b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f"
+      }
+    ],
+    "effects": {
+      "clock": [
+        {
+          "step": 40,
+          "instant": "2026-12-25T09:00:00.000Z"
+        }
+      ],
+      "randomness": [],
+      "tools": []
+    }
+  }
+}
