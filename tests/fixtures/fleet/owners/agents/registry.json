@@ -1,0 +1,47 @@
+{
+ "generated_by": "tools/gen_registry.py",
+ "source": "docs/setu-plan/05-agents",
+ "count": 2,
+ "by_level": {
+  "group lead": 1,
+  "unit owner": 1
+ },
+ "by_group": {
+  "platform": 1,
+  "testing": 1
+ },
+ "agents": [
+  {
+   "id": "AGT-0001",
+   "name": "Alpha agent",
+   "doc": "docs/setu-plan/05-agents/alpha.md",
+   "type": "sub-agent",
+   "group": "platform",
+   "level": "group lead",
+   "tools": [
+    "read_doc",
+    "write_doc"
+   ],
+   "budget": "20k tokens, 15 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the platform folder of the plan and delegates its documents."
+  },
+  {
+   "id": "AGT-0002",
+   "name": "Beta agent",
+   "doc": "docs/setu-plan/05-agents/beta.md",
+   "type": "sub-agent",
+   "group": "testing",
+   "level": "unit owner",
+   "tools": [
+    "read_doc",
+    "write_doc"
+   ],
+   "budget": "20k tokens, 15 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the registry acceptance test and its fixtures."
+  }
+ ]
+}
