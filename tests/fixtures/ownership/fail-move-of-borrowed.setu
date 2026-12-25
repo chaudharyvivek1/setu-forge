@@ -1,0 +1,14 @@
+// The value is moved while a borrow of it is live.
+struct Point {
+  x: int,
+}
+
+type Ref = Point
+
+fn main() -> unit {
+  let a: Point = Point.new()
+  let r = a.borrow()
+  let b: Point = a
+  print(r)
+  print(b)
+}

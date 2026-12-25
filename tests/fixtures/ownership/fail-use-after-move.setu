@@ -1,0 +1,11 @@
+// `a` moves into `b`, and the next statement reads `a`: use after move.
+struct Point {
+  x: int,
+}
+
+fn main() -> unit {
+  let a: Point = Point.new()
+  let b: Point = a
+  print(a)
+  print(b)
+}

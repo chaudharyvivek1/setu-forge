@@ -1,0 +1,14 @@
+// A mutable borrow is taken while a shared borrow of the same place is live.
+struct Point {
+  x: int,
+}
+
+type Ref = Point
+
+fn main() -> unit {
+  let a: Point = Point.new()
+  let r = a.borrow()
+  let m = a.borrow_mut()
+  print(r)
+  print(m)
+}

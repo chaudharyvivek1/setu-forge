@@ -1,0 +1,13 @@
+// The place is assigned while a shared borrow of it is live.
+struct Point {
+  x: int,
+}
+
+type Ref = Point
+
+fn main() -> unit {
+  let mut a: Point = Point.new()
+  let r = a.borrow()
+  a = Point.new()
+  print(r)
+}

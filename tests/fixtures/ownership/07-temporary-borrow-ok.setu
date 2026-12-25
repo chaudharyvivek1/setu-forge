@@ -1,0 +1,17 @@
+// A borrow that is not bound to a binding is a temporary: it ends with its statement.
+struct Point {
+  x: int,
+}
+
+type Ref = Point
+
+fn show(r: Ref) -> unit {
+  print(r)
+}
+
+fn main() -> unit {
+  let mut a: Point = Point.new()
+  show(a.borrow())
+  a = Point.new()
+  print(a)
+}

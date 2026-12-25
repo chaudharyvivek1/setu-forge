@@ -1,0 +1,16 @@
+// The outer binding still holds the borrow when the block that owns the value ends.
+struct Point {
+  x: int,
+}
+
+type Ref = Point
+
+fn main() -> unit {
+  let mut r: Ref = Point.new()
+  if true {
+    let a: Point = Point.new()
+    r = a.borrow()
+    print(r)
+  }
+  print(r)
+}

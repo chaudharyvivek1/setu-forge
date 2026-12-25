@@ -1,0 +1,15 @@
+// Two shared borrows of one place are live at the same time: clean.
+struct Point {
+  x: int,
+}
+
+type Ref = Point
+
+fn main() -> unit {
+  let a: Point = Point.new()
+  let r = a.borrow()
+  let s = a.borrow()
+  print(r)
+  print(s)
+  print(a)
+}
