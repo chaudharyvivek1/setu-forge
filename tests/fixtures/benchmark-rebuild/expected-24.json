@@ -1,0 +1,55 @@
+{
+  "kind": "setu-incremental-rebuild-benchmark",
+  "version": 1,
+  "modules": 24,
+  "editedModule": "src/m0012.setu",
+  "budgetMs": 200,
+  "cold": {
+    "phase": "cold",
+    "ms": 1,
+    "modulesRecomputed": 24,
+    "modulesReused": 0,
+    "queriesComputed": 49,
+    "queriesReused": 0,
+    "queriesInvalidated": 0
+  },
+  "unchanged": {
+    "phase": "unchanged",
+    "ms": 1,
+    "modulesRecomputed": 0,
+    "modulesReused": 24,
+    "queriesComputed": 0,
+    "queriesReused": 49,
+    "queriesInvalidated": 0
+  },
+  "edit": {
+    "phase": "edit",
+    "ms": 1,
+    "modulesRecomputed": 1,
+    "modulesReused": 23,
+    "queriesComputed": 3,
+    "queriesReused": 46,
+    "queriesInvalidated": 3
+  },
+  "verdict": {
+    "budgetMs": 200,
+    "editMs": 1,
+    "marginMs": 199,
+    "passed": true
+  },
+  "sanity": {
+    "coldComputedAll": true,
+    "unchangedRecomputedNothing": true,
+    "editedModuleRecomputed": true,
+    "otherModulesReused": true,
+    "editedSummaryChanged": true,
+    "ok": true
+  },
+  "project": {
+    "modules": 24,
+    "summaryLines": 384,
+    "summaryBytes": 25440,
+    "diagnostics": [],
+    "lines": 1296
+  }
+}
