@@ -1435,20 +1435,20 @@
    "area": "docs",
    "title": "WP-144 - Doc depth: owner links on every page",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 11"
   },
   "WP-145": {
    "phase": 3,
    "area": "docs",
    "title": "WP-145 - Doc build: link check and count check in CI",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 11"
   },
   "WP-146": {
    "phase": 4,
@@ -1475,10 +1475,10 @@
    "area": "infra",
    "title": "WP-148 - Self-check script: the five questions",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 11"
   },
   "WP-149": {
    "phase": 4,
@@ -1495,13 +1495,13 @@
    "area": "docs",
    "title": "WP-150 - Error recovery: the playbook as a runbook page",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 11"
   }
  },
- "updated_at": "2026-12-25T09:34:06Z",
+ "updated_at": "2026-12-25T10:01:34Z",
  "order": [
   "WP-001",
   "WP-002",

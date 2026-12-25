@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-150: recovery runbook
+- WP-148: self-check script — the five questions
+- WP-145: doc link and count check for the new doc dirs, in the gate
+- WP-144: owner links on every guide page
 - WP-143: stdlib effects and complexity guide
 - WP-142: backend feature matrix generator and page
 - WP-141: per-diagnostic family guide
