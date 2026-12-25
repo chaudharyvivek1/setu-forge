@@ -1,0 +1,17 @@
+// a small Setu program, lexed by the bootstrap lexer
+let total = 1 + 2
+const ratio = 3.5
+
+/* a block comment is skipped, like a line comment */
+
+fn twice(n: int) -> int {
+  return n * 2
+}
+
+if total >= 3 and total != 0 {
+  print("twice: {twice(total)}")
+}
+
+let mask = 0xff
+let letter = 'a'
+let half = total / 2
