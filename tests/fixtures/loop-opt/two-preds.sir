@@ -1,0 +1,17 @@
+fn two_entries(%n: int, %c: bool) -> int {
+  entry:
+      const %0 = 0 : int
+      branch %c ? loop : alt
+  alt:
+      const %altv = 1 : int
+      jump loop
+  loop:
+      phi %i = [entry: %0, alt: %altv]
+      const %2 = 2 : int
+      mul %3 = %2 * %n
+      add %next = %i + %3
+      cmp %b = %next < %n
+      branch %b ? loop : done
+  done:
+      return %next
+}

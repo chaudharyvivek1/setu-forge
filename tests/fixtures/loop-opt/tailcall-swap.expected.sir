@@ -1,0 +1,15 @@
+fn spin(%a: int, %b: int) -> int {
+  entry.preheader:
+      const %0 = 0 : int
+      jump entry
+  entry:
+      cmp %1 = %a < %0
+      branch %1 ? done : step
+  step:
+      copy %tc0 = %a
+      copy %a = %b
+      copy %b = %tc0
+      jump entry
+  done:
+      return %b
+}

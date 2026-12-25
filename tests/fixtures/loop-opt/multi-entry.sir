@@ -1,0 +1,17 @@
+fn multi_entry(%n: int, %c: bool) -> int {
+  entry:
+      const %0 = 0 : int
+      branch %c ? loop : side
+  side:
+      jump body
+  loop:
+      phi %i = [entry: %0, body: %next]
+      const %k = 3 : int
+      cmp %b = %i < %n
+      branch %b ? body : done
+  body:
+      add %next = %i + %k
+      jump loop
+  done:
+      return %i
+}

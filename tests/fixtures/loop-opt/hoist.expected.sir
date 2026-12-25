@@ -1,0 +1,22 @@
+fn sum_to(%n: int) -> int {
+  entry:
+      const %0 = 0 : int
+      const %1 = 1 : int
+      jump loop.preheader
+  loop.preheader:
+      const %7 = 2 : int
+      mul %8 = %7 * %n
+      jump loop
+  loop:
+      phi %2 = [loop.preheader: %0, body: %6]
+      phi %3 = [loop.preheader: %0, body: %5]
+      cmp %4 = %2 < %n
+      branch %4 ? body : done
+  body:
+      add %9 = %8 + %2
+      add %5 = %3 + %9
+      add %6 = %2 + %1
+      jump loop
+  done:
+      return %3
+}
