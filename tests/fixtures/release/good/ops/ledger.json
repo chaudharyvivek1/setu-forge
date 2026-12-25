@@ -1,0 +1,6 @@
+{
+  "workpackages": {
+    "WP-001": { "phase": 0, "area": "frontend", "status": "merged", "note": "merged in phase0/frontend" },
+    "WP-109": { "phase": 5, "area": "infra", "status": "merged", "note": "merged in phase5/infra" }
+  }
+}
