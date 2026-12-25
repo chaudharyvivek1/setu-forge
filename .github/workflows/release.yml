@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "20"   # ci.yml runs the suite on 20; `node --test dist/tests/` fails on 22
           registry-url: "https://registry.npmjs.org"
       - run: npm ci
       - run: npm run build
