@@ -1,0 +1,36 @@
+// WP-090 fixture: defer (RAII), guard, a lambda, a pipe and an if expression.
+fn double(n: int) -> int {
+  n * 2
+}
+
+fn guarded(n: int) -> int {
+  guard n > 0 else {
+    return 0
+  }
+  n + 1
+}
+
+fn scoped(n: int) -> int {
+  defer print("cleanup")
+  let mut total = n
+  total += 1
+  total
+}
+
+let inc = fn(x: int) { x + 1 }
+let big = if double(2) > 3 { "big" } else { "small" }
+
+print(double(3))
+print(guarded(-1))
+print(guarded(4))
+print(scoped(1))
+print(inc(41))
+print(5 |> inc)
+print(big)
+print(1 + 2 * 3 - 4)
+print((1 + 2) * 3)
+print(-5 + 3)
+print(!false)
+print(true and !false)
+print(2 == 2)
+print(2 != 3)

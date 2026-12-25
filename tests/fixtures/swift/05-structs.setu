@@ -1,0 +1,17 @@
+// WP-091 fixture: a struct declaration, its construction and its field access.
+struct Point {
+  x: int
+  y: int
+}
+
+fn origin() -> Point {
+  Point(0, 0)
+}
+
+let start = Point(1, 2)
+print(start.x)
+print(start.y)
+print(origin().x)
+let mut moved = start
+moved.x = 5
+print(moved.x)

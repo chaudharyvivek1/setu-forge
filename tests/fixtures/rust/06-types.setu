@@ -1,0 +1,50 @@
+// WP-087 fixture: a struct, an enum, a type alias, a module constant, a match and enum values.
+struct Point {
+  x: int
+  y: int
+}
+
+enum Colour {
+  Red
+  Green
+  Blue
+}
+
+type Pair = int
+
+const LIMIT = 10
+
+pub fn name(colour: Colour) -> string {
+  match colour {
+    Colour.Red => "red"
+    Colour.Green => "green"
+    Colour.Blue => "blue"
+  }
+}
+
+pub fn kind(colour: Colour) -> string {
+  match colour {
+    Colour.Red | Colour.Green => "warm"
+    other => "cool"
+  }
+}
+
+pub fn describe(point: Point) -> string {
+  match point {
+    Point { x: 0 } => "origin"
+    Point { x: 1, y: n } => "on one"
+    _ => "elsewhere"
+  }
+}
+
+pub fn score(n: int) -> int {
+  match n {
+    0 => 1
+    1 => 2
+    _ => LIMIT
+  }
+}
+
+print(name(Colour.Red))
+print(kind(Colour.Blue))
+print(score(0))

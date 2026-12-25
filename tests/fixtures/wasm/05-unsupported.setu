@@ -1,0 +1,57 @@
+// WP-093 fixture: the constructs this work package does not lower. Each is reported with a
+// stable E894x diagnostic, and the rest of the module is still emitted.
+import "std/io"
+
+enum Color {
+  Red
+  Green
+}
+
+trait Shape {
+  fn area(self: Self) -> int
+}
+
+struct Point {
+  x: int
+  y: int
+}
+
+impl Shape for Point {
+  fn area(self: Self) -> int {
+    self.x * self.y
+  }
+}
+
+agent reviewer {
+  tools: ["read"]
+  budget: { steps: 4 }
+  fn helper(x: int) -> int {
+    x + 1
+  }
+}
+
+fn unsupported(a: int) -> int {
+  let named = add(1, label: 2)
+  let picked = match a {
+    0 => 1
+    _ => 2
+  }
+  let letters = "abc"[1]
+  let square = fn(x: int) { x * x }
+  defer cleanup()
+  let maybe: int? = a
+  let items: list[int] = a
+  try {
+    throw "boom"
+  } catch err {
+    print(err)
+  }
+  add(a, 1)
+}
+
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+print(unsupported(1))
+print(Point(1, 2).x)

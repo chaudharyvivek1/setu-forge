@@ -1,0 +1,63 @@
+// WP-092 fixture: a Setu struct is a Kotlin data class, an enum a sealed class, and a match a
+// Kotlin `when`.
+struct Point {
+  x: int,
+  y: int
+}
+
+enum Shape {
+  Circle(float),
+  Rect(float, float),
+  Empty
+}
+
+enum Color {
+  Red,
+  Green
+}
+
+fn describe(s: Shape) -> Text {
+  match s {
+    Shape.Circle => "circle"
+    Shape.Rect => "rect"
+    Shape.Empty => "empty"
+  }
+}
+
+fn bucket(n: int) -> Text {
+  match n {
+    0 => "zero"
+    1 => "one"
+    _ if n > 10 => "big"
+    _ => "small"
+  }
+}
+
+fn label(c: Color) -> Text {
+  match c {
+    Color.Red => "red"
+    other => other.tag
+  }
+}
+
+fn where(p: Point) -> Text {
+  match p {
+    Point { x, y } if x == 0 => "y-axis"
+    Point { x, y } if y == 0 => "x-axis"
+    Point { x: a, y: b } => "off-axis"
+  }
+}
+
+let origin = Point(0, 0)
+let circle = Shape.Circle(2.5)
+
+print(circle)
+print(describe(circle))
+print(bucket(42))
+print(label(Color.Green))
+print(where(origin))
+print(where(Point(3, 4)))
+print(circle.tag)
+print(Shape.Rect(3, 4).payload[1])
+print(origin.x)
+print(Point(1, 2) == Point(1, 2))

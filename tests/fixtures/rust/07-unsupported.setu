@@ -1,0 +1,40 @@
+// WP-087 fixture: the constructs this work package does not emit. Each one is reported with a
+// stable E91xx diagnostic, and the rest of the module is still emitted.
+import "std/io"
+
+trait Ord {
+  fn cmp(self: int, other: int) -> int
+}
+
+impl Ord for Point {
+  fn cmp(self: Point, other: Point) -> int {
+    0
+  }
+}
+
+agent reviewer {
+  tools: ["read"]
+  budget: { steps: 10 }
+  fn helper(x: int) -> int {
+    x + 1
+  }
+}
+
+async fn fetch(n: int) -> int {
+  n
+}
+
+pub fn unsupported(a: int) -> int {
+  defer cleanup()
+  guard a > 0 else {
+    return 0
+  }
+  try {
+    risky()
+  } catch err {
+    log(err)
+  }
+  return a + 1
+}
+
+print(unsupported(1))

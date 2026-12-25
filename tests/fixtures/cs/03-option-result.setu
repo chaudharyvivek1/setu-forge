@@ -1,0 +1,18 @@
+// WP-089 fixture: Some/None/Ok/Err and the accessor methods, through the runtime shim.
+fn safe_div(a: int, b: int) -> Result[int, Text] {
+  if b == 0 {
+    return Err("divide by zero")
+  }
+  return Ok(a / b)
+}
+
+print(safe_div(10, 2).unwrapOr(0))
+print(safe_div(1, 0).unwrapOr(-1))
+print(safe_div(1, 0).isErr())
+print(safe_div(6, 3).unwrap())
+
+let maybe = Some(7)
+let nothing = None
+print(maybe.isSome())
+print(nothing.isNone())
+print(nothing.unwrapOr(4))
