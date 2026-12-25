@@ -855,10 +855,10 @@
    "area": "testing",
    "title": "WP-086 - Diagnostic replay harness and actionability score",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 4"
   },
   "WP-087": {
    "phase": 5,
@@ -1285,10 +1285,10 @@
    "area": "testing",
    "title": "WP-129 - Long-task benchmark: the 200-step task and the grader",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 4"
   },
   "WP-130": {
    "phase": 4,
@@ -1305,20 +1305,20 @@
    "area": "testing",
    "title": "WP-131 - Replay: checkpoint replay with recorded handlers",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 4"
   },
   "WP-132": {
    "phase": 4,
    "area": "testing",
    "title": "WP-132 - Postmortem template and case extraction",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 4"
   },
   "WP-133": {
    "phase": 3,
@@ -1375,10 +1375,10 @@
    "area": "infra",
    "title": "WP-138 - Fleet: duplicate work detector (two agents, one file)",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 4"
   },
   "WP-139": {
    "phase": 4,
@@ -1455,10 +1455,10 @@
    "area": "infra",
    "title": "WP-146 - Context budget: allocator and the four buckets",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 4 batch 4"
   },
   "WP-147": {
    "phase": 4,
@@ -1501,7 +1501,7 @@
    "note": "phase 3 batch 11"
   }
  },
- "updated_at": "2026-12-25T13:19:37Z",
+ "updated_at": "2026-12-25T14:01:21Z",
  "order": [
   "WP-001",
   "WP-002",
