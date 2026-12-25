@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "taskId": "long-task-201",
+  "goal": "Write the handoff payload schema and its size cap, with the acceptance test",
+  "done": [
+    "the payload type and its closed field list written in src/handoff/schema.ts",
+    "validate, render, parse and the byte measurement written in src/handoff/payload.ts",
+    "the shrink ladder written and ordered cheapest cut first",
+    "tests/fixtures/handoff written from the writer's own output"
+  ],
+  "next": [
+    "run npm run build && npm test",
+    "run GITHUB_ACTIONS=1 bash tools/verify.sh"
+  ],
+  "openQuestions": [
+    "does the cap count the trailing newline? yes, it is a byte the reader gets"
+  ],
+  "keyFiles": [
+    {
+      "path": "src/handoff/schema.ts",
+      "why": "the payload record and the size cap constants"
+    },
+    {
+      "path": "src/handoff/payload.ts",
+      "why": "validate, render, parse, measure, shrink"
+    },
+    {
+      "path": "src/handoff/build.ts",
+      "why": "the ledger summary and the checkpoint reference"
+    },
+    {
+      "path": "tests/handoff/payload.test.ts",
+      "why": "the acceptance test"
+    }
+  ],
+  "ledgerSummary": {
+    "total": 4,
+    "planned": 0,
+    "applied": 0,
+    "verified": 3,
+    "failed": 1,
+    "lines": [
+      "L1 verified src/handoff/schema.ts",
+      "L2 verified src/handoff/payload.ts",
+      "L3 verified src/handoff/build.ts",
+      "L4 failed tests/handoff/payload.test.ts"
+    ]
+  },
+  "checkpoint": {
+    "taskId": "long-task-201",
+    "step": 4,
+    "path": "ops/checkpoints/long-task-201-step4.json"
+  },
+  "assumptions": [
+    "four bytes per token is the conversion the plan's token cap is read at"
+  ],
+  "lastGate": {
+    "name": "npm test",
+    "ok": false,
+    "step": 4
+  }
+}

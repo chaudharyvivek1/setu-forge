@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "taskId": "long-task-200",
+  "goal": "Add the checkpoint schema and writer to the Setu compiler",
+  "done": [],
+  "next": [],
+  "openQuestions": [],
+  "keyFiles": [],
+  "ledgerSummary": {
+    "total": 0,
+    "planned": 0,
+    "applied": 0,
+    "verified": 0,
+    "failed": 0
+  },
+  "checkpoint": {
+    "taskId": "long-task-200",
+    "step": 0
+  }
+}
