@@ -1,0 +1,4 @@
+// WP-097 fixture: a raw string, a triple-quoted string and a byte literal (text only).
+let raw = r"a\b"
+let banner = """\nline one\nline two\n"""
+let b = b'a'
