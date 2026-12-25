@@ -1,0 +1,5 @@
+# setu-ledger v1
+# id | file | span | check | status | note
+L1 | src/gates/review-gate.ts | 1-564 | npm run build | verified | the review gate and its verdict record
+L2 | tests/gates/review-gate.test.ts | 1-496 | npm test | verified | the acceptance test and the record tests
+L3 | tests/fixtures/gates-review/wp-121.ledger | * | npm test | verified | the fixtures this test reads

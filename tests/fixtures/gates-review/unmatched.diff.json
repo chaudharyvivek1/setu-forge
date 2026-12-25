@@ -1,0 +1,5 @@
+{
+  "files": [
+    { "path": "src/gates/review-gate.ts", "ranges": [{ "start": 1, "end": 564 }] }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "files": [
+    { "path": "src/gates/review-gate.ts", "ranges": [{ "start": 1, "end": 564 }, { "start": 600, "end": 620 }] },
+    { "path": "tests/gates/review-gate.test.ts", "ranges": [{ "start": 1, "end": 496 }] },
+    { "path": "tests/fixtures/gates-review/wp-121.ledger", "ranges": [{ "start": 1, "end": 5 }] }
+  ]
+}
