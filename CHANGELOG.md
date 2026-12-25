@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-115: checkpoint resume
+- WP-064: minimal LSP server — diagnostics and hover
+- WP-053: Go backend error-return lowering
+- WP-051: Java backend virtual threads mapping
 - WP-050: Java backend records, sealed types and switch
 - WP-063: loop optimiser and tail-call conversion
 - WP-062: escape analysis (stack_alloc)
