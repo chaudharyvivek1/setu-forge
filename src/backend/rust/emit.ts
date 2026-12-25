@@ -1,0 +1,1542 @@
+/** Setu compiler — the Rust 1.80 backend: expressions, statements and declarations (WP-087).
+ *
+ * `emitRustModule(hir)` lowers one HIR module to Rust source text. The input is the same
+ * `HirModule` the JavaScript backend (`src/backend/js/emit.ts`), the Python backend
+ * (`src/backend/py/emit.ts`), the Java backend (`src/backend/java/emit.ts`) and the Go backend
+ * (`src/backend/go/emit.ts`) take from `src/hir/lower.ts`. The set of constructs is the one those
+ * backends emit today — literals, identifiers, binary and unary operators, calls, member access
+ * and indexing, `if`/`else` (statement and expression), `while`, `for`, blocks, `let`/`const`,
+ * `return`, function declarations, closures (a Setu lambda), the pipe operator, string literals
+ * and the Option/Result constructors and accessors of the runtime shim — plus the three the plan
+ * gives this target first (BACK-006, "Emits enums, traits, Result"): a struct declaration, an
+ * enum declaration and a `match` expression. Traits, impls, agents, tasks, `defer`, `guard`,
+ * `throw`, `try` and an `async fn` are reported with a stable E91xx diagnostic.
+ *
+ * ## Input: the HIR
+ *
+ * The input is a `HirModule`, not a SIR module: there is no `hir-to-sir` pass yet, so the HIR is
+ * the lowest representation the pipeline produces. The emitter is a pure function
+ * `HirModule -> { code, diagnostics }`; the mapping below is the table the backend IR lowers
+ * into.
+ *
+ * ## Determinism
+ *
+ * The emitter holds no state outside one instance, reads no clock, no environment and no
+ * filesystem, and iterates only arrays in their given order. The same HIR module always yields
+ * byte-identical text (the acceptance test asserts it by emitting twice and comparing).
+ *
+ * ## The value model: everything is `V`
+ *
+ * Rust is statically typed and the Setu type checker has not fed the backend yet (the HIR's type
+ * slots hold the annotations as written, and a lambda parameter's slot is `null`). WP-087
+ * therefore erases every Setu value to one Rust enum, `V`, declared by the runtime shim
+ * (`src/backend/rust/runtime.ts`), and lowers every operator to a helper of that shim which
+ * dispatches on the variant of its operands. Every Setu binding is `let x = ...` of a `V`, every
+ * Setu function is `pub fn f(a: &V, b: &V) -> V`, and every helper takes its operands by reference
+ * (`&V`), so no Setu expression ever moves a binding: `a + b` is `setu_add(&a, &b)` and both
+ * bindings are still usable afterwards. Typed emission — a Rust `i64` per Setu `int`, a Rust
+ * struct field per Setu field — is the package that maps Setu types, and it replaces this erasure
+ * rather than adding to it.
+ *
+ * A lambda is `V::Func(std::rc::Rc<dyn Fn(&[&V]) -> V>)`: a closure taking its arguments as a
+ * slice of references. A call through a value is the shim's `setu_call(&callee, &[&a, &b])`, and
+ * a call of a function this module declares is a direct Rust call `f(&a, &b)`.
+ *
+ * ## What is emitted
+ *
+ *   - the header comment, then the crate attribute `#![allow(...)]` for the lints the erased
+ *     shape would otherwise raise (`dead_code`, `unused_variables`, `unused_mut`, `unused_parens`,
+ *     `unreachable_code`, `non_snake_case`, `unused_imports`);
+ *   - the runtime shim (`src/backend/rust/runtime.ts`) in the same file, so `rustc module.rs`
+ *     compiles the module on its own — no second file, no `Cargo.toml`, no crate to resolve. With
+ *     option `runtime: "none"` the shim is left out and the file carries
+ *     `use crate::setu_runtime::*;` instead, for a caller that compiles `RUST_RUNTIME_SOURCE` as
+ *     the module `setu_runtime` of its own crate;
+ *   - every function declaration as `pub fn` (a Setu `pub fn`) or `fn` (a plain one), one `&V`
+ *     parameter per Setu parameter and `V` as the result. Types, generics and effect annotations
+ *     are erased. The body's value expression is the function's tail expression, and a body that
+ *     does not already end in a `return` gets `V::None` as its tail, so the emitted function
+ *     always type-checks;
+ *   - every module-level `const` as a `pub fn` of no arguments returning the value, because a
+ *     Rust `const` or `static` cannot hold an `Rc` value the shim builds at run time; a reference
+ *     to the name is a call of that function, so a module-level constant holding a list or a
+ *     record is built afresh at each reference;
+ *   - a struct declaration as a Rust struct with one `pub` field per Setu field, typed `V`, and
+ *     an enum declaration as a Rust enum with one variant per Setu variant, each payload slot
+ *     typed `V`. Generics are erased: a Setu `struct Box[T]` is a Rust `struct Box` with no
+ *     parameter, because a type parameter no field mentions is a Rust error. A *value* of one is
+ *     the shim's tag, because the value model is erased and the HIR has no struct-literal node:
+ *     `Colour.Red` is `setu_enum_of("Colour", "Red", &[])` and `Shape.Circle(1.5)` is
+ *     `setu_enum_of("Shape", "Circle", &[&V::Float(1.5)])`;
+ *   - `type Name = T` as `pub type Name = V;` (types are erased, so the alias names `V`);
+ *   - the module initialiser (the top-level statements) as the body of `fn main()`, last, so it
+ *     can call what is declared above it;
+ *   - `let`/`let mut` as `let name = init;` / `let mut name = init;`; a `let` with no initialiser
+ *     as `let name = V::None;`. Immutability is the compiler's business: a Setu `let` that is
+ *     later assigned is a Setu type error and a Rust compile error alike, and a Setu parameter is
+ *     a `&V`, which Rust will not assign to;
+ *   - `if`/`else if`/`else`, `while` as `while setu_truthy(&cond) { }`, `for name in iterable` as
+ *     `for name in setu_iter(&iterable) { }` (a wildcard pattern as `for _ in ...`), a nested block
+ *     as a Rust block, `return` as `return value;` or `return V::None;`;
+ *   - a closure (a Setu lambda) as `V::Func(std::rc::Rc::new(move |setu_args: &[&V]| -> V { ... }))`
+ *     with one `let name = setu_arg(setu_args, i);` per parameter;
+ *   - an `if` expression as Rust's own `if ... { } else { }`, each branch ending in its value, so
+ *     no closure is needed and the branches stay lazy;
+ *   - a `match` expression as a Rust `match` on the subject bound as `&V` in a block of its own,
+ *     with one arm per Setu arm: a literal, enum, struct or or-pattern becomes a guard on the
+ *     shim's `setu_eq`, `setu_is_variant`, `setu_is_struct`, `setu_field` and their `&&`/`||`, an
+ *     `identPat` becomes an irrefutable arm whose body binds the name, and a trailing
+ *     `_ => V::None` makes the Rust `match` exhaustive when the last Setu arm is not a wildcard;
+ *   - a pipe `left |> right` as `right(left)` — the direct form of the plan's desugaring;
+ *   - `true`/`false` as `V::Bool(true)`/`V::Bool(false)`; `none` and a bare `None` as `V::None`; an
+ *     int literal as `V::Int(42)`, a float as `V::Float(1.5)`; a string literal re-encoded as a
+ *     Rust string literal inside `V::Text(...to_string())`, so the value is the same whatever
+ *     escapes the source used; a triple-quoted string as a `V::Text` of its decoded content; a raw
+ *     string as the string its raw escapes decode to; a char literal as a one-character text; a
+ *     byte literal as its numeric value;
+ *   - every operator as a runtime helper: `+ - * / %` as `setu_add/setu_sub/setu_mul/setu_div/
+ *     setu_mod`, `< <= > >=` as `setu_lt/setu_le/setu_gt/setu_ge`, `==`/`!=` as `setu_eq(a, b)` /
+ *     `!setu_eq(a, b)` because Setu equality is structural, `!` as `!setu_truthy(x)`, unary `-`/`+`
+ *     as `setu_neg`/`setu_pos`, `and`/`or` as `setu_truthy(a) && setu_truthy(b)` /
+ *     `setu_truthy(a) || setu_truthy(b)` (Rust's `&&` and `||` short-circuit, so the right operand
+ *     is still evaluated lazily), and `a ?? b` as `setu_unwrap_or(&a, &b)`, the default of an
+ *     absent Option;
+ *   - a condition is a Rust `bool`: a comparison or a negation is emitted as the shim's boolean
+ *     helper (`setu_lt`, `!setu_truthy`, ...), and any other expression is wrapped in
+ *     `setu_truthy`, because Rust's `if` needs a `bool` and the erased value is a `V`;
+ *   - `x[i]` as the bounds-checked `setu_index(&x, &i)`, `x[i] = v` as `let _ = setu_index_set(&x,
+ *     &i, &v);`, and `p.x` / `p.x = v` as `setu_field(&p, "x")` / `let _ = setu_field_set(&p,
+ *     "x", &v);`;
+ *   - `Some`/`Ok`/`Err` as `setu_some`/`setu_ok`/`setu_err`; the accessors
+ *     `.unwrap`/`.unwrapOr`/`.unwrapOrElse`/`.unwrapErr`/`.expect`/`.isSome`/`.isNone`/`.isOk`/
+ *     `.isErr` as the shim's functions (`x.unwrapOr(0)` becomes `setu_unwrap_or(&x, &V::Int(0))`);
+ *   - `print(x)` as `setu_print(&[&x])`, which writes the Setu printable form;
+ *   - an expression statement as `let _ = expr;` (the arguments are still evaluated), except a
+ *     `print` call, which returns nothing and stands alone;
+ *   - a Setu name that is a Rust keyword, a Rust predeclared type or macro name, `main` or a name
+ *     the runtime shim uses is emitted with one trailing underscore (`fn` -> `fn_`, `setu_add` ->
+ *     `setu_add_`), at every use: a declaration, a reference, a parameter, a `for` binding and a
+ *     struct field. The rule is applied consistently, so the rename never changes what a program
+ *     means.
+ *
+ * ## What is not emitted (each reported, never silent)
+ *
+ * A construct outside this work package's scope is left out of the Rust and reported with a stable
+ * E91xx diagnostic, so the caller can see that the output is incomplete. E91xx is the block the
+ * Rust backend owns: the JavaScript backend holds E8901-E8911, the TypeScript backend
+ * E8951-E8961, the Python backend E8971-E8975, the Java backend E8981-E8987 and the Go backend
+ * E8991-E8997, and no other module in the compiler uses a code in E9101-E9107.
+ *
+ *   E9101  a declaration this package does not emit (trait, impl, agent, task)
+ *   E9102  an expression or statement this package does not emit (`defer`, `guard`, `throw`,
+ *          `try`, an `async fn`, an assignment used as an expression, a compound assignment to an
+ *          index or a field, a for-loop pattern other than a name or `_`, a pipe whose right side
+ *          is not callable, a byte literal the emitter cannot read)
+ *   E9103  an operator with no Rust mapping
+ *   E9104  a call target with no Rust form: the callee is not a function this module declares, a
+ *          lambda binding, a runtime helper or a builtin the backend maps. The call is still
+ *          emitted as `setu_unsupported(...)`, so the arguments are evaluated and the failure is a
+ *          panic at the point of the call rather than a Rust compile error somewhere else
+ *   E9105  a pattern with no Rust form: a tuple pattern, a list pattern or a guarded pattern
+ *          (`inner if guard`). Literal, enum, struct, or-, at- and name patterns are emitted
+ *   E9106  an import emitted without a module binding (the standard library is not mapped to Rust
+ *          modules yet; the import is kept as a comment)
+ *   E9107  a named call argument (Rust has no named arguments; the value is emitted in positional
+ *          order, the name is dropped)
+ *
+ * ## Gaps (what a reader of the emitted file should know)
+ *
+ *   - **No Rust toolchain has run on this text.** The sandbox this package was written in has no
+ *     `rustc` and `static.rust-lang.org` is not on its egress allowlist, so the acceptance test
+ *     checks the emitted source structurally — balanced delimiters, a `fn main`, every `setu_*`
+ *     helper the code names is one the shim defines, no line the emitter's own grammar cannot
+ *     produce — and never compiles it. Whether `rustc` accepts the shim as written is unverified
+ *     and is the first thing the follow-up package with a toolchain must check;
+ *   - everything is `V`, so no Rust type is checked at compile time: a Setu type error surfaces as
+ *     a panic from a helper (`setu: ...`), not as a Rust compile error. Typed emission arrives
+ *     with the package that maps Setu types;
+ *   - a `V` value is `Rc`-shared and single threaded: a list, a record and a struct's fields sit
+ *     behind `Rc<RefCell<...>>`, so the shim is not `Send` and BACK-006's `Arc<Mutex<T>>` for a
+ *     shared value is not emitted;
+ *   - a lambda is `move` and `'static`: it takes ownership of every local it captures, so a
+ *     lambda that captures a binding the surrounding function still uses afterwards may not
+ *     compile. A lambda that captures nothing (the common case, and every fixture here) is
+ *     unaffected;
+ *   - a struct or an enum declaration is a Rust type, but a *value* of one is a `V::Struct` or a
+ *     `V::Enum` tag, because the value model is erased and the HIR has no struct-literal or
+ *     enum-variant construction node yet. `match` reads those tags through the shim
+ *     (`setu_is_variant`, `setu_is_struct`, `setu_field`), so a declared type and a value of it
+ *     are related by name and not by Rust's type system;
+ *   - a module-level `const` is a `pub fn` of no arguments, so a constant holding a list or a
+ *     record is built afresh at each reference rather than shared;
+ *   - `/` on two ints is integer division (as in Go and Rust, unlike the JavaScript and Python
+ *     backends); `%` is defined for ints only;
+ *   - an out-of-range index is a panic from `setu_index` naming the index and the length, not a
+ *     Rust panic from the slice;
+ *   - a `match` arm with an `identPat` is an irrefutable Rust arm, so a Setu match that puts one
+ *     before another arm is a Rust `unreachable_patterns` warning: the Setu exhaustiveness
+ *     checker rejects such a match before code generation, so the emitter does not guard it. An
+ *     arm binds its name from a `&V`, so the bound value is a clone (`setu_value.clone()`), not
+ *     a reference into the subject;
+ *   - an `if` statement is emitted as a Rust `if` expression statement, and a branch whose block
+ *     has a value discards it with `let _ = ...`, so a value an `if` statement computes is
+ *     evaluated and dropped;
+ *   - two `let`s of one name in one Rust block are a Rust redeclaration: Setu allows a shadowing
+ *     `let` in the same block and Rust allows it too (the second shadows the first), but the
+ *     emitted `let mut` of the second is a new binding, so a mutation through the first name
+ *     after the shadow does not compile;
+ *   - the crate attribute `#![allow(...)]` makes the emitted file a crate root: a caller that
+ *     includes it as a module has to drop that line;
+ *   - `match` on a text or a number is a chain of guards rather than Rust's own literal patterns,
+ *     because the subject is a `V` and not a Rust `i64` or `String`: the emitted `match` is
+ *     exhaustive at run time (the trailing `_ => V::None`) but no Rust exhaustiveness check sees
+ *     the Setu variants;
+ *   - a Setu `None` and a Setu `none` are the same `V::None`, and `V::Null` is a value only the
+ *     shim writes: the emitter uses `V::None` for an absent Option and for the tail of a body
+ *     with no value, and the shim's `setu_arg` yields `V::Null` for an argument a caller did not
+ *     pass;
+ *   - the shim's `setu_struct_new` and `setu_enum_new` are the API a later package's
+ *     struct-literal and variant nodes will call; no Setu source reaches them today.
+ *
+ * Plan: BACK-006 (Rust 1.80 backend), PASS-036 (code emitter), WP-087.
+ */
+
+import type { DiagnosticSpec } from "../../diagnostics/record.js";
+import type { LiteralKind } from "../../frontend/ast.js";
+import type { Diagnostic, Span } from "../../frontend/token.js";
+import type {
+  HirArg,
+  HirAssign,
+  HirBinary,
+  HirBlock,
+  HirCall,
+  HirDeclaration,
+  HirEnum,
+  HirExpr,
+  HirFunction,
+  HirIfExpr,
+  HirIfStmt,
+  HirLambda,
+  HirLiteral,
+  HirMatchExpr,
+  HirMatchArm,
+  HirMember,
+  HirModule,
+  HirPattern,
+  HirPipe,
+  HirStmt,
+  HirStruct,
+  HirType,
+  HirUnary,
+} from "../../hir/hir.js";
+import {
+  RUNTIME_FN_TYPE,
+  RUNTIME_IMPORT_LINE,
+  RUNTIME_NONE,
+  RUNTIME_PREFIX,
+  RUNTIME_VALUE_TYPE,
+  runtimeLines,
+} from "./runtime.js";
+import {
+  RUST_BACKEND_DIAGNOSTIC_RECORDS,
+  type RustBackendDiagnosticCode,
+} from "./diagnostics.js";
+
+export { RUST_BACKEND_DIAGNOSTIC_RECORDS, type RustBackendDiagnosticCode };
+
+// ---- operators ---------------------------------------------------------------------------------
+
+/** The binary operators that lower to one runtime helper of the same shape. */
+const BINARY_HELPERS: Readonly<Record<string, string>> = {
+  "+": "setu_add",
+  "-": "setu_sub",
+  "*": "setu_mul",
+  "/": "setu_div",
+  "%": "setu_mod",
+};
+
+/** The ordering operators, which lower to a helper that returns a Rust `bool`. */
+const ORDER_HELPERS: Readonly<Record<string, string>> = {
+  "<": "setu_lt",
+  "<=": "setu_le",
+  ">": "setu_gt",
+  ">=": "setu_ge",
+};
+
+/** The unary operators that lower to a runtime helper. */
+const UNARY_HELPERS: Readonly<Record<string, string>> = {
+  "!": "setu_not",
+  "-": "setu_neg",
+  "+": "setu_pos",
+};
+
+/** The Option/Result constructors that map to the runtime shim. */
+const OPTION_CTORS: Readonly<Record<string, string>> = {
+  Some: "setu_some",
+  Ok: "setu_ok",
+  Err: "setu_err",
+};
+
+/** The Option/Result methods that map to the runtime shim: the accessors and the testers. Every
+ *  other method name is reported (E9104) and emitted as `setu_method_call`, because Rust has no
+ *  dynamic dispatch on an erased value. */
+const RESULT_METHODS: Readonly<Record<string, string>> = {
+  unwrap: "setu_unwrap",
+  unwrapOr: "setu_unwrap_or",
+  unwrapOrElse: "setu_unwrap_or_else",
+  unwrapErr: "setu_unwrap_err",
+  expect: "setu_expect",
+  isSome: "setu_is_some",
+  isNone: "setu_is_none",
+  isOk: "setu_is_ok",
+  isErr: "setu_is_err",
+};
+
+// ---- names -------------------------------------------------------------------------------------
+
+/** The Rust keywords (2015, 2018 and 2021 editions, plus the reserved ones). A Setu name spelled
+ *  like one is emitted with a trailing underscore. */
+const RUST_KEYWORDS: ReadonlySet<string> = new Set([
+  "abstract",
+  "as",
+  "async",
+  "await",
+  "become",
+  "box",
+  "break",
+  "const",
+  "continue",
+  "crate",
+  "do",
+  "dyn",
+  "else",
+  "enum",
+  "extern",
+  "false",
+  "final",
+  "fn",
+  "for",
+  "if",
+  "impl",
+  "in",
+  "let",
+  "loop",
+  "macro",
+  "match",
+  "mod",
+  "move",
+  "mut",
+  "override",
+  "priv",
+  "pub",
+  "ref",
+  "return",
+  "self",
+  "Self",
+  "static",
+  "struct",
+  "super",
+  "trait",
+  "true",
+  "try",
+  "type",
+  "typeof",
+  "unsafe",
+  "unsized",
+  "use",
+  "virtual",
+  "where",
+  "while",
+  "yield",
+]);
+
+/** Rust's predeclared types and macros, the names of the shim's own items, and `main`: the
+ *  emitter's code and the shim's use these names, and a Setu declaration of one would shadow a
+ *  name the emitted file needs. */
+const RUST_RESERVED: ReadonlySet<string> = new Set([
+  "Box",
+  "Clone",
+  "Err",
+  "Fn",
+  "None",
+  "Ok",
+  "Option",
+  "Rc",
+  "RefCell",
+  "Result",
+  "Self",
+  "SetuFn",
+  "Some",
+  "String",
+  "Sync",
+  "Vec",
+  "V",
+  "bool",
+  "char",
+  "eprintln",
+  "f32",
+  "f64",
+  "format",
+  "i128",
+  "i16",
+  "i32",
+  "i64",
+  "i8",
+  "isize",
+  "main",
+  "panic",
+  "print",
+  "println",
+  "std",
+  "str",
+  "u128",
+  "u16",
+  "u32",
+  "u64",
+  "u8",
+  "usize",
+  "vec",
+]);
+
+/** The indentation of one level. Four spaces, as `rustfmt` writes. */
+const INDENT = "    ";
+
+/** The lints the erased value model would otherwise raise in the emitted file. */
+const ALLOW_LINTS = [
+  "dead_code",
+  "unused_variables",
+  "unused_mut",
+  "unused_parens",
+  "unreachable_code",
+  "non_snake_case",
+  "unused_imports",
+].join(", ");
+
+/** The names the emitter itself binds inside an emitted expression: the match subject, the value
+ *  a match arm binds, a lambda's argument slice and the place a compound assignment reads. They
+ *  start with the runtime prefix, so a Setu name can never collide with one. */
+export const RUST_EMITTER_LOCALS: readonly string[] = [
+  "setu_args",
+  "setu_subject",
+  "setu_value",
+];
+
+/** Options of one emit run. */
+export interface RustEmitOptions {
+  /** `"inline"` (the default) puts the runtime shim in the emitted file, so `rustc module.rs`
+   *  compiles it on its own; `"none"` omits the shim and writes `use crate::setu_runtime::*;`
+   *  instead, for a caller that compiles `RUST_RUNTIME_SOURCE` as the module `setu_runtime` of
+   *  its own crate. */
+  readonly runtime?: "inline" | "none";
+}
+
+/** The result of emitting one module: the Rust text and the pass's own diagnostics. */
+export interface RustEmitResult {
+  readonly code: string;
+  readonly diagnostics: readonly Diagnostic[];
+}
+
+/** The emitter of one module. One instance per call: no state is shared between runs. */
+class RustEmitter {
+  readonly diagnostics: Diagnostic[] = [];
+
+  private lines: string[] = [];
+
+  /** The names of the module-level functions, so a call knows what it may emit by name. */
+  private readonly functions: Set<string> = new Set();
+
+  /** The number of parameters each module-level function takes, so a function used as a value can
+   *  be wrapped in a closure of that arity. */
+  private readonly arities: Map<string, number> = new Map();
+
+  /** The names of the module-level constants, which are emitted as functions of no arguments. */
+  private readonly constants: Set<string> = new Set();
+
+  /** The variants of each enum the module declares, so `Colour.Red` in an expression is the enum
+   *  value the shim tags and not a field read of a name that is not a value. */
+  private readonly enums: Map<string, Set<string>> = new Map();
+
+  /** The scopes of the lambda bindings in the function being emitted, innermost last. */
+  private readonly scopes: Set<string>[] = [];
+
+  constructor(private readonly inlineRuntime: boolean) {}
+
+  // ---- the module ---------------------------------------------------------------------------
+
+  emitModule(module: HirModule): string {
+    this.line("// Generated by the Setu Rust backend (WP-087). Do not edit.");
+    if (module.name !== null) this.line(`// Setu module: ${module.name}`);
+    this.line(`#![allow(${ALLOW_LINTS})]`);
+    for (const declaration of module.declarations) {
+      if (declaration.kind === "function") {
+        this.functions.add(declaration.name);
+        this.arities.set(declaration.name, declaration.params.length);
+      }
+      if (declaration.kind === "const") this.constants.add(declaration.name);
+      if (declaration.kind === "enum") {
+        this.enums.set(declaration.name, new Set(declaration.variants.map((v) => v.name)));
+      }
+    }
+    this.emitImports(module);
+    if (this.inlineRuntime) {
+      this.line("");
+      this.line("// ---- Setu runtime shim (src/backend/rust/runtime.ts) ----");
+      for (const runtimeLine of runtimeLines()) this.line(runtimeLine);
+    } else {
+      this.line("");
+      this.line("// The Setu runtime shim (src/backend/rust/runtime.ts) is compiled as the module");
+      this.line("// `setu_runtime` of this crate.");
+      this.line(RUNTIME_IMPORT_LINE);
+    }
+    if (module.declarations.length > 0) {
+      this.line("");
+      this.line("// ---- declarations ----");
+      for (const declaration of module.declarations) this.emitDeclaration(declaration);
+    }
+    this.line("");
+    this.line("// ---- module initialiser ----");
+    this.line("fn main() {");
+    this.pushScope();
+    this.emitBlockDiscard(module.init, 1);
+    this.popScope();
+    this.line("}");
+    const body: string[] = [];
+    for (const text of this.lines) {
+      if (
+        text === "" &&
+        body.length >= 2 &&
+        body[body.length - 1] === "" &&
+        body[body.length - 2] === ""
+      ) {
+        continue;
+      }
+      body.push(text);
+    }
+    while (body.length > 0 && body[body.length - 1] === "") body.pop();
+    return `${body.join("\n")}\n`;
+  }
+
+  /** The import section: an import is not mapped to a Rust module yet, so it is a comment and an
+   *  E9106 diagnostic. */
+  private emitImports(module: HirModule): void {
+    if (module.imports.length === 0) return;
+    this.line("");
+    for (const imported of module.imports) {
+      this.report("E9106", imported.span, `import ${imported.path}`);
+      this.line(`// import ${imported.path} is not mapped by the Rust backend yet.`);
+    }
+  }
+
+  // ---- declarations -------------------------------------------------------------------------
+
+  private emitDeclaration(declaration: HirDeclaration): void {
+    switch (declaration.kind) {
+      case "function":
+        this.emitFunction(declaration);
+        return;
+      case "struct":
+        this.emitStruct(declaration);
+        return;
+      case "enum":
+        this.emitEnum(declaration);
+        return;
+      case "typeAlias":
+        this.line(
+          `// type ${declaration.name} = ${typeText(declaration.type)}: erased, so the alias names V.`,
+        );
+        this.line(`pub type ${rustIdent(declaration.name)} = ${RUNTIME_VALUE_TYPE};`);
+        this.line("");
+        return;
+      case "const": {
+        // A Rust `const` or `static` cannot hold a value the shim builds at run time (an `Rc`,
+        // a `RefCell`), so a Setu module-level constant is a function of no arguments and a
+        // reference to the name is a call of it.
+        this.line(`/// Setu const ${declaration.name}: built at each reference.`);
+        this.line(`pub fn ${rustIdent(declaration.name)}() -> ${RUNTIME_VALUE_TYPE} {`);
+        this.pushScope();
+        this.emitTail(declaration.value, 1);
+        this.popScope();
+        this.line("}");
+        this.line("");
+        return;
+      }
+      default:
+        this.report("E9101", declaration.span, `${declaration.kind} '${declaration.name}'`);
+        this.line(
+          `// ${declaration.kind} '${declaration.name}' is not emitted by the Rust backend yet.`,
+        );
+        this.line("");
+        return;
+    }
+  }
+
+  private emitFunction(fn: HirFunction): void {
+    if (fn.async) this.report("E9102", fn.span, `async fn '${fn.name}'`);
+    const params = fn.params
+      .map((param) => `${rustIdent(param.name)}: &${RUNTIME_VALUE_TYPE}`)
+      .join(", ");
+    const visibility = fn.exported ? "pub " : "";
+    this.line(`${visibility}fn ${rustIdent(fn.name)}(${params}) -> ${RUNTIME_VALUE_TYPE} {`);
+    this.pushScope();
+    for (const param of fn.params) {
+      if (param.type !== null && param.type.kind === "fnType") this.bindFunction(param.name);
+    }
+    this.emitBlockValue(fn.body, 1);
+    this.popScope();
+    this.line("}");
+    this.line("");
+  }
+
+  /** A struct declaration as a Rust struct whose fields are all `V`. Generics are erased: a Rust
+   *  type parameter no field mentions is a Rust error. */
+  private emitStruct(decl: HirStruct): void {
+    const generics = decl.generics.length === 0 ? "" : " (generics erased)";
+    this.line(`/// Setu struct ${decl.name}${generics}.`);
+    this.line("#[derive(Clone)]");
+    this.line(`pub struct ${rustIdent(decl.name)} {`);
+    for (const field of decl.fields) {
+      this.line(`pub ${rustIdent(field.name)}: ${RUNTIME_VALUE_TYPE},`, 1);
+    }
+    this.line("}");
+    this.line("");
+  }
+
+  /** An enum declaration as a Rust enum whose payload slots are all `V`. */
+  private emitEnum(decl: HirEnum): void {
+    const generics = decl.generics.length === 0 ? "" : " (generics erased)";
+    this.line(`/// Setu enum ${decl.name}${generics}.`);
+    this.line("#[derive(Clone)]");
+    this.line(`pub enum ${rustIdent(decl.name)} {`);
+    for (const variant of decl.variants) {
+      const payload = variant.payload.map(() => RUNTIME_VALUE_TYPE).join(", ");
+      this.line(
+        variant.payload.length === 0
+          ? `${rustIdent(variant.name)},`
+          : `${rustIdent(variant.name)}(${payload}),`,
+        1,
+      );
+    }
+    this.line("}");
+    this.line("");
+  }
+
+  // ---- statements ---------------------------------------------------------------------------
+
+  /** Emit a block whose value is its result: the tail expression of a function body, a lambda
+   *  body, a branch of an `if` expression or a `match` arm. A block with no value ends in
+   *  `V::None`, unless its last statement already returned. */
+  private emitBlockValue(block: HirBlock, depth: number): void {
+    const before = this.lines.length;
+    for (const statement of block.statements) this.emitStmt(statement, depth);
+    const value = block.value;
+    if (value !== null) {
+      this.emitTail(value, depth);
+      return;
+    }
+    if (this.endsInReturn(before)) return;
+    this.line(RUNTIME_NONE, depth);
+  }
+
+  /** Emit a block whose value is discarded: a loop body, a branch of an `if` statement, a nested
+   *  block, the module initialiser. */
+  private emitBlockDiscard(block: HirBlock, depth: number): void {
+    for (const statement of block.statements) this.emitStmt(statement, depth);
+    if (block.value !== null) this.discardValue(block.value, depth);
+  }
+
+  /** True when the lines emitted since `before` end in a `return` statement. */
+  private endsInReturn(before: number): boolean {
+    for (let i = this.lines.length - 1; i >= before; i -= 1) {
+      const text = this.lines[i];
+      if (text === undefined || text.trim().length === 0) continue;
+      return text.trimStart().startsWith("return ");
+    }
+    return false;
+  }
+
+  /** Emit an expression as a block's tail expression: the value the block produces. */
+  private emitTail(node: HirExpr, depth: number): void {
+    if (node.kind === "assign") {
+      this.emitAssign(node, depth);
+      this.line(this.placeText(node), depth);
+      return;
+    }
+    if (this.isPrintCall(node)) {
+      // `setu_print` returns nothing, so the call stands alone and the block's value is `V::None`.
+      this.line(this.expr(node), depth);
+      this.line(RUNTIME_NONE, depth);
+      return;
+    }
+    this.line(this.expr(node), depth);
+  }
+
+  /** Emit an expression whose value is not used. Rust allows a discarded expression statement,
+   *  but `let _ = ...;` states the discard and keeps the value's evaluation. */
+  private discardValue(node: HirExpr, depth: number): void {
+    if (node.kind === "assign") {
+      this.emitAssign(node, depth);
+      return;
+    }
+    if (this.isPrintCall(node)) {
+      this.line(this.expr(node), depth);
+      return;
+    }
+    this.line(`let _ = ${this.expr(node)};`, depth);
+  }
+
+  /** True for a call to `print`, which the shim binds to a Rust function with no result. */
+  private isPrintCall(node: HirExpr): boolean {
+    return node.kind === "call" && node.callee.kind === "ident" && node.callee.name === "print";
+  }
+
+  private emitStmt(stmt: HirStmt, depth: number): void {
+    switch (stmt.kind) {
+      case "letStmt": {
+        const name = rustIdent(stmt.name);
+        const mut = stmt.mutable ? "mut " : "";
+        const initializer = stmt.initializer;
+        if (initializer === null) {
+          this.line(`let ${mut}${name} = ${RUNTIME_NONE};`, depth);
+          return;
+        }
+        if (this.isCallable(initializer)) this.bindFunction(stmt.name);
+        this.line(`let ${mut}${name} = ${this.expr(initializer)};`, depth);
+        return;
+      }
+      case "exprStmt": {
+        const expression = stmt.expression;
+        if (expression.kind === "assign") {
+          this.emitAssign(expression, depth);
+          return;
+        }
+        this.discardValue(expression, depth);
+        return;
+      }
+      case "ifStmt":
+        this.emitIfStmt(stmt, depth);
+        return;
+      case "whileStmt":
+        this.line(`while ${this.cond(stmt.condition)} {`, depth);
+        this.pushScope();
+        this.emitBlockDiscard(stmt.body, depth + 1);
+        this.popScope();
+        this.line("}", depth);
+        return;
+      case "forStmt":
+        this.emitForStmt(stmt.pattern, stmt.iterable, stmt.body, stmt.span, depth);
+        return;
+      case "returnStmt":
+        this.line(
+          stmt.value === null ? `return ${RUNTIME_NONE};` : `return ${this.expr(stmt.value)};`,
+          depth,
+        );
+        return;
+      case "tryStmt":
+        this.report("E9102", stmt.span, "'try'");
+        this.line("// try/catch is not emitted by the Rust backend yet.", depth);
+        return;
+      case "throwStmt":
+        this.report("E9102", stmt.span, "'throw'");
+        this.line("// throw is not emitted by the Rust backend yet: Rust has Result only.", depth);
+        return;
+      case "deferStmt":
+        this.report("E9102", stmt.span, "'defer'");
+        this.line("// defer is not emitted by the Rust backend yet.", depth);
+        return;
+      case "guardStmt":
+        this.report("E9102", stmt.span, "'guard'");
+        this.line("// guard is not emitted by the Rust backend yet.", depth);
+        return;
+      case "block":
+        this.line("{", depth);
+        this.pushScope();
+        this.emitBlockDiscard(stmt, depth + 1);
+        this.popScope();
+        this.line("}", depth);
+        return;
+    }
+  }
+
+  private emitIfStmt(stmt: HirIfStmt, depth: number): void {
+    this.line(`if ${this.cond(stmt.condition)} {`, depth);
+    this.pushScope();
+    this.emitBlockDiscard(stmt.then, depth + 1);
+    this.popScope();
+    let otherwise = stmt.else;
+    while (otherwise !== null) {
+      if (otherwise.kind === "ifStmt") {
+        this.line(`} else if ${this.cond(otherwise.condition)} {`, depth);
+        this.pushScope();
+        this.emitBlockDiscard(otherwise.then, depth + 1);
+        this.popScope();
+        otherwise = otherwise.else;
+      } else {
+        this.line("} else {", depth);
+        this.pushScope();
+        this.emitBlockDiscard(otherwise, depth + 1);
+        this.popScope();
+        otherwise = null;
+      }
+    }
+    this.line("}", depth);
+  }
+
+  /** `for pattern in iterable { body }`: a Rust `for` over the shim's `setu_iter`. The pattern is
+   *  a name or `_`; anything else is reported and the loop binds `_`. */
+  private emitForStmt(
+    pattern: HirPattern,
+    iterable: HirExpr,
+    body: HirBlock,
+    span: Span,
+    depth: number,
+  ): void {
+    let name = "_";
+    if (pattern.kind === "identPat") {
+      name = rustIdent(pattern.name);
+    } else if (pattern.kind !== "wildcardPat") {
+      this.report("E9102", span, `for-loop pattern '${pattern.kind}'`);
+    }
+    this.line(`for ${name} in setu_iter(&${this.expr(iterable)}) {`, depth);
+    this.pushScope();
+    this.emitBlockDiscard(body, depth + 1);
+    this.popScope();
+    this.line("}", depth);
+  }
+
+  /** An assignment as a statement. `=`, `+=` and `-=` are the operators the grammar gives; a
+   *  compound assignment to an index or a field is reported, because the place would be read
+   *  twice. */
+  private emitAssign(node: HirAssign, depth: number): void {
+    const target = node.target;
+    if (node.op === "=") {
+      if (target.kind === "ident") {
+        this.line(`${rustIdent(target.name)} = ${this.expr(node.value)};`, depth);
+        return;
+      }
+      if (target.kind === "index") {
+        this.line(
+          `let _ = setu_index_set(&${this.expr(target.object)}, &${this.expr(target.index)}, &${this.expr(node.value)});`,
+          depth,
+        );
+        return;
+      }
+      if (target.kind === "member") {
+        this.line(
+          `let _ = setu_field_set(&${this.expr(target.object)}, ${rustString(target.name)}, &${this.expr(node.value)});`,
+          depth,
+        );
+        return;
+      }
+      this.report("E9102", node.span, "assignment to a non-place expression");
+      return;
+    }
+    const helper = node.op === "+=" ? "setu_add" : node.op === "-=" ? "setu_sub" : null;
+    if (helper === null) {
+      this.report("E9102", node.span, `assignment operator '${node.op}'`);
+      return;
+    }
+    if (target.kind !== "ident") {
+      this.report("E9102", node.span, `compound assignment to a ${target.kind} expression`);
+      return;
+    }
+    const name = rustIdent(target.name);
+    this.line(`${name} = ${helper}(&${name}, &${this.expr(node.value)});`, depth);
+  }
+
+  /** The place an assignment writes, read back as a value: the tail expression of an assignment
+   *  used as a value. */
+  private placeText(node: HirAssign): string {
+    const target = node.target;
+    if (target.kind === "ident") return rustIdent(target.name);
+    if (target.kind === "index") {
+      return `setu_index(&${this.expr(target.object)}, &${this.expr(target.index)})`;
+    }
+    if (target.kind === "member") {
+      return `setu_field(&${this.expr(target.object)}, ${rustString(target.name)})`;
+    }
+    return RUNTIME_NONE;
+  }
+
+  // ---- expressions --------------------------------------------------------------------------
+
+  private expr(node: HirExpr): string {
+    switch (node.kind) {
+      case "literal":
+        return this.literal(node);
+      case "ident": {
+        // A bare `None` is the shim's empty Option, the same value the literal `none` gives.
+        if (node.name === "None") return RUNTIME_NONE;
+        const name = node.name;
+        // A module-level constant is a function of no arguments.
+        if (this.constants.has(name) && !this.isLocalFunction(name)) {
+          return `${rustIdent(name)}()`;
+        }
+        // A function used as a value is a closure over its own parameters: the erased value model
+        // has no function item type, so `f` as a value is a `V::Func`.
+        if (this.functions.has(name) && !this.isLocalFunction(name)) {
+          return this.functionValue(name);
+        }
+        return rustIdent(name);
+      }
+      case "call":
+        return this.call(node);
+      case "binary":
+        return this.binary(node);
+      case "unary":
+        return this.unary(node);
+      case "ifExpr":
+        return this.ifExpr(node);
+      case "lambda":
+        return this.lambda(node);
+      case "pipe":
+        return this.pipe(node);
+      case "member": {
+        // `Colour.Red`: a variant of an enum this module declares, as the shim's enum tag.
+        const enumName = this.enumNameOf(node);
+        if (enumName !== null) {
+          return `setu_enum_of(${rustString(enumName)}, ${rustString(node.name)}, &[])`;
+        }
+        return `setu_field(&${this.expr(node.object)}, ${rustString(node.name)})`;
+      }
+      case "index":
+        return `setu_index(&${this.expr(node.object)}, &${this.expr(node.index)})`;
+      case "assign":
+        // Rust has no assignment expression: an assignment is emitted as a statement only.
+        this.report("E9102", node.span, "assignment used as an expression");
+        return RUNTIME_NONE;
+      case "matchExpr":
+        return this.matchExpr(node);
+    }
+  }
+
+  /** A literal, re-spelled for Rust: `true`/`false` are `V::Bool`, `none` is the shim's empty
+   *  Option, a string is a Rust string literal inside `V::Text`, a char a one-character text, a
+   *  byte literal its numeric value. */
+  private literal(node: HirLiteral): string {
+    switch (node.literalKind) {
+      case "none":
+        return RUNTIME_NONE;
+      case "bool":
+        return `V::Bool(${node.text === "true" ? "true" : "false"})`;
+      case "rawString":
+        return this.text(decodeRawString(node.text));
+      case "multilineString":
+        return this.text(decodeEscapes(quotedContent(node.text, 3)));
+      case "string":
+      case "char":
+        return this.text(decodeEscapes(quotedContent(node.text, 1)));
+      case "byte": {
+        const value = decodeByte(node.text);
+        if (value === null) {
+          this.report("E9102", node.span, `byte literal ${node.text}`);
+          return RUNTIME_NONE;
+        }
+        return `V::Int(${value})`;
+      }
+      case "int":
+        return `V::Int(${node.text})`;
+      case "float":
+        return `V::Float(${node.text})`;
+    }
+  }
+
+  /** A string value: `V::Text("...".to_string())`. */
+  private text(value: string): string {
+    return `V::Text(${rustString(value)}.to_string())`;
+  }
+
+  /** `callee(args...)`, with `prefix` emitted as the leading arguments (what a pipe supplies).
+   *  An argument string is already a reference (`&expr`), so a direct call is `f(&a, &b)` and an
+   *  indirect one is `setu_call(&f, &[&a, &b])`. */
+  private call(node: HirCall, prefix: readonly string[] = []): string {
+    const args = [...prefix];
+    for (const arg of node.args) this.argument(arg, args);
+    return this.callee(node.callee, args, node.span);
+  }
+
+  /** One argument, appended to `args` as a reference to the value. Rust has no named arguments,
+   *  so the name is reported (E9107) and the value is emitted in positional order. */
+  private argument(arg: HirArg, args: string[]): void {
+    if (arg.name !== null) this.report("E9107", arg.span, `argument '${arg.name}'`);
+    args.push(`&${this.expr(arg.value)}`);
+  }
+
+  /** A callee applied to already-rendered arguments. */
+  private callee(callee: HirExpr, args: readonly string[], span: Span): string {
+    const list = args.join(", ");
+    if (callee.kind === "ident") {
+      const name = callee.name;
+      const ctor = OPTION_CTORS[name];
+      if (ctor !== undefined) return `${ctor}(${list})`;
+      if (name === "None") return RUNTIME_NONE;
+      if (name === "print") return `setu_print(&[${list}])`;
+      if (this.constants.has(name) && !this.isLocalFunction(name)) {
+        return `setu_call(&${rustIdent(name)}(), &[${list}])`;
+      }
+      if (this.functions.has(name) && !this.isLocalFunction(name)) {
+        return `${rustIdent(name)}(${list})`;
+      }
+      // A lambda binding or a parameter of function type holds a `V::Func`, so the call goes
+      // through the shim.
+      if (this.isLocalFunction(name)) {
+        return `setu_call(&${rustIdent(name)}, &[${list}])`;
+      }
+      this.report("E9104", span, `call to '${name}'`);
+      return `setu_unsupported(${[rustString(name), `&[${list}]`].join(", ")})`;
+    }
+    if (callee.kind === "member") {
+      // `Colour.Circle(1.0)`: a variant construction of an enum this module declares.
+      const enumName = this.enumNameOf(callee);
+      if (enumName !== null) {
+        return `setu_enum_of(${[rustString(enumName), rustString(callee.name), `&[${list}]`].join(", ")})`;
+      }
+      const receiver = `&${this.expr(callee.object)}`;
+      const helper = RESULT_METHODS[callee.name];
+      if (helper !== undefined) return `${helper}(${[receiver, ...args].join(", ")})`;
+      this.report("E9104", span, `method '${callee.name}'`);
+      return `setu_method_call(${[receiver, rustString(callee.name), `&[${list}]`].join(", ")})`;
+    }
+    this.report("E9104", span, "call of a computed expression");
+    return `setu_unsupported(${[rustString("<expression>"), `&[${list}]`].join(", ")})`;
+  }
+
+  /** A binary operator as a `V` value. */
+  private binary(node: HirBinary): string {
+    const left = `&${this.expr(node.left)}`;
+    const right = `&${this.expr(node.right)}`;
+    // `a ?? b`: in Setu `??` supplies the default of an absent Option (there is no untyped null),
+    // so it is the shim's unwrap-or rather than a Rust operator.
+    if (node.op === "??") return `setu_unwrap_or(${left}, ${right})`;
+    // `==`/`!=` are Setu's structural equality; a `V` is not a Rust type that compares with `==`
+    // in the emitted code without the shim.
+    if (node.op === "==") return `V::Bool(setu_eq(${left}, ${right}))`;
+    if (node.op === "!=") return `V::Bool(!setu_eq(${left}, ${right}))`;
+    // `and`/`or` keep Rust's short-circuit: `&&` and `||` evaluate their right operand lazily.
+    if (node.op === "and") return `V::Bool(setu_truthy(${left}) && setu_truthy(${right}))`;
+    if (node.op === "or") return `V::Bool(setu_truthy(${left}) || setu_truthy(${right}))`;
+    const order = ORDER_HELPERS[node.op];
+    if (order !== undefined) return `V::Bool(${order}(${left}, ${right}))`;
+    const helper = BINARY_HELPERS[node.op];
+    if (helper !== undefined) return `${helper}(${left}, ${right})`;
+    this.report("E9103", node.span, `operator '${node.op}'`);
+    return RUNTIME_NONE;
+  }
+
+  /** A unary operator as a `V` value. */
+  private unary(node: HirUnary): string {
+    if (node.op === "!") return `V::Bool(!setu_truthy(&${this.expr(node.operand)}))`;
+    const helper = UNARY_HELPERS[node.op];
+    if (helper === undefined) {
+      this.report("E9103", node.span, `operator '${node.op}'`);
+      return RUNTIME_NONE;
+    }
+    return `${helper}(&${this.expr(node.operand)})`;
+  }
+
+  /** A condition as a Rust `bool`: a comparison or a negation is emitted as the shim's boolean
+   *  helper directly, and anything else is wrapped in `setu_truthy`, because Rust's `if` needs a
+   *  `bool` and the erased value is a `V`. */
+  private cond(node: HirExpr): string {
+    if (node.kind === "binary") {
+      const left = `&${this.expr(node.left)}`;
+      const right = `&${this.expr(node.right)}`;
+      if (node.op === "==") return `setu_eq(${left}, ${right})`;
+      if (node.op === "!=") return `!setu_eq(${left}, ${right})`;
+      const order = ORDER_HELPERS[node.op];
+      if (order !== undefined) return `${order}(${left}, ${right})`;
+      if (node.op === "and") return `(setu_truthy(${left}) && ${this.cond(node.right)})`;
+      if (node.op === "or") return `(setu_truthy(${left}) || ${this.cond(node.right)})`;
+    }
+    if (node.kind === "unary" && node.op === "!") {
+      return `!setu_truthy(&${this.expr(node.operand)})`;
+    }
+    return `setu_truthy(&${this.expr(node)})`;
+  }
+
+  /** An `if` expression: Rust's own `if`, with each branch ending in its value. Nothing is
+   *  hoisted into a closure, so the branches stay lazy and a `return` in a branch still returns
+   *  from the enclosing function. */
+  private ifExpr(node: HirIfExpr): string {
+    return this.capture(() => this.emitIfExprBody(node, 0));
+  }
+
+  private emitIfExprBody(node: HirIfExpr, depth: number): void {
+    this.line(`if ${this.cond(node.condition)} {`, depth);
+    this.pushScope();
+    this.emitBlockValue(node.then, depth + 1);
+    this.popScope();
+    const otherwise = node.else;
+    this.line("} else {", depth);
+    this.pushScope();
+    if (otherwise.kind === "ifExpr") this.emitIfExprBody(otherwise, depth + 1);
+    else this.emitBlockValue(otherwise, depth + 1);
+    this.popScope();
+    this.line("}", depth);
+  }
+
+  /** A module function used as a value: a closure over its own parameters, which calls the
+   *  function with them. The erased value model has no function item type, so this is how a
+   *  function name reaches a position that expects a `V`. */
+  private functionValue(name: string): string {
+    const arity = this.arities.get(name) ?? 0;
+    const params: string[] = [];
+    const args: string[] = [];
+    for (let index = 0; index < arity; index += 1) {
+      params.push(`let setu_p${index} = setu_arg(setu_args, ${index});`);
+      args.push(`&setu_p${index}`);
+    }
+    const call = `${rustIdent(name)}(${args.join(", ")})`;
+    const body = [...params, call].join("\n");
+    return `V::Func(std::rc::Rc::new(move |setu_args: &[&V]| -> V {\n${body}\n}))`;
+  }
+
+  /** A Setu lambda as a `V::Func`: a Rust closure taking its arguments as a slice of references,
+   *  with one `let name = setu_arg(setu_args, i);` per parameter. The closure is `move`, so it
+   *  owns what it captures. */
+  private lambda(node: HirLambda): string {
+    const body = node.body;
+    const inner = this.capture(() => {
+      this.pushScope();
+      for (const [index, param] of node.params.entries()) {
+        this.line(`let ${rustIdent(param.name)} = setu_arg(setu_args, ${index});`, 1);
+        if (param.type !== null && param.type.kind === "fnType") this.bindFunction(param.name);
+      }
+      if (body.kind === "block") this.emitBlockValue(body, 1);
+      else this.emitTail(body, 1);
+      this.popScope();
+    });
+    return `V::Func(std::rc::Rc::new(move |setu_args: &[&V]| -> V {\n${inner}\n}))`;
+  }
+
+  /** `left |> right`: `right(left)`, or `right(left, args...)` when the right side is a call. The
+   *  desugaring belongs to `hir-to-sir` in the plan; this is its direct form. */
+  private pipe(node: HirPipe): string {
+    const left = `&${this.expr(node.left)}`;
+    const right = node.right;
+    if (right.kind === "call") return this.call(right, [left]);
+    if (right.kind === "ident" || right.kind === "member") {
+      return this.callee(right, [left], node.span);
+    }
+    this.report("E9102", node.span, "pipe into a non-callable expression");
+    return RUNTIME_NONE;
+  }
+
+  /** A `match` expression as a Rust `match` on a reference to the subject. A literal, enum,
+   *  struct or or-pattern becomes a guard built from the shim's tag and equality helpers, so the
+   *  subject stays a `V`; an `identPat` becomes an irrefutable arm that binds the name. */
+  private matchExpr(node: HirMatchExpr): string {
+    const subject = this.expr(node.subject);
+    const arms = node.arms;
+    const inner = this.capture(() => {
+      this.line("match setu_subject {", 1);
+      for (const arm of arms) this.emitMatchArm(arm, 2);
+      const last = arms[arms.length - 1];
+      if (last === undefined || !isCatchAll(last.pattern)) {
+        this.line(`_ => ${RUNTIME_NONE},`, 2);
+      }
+      this.line("}", 1);
+    });
+    // The subject is bound as `&V` by an explicit annotation, so a match arm binds `&V` too and a
+    // guard may use the binding (Rust rejects a by-value binding in a guarded pattern).
+    return `{\n${INDENT}let setu_subject: &V = &${subject};\n${inner}\n}`;
+  }
+
+  private emitMatchArm(arm: HirMatchArm, depth: number): void {
+    const pattern = arm.pattern;
+    const body = this.capture(() => {
+      this.pushScope();
+      for (const binding of patternBindings(pattern)) {
+        this.line(
+          binding.field === null
+            ? `let ${rustIdent(binding.name)} = setu_value.clone();`
+            : `let ${rustIdent(binding.name)} = setu_field(setu_value, ${rustString(binding.field)});`,
+          0,
+        );
+      }
+      this.emitTail(arm.body, 0);
+      this.popScope();
+    });
+    const head =
+      pattern.kind === "wildcardPat"
+        ? "_ => {"
+        : pattern.kind === "identPat"
+          ? "setu_value => {"
+          : `setu_value if ${this.patternGuard(pattern, "setu_value", arm.span)} => {`;
+    this.line(head, depth);
+    const pad = INDENT.repeat(depth + 1);
+    for (const text of body.split("\n")) this.lines.push(text.length === 0 ? "" : `${pad}${text}`);
+    this.line("}", depth);
+  }
+
+  /** The Rust guard that tests one Setu pattern against the `V` named by `subject`. A struct
+   *  field pattern becomes a guard on the field the shim reads out of the value, so
+   *  `Point { x: 0 }` is `setu_is_struct(setu_value, "Point") && setu_eq(&setu_field(setu_value,
+   *  "x"), &V::Int(0))`. */
+  private patternGuard(pattern: HirPattern, subject: string, span: Span): string {
+    switch (pattern.kind) {
+      case "wildcardPat":
+      case "identPat":
+        return "true";
+      case "literalPat":
+        return `setu_eq(${subject}, &${literalValue(pattern.literalKind, pattern.text)})`;
+      case "enumPat":
+        return `setu_is_variant(${subject}, ${rustString(pattern.enumName)}, ${rustString(pattern.variant)})`;
+      case "structPat": {
+        const guards = [`setu_is_struct(${subject}, ${rustString(pattern.structName)})`];
+        for (const field of pattern.fields) {
+          if (field.pattern === null) continue;
+          if (field.pattern.kind === "identPat" || field.pattern.kind === "wildcardPat") {
+            continue;
+          }
+          const fieldSubject = `&setu_field(${subject}, ${rustString(field.name)})`;
+          guards.push(this.patternGuard(field.pattern, fieldSubject, span));
+        }
+        return guards.join(" && ");
+      }
+      case "orPat":
+        return `(${this.patternGuard(pattern.left, subject, span)} || ${this.patternGuard(pattern.right, subject, span)})`;
+      case "atPat":
+        return this.patternGuard(pattern.pattern, subject, span);
+      case "tuplePat":
+      case "listPat":
+      case "guardPat":
+        this.report("E9105", span, `'${pattern.kind}'`);
+        return "false";
+    }
+  }
+
+  // ---- helpers of the emitter ----------------------------------------------------------------
+
+  /** The enum a member access names a variant of, or `null` when it names a field of a value.
+   *  `Colour.Red` is a variant only when `Colour` is an enum this module declares and `Red` one
+   *  of its variants. */
+  private enumNameOf(node: HirMember): string | null {
+    if (node.object.kind !== "ident") return null;
+    const variants = this.enums.get(node.object.name);
+    if (variants === undefined || !variants.has(node.name)) return null;
+    return node.object.name;
+  }
+
+  /** True when the expression is a lambda or names a function, so the binding it initialises is a
+   *  function value the emitter calls through `setu_call`. */
+  private isCallable(node: HirExpr): boolean {
+    if (node.kind === "lambda") return true;
+    if (node.kind === "ident") {
+      return this.functions.has(node.name) || this.isLocalFunction(node.name);
+    }
+    return false;
+  }
+
+  private bindFunction(name: string): void {
+    const scope = this.scopes[this.scopes.length - 1];
+    if (scope !== undefined) scope.add(name);
+  }
+
+  private isLocalFunction(name: string): boolean {
+    return this.scopes.some((scope) => scope.has(name));
+  }
+
+  private pushScope(): void {
+    this.scopes.push(new Set<string>());
+  }
+
+  private popScope(): void {
+    this.scopes.pop();
+  }
+
+  /** Emit into a fresh buffer and return its text: what a lambda body, an `if` expression body and
+   *  a `match` body need, since they are expressions that hold lines. */
+  private capture(build: () => void): string {
+    const saved = this.lines;
+    this.lines = [];
+    build();
+    const out = this.lines.join("\n");
+    this.lines = saved;
+    return out;
+  }
+
+  private line(text: string, depth = 0): void {
+    if (text.length === 0) {
+      this.lines.push("");
+      return;
+    }
+    const pad = INDENT.repeat(depth);
+    for (const part of text.split("\n")) {
+      this.lines.push(part.length === 0 ? "" : `${pad}${part}`);
+    }
+  }
+
+  private report(code: RustBackendDiagnosticCode, span: Span, detail: string): void {
+    const record = RUST_BACKEND_DIAGNOSTIC_RECORDS[code];
+    this.diagnostics.push({
+      code: record.code,
+      severity: record.severity,
+      title: record.title,
+      cause: `${record.cause} (${detail})`,
+      fix: record.fix,
+      span,
+    });
+  }
+}
+
+/** Emit one HIR module as Rust source text.
+ *
+ * Pure: the same module and options always give the same text and the same diagnostics. The text
+ * ends in one newline. See the module comment for what is emitted and what is reported. */
+export function emitRustModule(module: HirModule, options: RustEmitOptions = {}): RustEmitResult {
+  const emitter = new RustEmitter((options.runtime ?? "inline") === "inline");
+  const code = emitter.emitModule(module);
+  return { code, diagnostics: emitter.diagnostics };
+}
+
+// ---- name helpers ------------------------------------------------------------------------------
+
+/** The Rust spelling of a Setu name. A name that is a Rust keyword, a Rust predeclared type or
+ *  macro name, `main` or a name the runtime shim uses gets one trailing underscore, at every use,
+ *  so the rename is consistent and never changes what a program means. */
+export function rustIdent(name: string): string {
+  if (RUST_KEYWORDS.has(name) || RUST_RESERVED.has(name) || name.startsWith(RUNTIME_PREFIX)) {
+    return `${name}_`;
+  }
+  return name;
+}
+
+/** The function type the shim defines, for a caller that wants to name it. */
+export const RUST_FN_TYPE = RUNTIME_FN_TYPE;
+
+// ---- pattern helpers ---------------------------------------------------------------------------
+
+/** True for a pattern that matches every value, so a Rust arm carrying it needs no guard and no
+ *  trailing `_` arm is added after it. */
+function isCatchAll(pattern: HirPattern): boolean {
+  if (pattern.kind === "wildcardPat" || pattern.kind === "identPat") return true;
+  if (pattern.kind === "atPat") return isCatchAll(pattern.pattern);
+  return false;
+}
+
+/** The names a match arm binds, and the field each one comes from (`null` when it binds the
+ *  matched value itself). A struct field pattern nested deeper than a name is reported and binds
+ *  nothing. */
+function patternBindings(
+  pattern: HirPattern,
+): { readonly name: string; readonly field: string | null }[] {
+  if (pattern.kind === "identPat") return [{ name: pattern.name, field: null }];
+  if (pattern.kind === "atPat") {
+    return [{ name: pattern.name, field: null }, ...patternBindings(pattern.pattern)];
+  }
+  if (pattern.kind === "structPat") {
+    const out: { readonly name: string; readonly field: string | null }[] = [];
+    for (const field of pattern.fields) {
+      if (field.pattern === null) {
+        out.push({ name: field.name, field: field.name });
+        continue;
+      }
+      if (field.pattern.kind === "identPat") {
+        out.push({ name: field.pattern.name, field: field.name });
+      }
+    }
+    return out;
+  }
+  return [];
+}
+
+// ---- type helper -------------------------------------------------------------------------------
+
+/** A type annotation as Setu wrote it, for the comments the emitter writes above a declaration.
+ *  The annotation itself is erased: nothing in the emitted Rust depends on this text. */
+function typeText(type: HirType): string {
+  switch (type.kind) {
+    case "typeRef":
+      return type.args.length === 0
+        ? type.name
+        : `${type.name}[${type.args.map(typeText).join(", ")}]`;
+    case "typeUnion":
+      return `${typeText(type.left)} | ${typeText(type.right)}`;
+    case "typeOptional":
+      return `${typeText(type.inner)}?`;
+    case "fnType":
+      return `fn(${type.params.map(typeText).join(", ")}) -> ${typeText(type.result)}`;
+  }
+}
+
+// ---- literal helpers ---------------------------------------------------------------------------
+
+/** The `V` value a literal pattern compares against. */
+function literalValue(literalKind: LiteralKind, text: string): string {
+  switch (literalKind) {
+    case "none":
+      return RUNTIME_NONE;
+    case "bool":
+      return `V::Bool(${text === "true" ? "true" : "false"})`;
+    case "rawString":
+      return `V::Text(${rustString(decodeRawString(text))}.to_string())`;
+    case "multilineString":
+      return `V::Text(${rustString(decodeEscapes(quotedContent(text, 3)))}.to_string())`;
+    case "string":
+    case "char":
+      return `V::Text(${rustString(decodeEscapes(quotedContent(text, 1)))}.to_string())`;
+    case "byte": {
+      const value = decodeByte(text);
+      if (value === null) return RUNTIME_NONE;
+      return `V::Int(${value})`;
+    }
+    case "int":
+      return `V::Int(${text})`;
+    case "float":
+      return `V::Float(${text})`;
+  }
+}
+
+/** A Rust string literal for `value`: double-quoted, with a backslash, a quote, a control
+ *  character or a non-printable character escaped, so the literal is the same value whatever the
+ *  source spelling was. */
+function rustString(value: string): string {
+  let out = '"';
+  for (const ch of value) {
+    switch (ch) {
+      case "\\":
+        out += "\\\\";
+        continue;
+      case '"':
+        out += '\\"';
+        continue;
+      case "\n":
+        out += "\\n";
+        continue;
+      case "\r":
+        out += "\\r";
+        continue;
+      case "\t":
+        out += "\\t";
+        continue;
+      case "\0":
+        out += "\\0";
+        continue;
+      default:
+        break;
+    }
+    const code = ch.codePointAt(0) ?? 0;
+    if (code < 0x20 || code === 0x7f) {
+      out += `\\u{${code.toString(16)}}`;
+      continue;
+    }
+    out += ch;
+  }
+  return `${out}"`;
+}
+
+/** The text between the quotes of a quoted literal: `quotes` is 1 for a string or char literal
+ *  and 3 for a triple-quoted string. */
+function quotedContent(text: string, quotes: number): string {
+  const quote = text.charAt(0);
+  const content = text.slice(quotes);
+  const close = quote.repeat(quotes);
+  return content.endsWith(close) ? content.slice(0, content.length - quotes) : content;
+}
+
+/** Decode the escapes a Setu string literal allows (`\\`, `\n`, `\t`, `\r`, `\0`, `\"`, `\'`,
+ *  `\xNN`, `\u{...}`) to the text they stand for. An escape the lexer would reject is kept as
+ *  written: the emitter never invents a value. */
+function decodeEscapes(content: string): string {
+  let out = "";
+  for (let i = 0; i < content.length; i += 1) {
+    const ch = content.charAt(i);
+    if (ch !== "\\" || i + 1 >= content.length) {
+      out += ch;
+      continue;
+    }
+    const next = content.charAt(i + 1);
+    switch (next) {
+      case "n":
+        out += "\n";
+        i += 1;
+        continue;
+      case "t":
+        out += "\t";
+        i += 1;
+        continue;
+      case "r":
+        out += "\r";
+        i += 1;
+        continue;
+      case "0":
+        out += "\0";
+        i += 1;
+        continue;
+      case "\\":
+        out += "\\";
+        i += 1;
+        continue;
+      case '"':
+        out += '"';
+        i += 1;
+        continue;
+      case "'":
+        out += "'";
+        i += 1;
+        continue;
+      case "x": {
+        const digits = content.slice(i + 2, i + 4);
+        if (/^[0-9a-fA-F]{2}$/.test(digits)) {
+          out += String.fromCharCode(Number.parseInt(digits, 16));
+          i += 3;
+          continue;
+        }
+        break;
+      }
+      case "u": {
+        if (content.charAt(i + 2) === "{") {
+          const end = content.indexOf("}", i + 3);
+          const digits = end === -1 ? "" : content.slice(i + 3, end);
+          const code = /^[0-9a-fA-F]+$/.test(digits) ? Number.parseInt(digits, 16) : Number.NaN;
+          if (end !== -1 && Number.isFinite(code) && code <= 0x10ffff) {
+            out += String.fromCodePoint(code);
+            i = end;
+            continue;
+          }
+        }
+        break;
+      }
+      default:
+        break;
+    }
+    out += ch;
+  }
+  return out;
+}
+
+/** Decode a raw string (`r"..."`, `r'...'`): only `\"` and `\\` are escapes; every other
+ *  backslash is literal. */
+function decodeRawString(text: string): string {
+  const quote = text.charAt(1);
+  const content = text.slice(2, text.endsWith(quote) ? text.length - 1 : text.length);
+  let out = "";
+  for (let i = 0; i < content.length; i += 1) {
+    const ch = content.charAt(i);
+    if (ch === "\\" && i + 1 < content.length) {
+      const next = content.charAt(i + 1);
+      if (next === quote || next === "\\") {
+        out += next;
+        i += 1;
+        continue;
+      }
+    }
+    out += ch;
+  }
+  return out;
+}
+
+/** The numeric value of a byte literal (`b'a'`, `b'\x7f'`), or `null` when it cannot be read. */
+function decodeByte(text: string): number | null {
+  if (!text.startsWith("b'")) return null;
+  const inner = text.endsWith("'") ? text.slice(2, text.length - 1) : text.slice(2);
+  if (inner === "\\" || inner === "\\'") return inner.charCodeAt(1);
+  if (inner === "\\0") return 0;
+  const hex = /^\\x([0-9a-fA-F]{2})$/.exec(inner);
+  if (hex !== null) {
+    const digits = hex[1];
+    return digits === undefined ? null : Number.parseInt(digits, 16);
+  }
+  if (inner.length === 1) return inner.charCodeAt(0);
+  return null;
+}
