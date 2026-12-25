@@ -1,0 +1,153 @@
+{
+  "name": "file-access-paths-and-size",
+  "note": "LANG-123: a policy carries a deny list of paths and a max_file_bytes cap; LANG-103: fs:read:/data does not allow writes. A directory pattern covers everything under it, ** covers any leading directories, a read:-qualified pattern does not cover a write, and the deny list beats the allow list.",
+  "policy": {
+    "id": "wp-081-files",
+    "allowedPaths": [
+      "/data",
+      "read:/tmp/scratch"
+    ],
+    "denyPaths": [
+      "/data/secrets",
+      "**/.env"
+    ],
+    "maxFileBytes": 200000
+  },
+  "cases": [
+    {
+      "note": "a read under an allow-listed directory passes",
+      "request": {
+        "kind": "file",
+        "agent": "coder",
+        "path": "/data/report.csv"
+      },
+      "expected": {
+        "allow": true,
+        "ruleId": "allow-paths",
+        "reason": "path \"/data/report.csv\" (read) is allowed for agent \"coder\" by rule allow-paths"
+      }
+    },
+    {
+      "note": "a path under a denied directory is refused by deny-paths, though /data allows it",
+      "request": {
+        "kind": "file",
+        "agent": "coder",
+        "path": "/data/secrets/key.txt"
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "deny-paths",
+        "reason": "path \"/data/secrets/key.txt\" (read) is denied for agent \"coder\" by rule deny-paths"
+      }
+    },
+    {
+      "note": "** covers any leading directories, so .env is denied wherever it sits",
+      "request": {
+        "kind": "file",
+        "agent": "coder",
+        "path": "/data/app/.env"
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "deny-paths",
+        "reason": "path \"/data/app/.env\" (read) is denied for agent \"coder\" by rule deny-paths"
+      }
+    },
+    {
+      "note": "a read:-qualified pattern covers a read and nothing else",
+      "request": {
+        "kind": "file",
+        "agent": "coder",
+        "path": "/tmp/scratch/notes.md",
+        "operation": "read"
+      },
+      "expected": {
+        "allow": true,
+        "ruleId": "allow-paths",
+        "reason": "path \"/tmp/scratch/notes.md\" (read) is allowed for agent \"coder\" by rule allow-paths"
+      }
+    },
+    {
+      "note": "a read:-qualified pattern does not cover a write",
+      "request": {
+        "kind": "file",
+        "agent": "coder",
+        "path": "/tmp/scratch/notes.md",
+        "operation": "write"
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "default-deny",
+        "reason": "no rule allows path \"/tmp/scratch/notes.md\" (write) for agent \"coder\" by rule default-deny"
+      }
+    },
+    {
+      "note": "an unqualified pattern covers a write",
+      "request": {
+        "kind": "file",
+        "agent": "coder",
+        "path": "/data/out.json",
+        "operation": "write"
+      },
+      "expected": {
+        "allow": true,
+        "ruleId": "allow-paths",
+        "reason": "path \"/data/out.json\" (write) is allowed for agent \"coder\" by rule allow-paths"
+      }
+    },
+    {
+      "note": "a path outside every allow-listed directory is denied by default",
+      "request": {
+        "kind": "file",
+        "agent": "coder",
+        "path": "/etc/passwd"
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "default-deny",
+        "reason": "no rule allows path \"/etc/passwd\" (read) for agent \"coder\" by rule default-deny"
+      }
+    },
+    {
+      "note": "a path that steps out of an allow-listed directory with .. is resolved first",
+      "request": {
+        "kind": "file",
+        "agent": "coder",
+        "path": "/data/../etc/passwd"
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "default-deny",
+        "reason": "no rule allows path \"/data/../etc/passwd\" (read) for agent \"coder\" by rule default-deny"
+      }
+    },
+    {
+      "note": "a file at the size cap passes",
+      "request": {
+        "kind": "file",
+        "agent": "coder",
+        "path": "/data/big.bin",
+        "bytes": 200000
+      },
+      "expected": {
+        "allow": true,
+        "ruleId": "allow-paths",
+        "reason": "path \"/data/big.bin\" (read) is allowed for agent \"coder\" by rule allow-paths"
+      }
+    },
+    {
+      "note": "a file one byte over the size cap is refused",
+      "request": {
+        "kind": "file",
+        "agent": "coder",
+        "path": "/data/big.bin",
+        "bytes": 200001
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "max-file-bytes",
+        "reason": "file of 200001 bytes exceeds the 200000-byte cap for agent \"coder\" by rule max-file-bytes"
+      }
+    }
+  ]
+}

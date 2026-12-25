@@ -1,0 +1,16 @@
+{
+  "version": 3,
+  "file": "app.js",
+  "sources": [
+    "app.setu"
+  ],
+  "sourcesContent": [
+    "// WP-083 fixture: a Setu module with two functions, a nested call and a module-level let.\nfn double(n: int) -> int {\n  return n * 2\n}\n\nfn greet(name: Text) -> Text {\n  let shout = double(2)\n  return \"hello, \" + name\n}\n\nlet answer = double(21)\nprint(greet(\"setu\"))\nprint(answer)\n"
+  ],
+  "names": [
+    "double",
+    "greet",
+    "answer"
+  ],
+  "mappings": ";;;AACAA;AACA;AAAA;AAGAC;AACA;AACA;AAAA;;;AAGAC;AACA;AACA"
+}

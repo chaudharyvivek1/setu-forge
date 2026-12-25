@@ -1,0 +1,8 @@
+TypeError: cannot read properties of undefined (reading 'name')
+    at greet (/app/build/js/app.js:8:12)
+    at double (/app/build/js/app.js:5:10)
+    at greet (/app/build/js/app.js:14:8)
+    at Object.<anonymous> (/app/build/js/app.js:13:16)
+    at node:internal/modules/cjs/loader:1159:14
+    at Array.map (<anonymous>)
+    at /app/build/js/app.js:12:3

@@ -1,0 +1,102 @@
+{
+  "name": "deny-list-of-domains",
+  "note": "A tool call that names the host it would reach is refused when the host matches the policy's deny list: an exact host, or a subdomain of a *.host pattern. A *.host pattern does not cover the bare host, and matching is case-insensitive.",
+  "policy": {
+    "id": "wp-081-domains",
+    "allowedTools": {
+      "coder": [
+        "http_get"
+      ]
+    },
+    "denyDomains": [
+      "evil.example",
+      "*.tracker.example"
+    ]
+  },
+  "cases": [
+    {
+      "note": "an allow-listed tool to a host that is not denied passes",
+      "request": {
+        "kind": "tool",
+        "agent": "coder",
+        "tool": "http_get",
+        "domain": "api.example.com"
+      },
+      "expected": {
+        "allow": true,
+        "ruleId": "allow-tools:coder",
+        "reason": "tool \"http_get\" is allowed for agent \"coder\" by rule allow-tools:coder"
+      }
+    },
+    {
+      "note": "an exact denied host is refused",
+      "request": {
+        "kind": "tool",
+        "agent": "coder",
+        "tool": "http_get",
+        "domain": "evil.example"
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "deny-domains",
+        "reason": "domain \"evil.example\" is denied for agent \"coder\" by rule deny-domains"
+      }
+    },
+    {
+      "note": "a subdomain of a *.host pattern is refused",
+      "request": {
+        "kind": "tool",
+        "agent": "coder",
+        "tool": "http_get",
+        "domain": "ads.tracker.example"
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "deny-domains",
+        "reason": "domain \"ads.tracker.example\" is denied for agent \"coder\" by rule deny-domains"
+      }
+    },
+    {
+      "note": "a *.host pattern does not cover the bare host",
+      "request": {
+        "kind": "tool",
+        "agent": "coder",
+        "tool": "http_get",
+        "domain": "tracker.example"
+      },
+      "expected": {
+        "allow": true,
+        "ruleId": "allow-tools:coder",
+        "reason": "tool \"http_get\" is allowed for agent \"coder\" by rule allow-tools:coder"
+      }
+    },
+    {
+      "note": "matching is case-insensitive and ignores a trailing dot",
+      "request": {
+        "kind": "tool",
+        "agent": "coder",
+        "tool": "http_get",
+        "domain": "EVIL.example."
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "deny-domains",
+        "reason": "domain \"EVIL.example.\" is denied for agent \"coder\" by rule deny-domains"
+      }
+    },
+    {
+      "note": "a denied domain is refused even when the tool is not allow-listed either: the deny list is checked first",
+      "request": {
+        "kind": "tool",
+        "agent": "planner",
+        "tool": "http_get",
+        "domain": "evil.example"
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "deny-domains",
+        "reason": "domain \"evil.example\" is denied for agent \"planner\" by rule deny-domains"
+      }
+    }
+  ]
+}

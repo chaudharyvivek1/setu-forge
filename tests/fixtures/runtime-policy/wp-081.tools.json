@@ -1,0 +1,86 @@
+{
+  "name": "tool-allow-list-and-deny-list",
+  "note": "LANG-123: policy states what an agent must not do and the runtime enforces it before the tool runs. An allow-listed tool passes, a deny-listed tool is refused by deny-tools, a tool the agent's allow list does not name is refused by default, and an agent the policy does not name may call nothing.",
+  "policy": {
+    "id": "wp-081-tools",
+    "allowedTools": {
+      "coder": [
+        "read_file",
+        "write_file"
+      ],
+      "planner": [
+        "read_file"
+      ]
+    },
+    "denyTools": [
+      "shell"
+    ]
+  },
+  "cases": [
+    {
+      "note": "an allow-listed tool passes",
+      "request": {
+        "kind": "tool",
+        "agent": "coder",
+        "tool": "read_file"
+      },
+      "expected": {
+        "allow": true,
+        "ruleId": "allow-tools:coder",
+        "reason": "tool \"read_file\" is allowed for agent \"coder\" by rule allow-tools:coder"
+      }
+    },
+    {
+      "note": "the deny list beats the allow list: shell is listed for no agent and denied for every agent",
+      "request": {
+        "kind": "tool",
+        "agent": "coder",
+        "tool": "shell"
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "deny-tools",
+        "reason": "tool \"shell\" is denied for agent \"coder\" by rule deny-tools"
+      }
+    },
+    {
+      "note": "a tool the agent's allow list does not name is denied by default",
+      "request": {
+        "kind": "tool",
+        "agent": "coder",
+        "tool": "deploy"
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "default-deny",
+        "reason": "no rule allows tool \"deploy\" for agent \"coder\" by rule default-deny"
+      }
+    },
+    {
+      "note": "planner may read_file but not write_file",
+      "request": {
+        "kind": "tool",
+        "agent": "planner",
+        "tool": "write_file"
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "default-deny",
+        "reason": "no rule allows tool \"write_file\" for agent \"planner\" by rule default-deny"
+      }
+    },
+    {
+      "note": "an agent the policy does not name may call nothing",
+      "request": {
+        "kind": "tool",
+        "agent": "reviewer",
+        "tool": "read_file"
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "default-deny",
+        "reason": "no rule allows tool \"read_file\" for agent \"reviewer\" by rule default-deny"
+      }
+    }
+  ]
+}

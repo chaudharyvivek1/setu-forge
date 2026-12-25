@@ -1,0 +1,64 @@
+{
+  "taskId": "replay-case-3",
+  "note": "the re-run asks the model a different question at step 0: the prompt is the divergence, and the recorded response is still handed back",
+  "recording": {
+    "taskId": "long-task-200",
+    "steps": [
+      {
+        "kind": "llm",
+        "prompt": "plan the edit",
+        "response": "rename a to b"
+      },
+      {
+        "kind": "clock",
+        "instant": "2026-01-31T09:00:00Z"
+      },
+      {
+        "kind": "tool",
+        "tool": "write_file",
+        "args": {
+          "path": "src/a.ts"
+        },
+        "answer": {
+          "written": true
+        }
+      }
+    ],
+    "failure": null
+  },
+  "run": [
+    {
+      "call": "llm",
+      "prompt": "plan the edit again"
+    },
+    {
+      "call": "clock"
+    },
+    {
+      "call": "tool",
+      "tool": "write_file",
+      "args": {
+        "path": "src/a.ts"
+      }
+    }
+  ],
+  "expect": {
+    "reproduced": false,
+    "recordedSteps": 3,
+    "replayedSteps": 3,
+    "aborted": false,
+    "divergences": [
+      0
+    ],
+    "first": {
+      "step": 0,
+      "field": "prompt",
+      "message": "llm prompt differs — recorded \"plan the edit\", replayed \"plan the edit again\""
+    },
+    "failure": {
+      "recorded": null,
+      "replayed": null,
+      "same": true
+    }
+  }
+}

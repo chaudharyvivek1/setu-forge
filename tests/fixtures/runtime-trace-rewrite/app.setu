@@ -1,0 +1,13 @@
+// WP-083 fixture: a Setu module with two functions, a nested call and a module-level let.
+fn double(n: int) -> int {
+  return n * 2
+}
+
+fn greet(name: Text) -> Text {
+  let shout = double(2)
+  return "hello, " + name
+}
+
+let answer = double(21)
+print(greet("setu"))
+print(answer)

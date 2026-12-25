@@ -1,0 +1,94 @@
+{
+  "taskId": "replay-case-2",
+  "note": "the gate answers 0 instead of 1 on the tape: the first divergence is that answer, at step 1, and the recorded failure is not reproduced",
+  "recording": {
+    "taskId": "long-task-200",
+    "steps": [
+      {
+        "kind": "clock",
+        "instant": "2026-01-31T09:00:00Z"
+      },
+      {
+        "kind": "tool",
+        "tool": "run_gate",
+        "args": {
+          "command": "npm test"
+        },
+        "answer": "npm test exited 1"
+      },
+      {
+        "kind": "tool",
+        "tool": "read_file",
+        "args": {
+          "path": "src/a.ts"
+        },
+        "answer": "export const a = 1;"
+      }
+    ],
+    "failure": "gate failed: npm test exited 1"
+  },
+  "answers": {
+    "taskId": "long-task-200",
+    "steps": [
+      {
+        "kind": "clock",
+        "instant": "2026-01-31T09:00:00Z"
+      },
+      {
+        "kind": "tool",
+        "tool": "run_gate",
+        "args": {
+          "command": "npm test"
+        },
+        "answer": "npm test exited 0"
+      },
+      {
+        "kind": "tool",
+        "tool": "read_file",
+        "args": {
+          "path": "src/a.ts"
+        },
+        "answer": "export const a = 1;"
+      }
+    ],
+    "failure": "gate failed: npm test exited 1"
+  },
+  "run": [
+    {
+      "call": "clock"
+    },
+    {
+      "call": "tool",
+      "tool": "run_gate",
+      "args": {
+        "command": "npm test"
+      }
+    },
+    {
+      "call": "tool",
+      "tool": "read_file",
+      "args": {
+        "path": "src/a.ts"
+      }
+    }
+  ],
+  "expect": {
+    "reproduced": false,
+    "recordedSteps": 3,
+    "replayedSteps": 3,
+    "aborted": false,
+    "divergences": [
+      1
+    ],
+    "first": {
+      "step": 1,
+      "field": "answer",
+      "message": "tool answer differs — recorded \"npm test exited 1\", replayed \"npm test exited 0\""
+    },
+    "failure": {
+      "recorded": "gate failed: npm test exited 1",
+      "replayed": null,
+      "same": false
+    }
+  }
+}

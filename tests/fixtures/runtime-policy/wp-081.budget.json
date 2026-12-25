@@ -1,0 +1,101 @@
+{
+  "name": "per-call-budget-cap",
+  "note": "LANG-117: a budget caps what a call may consume. A tool call or an llm call whose declared budget is at or under maxBudgetPerCall passes; one over it is refused by max-budget-per-call. A model the policy does not name is denied by default.",
+  "policy": {
+    "id": "wp-081-budget",
+    "allowedTools": {
+      "coder": [
+        "summarize"
+      ]
+    },
+    "allowedModels": [
+      "small"
+    ],
+    "maxBudgetPerCall": 4000
+  },
+  "cases": [
+    {
+      "note": "a call at the cap passes",
+      "request": {
+        "kind": "tool",
+        "agent": "coder",
+        "tool": "summarize",
+        "budget": 4000
+      },
+      "expected": {
+        "allow": true,
+        "ruleId": "allow-tools:coder",
+        "reason": "tool \"summarize\" is allowed for agent \"coder\" by rule allow-tools:coder"
+      }
+    },
+    {
+      "note": "a call one unit over the cap is refused",
+      "request": {
+        "kind": "tool",
+        "agent": "coder",
+        "tool": "summarize",
+        "budget": 4001
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "max-budget-per-call",
+        "reason": "budget 4001 exceeds the 4000-unit per-call cap for agent \"coder\" by rule max-budget-per-call"
+      }
+    },
+    {
+      "note": "a call that declares no budget is not measured against the cap",
+      "request": {
+        "kind": "tool",
+        "agent": "coder",
+        "tool": "summarize"
+      },
+      "expected": {
+        "allow": true,
+        "ruleId": "allow-tools:coder",
+        "reason": "tool \"summarize\" is allowed for agent \"coder\" by rule allow-tools:coder"
+      }
+    },
+    {
+      "note": "an allow-listed model within the cap passes",
+      "request": {
+        "kind": "llm",
+        "agent": "coder",
+        "model": "small",
+        "budget": 1200
+      },
+      "expected": {
+        "allow": true,
+        "ruleId": "allow-models",
+        "reason": "model \"small\" is allowed for agent \"coder\" by rule allow-models"
+      }
+    },
+    {
+      "note": "an allow-listed model over the cap is refused",
+      "request": {
+        "kind": "llm",
+        "agent": "coder",
+        "model": "small",
+        "budget": 8000
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "max-budget-per-call",
+        "reason": "budget 8000 exceeds the 4000-unit per-call cap for agent \"coder\" by rule max-budget-per-call"
+      }
+    },
+    {
+      "note": "a model the policy does not name is denied by default, whatever its budget",
+      "request": {
+        "kind": "llm",
+        "agent": "coder",
+        "model": "large",
+        "budget": 10
+      },
+      "expected": {
+        "allow": false,
+        "ruleId": "default-deny",
+        "reason": "no rule allows model \"large\" for agent \"coder\" by rule default-deny"
+      }
+    }
+  ]
+}
