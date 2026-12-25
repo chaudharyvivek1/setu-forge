@@ -1,0 +1,82 @@
+// WP-092 fixture: the constructs this work package does not emit. Each one is reported with a
+// stable E95xx diagnostic, and the rest of the module is still emitted.
+import "std/io"
+
+struct Point {
+  x: int,
+  y: int
+}
+
+enum Shape {
+  Circle(float),
+  Rect(float, float)
+}
+
+// E9501: a trait is not emitted.
+trait Named {
+  fn name(self: Named) -> Text
+}
+
+// E9502: an arm after a catch-all arm has no Kotlin `when` branch.
+fn after_catch_all(n: int) -> int {
+  match n {
+    0 => 1
+    other => 2
+    _ => 3
+  }
+}
+
+// E9502: defer has no Kotlin form yet.
+fn deferred() -> int {
+  defer cleanup()
+  return 1
+}
+
+// E9506: the callee has no parameter of that name.
+fn named(a: int) -> int {
+  let x = add(a, label: "x")
+  return x
+}
+
+// E9507: the data class takes one argument per field.
+fn short_point() -> Point {
+  Point(1)
+}
+
+// E9507: the variant takes one argument per payload type.
+fn short_variant() -> Shape {
+  Shape.Circle()
+}
+
+// E9508: the struct pattern names a field the struct does not have.
+fn unknown_field(p: Point) -> int {
+  match p {
+    Point { z } => 1
+    _ => 0
+  }
+}
+
+// E9508: the enum of an enum pattern is not declared in this module.
+fn ghost(x: int) -> int {
+  match x {
+    Ghost.Boo => 1
+    _ => 0
+  }
+}
+
+// E9504: only the first catch clause is emitted.
+fn two_catches() -> Text {
+  try {
+    risky()
+  } catch first {
+    "first"
+  } catch {
+    "other"
+  }
+}
+
+// E9509: a let that rebinds a name the same block already bound.
+fn shadowed(a: int) -> int {
+  let a = 1
+  return a
+}

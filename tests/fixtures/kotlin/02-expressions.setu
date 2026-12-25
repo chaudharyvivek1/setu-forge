@@ -1,0 +1,22 @@
+// WP-092 fixture: operators and their precedence, arrows, an if expression, a pipe.
+fn add(a: int, b: int) -> int {
+  a + b
+}
+
+fn double(n: int) -> int {
+  n * 2
+}
+
+let inc = fn(x: int) { x + 1 }
+let big = if add(1, 2) > 2 { "big" } else { "small" }
+
+print(add(2, 3))
+print(inc(41))
+print(big)
+print(1 + 2 * 3 - 4)
+print((1 + 2) * 3)
+print(-5 + 3)
+print(!false)
+print("setu" + " forge")
+print(5 |> inc)
+print(double(2) + add(1, 1))

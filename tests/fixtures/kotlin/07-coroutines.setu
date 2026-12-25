@@ -1,0 +1,28 @@
+// WP-092 fixture: an async fn is a Kotlin `suspend fun`, a call to one from another async fn is a
+// plain call, and a call from the module initialiser (which cannot suspend) is wrapped in
+// `SetuRuntime.blocking`.
+async fn total(n: int) -> int {
+  let mut i = 0
+  let mut sum = 0
+  while i < n {
+    sum += i
+    i += 1
+  }
+  return sum
+}
+
+async fn inner(n: int) -> int {
+  return n + 1
+}
+
+async fn outer(n: int) -> int {
+  return inner(n)
+}
+
+fn double(x: int) -> int {
+  return x * 2
+}
+
+print(total(10))
+print(outer(1))
+print(double(4))

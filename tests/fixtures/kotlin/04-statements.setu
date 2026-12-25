@@ -1,0 +1,31 @@
+// WP-092 fixture: guard, a nested block, a for loop over a string, indexing, try/catch.
+fn check(n: int) -> int {
+  guard n > 0 else {
+    return -1
+  }
+  return n * 2
+}
+
+fn shout(text: Text) -> Text {
+  let mut out = text
+  {
+    let inner = text + "!"
+    out = inner
+  }
+  out
+}
+
+for ch in "abc" {
+  print(ch)
+}
+
+print(check(3))
+print(check(-1))
+print(shout("hi"))
+print("setu"[1])
+
+try {
+  throw "boom"
+} catch err {
+  print(err)
+}

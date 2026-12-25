@@ -1,0 +1,8 @@
+// WP-092 fixture: a raw string, a triple-quoted string, a byte literal and a dollar sign.
+let raw = r"a\b"
+let banner = """
+line one
+line two
+"""
+let b = b'a'
+let price = "cost: $5"
