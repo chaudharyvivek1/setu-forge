@@ -1,0 +1,47 @@
+// WP-090 fixture: a struct, an enum, a match that lowers to a switch, indexing.
+struct Point {
+  x: int
+  y: int
+}
+
+enum Shape {
+  Circle(float),
+  Rect(float, float),
+  Empty
+}
+
+fn area(shape: Shape) -> float {
+  match shape {
+    Shape.Circle => 3.14
+    Shape.Rect => 0.0
+    Shape.Empty => 0.0
+  }
+}
+
+fn origin() -> Point {
+  Point(0, 0)
+}
+
+fn shift(p: Point, by: int) -> Point {
+  Point(p.x + by, p.y + by)
+}
+
+fn pick(n: int) -> int {
+  match n {
+    0 => 10
+    1 => 20
+    _ => 30
+  }
+}
+
+let p = Point(1, 2)
+print(p.x)
+print(p.y)
+print(origin().x)
+print(shift(p, 3).x)
+print(pick(0))
+print(pick(1))
+print(pick(9))
+print(area(Shape.Circle(2.0)))
+print(area(Shape.Empty))
+print("setu"[1])

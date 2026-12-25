@@ -1,0 +1,38 @@
+// WP-090 fixture: bindings, functions, if/else, while, for and print.
+fn sum_to(n: int) -> int {
+  let mut total = 0
+  let mut i = 0
+  while i < n {
+    total += i
+    i += 1
+  }
+  return total
+}
+
+fn classify(n: int) -> string {
+  if n < 0 {
+    return "negative"
+  } else if n == 0 {
+    return "zero"
+  } else {
+    return "positive"
+  }
+}
+
+fn shout(text: string) -> string {
+  let mut out = text
+  {
+    let inner = text + "!"
+    out = inner
+  }
+  out
+}
+
+print(sum_to(10))
+print(classify(-3))
+print(classify(0))
+print(classify(7))
+print(shout("hi"))
+for ch in "abc" {
+  print(ch)
+}

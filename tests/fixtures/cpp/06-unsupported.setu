@@ -1,0 +1,41 @@
+// WP-090 fixture: the constructs this work package does not emit. Each one is reported with a
+// stable E93xx diagnostic, and the rest of the module is still emitted.
+import "std/io"
+
+struct Point {
+  x: int
+  y: int
+}
+
+trait Showable {
+  fn show() -> string
+}
+
+fn unsupported(a: int) -> int {
+  try {
+    risky()
+  } catch err {
+    log(err)
+  }
+  throw "boom"
+  return a + 1
+}
+
+fn odd(a: int) -> int {
+  match a {
+    (1, 2) => 1
+    _ => 2
+  }
+}
+
+fn unions(t: int | string) -> int {
+  return 1
+}
+
+fn generic[T: Ord](x: T) -> T {
+  x
+}
+
+fn calls() -> int {
+  mystery(1, 2)
+}

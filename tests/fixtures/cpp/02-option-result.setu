@@ -1,0 +1,37 @@
+// WP-090 fixture: Option -> std::optional, Result -> std::expected.
+fn safe_div(a: int, b: int) -> Result[int, string] {
+  if b == 0 {
+    return Err("divide by zero")
+  }
+  return Ok(a / b)
+}
+
+fn first_word(text: string) -> Option[string] {
+  if len(text) == 0 {
+    return None
+  }
+  return Some(text)
+}
+
+fn parse_positive(n: int) -> Result[int, string] {
+  if n < 0 {
+    return Err("negative")
+  }
+  Ok(n)
+}
+
+print(safe_div(10, 2).unwrapOr(0))
+print(safe_div(1, 0).unwrapOr(-1))
+print(safe_div(1, 0).isErr())
+print(safe_div(6, 3).unwrap())
+print(first_word("setu").isSome())
+print(first_word("").isNone())
+print(first_word("setu").unwrapOr("none"))
+print(parse_positive(4).unwrap())
+print(parse_positive(-1).unwrapErr())
+
+let maybe = Some(7)
+let nothing = None
+print(maybe.unwrapOr(0))
+print(nothing.isNone())
+print(parse_positive(2).isOk())

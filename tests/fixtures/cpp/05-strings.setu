@@ -1,0 +1,18 @@
+// WP-090 fixture: the string, char and byte literal spellings.
+let raw = r"a\b"
+let banner = """
+line one
+line two
+"""
+let plain = "setu\nforge"
+let quote = "a \"quoted\" word"
+let c = 'x'
+let b = b'A'
+
+print(raw)
+print(banner)
+print(plain)
+print(quote)
+print(c)
+print(b)
+print(len("setu"))
