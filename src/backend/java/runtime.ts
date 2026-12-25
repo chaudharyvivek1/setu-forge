@@ -100,7 +100,20 @@
  * variant's name and `v.payload` the list of its components, so `enm10-enum-tag` and
  * `enm11-enum-payload-index` of the corpus read the same way in this backend as in the others.
  *
- * Plan: BACK-004 (Java backend), PASS-035 (runtime shim selector), WP-049, WP-050.
+ * ## Virtual threads (WP-051)
+ *
+ * A Setu `async fn` is started on a Java virtual thread. The shim holds the three helpers that
+ * mapping reaches for, in a separate piece of source (`JAVA_CONCURRENCY_SOURCE`) that the
+ * emitter splices into the runtime class only when the module declares an async function,
+ * because `Thread.ofVirtual()` needs Java 21 and a module without tasks should not need it:
+ *
+ *   spawn(body)      starts `Supplier<Object> body` with `Thread.ofVirtual().start(...)` and
+ *                    returns a `Task` handle at once
+ *   await(handle)    the join of that thread: `CompletableFuture.get()`, rethrowing what the
+ *                    body threw, so a Setu `try`/`catch` sees the same value
+ *   Task             the handle: a `CompletableFuture<Object>` and its `toString` (`<task>`)
+ *
+ * Plan: BACK-004 (Java backend), PASS-035 (runtime shim selector), WP-049, WP-050, WP-051.
  */
 
 /** The name of the runtime class in emitted Java. Emitted identifiers never take this spelling:
@@ -527,7 +540,70 @@ export const JAVA_RUNTIME_SOURCE: string = [
   `}`,
 ].join("\n");
 
-/** The runtime shim's source as a list of lines, without the trailing newline. */
-export function runtimeLines(): readonly string[] {
-  return JAVA_RUNTIME_SOURCE.split("\n");
+/** The concurrency members of the shim (WP-051): the task handle, the virtual-thread start and the
+ *  await. They are a separate piece of source because they need Java 21 (`Thread.ofVirtual`), and
+ *  a module that declares no `async fn` must not pay for that: the emitter splices these lines
+ *  into the runtime class only when the module has an async function. */
+export const JAVA_CONCURRENCY_SOURCE: string = [
+  `  /** A Setu task: the handle a spawn returns, completing with the body's value. */`,
+  `  static final class Task {`,
+  `    final CompletableFuture<Object> future;`,
+  ``,
+  `    Task(CompletableFuture<Object> future) {`,
+  `      this.future = future;`,
+  `    }`,
+  ``,
+  `    public String toString() {`,
+  `      return "<task>";`,
+  `    }`,
+  `  }`,
+  ``,
+  `  /** Start a task body on a Java virtual thread and return its handle at once. */`,
+  `  static Object spawn(Supplier<Object> body) {`,
+  `    CompletableFuture<Object> future = new CompletableFuture<Object>();`,
+  `    Thread.ofVirtual().start(() -> {`,
+  `      try {`,
+  `        future.complete(body.get());`,
+  `      } catch (Throwable error) {`,
+  `        future.completeExceptionally(error);`,
+  `      }`,
+  `    });`,
+  `    return new Task(future);`,
+  `  }`,
+  ``,
+  `  /** Await a task: the join of its virtual thread, which is CompletableFuture.get(). A body that`,
+  `   *  threw rethrows what it threw, so a Setu try/catch sees the same value. */`,
+  `  static Object await(Object handle) {`,
+  `    if (!(handle instanceof Task)) {`,
+  `      throw new SetuError("await: not a task: " + show(handle));`,
+  `    }`,
+  `    try {`,
+  `      return ((Task) handle).future.get();`,
+  `    } catch (InterruptedException error) {`,
+  `      Thread.currentThread().interrupt();`,
+  `      throw new SetuError("await: interrupted");`,
+  `    } catch (ExecutionException error) {`,
+  `      Throwable cause = error.getCause();`,
+  `      if (cause instanceof RuntimeException) throw (RuntimeException) cause;`,
+  `      if (cause instanceof Error) throw (Error) cause;`,
+  `      throw new SetuError(cause == null ? "await: failed" : show(cause));`,
+  `    }`,
+  `  }`,
+].join("\n");
+
+/** What `runtimeLines` may add to the shim. */
+export interface RuntimeLinesOptions {
+  /** True to splice the virtual-thread members (`JAVA_CONCURRENCY_SOURCE`) into the runtime
+   *  class, which needs Java 21. The emitter sets it when the module declares an `async fn`. */
+  readonly concurrency?: boolean;
+}
+
+/** The runtime shim's source as a list of lines, without the trailing newline. With
+ *  `concurrency: true` the virtual-thread members are spliced in before the class's closing
+ *  brace; without it the text is the WP-049/WP-050 shim, unchanged. */
+export function runtimeLines(options: RuntimeLinesOptions = {}): readonly string[] {
+  const base = JAVA_RUNTIME_SOURCE.split("\n");
+  if (options.concurrency !== true) return base;
+  const closing = base.pop();
+  return [...base, ...JAVA_CONCURRENCY_SOURCE.split("\n"), closing ?? "}"];
 }

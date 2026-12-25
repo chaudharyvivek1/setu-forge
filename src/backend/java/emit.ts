@@ -1,6 +1,6 @@
 /** Setu compiler — the Java backend: expressions and statements (WP-049).
  *
- * `emitJavaModule(hir)` lowers one HIR module to Java 17+ source text. The input is the same
+ * `emitJavaModule(hir)` lowers one HIR module to Java 21 source text. The input is the same
  * `HirModule` the JavaScript backend (`src/backend/js/emit.ts`) and the Python backend
  * (`src/backend/py/emit.ts`) take from `src/hir/lower.ts`, and the set of constructs is the one
  * those backends emit today: literals, identifiers, binary and unary operators, calls, member
@@ -10,7 +10,9 @@
  * runtime shim. With the `types: "native"` option (WP-050) it also emits the Java-native shapes
  * the plan names: a Setu struct as a Java `record`, a Setu enum as a `sealed interface` with one
  * nested `record` per variant, and a `match` as a Java `switch` expression over pattern labels.
- * Virtual threads are WP-051.
+ * Virtual threads are WP-051: an `async fn` is started on a Java virtual thread
+ * (`Thread.ofVirtual().start(...)`) and returns its task handle at once, and `await` is the join
+ * of that thread — see "The virtual-thread mapping" below.
  *
  * ## The two modes: `types: "erased"` (default) and `types: "native"`
  *
@@ -105,10 +107,44 @@
  * compile without the type checker having run: no expression's Java type depends on a type the
  * emitter would have to infer.
  *
+ * ## The virtual-thread mapping (WP-051)
+ *
+ * The plan's matrix (BACK-004) maps an `async` construct to a virtual thread and `await` to a
+ * join. The HIR of this commit carries one concurrency signal — `HirFunction.async`, the keyword
+ * of `async fn` — so that is the construct the emitter maps:
+ *
+ *   `async fn total(n: int) -> int { ..body.. }`
+ *     `static Object total(Object n) {`
+ *     `  return SetuRuntime.spawn(() -> {`
+ *     `    ..body, its returns returning from the lambda..`
+ *     `  });`
+ *     `}`
+ *
+ * `SetuRuntime.spawn` (`src/backend/java/runtime.ts`) starts the lambda on
+ * `Thread.ofVirtual().start(...)` and returns a `Task` handle — a `CompletableFuture` — at once,
+ * so calling the emitted method is the spawn and its value is the handle. The body is an
+ * ordinary block inside the lambda, so blocking code in the body parks a virtual thread rather
+ * than an OS thread, and a `throw` in the body fails the future. `await` is the join of that
+ * thread, `SetuRuntime.await(handle)`, which is `CompletableFuture.get()` and rethrows what the
+ * body threw.
+ *
+ * What is *not* in the HIR yet, and so not emitted: a `spawn` expression (`grammar/setu.ebnf`
+ * has `spawnExpr`, the parser does not), an `await` expression, a channel and a task group. The
+ * mapping for those is recorded in data form in `src/backend/java/concurrency.ts`
+ * (`JAVA_CONCURRENCY_MAPPING`), together with the emitter-level functions `javaSpawnOpen`,
+ * `javaSpawnClose` and `javaAwait` that the nodes will lower to; the emitter writes the two
+ * `javaSpawn*` lines for an `async fn` today. The option `threads: "erased"` turns the mapping
+ * off and emits the WP-049 shape — an `async fn` as a plain static method.
+ *
+ * The shim's concurrency members need Java 21 (`Thread.ofVirtual`), so the emitter splices them
+ * into `SetuRuntime` — and adds the two `java.util.concurrent` imports — only when the module
+ * declares an async function. A module without one emits exactly the text it emitted before.
+ *
  * ## What is emitted, construct by construct
  *
  *   - a function becomes `static Object name(Object p1, Object p2)`, the parameters in order and
- *     every type erased; an `async fn` is emitted the same way (virtual threads are WP-051);
+ *     every type erased; an `async fn` is the same method wrapped in `SetuRuntime.spawn(() -> {
+ *     ... })`, so calling it returns the task handle (WP-051);
  *   - a module-level `const` becomes a static field `static Object NAME = <value>;`;
  *   - a `let`/`let mut` becomes a local `Object name = <value>;`; a `let` with no initialiser is
  *     bound to `SetuRuntime.NONE`, the placeholder the compiler's definite-assignment rule
@@ -228,14 +264,21 @@
  *     the emitted Java rejects;
  *   - a statement after a `return` in the same block is emitted as written, which Java rejects
  *     as unreachable code. Setu's reachability rules are the compiler's, not this package's;
- *   - an `async fn` is emitted as a plain static method: virtual threads are WP-051;
+ *   - an `async fn` is a plain static method whose body is started on a Java virtual thread
+ *     (`SetuRuntime.spawn`), and its value is the task handle: the emitted Java has no typed
+ *     task, and Setu source cannot await one yet — the HIR has no `await` node, so `await` is
+ *     the emitter-level `javaAwait` of `concurrency.ts` and is reached only from Java. A
+ *     channel and a task group have no HIR node at all; an agent's `task` items are inside an
+ *     agent, which is E8981;
+ *   - a task handle printed with `print` shows as `<task>`, not as a value: awaiting is the only
+ *     way to read it, and only Java can await;
  *   - a `let` with no initialiser is `SetuRuntime.NONE`, so reading it before the compiler's
  *     definite-assignment rule rejects it would see `None` rather than a null pointer;
  *   - the emitted file is one compilation unit with one public class, so two Setu modules cannot
  *     share a Java package without a name clash on `SetuRuntime`. A program-level emitter (the
  *     analogue of `emitJsProgram`) is not part of WP-049.
  *
- * Plan: BACK-004 (Java backend), PASS-036 (code emitter), WP-049, WP-050.
+ * Plan: BACK-004 (Java backend), PASS-036 (code emitter), WP-049, WP-050, WP-051.
  */
 
 import type { DiagnosticSpec } from "../../diagnostics/record.js";
@@ -268,6 +311,7 @@ import type {
   HirUnary,
 } from "../../hir/hir.js";
 import { JAVA_CLASS_NAME, RUNTIME_NAME, runtimeLines } from "./runtime.js";
+import { javaSpawnClose, javaSpawnOpen } from "./concurrency.js";
 
 /** The diagnostic codes the Java emitter reports. E89xx is the range the backends own; the
  *  JavaScript backend holds E8901-E8911, the Python backend E8971-E8975, and this backend takes
@@ -352,6 +396,11 @@ export interface JavaEmitOptions {
    *  as a `sealed interface` with one nested `record` per variant, and a `match` as a `switch`
    *  expression. */
   readonly types?: "erased" | "native";
+  /** `"virtual"` (the default, WP-051) emits an `async fn` as a method that starts its body on a
+   *  Java virtual thread (`SetuRuntime.spawn`, which calls `Thread.ofVirtual().start`) and returns
+   *  the task handle; `"erased"` keeps the WP-049 shape, an `async fn` as a plain static method.
+   *  The virtual-thread mapping needs Java 21. */
+  readonly threads?: "virtual" | "erased";
 }
 
 /** The result of emitting one module: the Java text and the pass's own diagnostics. */
@@ -493,7 +542,9 @@ const RESERVED_NAMES: ReadonlySet<string> = new Set([
   RUNTIME_NAME,
   "ArrayList",
   "Boolean",
+  "CompletableFuture",
   "Double",
+  "ExecutionException",
   "Fn",
   "Integer",
   "List",
@@ -504,6 +555,8 @@ const RESERVED_NAMES: ReadonlySet<string> = new Set([
   "Supplier",
   "System",
   "Tagged",
+  "Task",
+  "Thread",
 ]);
 
 const INDENT = "  ";
@@ -541,6 +594,13 @@ class JavaEmitter {
     /** True for `types: "native"` (WP-050): structs as records, enums as sealed interfaces,
      *  `match` as a `switch` expression. False for the WP-049 erased shape. */
     private readonly nativeTypes: boolean,
+    /** True for `threads: "virtual"` (WP-051): an `async fn` starts its body on a virtual thread.
+     *  False for the WP-049 shape, an `async fn` as a plain static method. */
+    private readonly virtualThreads: boolean,
+    /** True when this module actually needs the shim's virtual-thread members: the option is on
+     *  and the module declares at least one `async fn`. Only then are the Java 21 members
+     *  spliced into `SetuRuntime` and the `java.util.concurrent` imports added. */
+    private readonly concurrency: boolean,
     functions: ReadonlySet<string>,
     structs: ReadonlyMap<string, HirStruct>,
     enums: ReadonlyMap<string, HirEnum>,
@@ -560,11 +620,17 @@ class JavaEmitter {
     this.line("import java.util.ArrayList;");
     this.line("import java.util.List;");
     this.line("import java.util.Map;");
+    if (this.concurrency) {
+      this.line("import java.util.concurrent.CompletableFuture;");
+      this.line("import java.util.concurrent.ExecutionException;");
+    }
     this.line("import java.util.function.Supplier;");
     if (this.inlineRuntime) {
       this.line("");
       this.line("// ---- Setu runtime shim (src/backend/java/runtime.ts) ----");
-      for (const runtimeLine of runtimeLines()) this.line(runtimeLine);
+      for (const runtimeLine of runtimeLines({ concurrency: this.concurrency })) {
+        this.line(runtimeLine);
+      }
     }
     this.emitImports(module);
     this.emitTypeDeclarations(module);
@@ -662,10 +728,24 @@ class JavaEmitter {
     }
   }
 
+  /** One function as a static method. An `async fn` (WP-051) is the same method with its body
+   *  wrapped in `SetuRuntime.spawn(() -> { ... })`: the lambda is the body, the method returns the
+   *  task handle the shim's `Thread.ofVirtual().start(...)` produced, and a `return` in the body
+   *  is a `return` from the lambda, which is what completes the handle. With `threads: "erased"`
+   *  an `async fn` is emitted as a plain static method, the WP-049 shape. */
   private emitFunction(fn: HirFunction): void {
     const params = fn.params.map((param) => `Object ${javaIdent(param.name)}`).join(", ");
-    this.line(`static Object ${javaIdent(fn.name)}(${params}) {`, 1);
-    this.emitBlockBody(fn.body, 2, "return");
+    const name = javaIdent(fn.name);
+    if (!fn.async || !this.virtualThreads) {
+      this.line(`static Object ${name}(${params}) {`, 1);
+      this.emitBlockBody(fn.body, 2, "return");
+      this.line("}", 1);
+      return;
+    }
+    this.line(`static Object ${name}(${params}) {`, 1);
+    this.line(javaSpawnOpen(), 2);
+    this.emitBlockBody(fn.body, 3, "return");
+    this.line(javaSpawnClose(), 2);
     this.line("}", 1);
   }
 
@@ -1449,6 +1529,9 @@ export function emitJavaModule(module: HirModule, options: JavaEmitOptions = {})
   const emitter = new JavaEmitter(
     (options.runtime ?? "inline") === "inline",
     (options.types ?? "erased") === "native",
+    (options.threads ?? "virtual") === "virtual",
+    (options.threads ?? "virtual") === "virtual" &&
+      module.declarations.some((declaration) => declaration.kind === "function" && declaration.async),
     functions,
     structs,
     enums,
