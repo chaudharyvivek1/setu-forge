@@ -1,5 +1,7 @@
 # Backends — generated documentation
 
+**Owner:** [Vivek Chaudhary](../../ops/owner.json)
+
 This folder holds documentation that is **generated from the compiler**, not written by hand.
 
 | Page | Generator | What it shows |

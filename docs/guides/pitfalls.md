@@ -1,6 +1,6 @@
 # Setu pitfalls by construct
 
-**Doc ID:** GUIDE-001 | **Type:** guide | **Owner:** docs owner
+**Doc ID:** GUIDE-001 | **Type:** guide | **Owner:** [WP-140](../setu-plan/07-engineering/workpackages/WP-140.md)
 
 > What goes wrong with each core Setu construct, what the compiler does about it today, and what to write instead.
 

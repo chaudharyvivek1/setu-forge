@@ -1,6 +1,6 @@
 # Stdlib effects and complexity
 
-**Type:** guide | **Status:** the standard library is planned, not implemented | **Sources:** the plan's stdlib pages (`docs/setu-plan/03-stdlib/`)
+**Type:** guide | **Owner:** [WP-143](../setu-plan/07-engineering/workpackages/WP-143.md) | **Status:** the standard library is planned, not implemented | **Sources:** the plan's stdlib pages (`docs/setu-plan/03-stdlib/`)
 
 > Which effect set each standard library module declares and what the plan says each operation
 > costs. **The standard library is not implemented yet** — no module in this guide exists in the

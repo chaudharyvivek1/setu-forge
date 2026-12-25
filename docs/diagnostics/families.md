@@ -1,6 +1,6 @@
 # Diagnostic family guide
 
-**Doc ID:** DIAG-FAMILIES | **Owner:** docs owner | **Work package:** WP-141
+**Doc ID:** DIAG-FAMILIES | **Owner:** [WP-141](../setu-plan/07-engineering/workpackages/WP-141.md) | **Work package:** WP-141
 
 > What each diagnostic family means, which codes you meet in it, how to read the message, and how
 > to fix the typical case.

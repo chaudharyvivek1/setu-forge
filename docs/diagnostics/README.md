@@ -1,5 +1,7 @@
 # Diagnostics documentation
 
+**Owner:** [Vivek Chaudhary](../../ops/owner.json)
+
 The documentation for the Setu compiler's diagnostics: the wording rules, the catalogue of
 messages, and the per-family guide.
 

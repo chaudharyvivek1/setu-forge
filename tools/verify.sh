@@ -21,6 +21,10 @@ step "plan docs (links, index counts, owners)"
 python3 tools/check_docs.py
 check $? "docs/setu-plan is internally consistent"
 
+step "docs outside the plan (links, page counts)"
+python3 tools/check_docs_extra.py
+check $? "docs/guides, docs/diagnostics, docs/backends, docs/benchmark are consistent (WP-145)"
+
 step "commit identity (the owner's, not a lane's)"
 if [ -n "${GITHUB_ACTIONS:-}" ]; then
   echo "skipped in CI (GitHub authors the merge commit)"
