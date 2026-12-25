@@ -1,0 +1,36 @@
+// WP-098 fixture: a struct as a class, an enum, and a match over enum variants.
+struct Point {
+  x: int
+  y: int
+}
+
+enum Colour {
+  Red,
+  Green,
+  Blue
+}
+
+fn origin() -> Point {
+  Point(0, 0)
+}
+
+fn shade(colour: Colour) -> Text {
+  match colour {
+    Red => "warm"
+    Blue => "cool"
+    _ => "plain"
+  }
+}
+
+let start = Point(1, 2)
+print(start.x)
+print(start.y)
+print(origin().x)
+let mut moved = start
+moved.x = 5
+print(moved.x)
+
+let paint = Green
+print(paint)
+print(shade(Red))
+print(shade(paint))
