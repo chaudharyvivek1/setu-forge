@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-137: fleet handoff validation against the payload schema
+- WP-136: fleet owner check in CI — every document has an owner
+- WP-135: fleet per-group budget defaults and enforcement
+- WP-134: fleet group leads and delegation tree
 - WP-133: fleet agent registry from the document data
 - WP-128: edge-case corpus — 60 inputs and the generator
 - WP-127: AST duplicate helper check

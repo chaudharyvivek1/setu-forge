@@ -1335,40 +1335,40 @@
    "area": "infra",
    "title": "WP-134 - Fleet: group leads and delegation tree",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 9"
   },
   "WP-135": {
    "phase": 3,
    "area": "infra",
    "title": "WP-135 - Fleet: per-group budget defaults and enforcement",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 9"
   },
   "WP-136": {
    "phase": 3,
    "area": "infra",
    "title": "WP-136 - Fleet: owner check in CI (every document has an owner)",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 9"
   },
   "WP-137": {
    "phase": 3,
    "area": "infra",
    "title": "WP-137 - Fleet: handoff validation against the payload schema",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 9"
   },
   "WP-138": {
    "phase": 4,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-25T08:40:28Z",
+ "updated_at": "2026-12-25T09:04:54Z",
  "order": [
   "WP-001",
   "WP-002",
