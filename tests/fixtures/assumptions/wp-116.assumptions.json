@@ -1,0 +1,61 @@
+{
+  "format": "setu-assumptions",
+  "version": 1,
+  "entries": [
+    {
+      "id": "A1",
+      "statement": "the ledger writer is pure and does no I/O",
+      "evidence": {
+        "kind": "file",
+        "file": "src/ledger/writer.ts",
+        "line": 12
+      },
+      "recordedAtStep": 1,
+      "expiresAtStep": 7,
+      "status": "held",
+      "recheckedAtStep": 4
+    },
+    {
+      "id": "A2",
+      "statement": "the test suite is green on main",
+      "evidence": {
+        "kind": "check",
+        "check": "npm test"
+      },
+      "recordedAtStep": 1,
+      "expiresAtStep": 7,
+      "status": "expired",
+      "invalidatedBy": [
+        "src/ledger/writer.ts"
+      ],
+      "expiredAtStep": 5,
+      "recheckedAtStep": 2,
+      "note": "887 tests at commit 1903d03"
+    },
+    {
+      "id": "A3",
+      "statement": "the field is nullable",
+      "evidence": {
+        "kind": "file",
+        "file": "src/checkpoint/schema.ts",
+        "line": 88
+      },
+      "recordedAtStep": 2,
+      "expiresAtStep": 4,
+      "status": "expired",
+      "expiredAtStep": 4
+    },
+    {
+      "id": "A4",
+      "statement": "the parser rejects a trailing comma",
+      "evidence": {
+        "kind": "check",
+        "check": "npm run typecheck"
+      },
+      "recordedAtStep": 2,
+      "expiresAtStep": 5,
+      "status": "refuted",
+      "recheckedAtStep": 3
+    }
+  ]
+}
