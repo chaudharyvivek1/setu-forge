@@ -1,0 +1,48 @@
+// Billing — the same invoice with two changes: `total` now returns `Int` and takes one `LineItem`
+// (a changed signature), and `issue` no longer has the `net` effect (a change of effects).
+// `void` is not here, so diffing this against `invoice-added.setu` reports a removed item too.
+// All four fixtures describe one module, `billing.invoice` at `src/billing/invoice.setu`, so a
+// pair of their summaries diffs as one module before and after a change.
+
+module invoice
+
+import "billing/money" as money
+
+const TAX_RATE = 18
+const CURRENCY = "INR"
+
+type InvoiceId = Text
+type Amount = money.Money
+
+struct LineItem {
+  label: Text
+  quantity: int
+  unit: Amount
+}
+
+enum InvoiceState {
+  Draft
+  Issued(Text)
+  Paid
+}
+
+trait Total {
+  fn total(self: Self) -> Amount
+}
+
+impl Total for LineItem {
+  fn total(self: Self) -> Amount {
+    money.mul(self.unit, self.quantity)
+  }
+}
+
+fn total(item: LineItem) -> Int {
+  item.quantity
+}
+
+pub fn issue(id: InvoiceId, items: list[LineItem]) -> Result[InvoiceState, Text] effect[io] {
+  if items.is_empty() {
+    return Err("an invoice needs at least one line item")
+  }
+  return Ok(InvoiceState.Draft)
+}

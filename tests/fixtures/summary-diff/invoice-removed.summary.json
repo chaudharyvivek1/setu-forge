@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "module": {
+    "id": "billing.invoice",
+    "path": "src/billing/invoice.setu",
+    "declaredName": "invoice"
+  },
+  "source": {
+    "hash": "sha256:b930e2c458934794c10b9c1544353b08a7feca82a99691d78421b0375035d053",
+    "bytes": 1199,
+    "lines": 51
+  },
+  "imports": [
+    {
+      "path": "billing/money",
+      "alias": "money"
+    }
+  ],
+  "items": [
+    {
+      "kind": "fn",
+      "name": "issue",
+      "pub": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "InvoiceId"
+        },
+        {
+          "name": "items",
+          "type": "list[LineItem]"
+        }
+      ],
+      "returns": "Result[InvoiceState,Text]",
+      "effects": [
+        "io",
+        "net"
+      ]
+    },
+    {
+      "kind": "fn",
+      "name": "total",
+      "params": [
+        {
+          "name": "items",
+          "type": "list[LineItem]"
+        }
+      ],
+      "returns": "Amount",
+      "effects": [
+        "net"
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "LineItem",
+      "fields": [
+        {
+          "name": "label",
+          "type": "Text"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "unit",
+          "type": "Amount"
+        }
+      ]
+    },
+    {
+      "kind": "enum",
+      "name": "InvoiceState",
+      "variants": [
+        {
+          "name": "Draft",
+          "payload": []
+        },
+        {
+          "name": "Issued",
+          "payload": [
+            "Text"
+          ]
+        },
+        {
+          "name": "Paid",
+          "payload": []
+        }
+      ]
+    },
+    {
+      "kind": "trait",
+      "name": "Total",
+      "methods": [
+        {
+          "name": "total",
+          "params": [
+            {
+              "name": "self",
+              "type": "Self"
+            }
+          ],
+          "returns": "Amount"
+        }
+      ]
+    },
+    {
+      "kind": "impl",
+      "name": "Total",
+      "for": "LineItem",
+      "methods": [
+        {
+          "kind": "fn",
+          "name": "total",
+          "params": [
+            {
+              "name": "self",
+              "type": "Self"
+            }
+          ],
+          "returns": "Amount"
+        }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "Amount",
+      "type": "money.Money"
+    },
+    {
+      "kind": "type",
+      "name": "InvoiceId",
+      "type": "Text"
+    },
+    {
+      "kind": "const",
+      "name": "TAX_RATE",
+      "value": "18"
+    }
+  ]
+}
