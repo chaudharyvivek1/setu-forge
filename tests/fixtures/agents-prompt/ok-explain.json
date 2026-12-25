@@ -1,0 +1,11 @@
+{
+  "description": "A valid template: one declared input, interpolated once by the user part.",
+  "template": {
+    "name": "Explain",
+    "inputs": [{ "name": "code", "type": "string" }],
+    "parts": [{ "role": "user", "text": "Explain this code:\n{{code}}" }]
+  },
+  "expected": [],
+  "vars": { "code": "let x = 1" },
+  "rendered": "Explain this code:\nlet x = 1"
+}

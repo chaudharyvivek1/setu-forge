@@ -1,0 +1,12 @@
+{
+  "description": "The template declares an input its text never interpolates: E9005.",
+  "template": {
+    "name": "Explain",
+    "inputs": [
+      { "name": "code", "type": "string" },
+      { "name": "language", "type": "string" }
+    ],
+    "parts": [{ "role": "user", "text": "Explain this code:\n{{code}}" }]
+  },
+  "expected": ["E9005"]
+}

@@ -1,0 +1,12 @@
+{
+  "description": "The input list names the same input twice: E9035 once.",
+  "template": {
+    "name": "Explain",
+    "inputs": [
+      { "name": "code", "type": "string" },
+      { "name": "code", "type": "string" }
+    ],
+    "parts": [{ "role": "user", "text": "Explain this code:\n{{code}}" }]
+  },
+  "expected": ["E9035"]
+}

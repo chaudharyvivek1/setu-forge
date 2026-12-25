@@ -1,0 +1,23 @@
+{
+  "description": "An input name that is not an identifier (E9036): it is still declared, so it is unused (E9005), and the placeholder that names the input is undeclared (E9032).",
+  "template": {
+    "name": "Explain",
+    "inputs": [
+      {
+        "name": "code block",
+        "type": "string"
+      }
+    ],
+    "parts": [
+      {
+        "role": "user",
+        "text": "Explain this code:\n{{code}}"
+      }
+    ]
+  },
+  "expected": [
+    "E9005",
+    "E9036",
+    "E9032"
+  ]
+}
