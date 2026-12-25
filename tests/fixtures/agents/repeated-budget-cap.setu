@@ -1,0 +1,5 @@
+// The same cap named twice: E9031.
+agent Doubled {
+  tools: [run_tests]
+  budget: { tokens: 100, tokens: 200 }
+}

@@ -1,0 +1,5 @@
+// A zero cap and a negative cap are not positive constants: E9004 for each.
+agent Cheap {
+  tools: [read_source]
+  budget: { tokens: 0, seconds: -5 }
+}

@@ -1,0 +1,5 @@
+// `grep` is not a tool the plan names: E9003.
+agent Searcher {
+  tools: [read_source, grep]
+  budget: { tokens: 1_000 }
+}

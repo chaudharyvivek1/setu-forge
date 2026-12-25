@@ -1,0 +1,7 @@
+// A task whose block is empty: E9029.
+agent Quiet {
+  tools: [read_source]
+  budget: { tokens: 100 }
+  task nothing(x: Text) -> Text {
+  }
+}

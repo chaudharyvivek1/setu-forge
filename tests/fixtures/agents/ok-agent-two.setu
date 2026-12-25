@@ -1,0 +1,16 @@
+// Two well-formed agents; the second calls a task of its own, not of the other agent.
+agent Planner {
+  tools: [read_spec, write_note]
+  budget: { tokens: 10_000 }
+  task plan(issue: Issue) -> Plan {
+    outline(issue)
+  }
+}
+
+agent Runner {
+  tools: [run_tests]
+  budget: { seconds: 60 }
+  task run(plan: Plan) -> Report {
+    execute(plan)
+  }
+}
