@@ -1245,10 +1245,10 @@
    "area": "longtask",
    "title": "WP-125 - Session resume: load payload and rebuild context",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 8"
   },
   "WP-126": {
    "phase": 2,
@@ -1265,20 +1265,20 @@
    "area": "longtask",
    "title": "WP-127 - AST duplicate helper check",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 8"
   },
   "WP-128": {
    "phase": 3,
    "area": "testing",
    "title": "WP-128 - Edge-case corpus: 60 inputs and the generator",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 8"
   },
   "WP-129": {
    "phase": 4,
@@ -1325,10 +1325,10 @@
    "area": "infra",
    "title": "WP-133 - Fleet: agent registry generated from the document data",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 3 batch 8"
   },
   "WP-134": {
    "phase": 3,
@@ -1501,7 +1501,7 @@
    "note": ""
   }
  },
- "updated_at": "2026-12-25T08:14:15Z",
+ "updated_at": "2026-12-25T08:40:28Z",
  "order": [
   "WP-001",
   "WP-002",
