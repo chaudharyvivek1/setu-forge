@@ -1,0 +1,6 @@
+{
+  "id": "r06-duplicate-name",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E3003"]
+}

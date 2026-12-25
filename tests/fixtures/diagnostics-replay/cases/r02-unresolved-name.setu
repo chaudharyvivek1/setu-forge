@@ -1,0 +1,2 @@
+// r02-unresolved-name — one E3001: the name resolver reports it with a detail beside the record.
+print(missing_name)

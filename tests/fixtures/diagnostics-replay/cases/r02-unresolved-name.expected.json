@@ -1,0 +1,6 @@
+{
+  "id": "r02-unresolved-name",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E3001"]
+}

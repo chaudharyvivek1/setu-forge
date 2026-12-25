@@ -1,0 +1,2 @@
+// r01-clean-print — a case that compiles clean: it produces no diagnostic to score.
+print(1 + 2)

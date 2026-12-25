@@ -1,0 +1,6 @@
+{
+  "id": "r05-two-diagnostics",
+  "kind": "reject",
+  "targets": ["js"],
+  "expectDiagnostics": ["E3001", "E4001"]
+}
