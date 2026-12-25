@@ -1,0 +1,75 @@
+// WP-094 fixture: what the sql backend does not emit, one diagnostic code each. Every item
+// here is left out of the emitted file and reported, never dropped silently.
+struct Row {
+  id: int
+  label: string
+  tags: list[string]
+}
+
+struct Empty {
+}
+
+struct Plain {
+  id: int
+  active: bool
+}
+
+enum Colour {
+  Red
+  Green
+}
+
+const LIMIT = 10
+
+print(1)
+
+fn imperative(n: int) -> int {
+  let mut total = 0
+  while total < n {
+    total += 1
+  }
+  return total
+}
+
+fn unknown_table() -> list[Row] {
+  for r in Missing {
+    return r
+  }
+}
+
+fn unknown_column() -> list[Row] {
+  for r in Plain {
+    if r.nope == 1 {
+      return r
+    }
+  }
+}
+
+fn bad_parameter(rows: list[Row]) -> list[Row] {
+  for r in Plain {
+    return r
+  }
+}
+
+fn bad_projection() -> list[int] {
+  for r in Plain {
+    return 42
+  }
+}
+
+fn bad_condition() -> list[Plain] {
+  for r in Plain {
+    if r.id % 2 == 0 {
+      return r
+    }
+  }
+}
+
+fn two_projections() -> list[Plain] {
+  for r in Plain {
+    if r.active == true {
+      return r.id
+    }
+    return r
+  }
+}
