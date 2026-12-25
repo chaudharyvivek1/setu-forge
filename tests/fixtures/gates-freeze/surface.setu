@@ -1,0 +1,42 @@
+// The corners of the public surface that the freeze gate reads: an effect clause, an `async`
+// function, a generic parameter, and a struct, a trait and an impl that are *not* public
+// signatures — none of them carries `pub`, and a method of an impl is reached through its type.
+// Only the four `pub fn` lines below are in the baseline.
+
+module surface
+
+pub fn write(text: string) -> int effect[io] {
+  print(text)
+  0
+}
+
+pub async fn fetch(url: string) -> string effect[async] {
+  url
+}
+
+pub fn identity[T](value: T) -> T {
+  value
+}
+
+pub fn pure(n: int) -> int {
+  n
+}
+
+fn hidden(n: int) -> int {
+  n
+}
+
+struct Point {
+  x: int
+  y: int
+}
+
+trait Show {
+  fn show(self: Point) -> string
+}
+
+impl Show for Point {
+  fn show(self: Point) -> string {
+    "point"
+  }
+}

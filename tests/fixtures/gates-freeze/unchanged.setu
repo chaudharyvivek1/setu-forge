@@ -1,0 +1,32 @@
+// The baseline with every public signature unchanged. The bodies are different, the private
+// function is gone and another private one is added, and the declarations are in a different
+// order: none of that is a signature, so the freeze gate must pass and report no change.
+
+module geometry
+
+fn helper(n: int) -> int {
+  n + 1
+}
+
+fn other(n: int) -> int {
+  n - 1
+}
+
+pub fn describe(names: list[string]) -> string {
+  "none"
+}
+
+pub fn label(n: int) -> string {
+  match n {
+    0 => "none"
+    _ => "some"
+  }
+}
+
+pub fn scale(value: float, factor: float) -> float {
+  value
+}
+
+pub fn add(a: int, b: int) -> int {
+  b + a
+}

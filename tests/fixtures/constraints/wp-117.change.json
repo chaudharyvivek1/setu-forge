@@ -1,0 +1,32 @@
+{
+  "changedPaths": [
+    "src/api/emit.ts",
+    "src/ledger/writer.ts",
+    "src/cli.ts"
+  ],
+  "presentPaths": [
+    "src/api/emit.ts",
+    "src/ledger/writer.ts",
+    "src/cli.ts",
+    "tests/ledger/writer.test.ts"
+  ],
+  "observations": [
+    {
+      "name": "npm run typecheck",
+      "outcome": "pass"
+    },
+    {
+      "name": "tests/ledger/writer.test.ts > ledger writer does no I/O",
+      "outcome": "pass"
+    },
+    {
+      "name": "compile-gate",
+      "outcome": "pass"
+    },
+    {
+      "name": "npm test",
+      "outcome": "fail",
+      "detail": "1 test failed"
+    }
+  ]
+}

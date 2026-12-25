@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-120: signature-freeze gate
+- WP-117: constraint pin — record and enforcement link
+- WP-067: incremental rebuild benchmark and the 200 ms gate
+- WP-066: LSP code actions from diagnostic fixes
 - WP-119: gate runner — affected-test gate
 - WP-116: assumption log — record, expiry, re-check
 - WP-065: LSP go to definition and references

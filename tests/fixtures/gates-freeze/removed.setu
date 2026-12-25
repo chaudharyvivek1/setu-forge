@@ -1,0 +1,21 @@
+// The baseline with one public signature removed: `label` is gone, and `describe` is still
+// declared but no longer `pub`, so both leave the public surface. The freeze gate must fail on
+// both and name them.
+
+module geometry
+
+pub fn add(a: int, b: int) -> int {
+  a + b
+}
+
+pub fn scale(value: float, factor: float) -> float {
+  value * factor
+}
+
+fn describe(names: list[string]) -> string {
+  "many"
+}
+
+fn helper(n: int) -> int {
+  n
+}
