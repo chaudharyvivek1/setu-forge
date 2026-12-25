@@ -1,0 +1,77 @@
+{
+  "ledger": [
+    {
+      "id": "L1",
+      "file": "src/selfcheck/check.ts",
+      "span": "1-200",
+      "expectedCheck": "npm run build",
+      "status": "verified",
+      "note": "the five questions"
+    },
+    {
+      "id": "L2",
+      "file": "tests/selfcheck/check.test.ts",
+      "span": "*",
+      "expectedCheck": "npm test",
+      "status": "applied",
+      "note": "the acceptance test"
+    }
+  ],
+  "gates": [
+    {
+      "name": "compile",
+      "status": "fail",
+      "evidence": [
+        "E4004",
+        "src/selfcheck/check.ts:88"
+      ]
+    },
+    {
+      "name": "affected-tests",
+      "status": "not-run",
+      "evidence": []
+    },
+    {
+      "name": "signature-freeze",
+      "status": "fail",
+      "evidence": [
+        "changed runSelfCheck: fn runSelfCheck(a: int) -> int => fn runSelfCheck(a: string) -> int"
+      ]
+    }
+  ],
+  "checkpoint": {
+    "taskId": "long-task-148",
+    "step": 2,
+    "files": [
+      {
+        "path": "src/selfcheck/check.ts",
+        "hash": "0f5c1a"
+      }
+    ]
+  },
+  "changedFiles": [
+    "src/selfcheck/check.ts",
+    "tests/selfcheck/check.test.ts"
+  ],
+  "assumptions": [
+    {
+      "id": "A1",
+      "statement": "the plan page's five questions are the five the script answers",
+      "evidence": {
+        "kind": "file",
+        "file": "docs/setu-plan/11-long-tasks/self-check.md",
+        "line": 12
+      },
+      "recordedAtStep": 1,
+      "expiresAtStep": 3,
+      "status": "expired",
+      "expiredAtStep": 3
+    }
+  ],
+  "signatureChangeIntended": false,
+  "planPage": {
+    "path": "docs/setu-plan/11-long-tasks/self-check.md",
+    "updated": false
+  },
+  "remainingWork": []
+}
