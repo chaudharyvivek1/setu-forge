@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "spans": [
+    {
+      "id": "span-1",
+      "name": "",
+      "kind": "llm-call",
+      "startStep": 0,
+      "attributes": {},
+      "status": "open"
+    },
+    {
+      "id": "span-1",
+      "name": "duplicate",
+      "kind": "mystery",
+      "startStep": 2,
+      "endStep": 1,
+      "attributes": {
+        "ok": true,
+        "tokens": null
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-3",
+      "parentId": "span-9",
+      "name": "orphan",
+      "kind": "tool-call",
+      "startStep": 3,
+      "endStep": 3,
+      "attributes": {},
+      "status": "ok"
+    },
+    {
+      "id": "span-4",
+      "name": "never-closed",
+      "kind": "handoff",
+      "startStep": 4,
+      "endStep": 4,
+      "attributes": {},
+      "status": "open"
+    },
+    "not-a-span"
+  ]
+}

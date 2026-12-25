@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "spans": [
+    {
+      "id": "span-1",
+      "name": "review",
+      "kind": "agent-step",
+      "startStep": 0,
+      "endStep": 4,
+      "attributes": {
+        "agent": "AGT-0103",
+        "task": "WP-080"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-2",
+      "parentId": "span-1",
+      "name": "read-src",
+      "kind": "tool-call",
+      "startStep": 0,
+      "endStep": 1,
+      "attributes": {
+        "bytes": 1204,
+        "path": "src/runtime/trace.ts",
+        "tool": "read"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-3",
+      "parentId": "span-1",
+      "name": "summarise",
+      "kind": "llm-call",
+      "startStep": 1,
+      "endStep": 3,
+      "attributes": {
+        "model": "setu-mini",
+        "tokens": 812
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-4",
+      "name": "publish",
+      "kind": "agent-step",
+      "startStep": 5,
+      "endStep": 6,
+      "attributes": {
+        "agent": "AGT-0104"
+      },
+      "status": "error"
+    },
+    {
+      "id": "span-5",
+      "parentId": "span-4",
+      "name": "handoff-to-publish",
+      "kind": "handoff",
+      "startStep": 5,
+      "endStep": 5,
+      "attributes": {
+        "priority": 0,
+        "target": "AGT-0104"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-6",
+      "parentId": "span-4",
+      "name": "push",
+      "kind": "tool-call",
+      "startStep": 6,
+      "endStep": 6,
+      "attributes": {
+        "attempts": 1,
+        "error": "exit 1",
+        "tool": "git"
+      },
+      "status": "error"
+    }
+  ]
+}
