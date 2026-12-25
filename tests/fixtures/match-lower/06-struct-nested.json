@@ -1,0 +1,89 @@
+{
+  "name": "06-struct-nested",
+  "note": "A struct pattern: a shape test, then a value test on the field the arm reads.",
+  "subject": "%p",
+  "subjectType": {
+    "kind": "named",
+    "name": "Point"
+  },
+  "arms": [
+    {
+      "pattern": {
+        "kind": "structPat",
+        "structName": "Point",
+        "fields": [
+          {
+            "kind": "patField",
+            "name": "x",
+            "pattern": {
+              "kind": "literalPat",
+              "literalKind": "int",
+              "text": "0"
+            }
+          },
+          {
+            "kind": "patField",
+            "name": "y",
+            "pattern": null
+          }
+        ]
+      },
+      "body": "zero-x"
+    },
+    {
+      "pattern": {
+        "kind": "wildcardPat"
+      },
+      "body": "other"
+    }
+  ],
+  "expect": {
+    "tree": "test %p : shape [column 0]\n  Point { x, y } ->\n    test %p.x : value [column 0]\n      0 ->\n        leaf #0 \"zero-x\" <= Point { x: 0, y }\n      default ->\n        leaf #1 \"other\" <= _\n  default ->\n    leaf #1 \"other\" <= _\n",
+    "tests": 2,
+    "leaves": 3,
+    "exhaustive": true,
+    "witness": null,
+    "unreachable": [],
+    "diagnostics": [],
+    "walks": [
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "struct:Point",
+          "args": [
+            {
+              "kind": "ctor",
+              "key": "literal:int:0",
+              "args": []
+            },
+            {
+              "kind": "ctor",
+              "key": "literal:int:7",
+              "args": []
+            }
+          ]
+        },
+        "arm": 0
+      },
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "struct:Point",
+          "args": [
+            {
+              "kind": "ctor",
+              "key": "literal:int:1",
+              "args": []
+            },
+            {
+              "kind": "ctor",
+              "key": "literal:int:7",
+              "args": []
+            }
+          ]
+        },
+        "arm": 1
+      }
+    ]
+  }
+}

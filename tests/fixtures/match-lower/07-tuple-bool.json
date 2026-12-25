@@ -1,0 +1,111 @@
+{
+  "name": "07-tuple-bool",
+  "note": "A tuple pattern: a shape test on the pair, then the first element decides.",
+  "subject": "%pair",
+  "subjectType": {
+    "kind": "tuple",
+    "elements": [
+      {
+        "kind": "prim",
+        "name": "bool"
+      },
+      {
+        "kind": "prim",
+        "name": "bool"
+      }
+    ]
+  },
+  "arms": [
+    {
+      "pattern": {
+        "kind": "tuplePat",
+        "elements": [
+          {
+            "kind": "literalPat",
+            "literalKind": "bool",
+            "text": "true"
+          },
+          {
+            "kind": "literalPat",
+            "literalKind": "bool",
+            "text": "true"
+          }
+        ]
+      },
+      "body": "both"
+    },
+    {
+      "pattern": {
+        "kind": "tuplePat",
+        "elements": [
+          {
+            "kind": "literalPat",
+            "literalKind": "bool",
+            "text": "true"
+          },
+          {
+            "kind": "literalPat",
+            "literalKind": "bool",
+            "text": "false"
+          }
+        ]
+      },
+      "body": "left"
+    },
+    {
+      "pattern": {
+        "kind": "wildcardPat"
+      },
+      "body": "rest"
+    }
+  ],
+  "expect": {
+    "tree": "test %pair : shape [column 0]\n  (_, _) ->\n    test %pair.0 : value [column 0]\n      true ->\n        test %pair.1 : value [column 0]\n          true ->\n            leaf #0 \"both\" <= (true, true)\n          false ->\n            leaf #1 \"left\" <= (true, false)\n          default ->\n            leaf #2 \"rest\" <= _\n      default ->\n        leaf #2 \"rest\" <= _\n  default ->\n    leaf #2 \"rest\" <= _\n",
+    "tests": 3,
+    "leaves": 5,
+    "exhaustive": true,
+    "witness": null,
+    "unreachable": [],
+    "diagnostics": [],
+    "walks": [
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "tuple:2",
+          "args": [
+            {
+              "kind": "ctor",
+              "key": "bool:true",
+              "args": []
+            },
+            {
+              "kind": "ctor",
+              "key": "bool:false",
+              "args": []
+            }
+          ]
+        },
+        "arm": 1
+      },
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "tuple:2",
+          "args": [
+            {
+              "kind": "ctor",
+              "key": "bool:false",
+              "args": []
+            },
+            {
+              "kind": "ctor",
+              "key": "bool:true",
+              "args": []
+            }
+          ]
+        },
+        "arm": 2
+      }
+    ]
+  }
+}

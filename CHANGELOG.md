@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-061: CSE and DCE over the SIR
+- WP-060: constant folding and propagation
+- WP-058: match lowering to decision trees
+- WP-057: drop and defer insertion on every exit path
 - WP-056: closure conversion to environment records
 - WP-055: monomorphiser (generic instantiation, depth bound 64)
 - WP-052: Go backend emitter (E8991–E8996)

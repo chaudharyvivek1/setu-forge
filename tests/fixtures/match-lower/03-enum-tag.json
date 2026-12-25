@@ -1,0 +1,70 @@
+{
+  "name": "03-enum-tag",
+  "note": "A match naming every variant of an enum: one tag test, three cases, no default.",
+  "subject": "%c",
+  "subjectType": {
+    "kind": "named",
+    "name": "Colour"
+  },
+  "arms": [
+    {
+      "pattern": {
+        "kind": "enumPat",
+        "enumName": "Colour",
+        "variant": "Red"
+      },
+      "body": "red"
+    },
+    {
+      "pattern": {
+        "kind": "enumPat",
+        "enumName": "Colour",
+        "variant": "Green"
+      },
+      "body": "green"
+    },
+    {
+      "pattern": {
+        "kind": "enumPat",
+        "enumName": "Colour",
+        "variant": "Blue"
+      },
+      "body": "blue"
+    }
+  ],
+  "expect": {
+    "tree": "test %c : tag [column 0]\n  Colour.Red ->\n    leaf #0 \"red\" <= Colour.Red\n  Colour.Green ->\n    leaf #1 \"green\" <= Colour.Green\n  Colour.Blue ->\n    leaf #2 \"blue\" <= Colour.Blue\n",
+    "tests": 1,
+    "leaves": 3,
+    "exhaustive": true,
+    "witness": null,
+    "unreachable": [],
+    "diagnostics": [],
+    "walks": [
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "enum:Colour.Red",
+          "args": []
+        },
+        "arm": 0
+      },
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "enum:Colour.Green",
+          "args": []
+        },
+        "arm": 1
+      },
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "enum:Colour.Blue",
+          "args": []
+        },
+        "arm": 2
+      }
+    ]
+  }
+}

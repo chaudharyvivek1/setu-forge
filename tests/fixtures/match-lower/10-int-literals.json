@@ -1,0 +1,62 @@
+{
+  "name": "10-int-literals",
+  "note": "int literals: a value test per literal, and a fail default because no wildcard covers the rest.",
+  "subject": "%n",
+  "subjectType": {
+    "kind": "prim",
+    "name": "int"
+  },
+  "arms": [
+    {
+      "pattern": {
+        "kind": "literalPat",
+        "literalKind": "int",
+        "text": "1"
+      },
+      "body": "one"
+    },
+    {
+      "pattern": {
+        "kind": "literalPat",
+        "literalKind": "int",
+        "text": "2"
+      },
+      "body": "two"
+    }
+  ],
+  "expect": {
+    "tree": "test %n : value [column 0]\n  1 ->\n    leaf #0 \"one\" <= 1\n  2 ->\n    leaf #1 \"two\" <= 2\n  default ->\n    fail (no arm matches this value)\n",
+    "tests": 1,
+    "leaves": 2,
+    "exhaustive": false,
+    "witness": "_",
+    "unreachable": [],
+    "diagnostics": [],
+    "walks": [
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "literal:int:1",
+          "args": []
+        },
+        "arm": 0
+      },
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "literal:int:2",
+          "args": []
+        },
+        "arm": 1
+      },
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "literal:int:3",
+          "args": []
+        },
+        "arm": null
+      }
+    ]
+  }
+}

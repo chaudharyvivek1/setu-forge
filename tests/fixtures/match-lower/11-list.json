@@ -1,0 +1,95 @@
+{
+  "name": "11-list",
+  "note": "A list pattern of length two: a shape test, then one value test per element.",
+  "subject": "%xs",
+  "subjectType": {
+    "kind": "list",
+    "element": {
+      "kind": "prim",
+      "name": "int"
+    }
+  },
+  "arms": [
+    {
+      "pattern": {
+        "kind": "listPat",
+        "elements": [
+          {
+            "kind": "literalPat",
+            "literalKind": "int",
+            "text": "1"
+          },
+          {
+            "kind": "literalPat",
+            "literalKind": "int",
+            "text": "2"
+          }
+        ]
+      },
+      "body": "one-two"
+    },
+    {
+      "pattern": {
+        "kind": "wildcardPat"
+      },
+      "body": "other"
+    }
+  ],
+  "expect": {
+    "tree": "test %xs : shape [column 0]\n  [_, _] ->\n    test %xs[0] : value [column 0]\n      1 ->\n        test %xs[1] : value [column 0]\n          2 ->\n            leaf #0 \"one-two\" <= [1, 2]\n          default ->\n            leaf #1 \"other\" <= _\n      default ->\n        leaf #1 \"other\" <= _\n  default ->\n    leaf #1 \"other\" <= _\n",
+    "tests": 3,
+    "leaves": 4,
+    "exhaustive": true,
+    "witness": null,
+    "unreachable": [],
+    "diagnostics": [],
+    "walks": [
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "list:2",
+          "args": [
+            {
+              "kind": "ctor",
+              "key": "literal:int:1",
+              "args": []
+            },
+            {
+              "kind": "ctor",
+              "key": "literal:int:2",
+              "args": []
+            }
+          ]
+        },
+        "arm": 0
+      },
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "list:2",
+          "args": [
+            {
+              "kind": "ctor",
+              "key": "literal:int:1",
+              "args": []
+            },
+            {
+              "kind": "ctor",
+              "key": "literal:int:9",
+              "args": []
+            }
+          ]
+        },
+        "arm": 1
+      },
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "list:3",
+          "args": []
+        },
+        "arm": 1
+      }
+    ]
+  }
+}

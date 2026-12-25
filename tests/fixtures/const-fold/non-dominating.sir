@@ -1,0 +1,13 @@
+fn outside(%c: bool) -> int {
+  entry:
+      branch %c ? yes : no
+  yes:
+      const %0 = 1 : int
+      jump join
+  no:
+      const %1 = 6 : int
+      jump join
+  join:
+      add %2 = %1 + %0 : int
+      return %2
+}

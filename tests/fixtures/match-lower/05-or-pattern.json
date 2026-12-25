@@ -1,0 +1,60 @@
+{
+  "name": "05-or-pattern",
+  "note": "An or-pattern is two rows of the same arm: the tag test has both cases, each its leaf.",
+  "subject": "%c",
+  "subjectType": {
+    "kind": "named",
+    "name": "Colour"
+  },
+  "arms": [
+    {
+      "pattern": {
+        "kind": "orPat",
+        "left": {
+          "kind": "enumPat",
+          "enumName": "Colour",
+          "variant": "Red"
+        },
+        "right": {
+          "kind": "enumPat",
+          "enumName": "Colour",
+          "variant": "Green"
+        }
+      },
+      "body": "warm"
+    },
+    {
+      "pattern": {
+        "kind": "wildcardPat"
+      },
+      "body": "cool"
+    }
+  ],
+  "expect": {
+    "tree": "test %c : tag [column 0]\n  Colour.Red ->\n    leaf #0 \"warm\" <= Colour.Red | Colour.Green\n  Colour.Green ->\n    leaf #0 \"warm\" <= Colour.Red | Colour.Green\n  default ->\n    leaf #1 \"cool\" <= _\n",
+    "tests": 1,
+    "leaves": 3,
+    "exhaustive": true,
+    "witness": null,
+    "unreachable": [],
+    "diagnostics": [],
+    "walks": [
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "enum:Colour.Green",
+          "args": []
+        },
+        "arm": 0
+      },
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "enum:Colour.Blue",
+          "args": []
+        },
+        "arm": 1
+      }
+    ]
+  }
+}

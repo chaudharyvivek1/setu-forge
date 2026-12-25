@@ -1,0 +1,28 @@
+fn arithmetic(%n: int) -> bool {
+  entry:
+      const %0 = 7 : int
+      const %1 = 2 : int
+      div %2 = %0 / %1 : int
+      const %3 = 1.5 : float
+      const %4 = 0.5 : float
+      fadd %5 = %3 + %4 : float
+      fdiv %6 = %5 / %3 : float
+      cast_int_float %7 = %0 : float
+      cast_float_int %8 = %6 : int
+      const %9 = true : bool
+      const %10 = false : bool
+      and %11 = %9 && %10 : bool
+      or %12 = %11 || %9 : bool
+      not %13 = !%12 : bool
+      const %14 = "abc" : string
+      const %15 = "abd" : string
+      cmp %16 = %14 < %15 : bool
+      cmp %17 = %1 < %0 : bool
+      cmp %18 = %3 < %6 : bool
+      const %19 = "héllo" : string
+      str_len %20 = %19 : int
+      const %21 = "héllo" : string
+      const %22 = "héxllo" : string
+      cmp %23 = %21 < %22 : bool
+      return %13
+}

@@ -1,0 +1,9 @@
+fn propagate(%x: int) -> int {
+  entry:
+      const %0 = 7 : int
+      const %1 = 7 : int
+      add %2 = %1 + %x : int
+      copy %3 = %0 : int
+      add %4 = %3 + %2 : int
+      return %4
+}

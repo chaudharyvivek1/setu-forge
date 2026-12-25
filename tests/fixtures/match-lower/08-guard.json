@@ -1,0 +1,59 @@
+{
+  "name": "08-guard",
+  "note": "A guarded arm: the leaf carries the rest of the match as its otherwise branch.",
+  "subject": "%c",
+  "subjectType": {
+    "kind": "named",
+    "name": "Colour"
+  },
+  "arms": [
+    {
+      "pattern": {
+        "kind": "guardPat",
+        "pattern": {
+          "kind": "enumPat",
+          "enumName": "Colour",
+          "variant": "Red"
+        },
+        "guard": {
+          "kind": "ident",
+          "name": "g"
+        }
+      },
+      "body": "red"
+    },
+    {
+      "pattern": {
+        "kind": "wildcardPat"
+      },
+      "body": "other"
+    }
+  ],
+  "expect": {
+    "tree": "test %c : tag [column 0]\n  Colour.Red ->\n    leaf #0 \"red\" <= Colour.Red if <guard> (guarded)\n    else\n      leaf #1 \"other\" <= _\n  default ->\n    leaf #1 \"other\" <= _\n",
+    "tests": 1,
+    "leaves": 3,
+    "exhaustive": true,
+    "witness": null,
+    "unreachable": [],
+    "diagnostics": [],
+    "walks": [
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "enum:Colour.Red",
+          "args": []
+        },
+        "arm": 0
+      },
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "enum:Colour.Blue",
+          "args": []
+        },
+        "arm": 1
+      }
+    ]
+  }
+}

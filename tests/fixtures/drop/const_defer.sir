@@ -1,0 +1,6 @@
+fn const_value() -> int {
+  entry:
+      defer_push cleanup()
+      const %0 = 1 : int
+      return %0
+}

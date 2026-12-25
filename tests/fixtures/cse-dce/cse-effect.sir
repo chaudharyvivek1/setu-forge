@@ -1,0 +1,7 @@
+fn effect(%a: int) -> int {
+  entry:
+      call %0 = %f(%a) : int
+      call %1 = %f(%a) : int
+      sub %2 = %1 - %0 : int
+      return %2
+}

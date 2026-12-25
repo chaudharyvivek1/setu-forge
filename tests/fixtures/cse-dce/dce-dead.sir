@@ -1,0 +1,7 @@
+fn dead(%a: int, %b: int) -> int {
+  entry:
+      mul %0 = %a * %b : int
+      mul %1 = %0 * %a : int
+      const %2 = 7 : int
+      return %a
+}

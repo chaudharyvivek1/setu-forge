@@ -1,0 +1,5 @@
+fn unreachable(%a: int) -> int {
+  entry:
+      const %0 = 1 : int
+      return %0
+}

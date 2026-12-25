@@ -1,0 +1,4 @@
+fn unreachable_use(%a: int) -> int {
+  entry:
+      return %a
+}

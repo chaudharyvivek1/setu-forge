@@ -1,0 +1,16 @@
+fn cross(%c: bool) -> int {
+  entry:
+      const %0 = 4 : int
+      const %1 = 5 : int
+      branch %c ? yes : no
+  yes:
+      add %2 = %0 + %1 : int
+      jump join
+  no:
+      const %3 = 6 : int
+      add %4 = %3 + %3 : int
+      jump join
+  join:
+      add %5 = %0 + %0 : int
+      return %5
+}

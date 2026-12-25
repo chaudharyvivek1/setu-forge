@@ -1,0 +1,14 @@
+fn effects(%s: string) -> string {
+  entry:
+      const %0 = 2 : int
+      const %1 = 3 : int
+      const %2 = "ab" : string
+      const %3 = "cd" : string
+      const %4 = true : bool
+      str_concat %5 = %2 + %3 : string
+      effect_op %6 = net.get(%s) : unit
+      call %7 = log(%0) : unit
+      assert %4, %s
+      add %8 = %0 + %1 : int
+      return %5
+}

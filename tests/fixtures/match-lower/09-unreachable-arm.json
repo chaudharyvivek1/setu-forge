@@ -1,0 +1,59 @@
+{
+  "name": "09-unreachable-arm",
+  "note": "A second arm with the same pattern is unreachable: reported as W1006, and the tree has no leaf for it.",
+  "subject": "%c",
+  "subjectType": {
+    "kind": "named",
+    "name": "Colour"
+  },
+  "arms": [
+    {
+      "pattern": {
+        "kind": "enumPat",
+        "enumName": "Colour",
+        "variant": "Red"
+      },
+      "body": "red"
+    },
+    {
+      "pattern": {
+        "kind": "enumPat",
+        "enumName": "Colour",
+        "variant": "Red"
+      },
+      "body": "red-again"
+    },
+    {
+      "pattern": {
+        "kind": "wildcardPat"
+      },
+      "body": "other"
+    }
+  ],
+  "expect": {
+    "tree": "test %c : tag [column 0]\n  Colour.Red ->\n    leaf #0 \"red\" <= Colour.Red\n  default ->\n    leaf #2 \"other\" <= _\n",
+    "tests": 1,
+    "leaves": 2,
+    "exhaustive": true,
+    "witness": null,
+    "unreachable": [
+      1
+    ],
+    "diagnostics": [
+      {
+        "code": "W1006",
+        "detail": "This arm is covered by an earlier arm."
+      }
+    ],
+    "walks": [
+      {
+        "value": {
+          "kind": "ctor",
+          "key": "enum:Colour.Red",
+          "args": []
+        },
+        "arm": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+fn effect(%a: int) -> int {
+  entry:
+      call %0 = %f(%a) : int
+      mul %1 = %a * %a : int
+      return %a
+}
