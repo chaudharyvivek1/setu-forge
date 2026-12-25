@@ -1,0 +1,65 @@
+{
+ "generated_by": "tools/gen_registry.py",
+ "source": "docs/setu-plan/05-agents",
+ "count": 3,
+ "by_level": {
+  "group lead": 1,
+  "role": 1,
+  "unit owner": 1
+ },
+ "by_group": {
+  "platform": 2,
+  "testing": 1
+ },
+ "agents": [
+  {
+   "id": "AGT-0001",
+   "name": "Alpha agent",
+   "doc": "docs/setu-plan/05-agents/alpha.md",
+   "type": "sub-agent",
+   "group": "platform",
+   "level": "group lead",
+   "tools": [
+    "read_task",
+    "call_agent"
+   ],
+   "budget": "40k tokens, 20 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a delegation plan",
+   "mission": "Owns the platform folder of the plan and delegates its documents."
+  },
+  {
+   "id": "AGT-0002",
+   "name": "Beta agent",
+   "doc": "docs/setu-plan/05-agents/beta.md",
+   "type": "sub-agent",
+   "group": "platform",
+   "level": "role",
+   "tools": [
+    "read_trace",
+    "read_task",
+    "write_report"
+   ],
+   "budget": "30k tokens, 10 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a decision or a handoff payload",
+   "mission": "Reviews a patch against the spec and the test evidence."
+  },
+  {
+   "id": "AGT-0003",
+   "name": "Gamma agent",
+   "doc": "docs/setu-plan/05-agents/missing.md",
+   "type": "sub-agent",
+   "group": "testing",
+   "level": "unit owner",
+   "tools": [
+    "write_test",
+    "run_build"
+   ],
+   "budget": "20k tokens, 15 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a test that fails before the change",
+   "mission": "Owns the registry acceptance test and its fixtures."
+  }
+ ]
+}
