@@ -1,0 +1,23 @@
+// WP-091 fixture: a nested block, a for loop over a string, indexing and a match as a switch.
+fn shout(text: Text) -> Text {
+  let mut out = text
+  {
+    let inner = text + "!"
+    out = inner
+  }
+  out
+}
+
+for ch in "abc" {
+  print(ch)
+}
+
+print(shout("hi"))
+print("setu"[1])
+
+let label = match 2 {
+  1 => "one"
+  2 => "two"
+  _ => "many"
+}
+print(label)
