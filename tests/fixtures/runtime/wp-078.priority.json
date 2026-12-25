@@ -1,0 +1,63 @@
+{
+  "name": "priority-before-fairness",
+  "note": "A higher-priority agent's task runs to completion before the lower-priority agent gets a step; priority is compared first, round-robin second.",
+  "clockStartMs": 1000,
+  "clockStepMs": 250,
+  "maxSteps": 100,
+  "tasks": [
+    {
+      "id": "low-task",
+      "agent": "low",
+      "priority": 1,
+      "budget": { "tokens": 1000, "calls": 10, "seconds": 30 },
+      "steps": [
+        { "status": "continue", "tokens": 100, "calls": 1 },
+        { "status": "done", "tokens": 100, "calls": 1 }
+      ]
+    },
+    {
+      "id": "high-task",
+      "agent": "high",
+      "priority": 9,
+      "budget": { "tokens": 1000, "calls": 10, "seconds": 30 },
+      "steps": [
+        { "status": "continue", "tokens": 100, "calls": 1 },
+        { "status": "done", "tokens": 100, "calls": 1 }
+      ]
+    }
+  ],
+  "expected": {
+    "stepsRun": 4,
+    "trace": ["high-task", "high-task", "low-task", "low-task"],
+    "finished": true,
+    "ok": true,
+    "tasks": [
+      {
+        "id": "low-task",
+        "agent": "low",
+        "priority": 1,
+        "status": "finished",
+        "steps": 2,
+        "tokensUsed": 200,
+        "callsUsed": 2,
+        "secondsUsed": 0.5,
+        "stopReason": "done",
+        "exhaustedBy": null,
+        "reason": null
+      },
+      {
+        "id": "high-task",
+        "agent": "high",
+        "priority": 9,
+        "status": "finished",
+        "steps": 2,
+        "tokensUsed": 200,
+        "callsUsed": 2,
+        "secondsUsed": 0.5,
+        "stopReason": "done",
+        "exhaustedBy": null,
+        "reason": null
+      }
+    ]
+  }
+}

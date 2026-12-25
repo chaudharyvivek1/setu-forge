@@ -1,0 +1,65 @@
+{
+  "name": "round-robin-two-agents",
+  "note": "Two agents of equal priority alternate one step each until both tasks are done (LANG-074: a spawned task runs on the runtime's scheduler).",
+  "clockStartMs": 1000,
+  "clockStepMs": 250,
+  "maxSteps": 100,
+  "tasks": [
+    {
+      "id": "planner",
+      "agent": "planner",
+      "priority": 5,
+      "budget": { "tokens": 1000, "calls": 10, "seconds": 30 },
+      "steps": [
+        { "status": "continue", "tokens": 100, "calls": 1 },
+        { "status": "continue", "tokens": 100, "calls": 1 },
+        { "status": "done", "tokens": 100, "calls": 1 }
+      ]
+    },
+    {
+      "id": "coder",
+      "agent": "coder",
+      "priority": 5,
+      "budget": { "tokens": 1000, "calls": 10, "seconds": 30 },
+      "steps": [
+        { "status": "continue", "tokens": 100, "calls": 1 },
+        { "status": "continue", "tokens": 100, "calls": 1 },
+        { "status": "done", "tokens": 100, "calls": 1 }
+      ]
+    }
+  ],
+  "expected": {
+    "stepsRun": 6,
+    "trace": ["planner", "coder", "planner", "coder", "planner", "coder"],
+    "finished": true,
+    "ok": true,
+    "tasks": [
+      {
+        "id": "planner",
+        "agent": "planner",
+        "priority": 5,
+        "status": "finished",
+        "steps": 3,
+        "tokensUsed": 300,
+        "callsUsed": 3,
+        "secondsUsed": 0.75,
+        "stopReason": "done",
+        "exhaustedBy": null,
+        "reason": null
+      },
+      {
+        "id": "coder",
+        "agent": "coder",
+        "priority": 5,
+        "status": "finished",
+        "steps": 3,
+        "tokensUsed": 300,
+        "callsUsed": 3,
+        "secondsUsed": 0.75,
+        "stopReason": "done",
+        "exhaustedBy": null,
+        "reason": null
+      }
+    ]
+  }
+}

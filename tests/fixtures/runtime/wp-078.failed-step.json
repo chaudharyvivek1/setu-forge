@@ -1,0 +1,64 @@
+{
+  "name": "failed-step-stops-the-task",
+  "note": "A step that answers failed stops its task with the step's reason while the other agent's task carries on and finishes.",
+  "clockStartMs": 1000,
+  "clockStepMs": 250,
+  "maxSteps": 100,
+  "tasks": [
+    {
+      "id": "broken",
+      "agent": "broken",
+      "priority": 5,
+      "budget": { "tokens": 1000, "calls": 10, "seconds": 30 },
+      "steps": [
+        { "status": "continue", "tokens": 50, "calls": 1 },
+        { "status": "failed", "tokens": 50, "calls": 1, "reason": "the test gate failed" },
+        { "status": "done", "tokens": 0, "calls": 0 }
+      ]
+    },
+    {
+      "id": "other",
+      "agent": "other",
+      "priority": 5,
+      "budget": { "tokens": 1000, "calls": 10, "seconds": 30 },
+      "steps": [
+        { "status": "continue", "tokens": 50, "calls": 1 },
+        { "status": "done", "tokens": 50, "calls": 1 }
+      ]
+    }
+  ],
+  "expected": {
+    "stepsRun": 4,
+    "trace": ["broken", "other", "broken", "other"],
+    "finished": true,
+    "ok": false,
+    "tasks": [
+      {
+        "id": "broken",
+        "agent": "broken",
+        "priority": 5,
+        "status": "finished",
+        "steps": 2,
+        "tokensUsed": 100,
+        "callsUsed": 2,
+        "secondsUsed": 0.5,
+        "stopReason": "failed",
+        "exhaustedBy": null,
+        "reason": "the test gate failed"
+      },
+      {
+        "id": "other",
+        "agent": "other",
+        "priority": 5,
+        "status": "finished",
+        "steps": 2,
+        "tokensUsed": 100,
+        "callsUsed": 2,
+        "secondsUsed": 0.5,
+        "stopReason": "done",
+        "exhaustedBy": null,
+        "reason": null
+      }
+    ]
+  }
+}

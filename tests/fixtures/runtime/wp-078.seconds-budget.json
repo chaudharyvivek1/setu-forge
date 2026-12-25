@@ -1,0 +1,42 @@
+{
+  "name": "seconds-budget-exhausted",
+  "note": "A task whose steps take 250 ms each against a cap of 0.5 s stops after the second step with reason budget-exhausted on seconds (LANG-117).",
+  "clockStartMs": 1000,
+  "clockStepMs": 250,
+  "maxSteps": 100,
+  "tasks": [
+    {
+      "id": "slow",
+      "agent": "slow",
+      "priority": 0,
+      "budget": { "tokens": 1000, "calls": 10, "seconds": 0.5 },
+      "steps": [
+        { "status": "continue", "tokens": 10, "calls": 1 },
+        { "status": "continue", "tokens": 10, "calls": 1 },
+        { "status": "continue", "tokens": 10, "calls": 1 },
+        { "status": "done", "tokens": 0, "calls": 0 }
+      ]
+    }
+  ],
+  "expected": {
+    "stepsRun": 2,
+    "trace": ["slow", "slow"],
+    "finished": true,
+    "ok": false,
+    "tasks": [
+      {
+        "id": "slow",
+        "agent": "slow",
+        "priority": 0,
+        "status": "finished",
+        "steps": 2,
+        "tokensUsed": 20,
+        "callsUsed": 2,
+        "secondsUsed": 0.5,
+        "stopReason": "budget-exhausted",
+        "exhaustedBy": "seconds",
+        "reason": "budget exhausted: 0.5 s elapsed of 0.5 s"
+      }
+    ]
+  }
+}
