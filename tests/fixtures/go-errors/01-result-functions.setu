@@ -1,0 +1,18 @@
+// WP-053 fixture: a function that returns Result[int, Text] is lowered to Go's (any, error):
+// `return Ok(x)` becomes `return x, nil` and `return Err(e)` becomes `return nil, setuErrorOf(e)`.
+fn safe_div(a: int, b: int) -> Result[int, Text] {
+  if b == 0 {
+    return Err("divide by zero")
+  }
+  return Ok(a / b)
+}
+
+// A Result-returning function that calls another one: the checked call propagates the error.
+fn ratio(a: int, b: int) -> Result[int, Text] {
+  let half = safe_div(a, b)
+  return Ok(half * 2)
+}
+
+let ok_value = safe_div(10, 2)
+print(ok_value)
+print(ratio(8, 2))

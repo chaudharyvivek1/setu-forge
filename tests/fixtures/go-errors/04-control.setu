@@ -1,0 +1,17 @@
+// WP-053 fixture: the mode changes only a function whose declared result is Result. A function
+// that returns an int, and an Option, are emitted exactly as WP-052 emits them.
+fn add(a: int, b: int) -> int {
+  return a + b
+}
+
+fn maybe(n: int) -> int? {
+  if n > 0 {
+    return Some(n)
+  }
+  return None
+}
+
+let found = Some(7)
+print(add(1, 2))
+print(found.unwrapOr(0))
+print(maybe(3) ?? 0)

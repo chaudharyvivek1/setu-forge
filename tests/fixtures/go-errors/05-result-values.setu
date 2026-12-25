@@ -1,0 +1,11 @@
+// WP-053 fixture: inside a function body a Result value is still the runtime shim's tag, so
+// isOk and unwrap work on it; Go's (T, error) pair is the function boundary only.
+fn check(n: int) -> int {
+  let r = Ok(n)
+  if r.isOk() {
+    return r.unwrap()
+  }
+  return 0
+}
+
+print(check(5))

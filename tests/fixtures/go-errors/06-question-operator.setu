@@ -1,0 +1,16 @@
+// WP-053 fixture: the `?` propagation operator never reaches the Go backend. src/hir/lower.ts has
+// no HIR node for it: it reports E2903 and drops the operand, so there is no `?` in the HIR for
+// the emitter to lower. Propagation is emitted at every checked call site instead.
+fn safe_div(a: int, b: int) -> Result[int, Text] {
+  if b == 0 {
+    return Err("divide by zero")
+  }
+  return Ok(a / b)
+}
+
+fn ratio(a: int, b: int) -> Result[int, Text] {
+  let half = safe_div(a, b)?
+  return Ok(half * 2)
+}
+
+print(ratio(8, 2))
