@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-124: handoff payload schema and size cap
+- WP-123: mistake budget — counter and stop rule
+- WP-122: atomic step — apply and rollback
+- WP-121: review gate and verdict record
 - WP-120: signature-freeze gate
 - WP-117: constraint pin — record and enforcement link
 - WP-067: incremental rebuild benchmark and the 200 ms gate
