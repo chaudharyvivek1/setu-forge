@@ -1,0 +1,44 @@
+{
+  "format": "setu-mistake-budget",
+  "version": 1,
+  "limit": 3,
+  "escalateAfterRepeats": 2,
+  "spent": 3,
+  "streak": 3,
+  "attempts": [
+    {
+      "step": "build",
+      "attempts": 2
+    },
+    {
+      "step": "verify",
+      "attempts": 1
+    }
+  ],
+  "failures": [
+    {
+      "step": "build",
+      "reason": "tsc reported 2 errors in src/ledger/writer.ts",
+      "gate": null,
+      "cause": null,
+      "attempt": 1,
+      "spent": 1
+    },
+    {
+      "step": "build",
+      "reason": "tsc reported 1 error in src/ledger/writer.ts",
+      "gate": null,
+      "cause": null,
+      "attempt": 2,
+      "spent": 2
+    },
+    {
+      "step": "verify",
+      "reason": "the affected-tests gate failed: 3 tests red",
+      "gate": null,
+      "cause": null,
+      "attempt": 1,
+      "spent": 3
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "format": "setu-mistake-budget",
+  "version": 1,
+  "limit": 3,
+  "escalateAfterRepeats": 2,
+  "spent": 1,
+  "streak": 1,
+  "attempts": [
+    {
+      "step": "verify",
+      "attempts": 1
+    }
+  ],
+  "failures": [
+    {
+      "step": "verify",
+      "reason": "the ledger check failed: L2 is still applied",
+      "gate": "ledger",
+      "cause": "L2 applied",
+      "attempt": 1,
+      "spent": 1
+    }
+  ]
+}
