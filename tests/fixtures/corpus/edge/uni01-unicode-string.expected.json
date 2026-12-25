@@ -1,0 +1,10 @@
+{
+  "id": "uni01-unicode-string",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "héllo wörld — नमस्ते 你好 🎉",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

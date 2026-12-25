@@ -1,0 +1,10 @@
+{
+  "id": "uni09-bom-mid-file",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E1024"
+  ]
+}

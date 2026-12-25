@@ -1,0 +1,10 @@
+{
+  "id": "num07-i64-overflow",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E1005"
+  ]
+}

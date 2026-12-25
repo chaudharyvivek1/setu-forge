@@ -1,0 +1,10 @@
+{
+  "id": "tab04-tab-blank-line",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "1\n2",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

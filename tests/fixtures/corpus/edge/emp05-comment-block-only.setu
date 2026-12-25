@@ -1,0 +1,3 @@
+// emp05-comment-block-only — a file that holds one block comment and nothing else.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+/* only a block comment */

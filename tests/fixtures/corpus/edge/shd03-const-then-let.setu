@@ -1,0 +1,6 @@
+// shd03-const-then-let — a const followed by a let of the same name.
+// kind: reject — the compile reports E3003 and no module is run.
+// cascade: E3003.
+const C = 1
+let C = 2
+print(C)

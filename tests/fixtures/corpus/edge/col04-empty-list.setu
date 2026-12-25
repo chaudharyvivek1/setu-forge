@@ -1,0 +1,5 @@
+// col04-empty-list — the empty list literal, which the parser does not accept yet.
+// kind: reject — the compile reports E2001 and no module is run.
+// cascade: E2001, E2901, E4012.
+let l = []
+print(1)

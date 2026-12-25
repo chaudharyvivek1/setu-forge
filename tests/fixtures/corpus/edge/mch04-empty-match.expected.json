@@ -1,0 +1,10 @@
+{
+  "id": "mch04-empty-match",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E2011"
+  ]
+}

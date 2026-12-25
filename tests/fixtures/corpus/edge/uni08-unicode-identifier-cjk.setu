@@ -1,0 +1,5 @@
+// uni08-unicode-identifier-cjk — an identifier written in CJK characters.
+// kind: reject — the compile reports E1014 and no module is run.
+// cascade: E1014, E2002, E2902, E4005.
+let 名前 = 5
+print(名前)

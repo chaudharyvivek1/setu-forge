@@ -1,0 +1,6 @@
+// col02-empty-while-body — a while whose body is empty and whose condition is false.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+let mut n = 0
+while n < 0 {
+}
+print(n)

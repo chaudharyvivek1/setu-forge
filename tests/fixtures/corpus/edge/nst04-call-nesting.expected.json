@@ -1,0 +1,10 @@
+{
+  "id": "nst04-call-nesting",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "7",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

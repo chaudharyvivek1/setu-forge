@@ -1,0 +1,10 @@
+{
+  "id": "mch05-arm-without-arrow",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E2010"
+  ]
+}

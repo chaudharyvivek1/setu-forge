@@ -1,0 +1,3 @@
+// emp04-comment-line-only — a file that holds one line comment and nothing else.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+// just a comment

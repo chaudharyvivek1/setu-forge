@@ -1,0 +1,10 @@
+{
+  "id": "num09-hex-overflow",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E1005"
+  ]
+}

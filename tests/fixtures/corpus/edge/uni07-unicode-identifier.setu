@@ -1,0 +1,5 @@
+// uni07-unicode-identifier — an identifier with an accented Latin letter in it.
+// kind: reject — the compile reports E1014 and no module is run.
+// cascade: E1014.
+let café = 1
+print(café)

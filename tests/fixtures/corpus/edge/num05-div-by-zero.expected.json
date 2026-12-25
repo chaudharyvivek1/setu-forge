@@ -1,0 +1,10 @@
+{
+  "id": "num05-div-by-zero",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "Infinity",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

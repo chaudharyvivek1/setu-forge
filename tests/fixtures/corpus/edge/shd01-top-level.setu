@@ -1,0 +1,6 @@
+// shd01-top-level — the same name bound twice in the top-level block.
+// kind: reject — the compile reports E3003 and no module is run.
+// cascade: E3003.
+let x = 1
+let x = 2
+print(x)

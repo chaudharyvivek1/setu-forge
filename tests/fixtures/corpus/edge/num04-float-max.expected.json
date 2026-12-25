@@ -1,0 +1,10 @@
+{
+  "id": "num04-float-max",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "1.7976931348623157e+308",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

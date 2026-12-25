@@ -1,0 +1,10 @@
+{
+  "id": "num02-i64-max",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "9223372036854776000",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

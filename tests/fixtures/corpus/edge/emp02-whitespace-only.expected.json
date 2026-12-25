@@ -1,0 +1,10 @@
+{
+  "id": "emp02-whitespace-only",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

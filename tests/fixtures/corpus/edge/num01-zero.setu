@@ -1,0 +1,3 @@
+// num01-zero — the zero literal.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
+print(0)

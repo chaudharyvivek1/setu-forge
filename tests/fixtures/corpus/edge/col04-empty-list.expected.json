@@ -1,0 +1,10 @@
+{
+  "id": "col04-empty-list",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E2001"
+  ]
+}

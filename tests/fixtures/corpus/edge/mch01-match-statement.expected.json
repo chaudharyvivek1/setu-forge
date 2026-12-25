@@ -1,0 +1,10 @@
+{
+  "id": "mch01-match-statement",
+  "kind": "reject",
+  "targets": [
+    "js"
+  ],
+  "expectDiagnostics": [
+    "E8902"
+  ]
+}

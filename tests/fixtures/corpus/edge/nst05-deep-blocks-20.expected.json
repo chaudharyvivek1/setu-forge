@@ -1,0 +1,10 @@
+{
+  "id": "nst05-deep-blocks-20",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "1",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

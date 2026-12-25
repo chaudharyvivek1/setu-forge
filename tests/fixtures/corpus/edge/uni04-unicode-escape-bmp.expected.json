@@ -1,0 +1,10 @@
+{
+  "id": "uni04-unicode-escape-bmp",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "café",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

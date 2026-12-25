@@ -1,0 +1,10 @@
+{
+  "id": "lng03-long-add-chain",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "5050",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

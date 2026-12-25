@@ -1,0 +1,9 @@
+// mch05-arm-without-arrow — a match arm with a pattern and a body but no =>.
+// kind: reject — the compile reports E2010 and no module is run.
+// cascade: E2010, E2901, E2902.
+fn f(n: int) -> int {
+  match n {
+    _ 2
+  }
+}
+print(f(1))
