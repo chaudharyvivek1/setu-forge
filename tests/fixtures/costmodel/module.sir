@@ -1,0 +1,64 @@
+fn straight(%a: int, %b: int) -> int {
+  entry:
+      add %0 = %a + %b : int
+      mul %1 = %0 * %b : int
+      return %1
+}
+fn straight_long(%a: int, %b: int) -> int {
+  entry:
+      add %0 = %a + %b : int
+      add %1 = %0 + %a : int
+      add %2 = %1 + %b : int
+      add %3 = %2 + %a : int
+      add %4 = %3 + %b : int
+      add %5 = %4 + %a : int
+      add %6 = %5 + %b : int
+      add %7 = %6 + %a : int
+      add %8 = %7 + %b : int
+      add %9 = %8 + %a : int
+      add %10 = %9 + %b : int
+      add %11 = %10 + %a : int
+      add %12 = %11 + %b : int
+      add %13 = %12 + %a : int
+      add %14 = %13 + %b : int
+      add %15 = %14 + %a : int
+      add %16 = %15 + %b : int
+      add %17 = %16 + %a : int
+      add %18 = %17 + %b : int
+      return %18
+}
+fn sum_to() -> int {
+  entry:
+      const %n = 100 : int
+      const %one = 1 : int
+      const %zero = 0 : int
+      jump loop
+  loop:
+      phi %i = [entry: %zero, body: %next]
+      phi %acc = [entry: %zero, body: %acc2]
+      cmp %c = %i < %n : bool
+      branch %c ? body : exit
+  body:
+      add %acc2 = %acc + %i : int
+      add %next = %i + %one : int
+      jump loop
+  exit:
+      return %acc
+}
+fn grow(%n: int) -> int {
+  entry:
+      const %zero = 0 : int
+      const %one = 1 : int
+      list_new %xs = list[int]() : unit
+      jump loop
+  loop:
+      phi %i = [entry: %zero, body: %next]
+      cmp %c = %i < %n : bool
+      branch %c ? body : exit
+  body:
+      list_push %xs, %i : unit
+      add %next = %i + %one : int
+      jump loop
+  exit:
+      return %i
+}

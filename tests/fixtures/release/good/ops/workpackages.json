@@ -1,0 +1,8 @@
+{
+  "generated_by": "tools/gen_registry.py",
+  "count": 2,
+  "workpackages": [
+    { "id": "WP-001", "title": "WP-001 - Grammar file v0.1 and its generator", "area": "frontend", "phase": "0" },
+    { "id": "WP-109", "title": "WP-109 - Release checklist, artifacts and hashes", "area": "infra", "phase": "5" }
+  ]
+}

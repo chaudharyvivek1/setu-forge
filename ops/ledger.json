@@ -1045,60 +1045,60 @@
    "area": "middle",
    "title": "WP-105 - Cost model in the compiler and the report",
    "estimate": "5 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 4"
   },
   "WP-106": {
    "phase": 5,
    "area": "infra",
    "title": "WP-106 - Docs site generator and link check in CI",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 4"
   },
   "WP-107": {
    "phase": 5,
    "area": "docs",
    "title": "WP-107 - Teaching set: 200 examples for model prompts",
    "estimate": "6 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 4"
   },
   "WP-108": {
    "phase": 5,
    "area": "docs",
    "title": "WP-108 - Migration guide and deprecation tooling",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 4"
   },
   "WP-109": {
    "phase": 5,
    "area": "infra",
    "title": "WP-109 - Release checklist, artifacts and hashes",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 4"
   },
   "WP-110": {
    "phase": 5,
    "area": "infra",
    "title": "WP-110 - Bootstrap: compiler written in Setu",
    "estimate": "12 engineer-days",
-   "status": "pending",
+   "status": "merged",
    "branch": null,
    "cycle": null,
-   "note": ""
+   "note": "phase 5 batch 4"
   },
   "WP-111": {
    "phase": 2,
@@ -1501,7 +1501,7 @@
    "note": "phase 3 batch 11"
   }
  },
- "updated_at": "2026-12-25T19:14:23Z",
+ "updated_at": "2026-12-25T19:58:23Z",
  "order": [
   "WP-001",
   "WP-002",

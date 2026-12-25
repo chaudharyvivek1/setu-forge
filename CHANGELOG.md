@@ -4,6 +4,12 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-110: bootstrap — a Setu-written lexer
+- WP-109: release checklist and artifact hashes
+- WP-108: deprecation tooling and the migration guide
+- WP-107: 200-example teaching set
+- WP-106: docs site generator and link check in the gate
+- WP-105: cost model and cost report
 - WP-104: per-target performance benchmark and ratios
 - WP-103: bounded model checking of the concurrency lowering
 - WP-102: formal proof obligations for the type checker core

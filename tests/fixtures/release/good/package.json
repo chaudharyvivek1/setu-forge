@@ -1,0 +1,11 @@
+{
+  "name": "setuc",
+  "version": "0.0.1",
+  "description": "setuc — the Setu compiler (Setu Forge) — release fixture",
+  "type": "module",
+  "bin": {
+    "setuc": "dist/src/cli.js"
+  },
+  "license": "MIT",
+  "author": "Vivek Chaudhary"
+}

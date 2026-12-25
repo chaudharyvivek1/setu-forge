@@ -1,0 +1,650 @@
+// bootstrap/lexer.setu — the Setu-written bootstrap lexer (WP-110).
+//
+// The first self-hosted stage of the compiler: a Setu program that reads Setu source text and
+// prints one line per token, in the shape the TypeScript lexer (src/frontend/lexer.ts) produces:
+//
+//   <kind> <lexeme>        one line per token
+//   newline \n             a newline token (the lexeme printed as an escape)
+//   eof                    the end of the input
+//
+// It is written in the subset of Setu this repository's compiler accepts today, which is small:
+// no list literal, no array, no `break`/`continue`, no `len` on a string, no `for ch in string`,
+// no `Some`/`Ok`, no string slicing. The README lists what is used and what is worked around.
+//
+// The input text is the `source` literal at the bottom of this file: there is no file read in
+// this build's standard library, so the sample is embedded in the program.
+//
+// Plan: WP-110 (Bootstrap: compiler written in Setu). Language: docs/guides/pitfalls.md.
+
+// ---- character classes (same predicates as src/frontend/lexer.ts) ----
+
+fn isDigit(c: string) -> bool {
+  return c >= "0" and c <= "9"
+}
+
+fn isHexDigit(c: string) -> bool {
+  return isDigit(c) or (c >= "a" and c <= "f") or (c >= "A" and c <= "F")
+}
+
+fn isIdentStart(c: string) -> bool {
+  return (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or c == "_"
+}
+
+fn isIdentPart(c: string) -> bool {
+  return isIdentStart(c) or isDigit(c)
+}
+
+// The opening brace cannot be written inside a double-quoted string literal in this build (the
+// lexer reads `{` there as the start of a template expression), so it comes from a triple-quoted
+// string instead.
+const lbrace = """{"""
+
+// ---- the reserved words (the same set as KEYWORDS in src/frontend/lexer.ts) ----
+
+fn isKeyword(w: string) -> bool {
+  if w == "let" {
+    return true
+  }
+  if w == "mut" {
+    return true
+  }
+  if w == "fn" {
+    return true
+  }
+  if w == "pub" {
+    return true
+  }
+  if w == "async" {
+    return true
+  }
+  if w == "module" {
+    return true
+  }
+  if w == "import" {
+    return true
+  }
+  if w == "struct" {
+    return true
+  }
+  if w == "enum" {
+    return true
+  }
+  if w == "trait" {
+    return true
+  }
+  if w == "impl" {
+    return true
+  }
+  if w == "type" {
+    return true
+  }
+  if w == "const" {
+    return true
+  }
+  if w == "agent" {
+    return true
+  }
+  if w == "macro" {
+    return true
+  }
+  if w == "if" {
+    return true
+  }
+  if w == "else" {
+    return true
+  }
+  if w == "when" {
+    return true
+  }
+  if w == "match" {
+    return true
+  }
+  if w == "for" {
+    return true
+  }
+  if w == "while" {
+    return true
+  }
+  if w == "loop" {
+    return true
+  }
+  if w == "break" {
+    return true
+  }
+  if w == "continue" {
+    return true
+  }
+  if w == "return" {
+    return true
+  }
+  if w == "throw" {
+    return true
+  }
+  if w == "try" {
+    return true
+  }
+  if w == "catch" {
+    return true
+  }
+  if w == "defer" {
+    return true
+  }
+  if w == "spawn" {
+    return true
+  }
+  if w == "await" {
+    return true
+  }
+  if w == "true" {
+    return true
+  }
+  if w == "false" {
+    return true
+  }
+  if w == "none" {
+    return true
+  }
+  if w == "and" {
+    return true
+  }
+  if w == "or" {
+    return true
+  }
+  return false
+}
+
+// ---- operators (the same tables as TWO_CHAR_OPERATORS and SINGLE_CHAR_OPERATORS) ----
+
+fn isTwoCharOp(a: string, b: string) -> bool {
+  if a == "<" and b == "=" {
+    return true
+  }
+  if a == ">" and b == "=" {
+    return true
+  }
+  if a == "=" and b == "=" {
+    return true
+  }
+  if a == "!" and b == "=" {
+    return true
+  }
+  if a == "|" and b == ">" {
+    return true
+  }
+  if a == "?" and b == "?" {
+    return true
+  }
+  if a == "+" and b == "=" {
+    return true
+  }
+  if a == "-" and b == "=" {
+    return true
+  }
+  if a == "-" and b == ">" {
+    return true
+  }
+  return false
+}
+
+fn isSingleCharOp(c: string) -> bool {
+  if c == "." {
+    return true
+  }
+  if c == "?" {
+    return true
+  }
+  if c == "!" {
+    return true
+  }
+  if c == "*" {
+    return true
+  }
+  if c == "/" {
+    return true
+  }
+  if c == "%" {
+    return true
+  }
+  if c == "+" {
+    return true
+  }
+  if c == "-" {
+    return true
+  }
+  if c == "<" {
+    return true
+  }
+  if c == ">" {
+    return true
+  }
+  if c == "=" {
+    return true
+  }
+  if c == "(" {
+    return true
+  }
+  if c == ")" {
+    return true
+  }
+  if c == "[" {
+    return true
+  }
+  if c == "]" {
+    return true
+  }
+  if c == lbrace {
+    return true
+  }
+  if c == "}" {
+    return true
+  }
+  if c == "," {
+    return true
+  }
+  if c == ":" {
+    return true
+  }
+  if c == "@" {
+    return true
+  }
+  if c == ";" {
+    return true
+  }
+  if c == "|" {
+    return true
+  }
+  return false
+}
+
+// ---- string helpers ----
+//
+// This build has no `len` on a string and no slicing, so both are written out by hand. There is
+// no way to ask a string for its length other than to read past its end and catch the
+// out-of-bounds error the runtime raises: `textLength` does exactly that, and the README says so.
+
+fn textLength(s: string) -> int {
+  let mut i = 0
+  let mut done = false
+  while !done {
+    try {
+      let ch = s[i]
+      i += 1
+    } catch err {
+      done = true
+    }
+  }
+  return i
+}
+
+// The text between two character positions, built one character at a time.
+fn slice(s: string, from: int, to: int) -> string {
+  let mut k = from
+  let mut out = ""
+  while k < to {
+    out = out + s[k]
+    k += 1
+  }
+  return out
+}
+
+// ---- scanners: each returns the index just past the thing it scanned ----
+
+fn skipSpaces(src: string, i: int, n: int) -> int {
+  let mut j = i
+  while j < n and (src[j] == " " or src[j] == "\t") {
+    j += 1
+  }
+  return j
+}
+
+fn skipLineComment(src: string, i: int, n: int) -> int {
+  let mut j = i
+  while j < n and src[j] != "\n" and src[j] != "\r" {
+    j += 1
+  }
+  return j
+}
+
+// A block comment does not nest, as in the TypeScript lexer.
+fn skipBlockComment(src: string, i: int, n: int) -> int {
+  let mut j = i + 2
+  let mut done = false
+  while j < n and !done {
+    if src[j] == "*" and j + 1 < n and src[j + 1] == "/" {
+      j += 2
+      done = true
+    } else {
+      j += 1
+    }
+  }
+  return j
+}
+
+fn scanWord(src: string, i: int, n: int) -> int {
+  let mut j = i
+  while j < n and isIdentPart(src[j]) {
+    j += 1
+  }
+  return j
+}
+
+// An integer or a float: 0x/0b/0o prefixed integers, decimal integers with `_` separators, a
+// fraction and an exponent. A trailing identifier suffix is folded into the token, as the
+// TypeScript lexer does.
+fn scanNumber(src: string, i: int, n: int) -> int {
+  if i + 1 < n and src[i] == "0" and (src[i + 1] == "x" or src[i + 1] == "b" or src[i + 1] == "o") {
+    let mut j = i + 2
+    while j < n and (isIdentPart(src[j]) or src[j] == "_") {
+      j += 1
+    }
+    return j
+  }
+  let mut j = i
+  while j < n and (isDigit(src[j]) or src[j] == "_") {
+    j += 1
+  }
+  if j + 1 < n and src[j] == "." and isDigit(src[j + 1]) {
+    j += 1
+    while j < n and (isDigit(src[j]) or src[j] == "_") {
+      j += 1
+    }
+  }
+  if j < n and (src[j] == "e" or src[j] == "E") {
+    let mut k = j + 1
+    if k < n and (src[k] == "+" or src[k] == "-") {
+      k += 1
+    }
+    if k < n and isDigit(src[k]) {
+      let mut m = k
+      while m < n and (isDigit(src[m]) or src[m] == "_") {
+        m += 1
+      }
+      return m
+    }
+  }
+  // A suffix the number cannot use is part of the token, as in the TypeScript lexer.
+  while j < n and isIdentPart(src[j]) {
+    j += 1
+  }
+  return j
+}
+
+// Whether the lexeme src[i..j) is a float: a decimal number that has a fraction or an exponent.
+fn numberKind(src: string, i: int, j: int) -> string {
+  if i + 1 < j and src[i] == "0" {
+    if src[i + 1] == "x" or src[i + 1] == "b" or src[i + 1] == "o" {
+      return "int"
+    }
+  }
+  let mut k = i
+  let mut kind = "int"
+  while k < j {
+    let c = src[k]
+    if c == "." and k + 1 < j and isDigit(src[k + 1]) {
+      kind = "float"
+    }
+    if c == "e" or c == "E" {
+      let mut m = k + 1
+      if m < j and (src[m] == "+" or src[m] == "-") {
+        m += 1
+      }
+      if m < j and isDigit(src[m]) {
+        kind = "float"
+      }
+    }
+    k += 1
+  }
+  return kind
+}
+
+// A double-quoted string, up to the closing quote, the end of the line or the end of the input.
+fn scanString(src: string, i: int, n: int) -> int {
+  let mut j = i + 1
+  let mut done = false
+  while j < n and !done {
+    let ch = src[j]
+    if ch == "\"" {
+      j += 1
+      done = true
+    } else if ch == "\n" or ch == "\r" {
+      done = true
+    } else if ch == "\\" {
+      if j + 1 < n {
+        j += 2
+      } else {
+        j += 1
+      }
+    } else {
+      j += 1
+    }
+  }
+  return j
+}
+
+// A triple-quoted multi-line string, up to its closing `"""`.
+fn scanTripleString(src: string, i: int, n: int) -> int {
+  let mut j = i + 3
+  let mut done = false
+  while j < n and !done {
+    if j + 2 < n and src[j] == "\"" and src[j + 1] == "\"" and src[j + 2] == "\"" {
+      j += 3
+      done = true
+    } else if src[j] == "\\" {
+      if j + 1 < n {
+        j += 2
+      } else {
+        j += 1
+      }
+    } else {
+      j += 1
+    }
+  }
+  return j
+}
+
+// A raw string, r"..." or r'...': only an escaped quote or backslash is an escape.
+fn scanRawString(src: string, i: int, n: int) -> int {
+  let quote = src[i + 1]
+  let mut j = i + 2
+  let mut done = false
+  while j < n and !done {
+    let ch = src[j]
+    if ch == quote {
+      j += 1
+      done = true
+    } else if ch == "\n" or ch == "\r" {
+      done = true
+    } else if ch == "\\" {
+      if j + 1 >= n or src[j + 1] == "\n" or src[j + 1] == "\r" {
+        j += 1
+        done = true
+      } else {
+        j += 2
+      }
+    } else {
+      j += 1
+    }
+  }
+  return j
+}
+
+// A byte literal, b'...', up to its closing quote or the end of the line.
+fn scanByte(src: string, i: int, n: int) -> int {
+  let mut j = i + 2
+  let mut done = false
+  while j < n and !done {
+    let ch = src[j]
+    if ch == "'" {
+      j += 1
+      done = true
+    } else if ch == "\n" or ch == "\r" {
+      done = true
+    } else if ch == "\\" {
+      if j + 1 < n {
+        j += 2
+      } else {
+        j += 1
+      }
+    } else {
+      j += 1
+    }
+  }
+  return j
+}
+
+// A character literal: 'a', '\n', or an unterminated run up to the end of the line.
+fn scanChar(src: string, i: int, n: int) -> int {
+  let mut j = i + 1
+  let mut done = false
+  while j < n and !done {
+    let ch = src[j]
+    if ch == "'" {
+      j += 1
+      done = true
+    } else if ch == "\n" or ch == "\r" {
+      done = true
+    } else if ch == "\\" {
+      if j + 1 < n {
+        j += 2
+      } else {
+        j += 1
+      }
+    } else {
+      j += 1
+    }
+  }
+  return j
+}
+
+// ---- one token ----
+
+// Print the token that starts at src[i] and return the index just past it. Whitespace and
+// comments print nothing, as they are trivia in the TypeScript lexer.
+fn step(src: string, i: int, n: int) -> int effect[io] {
+  let c = src[i]
+
+  if c == " " or c == "\t" {
+    return skipSpaces(src, i, n)
+  }
+
+  if c == "\n" {
+    print("newline \\n")
+    return i + 1
+  }
+
+  if c == "\r" {
+    print("newline \\n")
+    if i + 1 < n and src[i + 1] == "\n" {
+      return i + 2
+    }
+    return i + 1
+  }
+
+  if c == "/" and i + 1 < n and src[i + 1] == "/" {
+    return skipLineComment(src, i, n)
+  }
+
+  if c == "/" and i + 1 < n and src[i + 1] == "*" {
+    return skipBlockComment(src, i, n)
+  }
+
+  // a raw string, r"..." or r'...', and a byte literal, b'...'
+  if c == "r" and i + 1 < n and (src[i + 1] == "\"" or src[i + 1] == "'") {
+    let j = scanRawString(src, i, n)
+    print("rawString " + slice(src, i, j))
+    return j
+  }
+
+  if c == "b" and i + 1 < n and src[i + 1] == "'" {
+    let j = scanByte(src, i, n)
+    print("byte " + slice(src, i, j))
+    return j
+  }
+
+  // a symbol-prefixed identifier, $name, which the TypeScript lexer keeps as an ident
+  if c == "$" and i + 1 < n and isIdentStart(src[i + 1]) {
+    let j = scanWord(src, i + 1, n)
+    print("ident " + slice(src, i, j))
+    return j
+  }
+
+  // an identifier or a keyword
+  if isIdentStart(c) {
+    let j = scanWord(src, i, n)
+    let word = slice(src, i, j)
+    if isKeyword(word) {
+      print("keyword " + word)
+    } else {
+      print("ident " + word)
+    }
+    return j
+  }
+
+  // a number
+  if isDigit(c) {
+    let j = scanNumber(src, i, n)
+    print(numberKind(src, i, j) + " " + slice(src, i, j))
+    return j
+  }
+
+  // a triple-quoted string, a string or a character literal
+  if c == "\"" {
+    if i + 2 < n and src[i + 1] == "\"" and src[i + 2] == "\"" {
+      let j = scanTripleString(src, i, n)
+      print("multilineString " + slice(src, i, j))
+      return j
+    }
+    let j = scanString(src, i, n)
+    print("string " + slice(src, i, j))
+    return j
+  }
+
+  if c == "'" {
+    let j = scanChar(src, i, n)
+    print("char " + slice(src, i, j))
+    return j
+  }
+
+  // a two-character operator, then a one-character operator or punctuation
+  if i + 1 < n and isTwoCharOp(c, src[i + 1]) {
+    print(c + src[i + 1] + " " + c + src[i + 1])
+    return i + 2
+  }
+
+  if isSingleCharOp(c) {
+    print(c + " " + c)
+    return i + 1
+  }
+
+  // anything else: the token is the one character, reported as `error`
+  print("error " + c)
+  return i + 1
+}
+
+// ---- the driver: walk the input, one token at a time ----
+
+let source = """// a small Setu program, lexed by the bootstrap lexer
+let total = 1 + 2
+const ratio = 3.5
+
+/* a block comment is skipped, like a line comment */
+
+fn twice(n: int) -> int {
+  return n * 2
+}
+
+if total >= 3 and total != 0 {
+  print("twice: {twice(total)}")
+}
+
+let mask = 0xff
+let letter = 'a'
+let half = total / 2
+"""
+
+let length = textLength(source)
+let mut at = 0
+while at < length {
+  at = step(source, at, length)
+}
+print("eof")

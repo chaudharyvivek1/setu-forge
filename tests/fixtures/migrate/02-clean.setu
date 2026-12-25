@@ -1,0 +1,11 @@
+// A source with no deprecated form: migrate leaves it byte for byte as it is.
+// This comment mentions Option[int] and a ; and neither is a use.
+fn add(a: int, b: int) -> int {
+  let note = "Option[int]; try { 1 } catch e { throw e }"
+  return a + b
+}
+
+fn first(xs: list[int?]) -> int? {
+  let maybe: int? = none
+  return maybe
+}

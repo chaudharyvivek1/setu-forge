@@ -1,0 +1,27 @@
+fn nested() -> int {
+  entry:
+      const %ten = 10 : int
+      const %five = 5 : int
+      const %one = 1 : int
+      const %zero = 0 : int
+      jump outer
+  outer:
+      phi %i = [entry: %zero, outer_latch: %i_next]
+      cmp %c = %i < %ten : bool
+      branch %c ? outer_body : exit
+  outer_body:
+      jump inner
+  inner:
+      phi %j = [outer_body: %zero, inner_body: %j_next]
+      cmp %d = %j < %five : bool
+      branch %d ? inner_body : outer_latch
+  inner_body:
+      add %s = %j + %i : int
+      add %j_next = %j + %one : int
+      jump inner
+  outer_latch:
+      add %i_next = %i + %one : int
+      jump outer
+  exit:
+      return %i
+}

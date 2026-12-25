@@ -1,0 +1,6 @@
+fn straight(%a: int, %b: int) -> int {
+  entry:
+      add %0 = %a + %b : int
+      mul %1 = %0 * %b : int
+      return %1
+}

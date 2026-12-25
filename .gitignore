@@ -1,4 +1,6 @@
 node_modules/
 dist/
+!tests/fixtures/release/good/dist/
 *.log
 .DS_Store
+dist-site/

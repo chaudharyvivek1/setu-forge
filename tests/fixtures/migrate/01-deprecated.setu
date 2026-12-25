@@ -1,0 +1,8 @@
+// A source that uses every form the deprecation register records.
+fn first(xs: list[Option[int]]) -> int {
+  let x: int = 1; return x
+}
+
+fn load(p: string) -> int {
+  try { 1 } catch e { throw e }
+}

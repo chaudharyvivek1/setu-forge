@@ -25,6 +25,10 @@ step "docs outside the plan (links, page counts)"
 python3 tools/check_docs_extra.py
 check $? "docs/guides, docs/diagnostics, docs/backends, docs/benchmark, docs/fleet are consistent (WP-145)"
 
+step "docs site (every link of the generated site resolves)"
+node tools/gen-docs-site.mjs --check
+check $? "the docs site built from docs/guides, docs/diagnostics, docs/backends, docs/benchmark and docs/fleet has no broken link (WP-106)"
+
 step "commit identity (the owner's, not a lane's)"
 if [ -n "${GITHUB_ACTIONS:-}" ]; then
   echo "skipped in CI (GitHub authors the merge commit)"
