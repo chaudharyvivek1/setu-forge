@@ -99,6 +99,8 @@ node tools/gen-diagnostic-catalogue.mjs --check
 check $? "catalogue E10xx/E20xx in sync with the code"
 node tools/gen-diagnostic-catalogue-e3-e4.mjs --check
 check $? "catalogue E30xx/E40xx in sync with the code"
+node tools/gen-diagnostic-catalogue-new.mjs --check
+check $? "catalogue E50xx/E60xx/E89xx/E9xxx/W10xx in sync with the code"
 
 step "determinism (build twice, compare)"
 first=$(cd "$ROOT" && find dist -type f | sort | xargs sha256sum | sha256sum | cut -d' ' -f1)

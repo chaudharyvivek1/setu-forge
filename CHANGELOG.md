@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- GAP-3: generated catalogue pages for the new diagnostic families (111 -> 295 pages)
+- GAP-1: HIR to SIR lowering — the SIR passes are now reachable from source
 - WP-110: bootstrap — a Setu-written lexer
 - WP-109: release checklist and artifact hashes
 - WP-108: deprecation tooling and the migration guide

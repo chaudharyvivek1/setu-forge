@@ -1,0 +1,23 @@
+// sir-lower 04 — a match over an enum (switch_tag) and one over a literal (switch_val).
+enum Shape {
+  Empty,
+  Circle,
+  Square,
+}
+
+fn area_code(shape: Shape) -> int {
+  let code = match shape {
+    Shape.Empty => 0
+    Shape.Circle => 1
+    _ => 2
+  }
+  return code
+}
+
+fn name_of(n: int) -> string {
+  return match n {
+    0 => "zero"
+    1 => "one"
+    _ => "many"
+  }
+}

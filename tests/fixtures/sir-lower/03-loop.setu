@@ -1,0 +1,16 @@
+// sir-lower 03 — a while loop over a mutable local and a for loop over a list.
+fn count_down(n: int) -> int {
+  let mut left = n
+  while left > 0 {
+    left -= 1
+  }
+  return left
+}
+
+fn first_of(items: List[int]) -> int {
+  let mut total = 0
+  for item in items {
+    total += item
+  }
+  return total
+}

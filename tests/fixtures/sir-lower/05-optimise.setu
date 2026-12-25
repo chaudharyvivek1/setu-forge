@@ -1,0 +1,17 @@
+// sir-lower 05 — a program the SIR passes have something to do on: constant arithmetic to
+// fold, a repeated expression for CSE, a call to inline and an invariant to hoist.
+fn square(n: int) -> int {
+  return n * n
+}
+
+fn sum_squares(n: int) -> int {
+  let mut total = 0
+  let mut i = 0
+  while i < n {
+    total += square(i)
+    i += 1
+  }
+  let constant = 2 + 3
+  let again = 2 + 3
+  return total + constant + again
+}

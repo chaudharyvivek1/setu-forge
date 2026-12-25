@@ -1,0 +1,36 @@
+// sir-lower 06 — a struct construction and field access, an impl method call, an enum
+// constructor and the `??` default operator over an Option.
+struct Point {
+  x: int
+  y: int
+}
+
+impl Point {
+  fn get_x(self: Point) -> int {
+    return self.x
+  }
+}
+
+enum Shape {
+  Empty,
+  Circle
+}
+
+fn make_shape(radius: int) -> Shape {
+  if radius > 0 {
+    return Shape.Circle
+  }
+  return Shape.Empty
+}
+
+fn pick(value: int) -> int {
+  let maybe = Some(value)
+  return maybe ?? 0
+}
+
+fn main() -> int {
+  let p = Point(1, 2)
+  p.x = 3
+  let first = p.get_x()
+  return first + pick(4)
+}
