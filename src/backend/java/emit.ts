@@ -7,8 +7,53 @@
  * access and indexing, `if`/`else` (statement and expression), `while`, `for`, blocks,
  * `let`/`const`, `return`, `throw`/`try`/`catch`, `guard`, functions as static methods, lambdas,
  * the pipe operator, string literals and the Option/Result constructors and accessors of the
- * runtime shim. Records, sealed types and `match` (WP-050) and virtual threads (WP-051) are
- * later packages, and are E8981/E8982 until they land.
+ * runtime shim. With the `types: "native"` option (WP-050) it also emits the Java-native shapes
+ * the plan names: a Setu struct as a Java `record`, a Setu enum as a `sealed interface` with one
+ * nested `record` per variant, and a `match` as a Java `switch` expression over pattern labels.
+ * Virtual threads are WP-051.
+ *
+ * ## The two modes: `types: "erased"` (default) and `types: "native"`
+ *
+ * `types: "erased"`, the default, is the WP-049 shape: a struct, an enum and a `match` are
+ * reported as E8981/E8982 and left out of the Java. It is the default so that the text a WP-049
+ * caller gets does not change under it.
+ *
+ * `types: "native"` (WP-050) emits the type declarations and the `match`, still with the same
+ * value model — every field, every payload and every arm body is an `Object`:
+ *
+ *   `struct Point { x: int, y: int }`   `record Point(Object x, Object y) { }`
+ *   `enum Shape { Circle(float), Empty }`
+ *     `sealed interface Shape permits Shape.Circle, Shape.Empty {`
+ *       `record Circle(Object v0) implements Shape { }`
+ *       `record Empty() implements Shape { }`
+ *     `}`
+ *   `Point(1, 2)`                       `new Point(1L, 2L)`
+ *   `Shape.Circle(2.5)`                 `new Shape.Circle(2.5)`
+ *   `Shape.Empty`                       `new Shape.Empty()`
+ *   `match s { Shape.Circle(c) => .., _ => .. }`
+ *     `switch (s) { case Shape.Circle __setu_m0 -> ...; default -> ...; }`
+ *   `match p { Point { x, y } => .. }`  `case Point(Object x, Object y) -> ...`
+ *   `match n { 0 => .., _ => .. }`      `case Object __setu_lit0 when SetuRuntime.eq(__setu_lit0, 0L) -> ...;`
+ *
+ * The type declarations are top-level types beside the runtime shim and the module class, in the
+ * same compilation unit (only `SetuModule` is public, which is what a Java file requires). A
+ * record's components are `Object`: the emitter does not infer a Java type for a field, exactly
+ * as it does not for a parameter or a `let`. A member read `p.x` stays `SetuRuntime.member(p,
+ * "x")`, and the shim reads a record component through its accessor, so the emitter never has to
+ * know the static type of `p`; `p.x = v` is a run-time error, because a record is immutable.
+ *
+ * A `match` becomes one Java `switch` expression. The arm labels, in the order the source wrote
+ * them: `_` is `default`, a name is `case Object name` (it binds the whole subject), a literal is
+ * `case Object __setu_litN when SetuRuntime.eq(__setu_litN, <literal>)` (Java has no constant
+ * label for a selector of type `Object`), `Enum.Variant` is `case Enum.Variant __setu_mN`, and
+ * `Name { a, b }` is the record pattern `case Name(Object a, Object b)`. A guard `pat if cond`
+ * adds Java's `when cond` to the label. When no arm is a catch-all the switch gets a trailing
+ * `default -> SetuRuntime.noMatch();`, because a switch *expression* must be exhaustive and a
+ * Java `switch` over `Object` cannot see that the Setu match was exhaustive; `noMatch` throws
+ * `SetuError` with "match: no arm matched", so a fall-through is a run-time error, never a
+ * silently wrong value. An arm after a catch-all arm, and a pattern with no Java label (`a | b`,
+ * a tuple or list pattern, a nested literal pattern, `name @ pat`), are E8982 and the arm is
+ * emitted inert (`when false`) or dropped, so the file still compiles.
  *
  * ## Input: the HIR
  *
@@ -105,6 +150,25 @@
  *     parameter, a lambda parameter, a `for` binding and a catch binding. The rename is applied
  *     consistently, so it never changes what a program means.
  *
+ * ## The type declarations (only with `types: "native"`)
+ *
+ * `emitModule` writes the module's structs and enums, in source order, between the runtime shim
+ * and the module class:
+ *
+ *   - a struct is a top-level `record Name(Object f1, Object f2) { }`, its components the fields
+ *     in declaration order (the layout contract the JavaScript backend's factory has too). An
+ *     empty struct is `record Name() { }`; a field whose Setu name is a Java keyword is spelled
+ *     with the same trailing underscore `javaIdent` gives it everywhere else, and a member read
+ *     of that field is renamed the same way, so `p.class` reads the component `class_`;
+ *   - an enum is a top-level `sealed interface Name permits Name.V1, Name.V2 { ... }` holding one
+ *     nested `record` per variant, `record V1(Object v0, Object v1) implements Name { }` (the
+ *     payload components are positional: `v0`, `v1`, ...). A unit variant is the empty record
+ *     `record V0() implements Name { }`;
+ *   - a trait, an impl and an agent are still E8981: a trait's methods have no bodies to emit
+ *     yet, and an agent is a runtime object the backend has no shim for.
+ *
+ * In the class body the declaration's own line becomes a comment pointing at the record above.
+ *
  * ## What is not emitted (each reported, never silent)
  *
  * A construct outside this work package's scope is left out of the Java and reported with a
@@ -112,11 +176,15 @@
  * backend holds E8901-E8911 and the Python backend E8971-E8975; the Java backend takes the next
  * block:
  *
- *   E8981  a declaration this package does not emit (struct, enum, trait, impl, agent); records
- *          and sealed types are WP-050
- *   E8982  an expression or statement this package does not emit (`match`, `defer`, a for-loop
- *          pattern other than a name or `_`, an assignment to a non-place, a pipe whose right
- *          side is not callable, a byte literal or numeric literal that cannot be read)
+ *   E8981  a declaration this package does not emit (trait, impl, agent), and in the default
+ *          `types: "erased"` mode also a struct or an enum (records and sealed types are the
+ *          `types: "native"` mode of WP-050)
+ *   E8982  an expression or statement this package does not emit (`defer`, a `match` in the
+ *          erased mode, a pattern with no Java switch label or no Java record pattern, a
+ *          `match` arm after a catch-all arm, an enum pattern whose enum is not declared in the
+ *          module, a for-loop pattern other than a name or `_`, an assignment to a non-place, a
+ *          pipe whose right side is not callable, a byte literal or numeric literal that cannot
+ *          be read)
  *   E8983  an operator with no Java mapping
  *   E8984  a second and later `catch` clause of one `try` (a Java catch clause has no Setu
  *          pattern to match on, so the later clauses would be unreachable; only the first is
@@ -125,17 +193,32 @@
  *          Java classes yet)
  *   E8986  a named call argument (Java has no named arguments; the value is emitted in place,
  *          the name is dropped)
+ *   E8987  a struct or enum-variant construction with the wrong number of arguments (a record's
+ *          canonical constructor takes exactly one argument per component)
  *
  * ## Gaps (what a reader of the emitted file should know)
  *
  *   - every value is an `Object` and every operator a runtime call, so the emitted Java is not
  *     the code a hand-written Java program would be: `a + b` is `SetuRuntime.add(a, b)` and not
- *     `a + b`. The typed lowering — `long` arithmetic, records, sealed interfaces, `switch`
- *     expressions — is WP-050;
- *   - a struct, an enum, a trait, an impl and an agent are E8981, so `p.x` on a struct value
- *     emits `SetuRuntime.member(p, "x")`, which reads a key of a `java.util.Map` at run time;
- *   - `match` is E8982, so an Option or Result can be built, compared and unwrapped but not
- *     destructured;
+ *     `a + b`. The typed lowering — `long` arithmetic, typed record components — is not part of
+ *     WP-050 either: a record component is an `Object`, and a `switch` is emitted for a `match`,
+ *     not for a hand-written `if` chain;
+ *   - in the erased mode a struct, an enum, a trait, an impl and an agent are E8981, so `p.x` on
+ *     a struct value emits `SetuRuntime.member(p, "x")`, which reads a key of a `java.util.Map`
+ *     at run time. In the native mode `member` reads a record component through its accessor by
+ *     reflection, so a member read costs one reflective call;
+ *   - in the erased mode `match` is E8982, so an Option or Result can be built, compared and
+ *     unwrapped but not destructured. In the native mode a `match` is a Java `switch` expression
+ *     whose subject is an `Object`: a literal arm becomes a guarded `case Object`, and a switch
+ *     with no catch-all arm gets a `default` that throws, because Java cannot see the Setu
+ *     exhaustiveness check;
+ *   - a struct value is a Java record and a record is immutable, so `p.x = v` compiles to
+ *     `SetuRuntime.setMember(p, "x", v)` and fails at run time;
+ *   - a unit variant is `new Shape.Empty()` at every use and a payload variant
+ *     `new Shape.Circle(2.5)`: a record is a value, so `==` and `show` compare components, but
+ *     there is no shared singleton per variant;
+ *   - a struct or an enum is a Java type of the compilation unit, so two Setu modules that
+ *     declare the same struct name cannot share a Java package;
  *   - a `for` over a Setu list or string iterates the `Iterable<Object>` the shim builds, so a
  *     `String` visits its characters and a `List` its items, as the other backends do;
  *   - `/` on two integers is Java's integer division (`7 / 2` is `3`), while the JavaScript and
@@ -152,7 +235,7 @@
  *     share a Java package without a name clash on `SetuRuntime`. A program-level emitter (the
  *     analogue of `emitJsProgram`) is not part of WP-049.
  *
- * Plan: BACK-004 (Java backend), PASS-036 (code emitter), WP-049.
+ * Plan: BACK-004 (Java backend), PASS-036 (code emitter), WP-049, WP-050.
  */
 
 import type { DiagnosticSpec } from "../../diagnostics/record.js";
@@ -164,17 +247,22 @@ import type {
   HirBlock,
   HirCall,
   HirDeclaration,
+  HirEnum,
   HirExpr,
   HirFunction,
+  HirGuardPat,
   HirIfExpr,
   HirIfStmt,
   HirLambda,
   HirLiteral,
   HirMember,
+  HirMatchExpr,
   HirModule,
   HirPattern,
   HirPipe,
   HirStmt,
+  HirStruct,
+  HirStructPat,
   HirTryStmt,
   HirType,
   HirUnary,
@@ -184,7 +272,14 @@ import { JAVA_CLASS_NAME, RUNTIME_NAME, runtimeLines } from "./runtime.js";
 /** The diagnostic codes the Java emitter reports. E89xx is the range the backends own; the
  *  JavaScript backend holds E8901-E8911, the Python backend E8971-E8975, and this backend takes
  *  the next block. */
-export type JavaBackendDiagnosticCode = "E8981" | "E8982" | "E8983" | "E8984" | "E8985" | "E8986";
+export type JavaBackendDiagnosticCode =
+  | "E8981"
+  | "E8982"
+  | "E8983"
+  | "E8984"
+  | "E8985"
+  | "E8986"
+  | "E8987";
 
 /** The stable records of those codes. Title, cause and fix follow the diagnostic style guide:
  *  what is wrong, why, and what to do about it. */
@@ -196,8 +291,8 @@ export const JAVA_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     severity: "error",
     title: "Declaration not emitted by the Java backend yet",
     cause:
-      "The declaration is a kind the Java backend does not emit: it emits functions, constants and type aliases only.",
-    fix: "Keep the declaration in a module this backend does not have to emit yet, or wait for the work package that emits it.",
+      "The declaration is a kind the Java backend does not emit: it emits functions, constants, type aliases, and with the native types option structs and enums.",
+    fix: "Keep the declaration in a module this backend does not have to emit yet, or emit with the native types option for a struct or an enum.",
   },
   E8982: {
     code: "E8982",
@@ -237,6 +332,14 @@ export const JAVA_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
       "Java has no named arguments, so the argument is passed positionally and its name is lost.",
     fix: "Pass the argument positionally at the call site.",
   },
+  E8987: {
+    code: "E8987",
+    severity: "error",
+    title: "Wrong number of arguments for a struct or a variant",
+    cause:
+      "A Setu struct is a Java record and an enum variant is a record too, so constructing one takes exactly one argument per field or per payload type.",
+    fix: "Pass one argument for every field of the struct or every payload type of the variant.",
+  },
 };
 
 /** Options of one emit run. */
@@ -244,6 +347,11 @@ export interface JavaEmitOptions {
   /** `"inline"` (the default) puts the runtime shim above the module class, so the emitted file
    *  compiles on its own; `"none"` omits it, for a caller that provides `SetuRuntime` itself. */
   readonly runtime?: "inline" | "none";
+  /** `"erased"` (the default, WP-049) leaves a struct, an enum and a `match` out of the Java and
+   *  reports them as E8981/E8982; `"native"` (WP-050) emits a struct as a Java `record`, an enum
+   *  as a `sealed interface` with one nested `record` per variant, and a `match` as a `switch`
+   *  expression. */
+  readonly types?: "erased" | "native";
 }
 
 /** The result of emitting one module: the Java text and the pass's own diagnostics. */
@@ -416,11 +524,30 @@ class JavaEmitter {
    *  static method call; a call to any other name goes through the runtime's `call`. */
   private readonly functions: ReadonlySet<string>;
 
+  /** The module's struct declarations, by Setu name: a struct construction and a struct pattern
+   *  need the field list. Read only in the native mode. */
+  private readonly structs: ReadonlyMap<string, HirStruct>;
+
+  /** The module's enum declarations, by Setu name: a variant construction, a variant pattern and
+   *  a member read of a unit variant need the variant list. Read only in the native mode. */
+  private readonly enums: ReadonlyMap<string, HirEnum>;
+
+  /** How many pattern temporaries (`__setu_m0`, `__setu_lit0`, ...) the match labels have bound so
+   *  far, so every label of a module gets its own name. */
+  private tempCount = 0;
+
   constructor(
     private readonly inlineRuntime: boolean,
+    /** True for `types: "native"` (WP-050): structs as records, enums as sealed interfaces,
+     *  `match` as a `switch` expression. False for the WP-049 erased shape. */
+    private readonly nativeTypes: boolean,
     functions: ReadonlySet<string>,
+    structs: ReadonlyMap<string, HirStruct>,
+    enums: ReadonlyMap<string, HirEnum>,
   ) {
     this.functions = functions;
+    this.structs = structs;
+    this.enums = enums;
   }
 
   // ---- the module ---------------------------------------------------------------------------
@@ -440,6 +567,7 @@ class JavaEmitter {
       for (const runtimeLine of runtimeLines()) this.line(runtimeLine);
     }
     this.emitImports(module);
+    this.emitTypeDeclarations(module);
     this.line("");
     this.line(`public final class ${JAVA_CLASS_NAME} {`);
     this.line(`  private ${JAVA_CLASS_NAME}() {`);
@@ -458,6 +586,23 @@ class JavaEmitter {
     const body = [...this.lines];
     while (body.length > 0 && body[body.length - 1] === "") body.pop();
     return `${body.join("\n")}\n`;
+  }
+
+  /** The module's structs and enums as Java types, in source order, between the runtime shim and
+   *  the module class: a struct is a `record`, an enum a `sealed interface` with one nested
+   *  `record` per variant. The native mode only; the erased mode leaves them to `emitDeclaration`,
+   *  which reports each as E8981. */
+  private emitTypeDeclarations(module: HirModule): void {
+    if (!this.nativeTypes) return;
+    const lines: string[] = [];
+    for (const declaration of module.declarations) {
+      if (declaration.kind === "struct") lines.push(...recordLines(declaration));
+      if (declaration.kind === "enum") lines.push(...sealedInterfaceLines(declaration));
+    }
+    if (lines.length === 0) return;
+    this.line("");
+    this.line("// ---- types (Setu structs and enums) ----");
+    for (const text of lines) this.line(text);
   }
 
   /** The import section: an import is not mapped to a Java class yet, so it is a comment and an
@@ -487,6 +632,23 @@ class JavaEmitter {
       case "typeAlias":
         this.line(
           `// type ${declaration.name} = ${typeText(declaration.type)} -- erased: a type alias is not a distinct type.`,
+          1,
+        );
+        return;
+      case "struct":
+      case "enum":
+        if (this.nativeTypes) {
+          // The type itself is a top-level declaration above the module class; the class body
+          // only notes where it went.
+          this.line(
+            `// ${declaration.kind} ${declaration.name} -> ${declaration.kind === "struct" ? "record" : "sealed interface"} ${javaIdent(declaration.name)} (above).`,
+            1,
+          );
+          return;
+        }
+        this.report("E8981", declaration.span, `${declaration.kind} '${declaration.name}'`);
+        this.line(
+          `// ${declaration.kind} '${declaration.name}' is not emitted by the Java backend yet.`,
           1,
         );
         return;
@@ -710,8 +872,7 @@ class JavaEmitter {
         return { text: `${RUNTIME_NAME}.index(${object}, ${index})`, prec: PREC.primary };
       }
       case "matchExpr":
-        this.report("E8982", node.span, "'match'");
-        return { text: `${RUNTIME_NAME}.NONE`, prec: PREC.primary };
+        return this.matchExpr(node);
     }
   }
 
@@ -721,55 +882,108 @@ class JavaEmitter {
    *  its raw escapes decode to, a byte literal its numeric value, and an int or float literal a
    *  Java `long` or `double` literal. */
   private literal(node: HirLiteral): Rendered {
-    switch (node.literalKind) {
+    const rendered = this.literalText(node.literalKind, node.text);
+    if (rendered === null) {
+      this.report("E8982", node.span, `${node.literalKind} literal ${node.text}`);
+      return { text: `${RUNTIME_NAME}.NONE`, prec: PREC.primary };
+    }
+    return rendered;
+  }
+
+  /** The Java text of a literal of `kind` spelled `text`, or `null` when the emitter cannot read
+   *  it (the caller reports the E8982). The same helper spells a literal match arm, so a literal
+   *  pattern and the value it compares against always come out the same way. */
+  private literalText(kind: HirLiteral["literalKind"], text: string): Rendered | null {
+    switch (kind) {
       case "none":
         return { text: `${RUNTIME_NAME}.NONE`, prec: PREC.primary };
       case "bool":
-        return { text: node.text === "true" ? "Boolean.TRUE" : "Boolean.FALSE", prec: PREC.primary };
+        return { text: text === "true" ? "Boolean.TRUE" : "Boolean.FALSE", prec: PREC.primary };
       case "int": {
-        const value = javaInt(node.text);
-        if (value === null) {
-          this.report("E8982", node.span, `int literal ${node.text}`);
-          return { text: `${RUNTIME_NAME}.NONE`, prec: PREC.primary };
-        }
-        return { text: value, prec: PREC.primary };
+        const value = javaInt(text);
+        return value === null ? null : { text: value, prec: PREC.primary };
       }
       case "float": {
-        const value = javaFloat(node.text);
-        if (value === null) {
-          this.report("E8982", node.span, `float literal ${node.text}`);
-          return { text: `${RUNTIME_NAME}.NONE`, prec: PREC.primary };
-        }
-        return { text: value, prec: PREC.primary };
+        const value = javaFloat(text);
+        return value === null ? null : { text: value, prec: PREC.primary };
       }
       case "string":
-        return { text: javaString(decodeEscapes(quotedContent(node.text, 1))), prec: PREC.primary };
+        return { text: javaString(decodeEscapes(quotedContent(text, 1))), prec: PREC.primary };
       case "char":
-        return { text: javaString(decodeEscapes(quotedContent(node.text, 1))), prec: PREC.primary };
+        return { text: javaString(decodeEscapes(quotedContent(text, 1))), prec: PREC.primary };
       case "rawString":
-        return { text: javaString(decodeRawString(node.text)), prec: PREC.primary };
+        return { text: javaString(decodeRawString(text)), prec: PREC.primary };
       case "multilineString":
         return {
-          text: javaString(decodeEscapes(quotedContent(node.text, 3))),
+          text: javaString(decodeEscapes(quotedContent(text, 3))),
           prec: PREC.primary,
         };
       case "byte": {
-        const value = decodeByte(node.text);
-        if (value === null) {
-          this.report("E8982", node.span, `byte literal ${node.text}`);
-          return { text: `${RUNTIME_NAME}.NONE`, prec: PREC.primary };
-        }
-        return { text: `${value}L`, prec: PREC.primary };
+        const value = decodeByte(text);
+        return value === null ? null : { text: `${value}L`, prec: PREC.primary };
       }
     }
   }
 
   private member(node: HirMember): Rendered {
+    // A unit variant read as a value (`Shape.Empty`) is the empty record of that variant.
+    const variant = this.variantOf(node);
+    if (variant !== null) {
+      if (variant.arity > 0) {
+        this.report(
+          "E8987",
+          node.span,
+          `enum variant '${variant.enumName}.${node.name}' takes ${variant.arity} argument(s), got 0`,
+        );
+        return { text: "null", prec: PREC.primary };
+      }
+      return { text: `new ${variant.javaName}()`, prec: PREC.primary };
+    }
     const object = this.expr(node.object);
     return {
-      text: `${RUNTIME_NAME}.member(${object}, ${javaString(node.name)})`,
+      text: `${RUNTIME_NAME}.member(${object}, ${javaString(this.memberName(node.name))})`,
       prec: PREC.primary,
     };
+  }
+
+  /** The name a member read or write spells in the emitted Java. In the native mode a record
+   *  component is named by `javaIdent`, so a Setu field whose name is a Java keyword
+   *  (`class`) is read as the component `class_`. */
+  private memberName(name: string): string {
+    return this.nativeTypes ? javaIdent(name) : name;
+  }
+
+  /** The enum variant a member expression names (`Shape.Circle`), when the native mode knows the
+   *  enum and the variant in this module; `null` otherwise, so the member stays an ordinary
+   *  member access. */
+  private variantOf(
+    node: HirMember,
+  ): { enumName: string; arity: number; javaName: string } | null {
+    if (!this.nativeTypes) return null;
+    if (node.object.kind !== "ident") return null;
+    const enumDecl = this.enums.get(node.object.name);
+    if (enumDecl === undefined) return null;
+    const variant = enumDecl.variants.find((candidate) => candidate.name === node.name);
+    if (variant === undefined) return null;
+    return {
+      enumName: enumDecl.name,
+      arity: variant.payload.length,
+      javaName: `${javaIdent(enumDecl.name)}.${javaIdent(variant.name)}`,
+    };
+  }
+
+  /** Report E8987 when a record construction supplies a number of arguments other than the one
+   *  its canonical constructor takes. The construction is emitted as written either way. */
+  private checkArity(what: string, expected: number, actual: number, span: Span): void {
+    if (expected === actual) return;
+    this.report("E8987", span, `${what} takes ${expected} argument(s), got ${actual}`);
+  }
+
+  /** A fresh pattern temporary: `__setu_m0`, `__setu_lit1`, ... */
+  private nextTemp(): number {
+    const value = this.tempCount;
+    this.tempCount += 1;
+    return value;
   }
 
   private call(node: HirCall): Rendered {
@@ -784,6 +998,12 @@ class JavaEmitter {
     const text = args.join(", ");
     if (callee.kind === "ident") {
       const name = callee.name;
+      // `Point(1, 2)` on a struct is the record's canonical constructor.
+      const struct = this.structs.get(name);
+      if (this.nativeTypes && struct !== undefined) {
+        this.checkArity(`struct '${name}'`, struct.fields.length, args.length, callee.span);
+        return { text: `new ${javaIdent(name)}(${text})`, prec: PREC.primary };
+      }
       const ctor = OPTION_CTORS[name];
       if (ctor !== undefined) {
         return { text: `${RUNTIME_NAME}.${ctor}(${text})`, prec: PREC.primary };
@@ -801,6 +1021,17 @@ class JavaEmitter {
       };
     }
     if (callee.kind === "member") {
+      // `Shape.Circle(2.5)` is the variant record's canonical constructor.
+      const variant = this.variantOf(callee);
+      if (variant !== null) {
+        this.checkArity(
+          `enum variant '${variant.enumName}.${callee.name}'`,
+          variant.arity,
+          args.length,
+          callee.span,
+        );
+        return { text: `new ${variant.javaName}(${text})`, prec: PREC.primary };
+      }
       const method = RESULT_METHODS[callee.name];
       if (method !== undefined) {
         const receiver = this.expr(callee.object);
@@ -969,7 +1200,7 @@ class JavaEmitter {
     }
     if (target.kind === "member") {
       const object = this.expr(target.object);
-      const name = javaString(target.name);
+      const name = javaString(this.memberName(target.name));
       if (node.op === "=") {
         return {
           text: `${RUNTIME_NAME}.setMember(${object}, ${name}, ${value})`,
@@ -1015,6 +1246,165 @@ class JavaEmitter {
     }
   }
 
+  // ---- match (native mode only) --------------------------------------------------------------
+
+  /** A `match` as one Java `switch` expression over pattern labels, the labels in the order the
+   *  source wrote the arms. See the module comment for the label of each Setu pattern and for the
+   *  trailing `default` a switch without a catch-all arm needs. In the erased mode a `match` is
+   *  E8982 and its value is the runtime's `NONE`. */
+  private matchExpr(node: HirMatchExpr): Rendered {
+    if (!this.nativeTypes) {
+      this.report("E8982", node.span, "'match'");
+      return { text: `${RUNTIME_NAME}.NONE`, prec: PREC.primary };
+    }
+    const lines = [`switch (${this.expr(node.subject)}) {`];
+    let catchAll = false;
+    for (const arm of node.arms) {
+      if (catchAll) {
+        // Java rejects a case dominated by an unconditional pattern before it, so the arms after
+        // a catch-all are left out and reported.
+        this.report("E8982", arm.span, "match arm after a catch-all arm");
+        continue;
+      }
+      const label = this.armLabel(arm.pattern);
+      lines.push(`  ${label.text} -> ${this.expr(arm.body)};`);
+      if (label.catchAll) catchAll = true;
+    }
+    if (!catchAll) lines.push(`  default -> ${RUNTIME_NAME}.noMatch();`);
+    lines.push("}");
+    return { text: lines.join("\n"), prec: PREC.primary };
+  }
+
+  /** The switch label of one match arm, and whether it is unconditional (`default` or a pattern
+   *  that matches every value), in which case no arm may follow it. */
+  private armLabel(pattern: HirPattern): { text: string; catchAll: boolean } {
+    switch (pattern.kind) {
+      case "wildcardPat":
+        return { text: "default", catchAll: true };
+      case "identPat":
+        // A name pattern binds the whole subject: `case Object x` matches every value.
+        return { text: `case Object ${javaIdent(pattern.name)}`, catchAll: true };
+      case "literalPat": {
+        // Java has no constant label for a selector of type Object, so a literal arm is a guarded
+        // pattern over every value, compared with the runtime's structural `eq`.
+        const temp = `__setu_lit${this.nextTemp()}`;
+        const value = this.literalText(pattern.literalKind, pattern.text);
+        if (value === null) {
+          this.report(
+            "E8982",
+            pattern.span,
+            `${pattern.literalKind} literal pattern ${pattern.text}`,
+          );
+          return { text: `case Object ${temp} when false`, catchAll: false };
+        }
+        return {
+          text: `case Object ${temp} when ${RUNTIME_NAME}.eq(${temp}, ${value.text})`,
+          catchAll: false,
+        };
+      }
+      case "enumPat": {
+        const bind = `__setu_m${this.nextTemp()}`;
+        if (!this.enums.has(pattern.enumName)) {
+          this.report(
+            "E8982",
+            pattern.span,
+            `enum pattern '${pattern.enumName}.${pattern.variant}' whose enum is not declared in this module`,
+          );
+          return { text: `case Object ${bind} when false`, catchAll: false };
+        }
+        return {
+          text: `case ${javaIdent(pattern.enumName)}.${javaIdent(pattern.variant)} ${bind}`,
+          catchAll: false,
+        };
+      }
+      case "structPat": {
+        const record = this.recordPattern(pattern);
+        if (record === null) {
+          return { text: `case Object __setu_m${this.nextTemp()} when false`, catchAll: false };
+        }
+        return { text: `case ${record}`, catchAll: false };
+      }
+      case "guardPat": {
+        const guarded: HirGuardPat = pattern;
+        const guard = this.expr(guarded.guard);
+        const inner = this.armLabel(guarded.pattern);
+        // `default` has nowhere to put a `when`, so the guarded wildcard is a pattern over every
+        // value instead: a guarded pattern is not unconditional, so no arm is dominated.
+        if (inner.text === "default") {
+          return {
+            text: `case Object __setu_m${this.nextTemp()} when ${guard}`,
+            catchAll: false,
+          };
+        }
+        return { text: `${inner.text} when ${guard}`, catchAll: false };
+      }
+      default:
+        this.report("E8982", pattern.span, `match pattern '${pattern.kind}'`);
+        return { text: `case Object __setu_m${this.nextTemp()} when false`, catchAll: false };
+    }
+  }
+
+  /** The record pattern of a struct pattern: `Point(Object x, Object y)`, one component per field
+   *  of the struct in declaration order, a field the pattern does not mention bound to a fresh
+   *  `__setu_wN`. `null` when the struct is not declared in this module (the caller reports). */
+  private recordPattern(pattern: HirStructPat): string | null {
+    const struct = this.structs.get(pattern.structName);
+    if (struct === undefined) {
+      this.report(
+        "E8982",
+        pattern.span,
+        `struct pattern '${pattern.structName}' whose struct is not declared in this module`,
+      );
+      return null;
+    }
+    for (const given of pattern.fields) {
+      if (!struct.fields.some((field) => field.name === given.name)) {
+        this.report(
+          "E8982",
+          given.span,
+          `field '${given.name}' of struct pattern '${pattern.structName}'`,
+        );
+      }
+    }
+    const parts = struct.fields.map((field) => {
+      const given = pattern.fields.find((candidate) => candidate.name === field.name);
+      if (given === undefined) return `Object __setu_w${this.nextTemp()}`;
+      if (given.pattern === null) return `Object ${javaIdent(field.name)}`;
+      return this.componentPattern(given.pattern);
+    });
+    return `${javaIdent(pattern.structName)}(${parts.join(", ")})`;
+  }
+
+  /** The Java pattern of one field of a record pattern. A record pattern has no constant label,
+   *  no `when` and no or-pattern, so those are E8982 and the component is bound to a fresh name
+   *  so the record pattern still matches the field. */
+  private componentPattern(pattern: HirPattern): string {
+    switch (pattern.kind) {
+      case "identPat":
+        return `Object ${javaIdent(pattern.name)}`;
+      case "wildcardPat":
+        return `Object __setu_w${this.nextTemp()}`;
+      case "structPat": {
+        const record = this.recordPattern(pattern);
+        return record === null ? `Object __setu_w${this.nextTemp()}` : record;
+      }
+      case "enumPat": {
+        if (!this.enums.has(pattern.enumName)) {
+          this.report(
+            "E8982",
+            pattern.span,
+            `enum pattern '${pattern.enumName}.${pattern.variant}' whose enum is not declared in this module`,
+          );
+          return `Object __setu_w${this.nextTemp()}`;
+        }
+        return `${javaIdent(pattern.enumName)}.${javaIdent(pattern.variant)} __setu_m${this.nextTemp()}`;
+      }
+      default:
+        this.report("E8982", pattern.span, `pattern '${pattern.kind}' inside a record pattern`);
+        return `Object __setu_w${this.nextTemp()}`;
+    }
+  }
+
   // ---- output -------------------------------------------------------------------------------
 
   /** One line, or the lines of a multi-line expression, each indented at `depth`. */
@@ -1049,12 +1439,53 @@ class JavaEmitter {
  * what is emitted and what is reported. */
 export function emitJavaModule(module: HirModule, options: JavaEmitOptions = {}): JavaEmitResult {
   const functions = new Set<string>();
+  const structs = new Map<string, HirStruct>();
+  const enums = new Map<string, HirEnum>();
   for (const declaration of module.declarations) {
     if (declaration.kind === "function") functions.add(declaration.name);
+    if (declaration.kind === "struct") structs.set(declaration.name, declaration);
+    if (declaration.kind === "enum") enums.set(declaration.name, declaration);
   }
-  const emitter = new JavaEmitter((options.runtime ?? "inline") === "inline", functions);
+  const emitter = new JavaEmitter(
+    (options.runtime ?? "inline") === "inline",
+    (options.types ?? "erased") === "native",
+    functions,
+    structs,
+    enums,
+  );
   const code = emitter.emitModule(module);
   return { code, diagnostics: emitter.diagnostics };
+}
+
+// ---- type declaration helpers -----------------------------------------------------------------
+
+/** A Setu struct as a Java record: one `Object` component per field, in declaration order. The
+ *  record is a top-level type of the compilation unit beside the module class, package-private
+ *  like the runtime shim, because a Java file may hold only one public type. */
+function recordLines(struct: HirStruct): string[] {
+  const components = struct.fields.map((field) => `Object ${javaIdent(field.name)}`).join(", ");
+  return [`record ${javaIdent(struct.name)}(${components}) {`, "}"];
+}
+
+/** A Setu enum as a Java sealed interface with one nested record per variant: the interface is
+ *  the type of every value of the enum, and each variant's record is a permitted subtype whose
+ *  components are the payload, positionally (`v0`, `v1`, ...). An enum with no variants has
+ *  nothing to permit, and a sealed interface must permit at least one subtype, so it is a plain
+ *  interface. */
+function sealedInterfaceLines(declaration: HirEnum): string[] {
+  const name = javaIdent(declaration.name);
+  if (declaration.variants.length === 0) return [`interface ${name} {`, "}"];
+  const permitted = declaration.variants
+    .map((variant) => `${name}.${javaIdent(variant.name)}`)
+    .join(", ");
+  const lines = [`sealed interface ${name} permits ${permitted} {`];
+  for (const variant of declaration.variants) {
+    const components = variant.payload.map((_, index) => `Object v${index}`).join(", ");
+    lines.push(`  record ${javaIdent(variant.name)}(${components}) implements ${name} {`);
+    lines.push("  }");
+  }
+  lines.push("}");
+  return lines;
 }
 
 // ---- name helper ------------------------------------------------------------------------------

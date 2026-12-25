@@ -1,0 +1,46 @@
+// WP-050 fixture: the arm shapes a match can take — a literal, a guard, a wildcard, a name that
+// binds the whole subject, and a struct pattern.
+// kind: run — compiles clean, prints what it prints and exits 0.
+struct Point {
+  x: int,
+  y: int
+}
+
+enum Color {
+  Red,
+  Green
+}
+
+fn bucket(n: int) -> Text {
+  match n {
+    0 => "zero"
+    1 => "one"
+    _ if n > 10 => "big"
+    _ => "small"
+  }
+}
+
+fn label(c: Color) -> Text {
+  match c {
+    Color.Red => "red"
+    other => other.tag
+  }
+}
+
+fn where(p: Point) -> Text {
+  match p {
+    Point { x, y } if x == 0 => "y-axis"
+    Point { x, y } if y == 0 => "x-axis"
+    Point { x: a, y: b } => "off-axis"
+  }
+}
+
+print(bucket(0))
+print(bucket(1))
+print(bucket(4))
+print(bucket(42))
+print(label(Color.Red))
+print(label(Color.Green))
+print(where(Point(0, 5)))
+print(where(Point(3, 0)))
+print(where(Point(3, 4)))

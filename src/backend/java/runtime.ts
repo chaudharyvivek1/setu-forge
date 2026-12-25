@@ -74,11 +74,33 @@
  * ## Members
  *
  * A Setu `p.x` lowers to `member(p, "x")`, which reads a key of a java.util.Map; `setMember`
- * writes one. A struct is a record in WP-050, not a Map, so until then a member read of a
- * struct value is a runtime error rather than a compile-time one — the diagnostic for a struct
- * declaration is E8981, and no module the emitter accepts can build one.
+ * writes one. In the `types: "native"` mode of WP-050 a struct is a Java `record` and so is an
+ * enum variant, so `member` also reads a record component: it calls the component's accessor
+ * (`x()`) by reflection, which is why the emitter does not have to know the static type of `p`.
+ * A record is immutable, so `setMember` on one is a run-time error, as it is on anything that is
+ * not a `Map`.
  *
- * Plan: BACK-004 (Java backend), PASS-035 (runtime shim selector), WP-049.
+ * ## Records, sealed types and the switch (WP-050)
+ *
+ * The emitter writes a struct as a `record` and an enum as a `sealed interface` with one nested
+ * `record` per variant; the shim has nothing to add to the type declarations themselves, only
+ * three things the emitted code reaches for:
+ *
+ *   noMatch()             the `default` arm of a `match` switch expression with no catch-all arm:
+ *                         throws `SetuError("match: no arm matched")`, so a fall-through is a
+ *                         run-time error and not a wrong value
+ *   component(v, name)    the accessor of one record component, called by reflection (used by
+ *                         `member` and by `show`)
+ *   recordShow(v, depth)  the printed form of a record: `Point { x: 1, y: 2 }` for a struct and
+ *                         `Circle(2.5)` for an enum variant — a variant is a record nested in a
+ *                         sealed interface, which is how `show` tells the two apart. The shapes
+ *                         are the ones the JavaScript backend prints for the same values.
+ *
+ * A variant record also answers the two Setu members every enum value has: `v.tag` is the
+ * variant's name and `v.payload` the list of its components, so `enm10-enum-tag` and
+ * `enm11-enum-payload-index` of the corpus read the same way in this backend as in the others.
+ *
+ * Plan: BACK-004 (Java backend), PASS-035 (runtime shim selector), WP-049, WP-050.
  */
 
 /** The name of the runtime class in emitted Java. Emitted identifiers never take this spelling:
@@ -214,6 +236,11 @@ export const JAVA_RUNTIME_SOURCE: string = [
   `  }`,
   ``,
   `  static void discard(Object value) {`,
+  `  }`,
+  ``,
+  `  /** The default arm of a match switch expression: no arm matched the value. */`,
+  `  static Object noMatch() {`,
+  `    throw new SetuError("match: no arm matched");`,
   `  }`,
   ``,
   `  static RuntimeException thrown(Object value) {`,
@@ -360,7 +387,63 @@ export const JAVA_RUNTIME_SOURCE: string = [
   `    throw new SetuError("index assignment into " + show(target));`,
   `  }`,
   ``,
+  `  /** The accessor of one record component, called by reflection. */`,
+  `  private static Object component(Object target, String name) {`,
+  `    try {`,
+  `      return target.getClass().getMethod(name).invoke(target);`,
+  `    } catch (ReflectiveOperationException error) {`,
+  `      throw new SetuError(`,
+  `          "no member '" + name + "' on record " + target.getClass().getSimpleName());`,
+  `    }`,
+  `  }`,
+  ``,
+  `  /** True when the record is an enum variant: a record nested in a sealed interface. */`,
+  `  private static boolean isVariantRecord(Object target) {`,
+  `    Class<?> enclosing = target.getClass().getEnclosingClass();`,
+  `    return enclosing != null && enclosing.isInterface() && enclosing.isSealed();`,
+  `  }`,
+  ``,
+  `  /** A record as the JavaScript backend prints the same value: a struct as`,
+  `   *  "Point { x: 1, y: 2 }" and an enum variant as "Circle(2.5)". */`,
+  `  private static String recordShow(Object target, int depth) {`,
+  `    java.lang.reflect.RecordComponent[] parts = target.getClass().getRecordComponents();`,
+  `    String name = target.getClass().getSimpleName();`,
+  `    if (isVariantRecord(target)) {`,
+  `      StringBuilder out = new StringBuilder(name).append("(");`,
+  `      for (int i = 0; i < parts.length; i += 1) {`,
+  `        if (i > 0) out.append(", ");`,
+  `        out.append(show(component(target, parts[i].getName()), depth + 1));`,
+  `      }`,
+  `      return out.append(")").toString();`,
+  `    }`,
+  `    if (parts.length == 0) return name;`,
+  `    StringBuilder out = new StringBuilder(name).append(" { ");`,
+  `    for (int i = 0; i < parts.length; i += 1) {`,
+  `      if (i > 0) out.append(", ");`,
+  `      out.append(parts[i].getName()).append(": ");`,
+  `      out.append(show(component(target, parts[i].getName()), depth + 1));`,
+  `    }`,
+  `    return out.append(" }").toString();`,
+  `  }`,
+  ``,
+  `  /** The payload of an enum variant record, as a list, in component order. */`,
+  `  private static Object payloadOf(Object target) {`,
+  `    java.lang.reflect.RecordComponent[] parts = target.getClass().getRecordComponents();`,
+  `    List<Object> out = new ArrayList<Object>();`,
+  `    for (int i = 0; i < parts.length; i += 1) {`,
+  `      out.add(component(target, parts[i].getName()));`,
+  `    }`,
+  `    return out;`,
+  `  }`,
+  ``,
   `  static Object member(Object target, String name) {`,
+  `    if (target instanceof Record) {`,
+  `      if (isVariantRecord(target)) {`,
+  `        if (name.equals("tag")) return target.getClass().getSimpleName();`,
+  `        if (name.equals("payload")) return payloadOf(target);`,
+  `      }`,
+  `      return component(target, name);`,
+  `    }`,
   `    if (target instanceof Map) {`,
   `      Map fields = (Map) target;`,
   `      if (!fields.containsKey(name)) {`,
@@ -416,6 +499,7 @@ export const JAVA_RUNTIME_SOURCE: string = [
   `      return String.valueOf(number);`,
   `    }`,
   `    if (value instanceof Number) return value.toString();`,
+  `    if (value instanceof Record) return recordShow(value, depth);`,
   `    if (value instanceof Tagged) {`,
   `      Tagged tagged = (Tagged) value;`,
   `      if (tagged.tag.equals("none")) return "None";`,
