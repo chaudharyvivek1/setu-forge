@@ -4,6 +4,11 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-050: Java backend records, sealed types and switch
+- WP-063: loop optimiser and tail-call conversion
+- WP-062: escape analysis (stack_alloc)
+- WP-059: inliner with thresholds, budget and refusal report
+- Community files: licence, code of conduct, contributing, security, issue and PR templates
 - WP-061: CSE and DCE over the SIR
 - WP-060: constant folding and propagation
 - WP-058: match lowering to decision trees
