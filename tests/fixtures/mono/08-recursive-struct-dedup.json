@@ -1,0 +1,43 @@
+{
+  "what": "List[T] has a field of type List[T]?: the copy List$int asks for List[int] and the cache answers. No bound is reached.",
+  "structs": [
+    {
+      "name": "List",
+      "typeParams": [
+        "T"
+      ],
+      "fields": [
+        {
+          "name": "head",
+          "type": "T"
+        },
+        {
+          "name": "tail",
+          "type": "List[T]?"
+        }
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "kind": "struct",
+      "callee": "List",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        0,
+        10
+      ]
+    }
+  ],
+  "expect": {
+    "functions": [],
+    "structs": [
+      "List$int"
+    ],
+    "diagnostics": [],
+    "truncated": false,
+    "cacheHits": 1
+  }
+}

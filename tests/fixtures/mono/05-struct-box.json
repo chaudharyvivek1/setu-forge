@@ -1,0 +1,80 @@
+{
+  "what": "boxify[T] returns Box[T] and constructs one: Box$int is asked for twice and made once.",
+  "structs": [
+    {
+      "name": "Box",
+      "typeParams": [
+        "T"
+      ],
+      "fields": [
+        {
+          "name": "value",
+          "type": "T"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "boxify",
+      "typeParams": [
+        "T"
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": "T"
+        }
+      ],
+      "result": "Box[T]",
+      "body": {
+        "kind": "structNew",
+        "name": "Box",
+        "typeArgs": [
+          "T"
+        ],
+        "fields": [
+          {
+            "name": "value",
+            "value": {
+              "kind": "var",
+              "name": "x"
+            }
+          }
+        ],
+        "span": [
+          60,
+          80
+        ]
+      }
+    }
+  ],
+  "requests": [
+    {
+      "kind": "function",
+      "callee": "boxify",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        100,
+        106
+      ]
+    }
+  ],
+  "expect": {
+    "functions": [
+      "boxify$int"
+    ],
+    "structs": [
+      "Box$int"
+    ],
+    "diagnostics": [],
+    "truncated": false,
+    "cacheHits": 1,
+    "depths": {
+      "boxify$int": 0,
+      "Box$int": 1
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "what": "A request that names a declaration the program does not have: E3001, and no copy.",
+  "functions": [
+    {
+      "name": "id",
+      "typeParams": [
+        "T"
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": "T"
+        }
+      ],
+      "result": "T",
+      "body": {
+        "kind": "var",
+        "name": "x"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "kind": "function",
+      "callee": "nope",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        10,
+        14
+      ]
+    },
+    {
+      "kind": "struct",
+      "callee": "id",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        20,
+        24
+      ]
+    }
+  ],
+  "expect": {
+    "functions": [],
+    "structs": [],
+    "diagnostics": [
+      "E3001",
+      "E3001"
+    ],
+    "truncated": false,
+    "cacheHits": 0,
+    "refusals": 2
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "what": "A let binding and a literal whose type names a type parameter: the body substitutes both.",
+  "functions": [
+    {
+      "name": "first",
+      "typeParams": [
+        "T"
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": "T"
+        }
+      ],
+      "result": "T",
+      "body": {
+        "kind": "let",
+        "name": "v",
+        "type": "T?",
+        "value": {
+          "kind": "lit",
+          "value": "none",
+          "type": "T?"
+        },
+        "body": {
+          "kind": "var",
+          "name": "x"
+        }
+      }
+    }
+  ],
+  "requests": [
+    {
+      "kind": "function",
+      "callee": "first",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        30,
+        34
+      ]
+    }
+  ],
+  "expect": {
+    "functions": [
+      "first$int"
+    ],
+    "structs": [],
+    "diagnostics": [],
+    "truncated": false,
+    "cacheHits": 0,
+    "depths": {
+      "first$int": 0
+    }
+  }
+}

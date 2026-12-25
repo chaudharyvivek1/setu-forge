@@ -1,0 +1,79 @@
+{
+  "what": "twice[T] calls id[T]: the copy of twice asks for a copy of id at the next depth.",
+  "functions": [
+    {
+      "name": "id",
+      "typeParams": [
+        "T"
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": "T"
+        }
+      ],
+      "result": "T",
+      "body": {
+        "kind": "var",
+        "name": "x"
+      }
+    },
+    {
+      "name": "twice",
+      "typeParams": [
+        "T"
+      ],
+      "params": [
+        {
+          "name": "x",
+          "type": "T"
+        }
+      ],
+      "result": "T",
+      "body": {
+        "kind": "call",
+        "callee": "id",
+        "typeArgs": [
+          "T"
+        ],
+        "args": [
+          {
+            "kind": "var",
+            "name": "x"
+          }
+        ],
+        "span": [
+          30,
+          40
+        ]
+      }
+    }
+  ],
+  "requests": [
+    {
+      "kind": "function",
+      "callee": "twice",
+      "typeArgs": [
+        "int"
+      ],
+      "span": [
+        50,
+        54
+      ]
+    }
+  ],
+  "expect": {
+    "functions": [
+      "id$int",
+      "twice$int"
+    ],
+    "structs": [],
+    "diagnostics": [],
+    "truncated": false,
+    "cacheHits": 0,
+    "depths": {
+      "twice$int": 0,
+      "id$int": 1
+    }
+  }
+}
