@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 1,
+  "spans": [
+    {
+      "id": "span-1",
+      "name": "orchestrate WP-139",
+      "kind": "agent-step",
+      "startStep": 0,
+      "endStep": 14,
+      "attributes": {
+        "agent": "AGT-0026"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-2",
+      "parentId": "span-1",
+      "name": "plan the session",
+      "kind": "llm-call",
+      "startStep": 0,
+      "endStep": 1,
+      "attributes": {
+        "model": "setu-plan-1",
+        "tokens": 900
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-3",
+      "parentId": "span-1",
+      "name": "read the fleet registry",
+      "kind": "tool-call",
+      "startStep": 1,
+      "endStep": 2,
+      "attributes": {
+        "tool": "read_registry"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-4",
+      "parentId": "span-1",
+      "name": "handoff: lang lead",
+      "kind": "handoff",
+      "startStep": 2,
+      "endStep": 2,
+      "attributes": {
+        "payload": "task",
+        "target": "AGT-1006"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-5",
+      "parentId": "span-4",
+      "name": "lang: handoff protocol doc",
+      "kind": "agent-step",
+      "startStep": 2,
+      "endStep": 9,
+      "attributes": {
+        "agent": "AGT-1006"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-6",
+      "parentId": "span-5",
+      "name": "assign unit owners",
+      "kind": "llm-call",
+      "startStep": 2,
+      "endStep": 3,
+      "attributes": {
+        "model": "setu-plan-1",
+        "tokens": 1200
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-7",
+      "parentId": "span-5",
+      "name": "read handoff-protocol.md",
+      "kind": "tool-call",
+      "startStep": 3,
+      "endStep": 4,
+      "attributes": {
+        "tool": "read_source"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-8",
+      "parentId": "span-5",
+      "name": "handoff: handoff-protocol owner",
+      "kind": "handoff",
+      "startStep": 4,
+      "endStep": 4,
+      "attributes": {
+        "payload": "task",
+        "target": "AGT-0236"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-9",
+      "parentId": "span-8",
+      "name": "handoff protocol: update doc",
+      "kind": "agent-step",
+      "startStep": 4,
+      "endStep": 8,
+      "attributes": {
+        "agent": "AGT-0236"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-10",
+      "parentId": "span-9",
+      "name": "run typecheck",
+      "kind": "tool-call",
+      "startStep": 4,
+      "endStep": 5,
+      "attributes": {
+        "tool": "run_typecheck"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-11",
+      "parentId": "span-9",
+      "name": "draft the doc update",
+      "kind": "llm-call",
+      "startStep": 5,
+      "endStep": 6,
+      "attributes": {
+        "model": "setu-plan-1",
+        "tokens": 2400
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-12",
+      "parentId": "span-9",
+      "name": "run corpus",
+      "kind": "tool-call",
+      "startStep": 6,
+      "endStep": 7,
+      "attributes": {
+        "reason": "corpus case handoff-missing-target failed",
+        "tool": "run_corpus"
+      },
+      "status": "error"
+    },
+    {
+      "id": "span-13",
+      "parentId": "span-9",
+      "name": "run corpus (after fix)",
+      "kind": "tool-call",
+      "startStep": 7,
+      "endStep": 8,
+      "attributes": {
+        "tool": "run_corpus"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-14",
+      "parentId": "span-5",
+      "name": "review the unit's output",
+      "kind": "llm-call",
+      "startStep": 8,
+      "endStep": 9,
+      "attributes": {
+        "model": "setu-plan-1",
+        "tokens": 1500
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-15",
+      "parentId": "span-1",
+      "name": "handoff: diag lead",
+      "kind": "handoff",
+      "startStep": 9,
+      "endStep": 9,
+      "attributes": {
+        "payload": "task",
+        "target": "AGT-1013"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-16",
+      "parentId": "span-15",
+      "name": "diag: E1001 page",
+      "kind": "agent-step",
+      "startStep": 9,
+      "endStep": 13,
+      "attributes": {
+        "agent": "AGT-1013"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-17",
+      "parentId": "span-16",
+      "name": "assign the E1001 owner",
+      "kind": "llm-call",
+      "startStep": 9,
+      "endStep": 10,
+      "attributes": {
+        "model": "setu-plan-1",
+        "tokens": 1100
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-18",
+      "parentId": "span-16",
+      "name": "run golden",
+      "kind": "tool-call",
+      "startStep": 10,
+      "endStep": 11,
+      "attributes": {
+        "tool": "run_golden"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-19",
+      "parentId": "span-16",
+      "name": "handoff: E1001 diagnostic owner",
+      "kind": "handoff",
+      "startStep": 11,
+      "endStep": 11,
+      "attributes": {
+        "payload": "task",
+        "target": "AGT-0496"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-20",
+      "parentId": "span-19",
+      "name": "E1001: fix the wording",
+      "kind": "agent-step",
+      "startStep": 11,
+      "endStep": 13,
+      "attributes": {
+        "agent": "AGT-0496"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-21",
+      "parentId": "span-20",
+      "name": "read the diagnostic record",
+      "kind": "tool-call",
+      "startStep": 11,
+      "endStep": 12,
+      "attributes": {
+        "tool": "read_diagnostic"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-22",
+      "parentId": "span-20",
+      "name": "write the doc",
+      "kind": "tool-call",
+      "startStep": 12,
+      "endStep": 13,
+      "attributes": {
+        "tool": "write_doc"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-23",
+      "parentId": "span-1",
+      "name": "handoff: ir lead",
+      "kind": "handoff",
+      "startStep": 13,
+      "endStep": 13,
+      "attributes": {
+        "payload": "task",
+        "target": "AGT-1008"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-24",
+      "parentId": "span-23",
+      "name": "ir: trace_span page",
+      "kind": "agent-step",
+      "startStep": 13,
+      "endStep": 14,
+      "attributes": {
+        "agent": "AGT-1008"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-25",
+      "parentId": "span-24",
+      "name": "run the verifier",
+      "kind": "tool-call",
+      "startStep": 13,
+      "endStep": 14,
+      "attributes": {
+        "tool": "run_verifier"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-26",
+      "parentId": "span-1",
+      "name": "summarise the session",
+      "kind": "llm-call",
+      "startStep": 14,
+      "endStep": 14,
+      "attributes": {
+        "model": "setu-plan-1",
+        "tokens": 800
+      },
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "spans": [
+    {
+      "id": "span-1",
+      "name": "unattributed root",
+      "kind": "agent-step",
+      "startStep": 0,
+      "endStep": 2,
+      "attributes": {},
+      "status": "ok"
+    },
+    {
+      "id": "span-2",
+      "parentId": "span-1",
+      "name": "unattributed model call",
+      "kind": "llm-call",
+      "startStep": 0,
+      "endStep": 1,
+      "attributes": {},
+      "status": "ok"
+    },
+    {
+      "id": "span-3",
+      "name": "work for an unknown agent",
+      "kind": "agent-step",
+      "startStep": 1,
+      "endStep": 3,
+      "attributes": {
+        "agent": "AGT-9999"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-4",
+      "parentId": "span-3",
+      "name": "tool call inside it",
+      "kind": "tool-call",
+      "startStep": 2,
+      "endStep": 3,
+      "attributes": {
+        "tool": "run_corpus"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-5",
+      "name": "still running",
+      "kind": "agent-step",
+      "startStep": 3,
+      "attributes": {
+        "agent": "AGT-0026"
+      },
+      "status": "open"
+    },
+    {
+      "id": "span-6",
+      "parentId": "span-5",
+      "name": "a finished tool call",
+      "kind": "tool-call",
+      "startStep": 4,
+      "endStep": 5,
+      "attributes": {
+        "tool": "read_registry"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-7",
+      "name": "lang lead, still thinking",
+      "kind": "agent-step",
+      "startStep": 5,
+      "attributes": {
+        "agent": "AGT-1006"
+      },
+      "status": "open"
+    }
+  ]
+}
