@@ -1,0 +1,33 @@
+{
+  "name": "fetchAndAdd",
+  "async": true,
+  "params": [{ "name": "url", "type": "string" }],
+  "returnType": "int",
+  "body": {
+    "statements": [
+      { "kind": "let", "name": "base", "type": "int", "initializer": { "kind": "literal", "value": 2 } },
+      {
+        "kind": "let",
+        "name": "data",
+        "type": "int",
+        "initializer": {
+          "kind": "await",
+          "expression": {
+            "kind": "call",
+            "callee": "fetch",
+            "args": [{ "kind": "ident", "name": "url" }]
+          }
+        }
+      },
+      {
+        "kind": "return",
+        "value": {
+          "kind": "binary",
+          "operator": "+",
+          "left": { "kind": "ident", "name": "base" },
+          "right": { "kind": "ident", "name": "data" }
+        }
+      }
+    ]
+  }
+}

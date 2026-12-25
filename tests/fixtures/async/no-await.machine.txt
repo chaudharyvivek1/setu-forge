@@ -1,0 +1,17 @@
+state machine double
+  discriminant: state
+  return: int
+  awaits: 0
+  frame (4 locals):
+    [0] n : int (param)
+    [1] %t0
+    [2] %t1
+    [3] %t2
+  states (1):
+    state 0: entry pc 0 live: n
+  labels (0): -
+  code:
+    0  %t1 = n
+    1  %t2 = const 2
+    2  %t0 = %t1 * %t2
+    3  return %t0

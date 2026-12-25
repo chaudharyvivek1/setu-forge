@@ -1,0 +1,119 @@
+{
+  "name": "fetchTotal",
+  "async": true,
+  "params": [
+    {
+      "name": "text",
+      "type": "string"
+    }
+  ],
+  "returnType": "int",
+  "body": {
+    "statements": [
+      {
+        "kind": "let",
+        "name": "total",
+        "type": "int",
+        "initializer": {
+          "kind": "literal",
+          "value": 0
+        }
+      },
+      {
+        "kind": "let",
+        "name": "i",
+        "type": "int",
+        "initializer": {
+          "kind": "literal",
+          "value": 0
+        }
+      },
+      {
+        "kind": "while",
+        "condition": {
+          "kind": "binary",
+          "operator": "<",
+          "left": {
+            "kind": "ident",
+            "name": "i"
+          },
+          "right": {
+            "kind": "call",
+            "callee": "len",
+            "args": [
+              {
+                "kind": "ident",
+                "name": "text"
+              }
+            ]
+          }
+        },
+        "body": {
+          "statements": [
+            {
+              "kind": "let",
+              "name": "chunk",
+              "type": "int",
+              "initializer": {
+                "kind": "await",
+                "expression": {
+                  "kind": "call",
+                  "callee": "fetchAt",
+                  "args": [
+                    {
+                      "kind": "ident",
+                      "name": "text"
+                    },
+                    {
+                      "kind": "ident",
+                      "name": "i"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "assign",
+              "name": "total",
+              "value": {
+                "kind": "binary",
+                "operator": "+",
+                "left": {
+                  "kind": "ident",
+                  "name": "total"
+                },
+                "right": {
+                  "kind": "ident",
+                  "name": "chunk"
+                }
+              }
+            },
+            {
+              "kind": "assign",
+              "name": "i",
+              "value": {
+                "kind": "binary",
+                "operator": "+",
+                "left": {
+                  "kind": "ident",
+                  "name": "i"
+                },
+                "right": {
+                  "kind": "literal",
+                  "value": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "return",
+        "value": {
+          "kind": "ident",
+          "name": "total"
+        }
+      }
+    ]
+  }
+}

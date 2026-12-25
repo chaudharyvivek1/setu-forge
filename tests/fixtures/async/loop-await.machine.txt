@@ -1,0 +1,44 @@
+state machine fetchTotal
+  discriminant: state
+  return: int
+  awaits: 1
+  frame (15 locals):
+    [0] text : string (param)
+    [1] total : int
+    [2] i : int
+    [3] %t0
+    [4] %t1
+    [5] %t2
+    [6] %t3
+    [7] chunk : int
+    [8] %t4
+    [9] %t5
+    [10] %t6
+    [11] %t7
+    [12] %t8
+    [13] %t9
+    [14] %t10
+  states (2):
+    state 0: entry pc 0 live: text
+    state 1: entry pc 10 resume of await#0 into chunk live: chunk, i, text, total
+  labels (3): L0 -> 2, L1 -> 7, L2 -> 17
+  code:
+     0  total = const 0
+     1  i = const 0
+     2  %t1 = i
+     3  %t3 = text
+     4  %t2 = call len(%t3)
+     5  %t0 = %t1 < %t2
+     6  if %t0 goto L1 else goto L2
+     7  %t4 = text
+     8  %t5 = i
+     9  chunk = await#0 fetchAt(%t4, %t5)
+    10  %t6 = total
+    11  %t7 = chunk
+    12  total = %t6 + %t7
+    13  %t8 = i
+    14  %t9 = const 1
+    15  i = %t8 + %t9
+    16  goto L0
+    17  %t10 = total
+    18  return %t10

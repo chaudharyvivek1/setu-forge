@@ -1,0 +1,19 @@
+{
+  "name": "double",
+  "async": true,
+  "params": [{ "name": "n", "type": "int" }],
+  "returnType": "int",
+  "body": {
+    "statements": [
+      {
+        "kind": "return",
+        "value": {
+          "kind": "binary",
+          "operator": "*",
+          "left": { "kind": "ident", "name": "n" },
+          "right": { "kind": "literal", "value": 2 }
+        }
+      }
+    ]
+  }
+}
