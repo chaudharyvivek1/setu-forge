@@ -1,0 +1,11 @@
+// WP-073 fixture: a pipeline inside a let initialiser (hoisted before the let) and a statement
+// the task IR does not model (kept as an opaque step, so the step count stays faithful).
+agent reviewer {
+  task review(diff: Text) -> Verdict {
+    let draft = check |> score
+    if draft == none {
+      return none
+    }
+    decide(draft)
+  }
+}

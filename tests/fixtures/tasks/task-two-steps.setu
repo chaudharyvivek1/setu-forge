@@ -1,0 +1,11 @@
+// WP-073 fixture: a task block with two steps — one binding step, then the call that produces
+// the verdict. LANG-113: "task is an agent entry point written as a pipeline of steps with a
+// typed input and output."
+agent reviewer {
+  tools: ["read", "grep"]
+  budget: { steps: 10, time: 60 }
+  task review(diff: Text) -> Verdict {
+    let notes = check(diff)
+    score(notes)
+  }
+}

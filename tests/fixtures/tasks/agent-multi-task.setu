@@ -1,0 +1,13 @@
+// WP-073 fixture: two tasks in one agent. Each task is its own lowering unit, so each one's
+// temporaries start at $p0 and each one's checkpoints are named after the task.
+agent reviewer {
+  tools: ["read", "grep"]
+  budget: { steps: 10, time: 60 }
+  task fix_bug(issue: Issue) -> Patch {
+    plan |> implement |> verify
+  }
+  task review(diff: Text) -> Verdict {
+    let notes = check(diff)
+    score(notes)
+  }
+}

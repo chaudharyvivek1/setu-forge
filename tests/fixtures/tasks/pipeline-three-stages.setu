@@ -1,0 +1,10 @@
+// WP-073 fixture: a task written as a pipeline of three stages (LANG-113, GRAM-003). The typed
+// input `issue` is fed to `plan`, whose result is fed to `implement`, whose result is fed to
+// `verify`; the three stages lower to three let-bound calls.
+agent reviewer {
+  tools: ["read"]
+  budget: { steps: 10, time: 60 }
+  task fix_bug(issue: Issue) -> Patch {
+    plan |> implement |> verify
+  }
+}
