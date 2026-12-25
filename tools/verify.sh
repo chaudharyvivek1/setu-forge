@@ -76,6 +76,10 @@ else
   echo "no dist/tests yet"; fail=1
 fi
 
+step "fleet owner check (every document has an owner)"
+node tools/check-fleet-owners.mjs
+check $? "every document under docs/setu-plan has exactly one owner (WP-136)"
+
 step "diagnostic docs (style guide + generated catalogue in sync)"
 node tools/check-diagnostic-style.mjs
 check $? "diagnostic message style (docs/diagnostics/style-guide.md)"

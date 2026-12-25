@@ -1,0 +1,138 @@
+{
+ "generated_by": "tests/fixtures/fleet/delegation (WP-134)",
+ "source": "docs/setu-plan/05-agents",
+ "count": 8,
+ "by_level": {
+  "group lead": 4,
+  "role": 2,
+  "unit owner": 2
+ },
+ "by_group": {
+  "alpha": 2,
+  "beta": 1,
+  "gamma": 1,
+  "lead": 4
+ },
+ "agents": [
+  {
+   "id": "AGT-2001",
+   "name": "alpha group lead",
+   "doc": "docs/setu-plan/05-agents/lead-alpha-agent.md",
+   "type": "sub-agent",
+   "group": "lead",
+   "level": "group lead",
+   "tools": [
+    "read_doc"
+   ],
+   "budget": "20k tokens, 10 min",
+   "inputs": "a task from the orchestrator",
+   "outputs": "a reviewed result",
+   "mission": "Leads the alpha group: assigns unit owners, reviews their output and escalates to the orchestrator."
+  },
+  {
+   "id": "AGT-2002",
+   "name": "alpha unit owner",
+   "doc": "docs/setu-plan/05-agents/alpha-unit-owner-agent.md",
+   "type": "sub-agent",
+   "group": "alpha",
+   "level": "unit owner",
+   "tools": [
+    "read_doc"
+   ],
+   "budget": "20k tokens, 10 min",
+   "inputs": "a task from the orchestrator",
+   "outputs": "a reviewed result",
+   "mission": "Owns the alpha unit and its acceptance test."
+  },
+  {
+   "id": "AGT-2003",
+   "name": "beta group lead",
+   "doc": "docs/setu-plan/05-agents/lead-beta-agent.md",
+   "type": "sub-agent",
+   "group": "lead",
+   "level": "group lead",
+   "tools": [
+    "read_doc"
+   ],
+   "budget": "20k tokens, 10 min",
+   "inputs": "a task from the orchestrator",
+   "outputs": "a reviewed result",
+   "mission": "Leads the beta group: assigns unit owners, reviews their output and escalates to the orchestrator."
+  },
+  {
+   "id": "AGT-2004",
+   "name": "beta second lead",
+   "doc": "docs/setu-plan/05-agents/lead-beta-second-agent.md",
+   "type": "sub-agent",
+   "group": "lead",
+   "level": "group lead",
+   "tools": [
+    "read_doc"
+   ],
+   "budget": "20k tokens, 10 min",
+   "inputs": "a task from the orchestrator",
+   "outputs": "a reviewed result",
+   "mission": "Leads the beta group: assigns unit owners, reviews their output and escalates to the orchestrator."
+  },
+  {
+   "id": "AGT-2005",
+   "name": "beta unit owner",
+   "doc": "docs/setu-plan/05-agents/beta-unit-owner-agent.md",
+   "type": "sub-agent",
+   "group": "beta",
+   "level": "unit owner",
+   "tools": [
+    "read_doc"
+   ],
+   "budget": "20k tokens, 10 min",
+   "inputs": "a task from the orchestrator",
+   "outputs": "a reviewed result",
+   "mission": "Owns the beta unit and its acceptance test."
+  },
+  {
+   "id": "AGT-2006",
+   "name": "gamma role",
+   "doc": "docs/setu-plan/05-agents/gamma-role-agent.md",
+   "type": "sub-agent",
+   "group": "gamma",
+   "level": "role",
+   "tools": [
+    "read_doc"
+   ],
+   "budget": "20k tokens, 10 min",
+   "inputs": "a task from the orchestrator",
+   "outputs": "a reviewed result",
+   "mission": "Reviews a patch against the spec and the test evidence."
+  },
+  {
+   "id": "AGT-2007",
+   "name": "delta group lead",
+   "doc": "docs/setu-plan/05-agents/lead-delta-agent.md",
+   "type": "sub-agent",
+   "group": "lead",
+   "level": "group lead",
+   "tools": [
+    "read_doc"
+   ],
+   "budget": "20k tokens, 10 min",
+   "inputs": "a task from the orchestrator",
+   "outputs": "a reviewed result",
+   "mission": "Leads the delta group: assigns unit owners, reviews their output and escalates to the orchestrator."
+  },
+  {
+   "id": "AGT-2008",
+   "name": "alpha role",
+   "doc": "docs/setu-plan/05-agents/alpha-role-agent.md",
+   "type": "sub-agent",
+   "group": "alpha",
+   "level": "role",
+   "tools": [
+    "read_doc"
+   ],
+   "budget": "20k tokens, 10 min",
+   "inputs": "a task from the orchestrator",
+   "outputs": "a reviewed result",
+   "mission": "Reviews a patch against the spec and the test evidence."
+  }
+ ]
+}

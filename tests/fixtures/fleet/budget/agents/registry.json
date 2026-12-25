@@ -1,0 +1,241 @@
+{
+ "generated_by": "tools/gen_registry.py",
+ "source": "docs/setu-plan/05-agents",
+ "count": 14,
+ "by_level": {
+  "unit owner": 14
+ },
+ "by_group": {
+  "dimension": 2,
+  "docs": 2,
+  "platform": 4,
+  "testing": 2,
+  "tie": 4
+ },
+ "agents": [
+  {
+   "id": "AGT-1001",
+   "name": "Alpha platform agent",
+   "doc": "docs/setu-plan/05-agents/agt-1001.md",
+   "type": "sub-agent",
+   "group": "platform",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "30k tokens, 10 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the platform fixture entry AGT-1001."
+  },
+  {
+   "id": "AGT-1002",
+   "name": "Beta platform agent",
+   "doc": "docs/setu-plan/05-agents/agt-1002.md",
+   "type": "sub-agent",
+   "group": "platform",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "30k tokens, 10 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the platform fixture entry AGT-1002."
+  },
+  {
+   "id": "AGT-1003",
+   "name": "Gamma platform agent",
+   "doc": "docs/setu-plan/05-agents/agt-1003.md",
+   "type": "sub-agent",
+   "group": "platform",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "30k tokens, 10 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the platform fixture entry AGT-1003."
+  },
+  {
+   "id": "AGT-1004",
+   "name": "Delta platform agent",
+   "doc": "docs/setu-plan/05-agents/agt-1004.md",
+   "type": "sub-agent",
+   "group": "platform",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "60k tokens, 20 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the platform fixture entry AGT-1004."
+  },
+  {
+   "id": "AGT-1005",
+   "name": "Alpha testing agent",
+   "doc": "docs/setu-plan/05-agents/agt-1005.md",
+   "type": "sub-agent",
+   "group": "testing",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "20k tokens, 15 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the testing fixture entry AGT-1005."
+  },
+  {
+   "id": "AGT-1006",
+   "name": "Beta testing agent",
+   "doc": "docs/setu-plan/05-agents/agt-1006.md",
+   "type": "sub-agent",
+   "group": "testing",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the testing fixture entry AGT-1006."
+  },
+  {
+   "id": "AGT-1007",
+   "name": "Alpha docs agent",
+   "doc": "docs/setu-plan/05-agents/agt-1007.md",
+   "type": "sub-agent",
+   "group": "docs",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "15k tokens, 8 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the docs fixture entry AGT-1007."
+  },
+  {
+   "id": "AGT-1008",
+   "name": "Beta docs agent",
+   "doc": "docs/setu-plan/05-agents/agt-1008.md",
+   "type": "sub-agent",
+   "group": "docs",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "as long as it takes",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the docs fixture entry AGT-1008."
+  },
+  {
+   "id": "AGT-1009",
+   "name": "Alpha tie agent",
+   "doc": "docs/setu-plan/05-agents/agt-1009.md",
+   "type": "sub-agent",
+   "group": "tie",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "20k tokens, 10 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the tie fixture entry AGT-1009."
+  },
+  {
+   "id": "AGT-1010",
+   "name": "Beta tie agent",
+   "doc": "docs/setu-plan/05-agents/agt-1010.md",
+   "type": "sub-agent",
+   "group": "tie",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "20k tokens, 10 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the tie fixture entry AGT-1010."
+  },
+  {
+   "id": "AGT-1011",
+   "name": "Gamma tie agent",
+   "doc": "docs/setu-plan/05-agents/agt-1011.md",
+   "type": "sub-agent",
+   "group": "tie",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "30k tokens, 15 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the tie fixture entry AGT-1011."
+  },
+  {
+   "id": "AGT-1012",
+   "name": "Delta tie agent",
+   "doc": "docs/setu-plan/05-agents/agt-1012.md",
+   "type": "sub-agent",
+   "group": "tie",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "30k tokens, 15 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the tie fixture entry AGT-1012."
+  },
+  {
+   "id": "AGT-1013",
+   "name": "Alpha dimension agent",
+   "doc": "docs/setu-plan/05-agents/agt-1013.md",
+   "type": "sub-agent",
+   "group": "dimension",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "30k tokens, 20 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the dimension fixture entry AGT-1013."
+  },
+  {
+   "id": "AGT-1014",
+   "name": "Beta dimension agent",
+   "doc": "docs/setu-plan/05-agents/agt-1014.md",
+   "type": "sub-agent",
+   "group": "dimension",
+   "level": "unit owner",
+   "tools": [
+    "read_task",
+    "write_test"
+   ],
+   "budget": "40k tokens, 10 min",
+   "inputs": "the task from the orchestrator",
+   "outputs": "a tool change with tests",
+   "mission": "Owns the dimension fixture entry AGT-1014."
+  }
+ ]
+}
