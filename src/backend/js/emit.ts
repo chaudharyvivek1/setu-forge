@@ -92,6 +92,8 @@
  *   E8910  an import that cannot be mapped to a JavaScript module: the module is not in the
  *          program, or the item the alias names is not exported by the target module
  *   E8911  a module id that names no file (reported by `emitJsProgram`)
+ *   E8912  a local declaration shadows a parameter: the JavaScript target has one flat scope
+ *          per function, so `let a = 5` inside `fn f(a: int)` would re-declare `a`
  *
  * ## Gaps (what a reader of the emitted file should know)
  *
@@ -136,7 +138,8 @@ import type {
   HirTypeAlias,
   HirUnary,
 } from "../../hir/hir.js";
-import { RUNTIME_NAME, runtimeLines } from "./runtime.js";
+import { RUNTIME_NAME, runtimeLines } from "./runtime.js"
+import { canonicalIntLiteral } from "../literals.js";
 
 /** The diagnostic codes the JavaScript emitter reports. E8xxx is the range `js.md` reserves for
  *  a construct the target cannot express. */
@@ -151,7 +154,8 @@ export type JsBackendDiagnosticCode =
   | "E8908"
   | "E8909"
   | "E8910"
-  | "E8911";
+  | "E8911"
+  | "E8912";
 
 /** The stable records of those codes. Title, cause and fix follow the diagnostic style guide:
  *  what is wrong, why, and what to do about it. */
@@ -234,6 +238,13 @@ export const JS_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     title: "Module id does not name a JavaScript file",
     cause: "The module id is empty or has a segment that is not an identifier, so no file path can be derived from it.",
     fix: "Pass the module id of the source file, whose segments are identifiers (`billing.invoice`).",
+  },
+  E8912: {
+    code: "E8912",
+    severity: "error",
+    title: "Local declaration shadows a parameter",
+    cause: "A `let` in the function body re-declares a parameter name; the JavaScript target has one flat scope per function and would re-declare it.",
+    fix: "Rename the local or the parameter so the two names differ.",
   },
 };
 
@@ -612,9 +623,28 @@ class JsEmitter {
   private emitFunction(fn: HirFunction): void {
     const params = fn.params.map((param) => param.name).join(", ");
     const prefix = `${fn.exported ? "export " : ""}${fn.async ? "async " : ""}`;
+    this.checkShadowedParams(fn);
     this.line(`${prefix}function ${fn.name}(${params}) {`);
     this.emitBlockBody(fn.body, 1, "return");
     this.line("}");
+  }
+
+  /**
+   * E8912: a `let` at the top of the function body that re-declares a parameter name.
+   *
+   * Setu lets a local shadow a parameter (name resolution: "an inner declaration hides an outer
+   * one"), but JavaScript has one flat scope per function: `function f(a) { const a = 5; }` is a
+   * SyntaxError. A nested block is a scope of its own in JavaScript too, so only the body's own
+   * statements are checked.
+   */
+  private checkShadowedParams(fn: HirFunction): void {
+    const params = new Set(fn.params.map((param) => param.name));
+    if (params.size === 0) return;
+    for (const statement of fn.body.statements) {
+      if (statement.kind === "letStmt" && params.has(statement.name)) {
+        this.report("E8912", statement.span, `\`${statement.name}\``);
+      }
+    }
   }
 
   // ---- statements ---------------------------------------------------------------------------
@@ -797,6 +827,7 @@ class JsEmitter {
         return { text: String(value), prec: PREC.primary };
       }
       case "int":
+        return { text: canonicalIntLiteral(node.text), prec: PREC.primary };
       case "float":
       case "string":
       case "char":

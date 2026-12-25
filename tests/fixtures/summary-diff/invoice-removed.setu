@@ -1,0 +1,51 @@
+// Billing — the same invoice with the `CURRENCY` constant dropped: one removed item.
+// All four fixtures describe one module, `billing.invoice` at `src/billing/invoice.setu`, so a
+// pair of their summaries diffs as one module before and after a change.
+
+// All four fixtures describe one module, `billing.invoice` at `src/billing/invoice.setu`, so a
+// pair of their summaries diffs as one module before and after a change.
+module invoice
+
+import "billing/money" as money
+
+const TAX_RATE = 18
+
+type InvoiceId = Text
+type Amount = money.Money
+
+struct LineItem {
+  label: Text
+  quantity: int
+  unit: Amount
+}
+
+enum InvoiceState {
+  Draft
+  Issued(Text)
+  Paid
+}
+
+trait Total {
+  fn total(self: Self) -> Amount
+}
+
+impl Total for LineItem {
+  fn total(self: Self) -> Amount {
+    money.mul(self.unit, self.quantity)
+  }
+}
+
+fn total(items: list[LineItem]) -> Amount effect[net] {
+  let sum = money.zero()
+  for item in items {
+    sum = money.add(sum, item.total())
+  }
+  sum
+}
+
+pub fn issue(id: InvoiceId, items: list[LineItem]) -> Result[InvoiceState, Text] effect[io, net] {
+  if items.is_empty() {
+    return Err("an invoice needs at least one line item")
+  }
+  return Ok(InvoiceState.Draft)
+}

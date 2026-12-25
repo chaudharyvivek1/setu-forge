@@ -5,7 +5,7 @@
  * and passes after it.
  *
  * The plan's own checker (`tools/check_docs.py`) walks `docs/setu-plan` only. The four folders
- * that sit next to it — `docs/guides`, `docs/diagnostics`, `docs/backends`, `docs/benchmark` —
+ * that sit next to it — `docs/guides`, `docs/diagnostics`, `docs/backends`, `docs/benchmark`, `docs/fleet` —
  * are checked by `tools/check_docs_extra.py`, and `tools/verify.sh` runs it, so the CI workflow
  * (`.github/workflows/ci.yml` runs `bash tools/verify.sh` on every push and pull request) runs
  * it too. This test holds the five things the package promises:
@@ -45,6 +45,7 @@ const DIRS: readonly string[] = [
   "docs/diagnostics",
   "docs/backends",
   "docs/benchmark",
+  "docs/fleet",
 ];
 
 /** The result of one run of the checker. */

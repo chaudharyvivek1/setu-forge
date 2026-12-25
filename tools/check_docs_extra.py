@@ -69,7 +69,7 @@ import re
 import sys
 from pathlib import Path
 
-DIRS = ("docs/guides", "docs/diagnostics", "docs/backends", "docs/benchmark")
+DIRS = ("docs/guides", "docs/diagnostics", "docs/backends", "docs/benchmark", "docs/fleet")
 INDEX = "docs/README.md"
 PLAN_DIAGNOSTICS = "docs/setu-plan/02-compiler/diagnostics"
 

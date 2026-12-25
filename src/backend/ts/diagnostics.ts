@@ -1,6 +1,6 @@
 /** Setu compiler — the TypeScript backend's diagnostic records (WP-038, WP-039).
  *
- * One record per code the TypeScript emitter reports: E8951-E8960. E8xxx is the range
+ * One record per code the TypeScript emitter reports: E8951-E8961. E8xxx is the range
  * `docs/setu-plan/04-backends/ts.md` reserves for a construct the target cannot express. Title,
  * cause and fix follow the diagnostic style guide: what is wrong, why, and what to do about it.
  *
@@ -26,7 +26,8 @@ export type TsBackendDiagnosticCode =
   | "E8957"
   | "E8958"
   | "E8959"
-  | "E8960";
+  | "E8960"
+  | "E8961";
 
 /** The stable records of those codes. Title, cause and fix follow the diagnostic style guide:
  *  what is wrong, why, and what to do about it. */
@@ -110,5 +111,13 @@ export const TS_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     cause:
       "The bound names a trait, and traits are not emitted as TypeScript types in this package, so the bound is dropped from the type parameter.",
     fix: "Drop the bound, or wait for the work package that emits traits as TypeScript types.",
+  },
+  E8961: {
+    code: "E8961",
+    severity: "error",
+    title: "Local declaration shadows a parameter",
+    cause:
+      "A `let` in the function body re-declares a parameter name; the TypeScript target has one flat scope per function and would re-declare it.",
+    fix: "Rename the local or the parameter so the two names differ.",
   },
 };

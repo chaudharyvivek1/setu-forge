@@ -8,7 +8,7 @@ diagnostic tables, sorted by code. The wording rules these messages follow are i
 `docs/setu-plan/02-compiler/diagnostics/`; a code that has no plan page is a gap, not a
 licence to invent one.
 
-**Codes:** 101 · **Records:** 106 · **Tables:** 11
+**Codes:** 102 · **Records:** 107 · **Tables:** 11
 
 One row per code. Where a code is defined in two tables, the Table column names both; the
 copies carry the same text.
@@ -117,6 +117,7 @@ copies carry the same text.
 | E8909 | error | Duplicate module id in the JavaScript program | Two modules of the program have the same module id, so they would be emitted to the same file. | Give every module its own file, and so its own module id, before emitting the program. | backend-js |
 | E8910 | error | Import cannot be mapped to a JavaScript module | The import names a module that is not part of the program, or an item that the target module does not export. | Import a module of the same program, and only the items that module marks `pub`. | backend-js |
 | E8911 | error | Module id does not name a JavaScript file | The module id is empty or has a segment that is not an identifier, so no file path can be derived from it. | Pass the module id of the source file, whose segments are identifiers (`billing.invoice`). | backend-js |
+| E8912 | error | Local declaration shadows a parameter | A `let` in the function body re-declares a parameter name; the JavaScript target has one flat scope per function and would re-declare it. | Rename the local or the parameter so the two names differ. | backend-js |
 | W1006 | warning | Unreachable match arm | An earlier arm already covers this pattern. | Remove or reorder the arm. | exhaustiveness |
 
 ## Tables
@@ -132,10 +133,10 @@ copies carry the same text.
 | exhaustiveness | `src/exhaustiveness/diagnostics.ts` | E4031 / W1006 match | 2 |
 | traits | `src/traits/resolve.ts` | E30xx traits | 6 |
 | option-result | `src/option-result/ergonomics.ts` | E40xx ergonomics | 9 |
-| backend-js | `src/backend/js/emit.ts` | E89xx JavaScript backend | 11 |
+| backend-js | `src/backend/js/emit.ts` | E89xx JavaScript backend | 12 |
 | hir | `src/hir/lower.ts` | E2903 HIR | 1 |
 
 ## Notes
 
-- 106 records carry 101 distinct codes; the table above has one row per code.
+- 107 records carry 102 distinct codes; the table above has one row per code.
 - 5 codes are defined in two tables (E4011, E4004, E4016, E4017, E4021); the copies carry the same text; the checker reports a duplicate whose copies differ.

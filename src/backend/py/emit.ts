@@ -145,7 +145,8 @@ import type {
   HirType,
   HirUnary,
 } from "../../hir/hir.js";
-import { RUNTIME_NAME, runtimeLines } from "./runtime.js";
+import { RUNTIME_NAME, runtimeLines } from "./runtime.js"
+import { canonicalIntLiteral } from "../literals.js";
 
 /** The diagnostic codes the Python emitter reports. E89xx is the range the backends own; the
  *  JavaScript backend holds E8901-E8911, and this backend takes the next block. */
@@ -684,6 +685,7 @@ class PyEmitter {
         return { text: String(value), prec: PREC.primary };
       }
       case "int":
+        return { text: canonicalIntLiteral(node.text), prec: PREC.primary };
       case "float":
         return { text: node.text, prec: PREC.primary };
     }

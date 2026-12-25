@@ -1,6 +1,6 @@
 {
   "name": "07-fail-resume-outside",
-  "note": "A resume in a handled body, where no handler case encloses it: E5023.",
+  "note": "A resume in a handled body, where no handler case encloses it: E5026.",
   "program": {
     "functions": [
       {
@@ -87,7 +87,7 @@
     },
     "diagnostics": [
       {
-        "code": "E5023",
+        "code": "E5026",
         "span": [
           30,
           36

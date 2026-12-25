@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "spans": [
+    {
+      "id": "span-1",
+      "name": "long-task",
+      "kind": "agent-step",
+      "startStep": 0,
+      "endStep": 10,
+      "attributes": {
+        "agent": "long-task"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-2",
+      "parentId": "span-1",
+      "name": "read",
+      "kind": "agent-step",
+      "startStep": 0,
+      "endStep": 1,
+      "attributes": {},
+      "status": "ok"
+    },
+    {
+      "id": "span-3",
+      "parentId": "span-1",
+      "name": "plan",
+      "kind": "llm-call",
+      "startStep": 1,
+      "endStep": 2,
+      "attributes": {
+        "inputTokens": 300,
+        "outputTokens": 100,
+        "tokens": 400
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-4",
+      "parentId": "span-1",
+      "name": "read-file",
+      "kind": "tool-call",
+      "startStep": 2,
+      "endStep": 3,
+      "attributes": {
+        "tool": "read-file"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-5",
+      "parentId": "span-1",
+      "name": "edit",
+      "kind": "agent-step",
+      "startStep": 3,
+      "endStep": 6,
+      "attributes": {},
+      "status": "ok"
+    },
+    {
+      "id": "span-6",
+      "parentId": "span-5",
+      "name": "patch",
+      "kind": "llm-call",
+      "startStep": 3,
+      "endStep": 4,
+      "attributes": {
+        "inputTokens": 450,
+        "outputTokens": 150,
+        "tokens": 600
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-7",
+      "parentId": "span-5",
+      "name": "apply-edit",
+      "kind": "tool-call",
+      "startStep": 4,
+      "endStep": 5,
+      "attributes": {
+        "tool": "apply-edit"
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-8",
+      "parentId": "span-5",
+      "name": "tests-pass",
+      "kind": "agent-step",
+      "startStep": 5,
+      "endStep": 6,
+      "attributes": {
+        "gate": "tests-pass",
+        "passed": false
+      },
+      "status": "error"
+    },
+    {
+      "id": "span-9",
+      "parentId": "span-1",
+      "name": "tests-pass",
+      "kind": "agent-step",
+      "startStep": 6,
+      "endStep": 7,
+      "attributes": {
+        "attempt": 2,
+        "gate": "tests-pass",
+        "passed": true
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-10",
+      "parentId": "span-1",
+      "name": "repair",
+      "kind": "llm-call",
+      "startStep": 6,
+      "endStep": 7,
+      "attributes": {
+        "retry": true,
+        "tokens": 250
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-11",
+      "parentId": "span-1",
+      "name": "review",
+      "kind": "handoff",
+      "startStep": 8,
+      "endStep": 9,
+      "attributes": {
+        "to": "reviewer",
+        "tokens": 120
+      },
+      "status": "ok"
+    },
+    {
+      "id": "span-12",
+      "parentId": "span-1",
+      "name": "acceptance",
+      "kind": "agent-step",
+      "startStep": 9,
+      "endStep": 10,
+      "attributes": {
+        "gate": "acceptance",
+        "passed": true
+      },
+      "status": "ok"
+    }
+  ]
+}

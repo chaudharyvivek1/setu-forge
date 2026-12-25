@@ -6,11 +6,10 @@ The Setu language and the `setuc` compiler, built from the master plan:
 > A compiler, a standard library, a runtime for agent code, and a documentation set of
 > 2,210 linked pages.
 
-**Status:** phases 0, 1, 2 and 3 complete (98 of 150 work packages merged); phase 4 in progress
-(122 of 150 after this batch). The ledger is the source of truth:
-`python3 tools/ledger.py status`.
+**Status:** phases 0–4 complete — **126 of 150 work packages merged**. Phase 5 (the last 24)
+is next. The ledger is the source of truth: `python3 tools/ledger.py status`.
 
-1,629 tests, `bash tools/verify.sh` green on `main`.
+1,676 tests, `bash tools/verify.sh` green on `main`.
 
 ## What is in this repository
 

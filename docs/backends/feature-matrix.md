@@ -80,6 +80,7 @@ The records each backend exports (`<ID>_BACKEND_DIAGNOSTIC_RECORDS` in the backe
 | js | `E8909` | error | Duplicate module id in the JavaScript program |
 | js | `E8910` | error | Import cannot be mapped to a JavaScript module |
 | js | `E8911` | error | Module id does not name a JavaScript file |
+| js | `E8912` | error | Local declaration shadows a parameter |
 | py | `E8971` | error | Declaration not emitted by the Python backend yet |
 | py | `E8972` | error | Construct not emitted by the Python backend yet |
 | py | `E8973` | error | Operator has no Python mapping |
@@ -95,6 +96,7 @@ The records each backend exports (`<ID>_BACKEND_DIAGNOSTIC_RECORDS` in the backe
 | ts | `E8958` | error | Type name cannot be bound in TypeScript |
 | ts | `E8959` | error | Type application has no TypeScript form |
 | ts | `E8960` | error | Generic parameter bound cannot be expressed in TypeScript |
+| ts | `E8961` | error | Local declaration shadows a parameter |
 | java | `E8981` | error | Declaration not emitted by the Java backend yet |
 | java | `E8982` | error | Construct not emitted by the Java backend yet |
 | java | `E8983` | error | Operator has no Java mapping |

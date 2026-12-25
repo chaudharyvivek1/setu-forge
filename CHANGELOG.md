@@ -4,6 +4,13 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-149: long-task metrics dashboard from traces
+- WP-147: summary diff — what changed since the last read
+- WP-139: fleet agent metrics page generated from traces
+- WP-130: long-task baseline run and report
+- fix: handler diagnostics renumbered to E5024-E5026 (collided with contracts E5021)
+- fix: leading-zero integer literals emit canonically; a local shadowing a parameter is E8912 / E8961
+- docs: diagnostic count drift cleared; docs/fleet in the docs checker and the gate
 - WP-146: context budget allocator and the four buckets
 - WP-138: fleet duplicate work detector
 - WP-132: postmortem template and case extraction
