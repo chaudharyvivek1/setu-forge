@@ -4,6 +4,12 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- WP-085: 40-turn agent task benchmark
+- WP-084: replay harness for a failing task
+- WP-083: trace rewriting to Setu frames
+- WP-082: memory store with replay log
+- WP-081: runtime policy enforcement
+- WP-080: runtime trace sink and span model
 - WP-079: runtime handoff queue and payload checks
 - WP-078: runtime agent scheduler and budgets
 - WP-077: LLM call lowering and schema validation
