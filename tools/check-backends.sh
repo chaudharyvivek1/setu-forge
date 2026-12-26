@@ -178,7 +178,8 @@ run_go() {
   local file="$1" dir="$2" go
   go="$(resolve_tool go)"
   # A one-file module, so `go run .` needs no network and no GOPATH.
-  printf 'module setuprobe\n\ngo 1.16\n' >"$dir/go.mod"
+  # `any` (used by the shim) needs go1.18 or later, so the module pins a modern language version.
+  printf 'module setuprobe\n\ngo 1.21\n' >"$dir/go.mod"
   (cd "$dir" && "$go" run . >"$dir/stdout.txt" 2>"$dir/build.log") || return 1
 }
 
