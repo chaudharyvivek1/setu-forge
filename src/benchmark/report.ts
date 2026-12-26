@@ -44,10 +44,28 @@
  *   - `formatReportRow(row)` / `formatAggregate(aggregate)` — one-line renderings;
  *   - `measureAgentTaskBenchmark(directory)` — run the 40-turn agent task and its baseline;
  *   - `agentTaskMeasurement(agentTaskReport)` — the agent-task numbers v2 carries;
- *   - `buildTokenBenchmarkV2(moduleSummaryReport, agentTaskReport, options?)` — report v2;
+ *   - `measureStructuredDiagnostics(directory)` — measurement (c): the tokens `setuc check`
+ *     prints as text against the tokens `setuc check --format json` prints, over the corpus of
+ *     failing programs;
+ *   - `buildTokenBenchmarkV2(moduleSummaryReport, agentTaskReport, diagnostics, options?)` —
+ *     report v2;
  *   - `renderTokenBenchmarkV2Markdown(report)` / `renderTokenBenchmarkV2Json(report)`.
+ *
+ * ## Measurement (c) — structured diagnostics
+ *
+ * The third measurement covers a third mechanism of the plan's five. For every failing program
+ * in the error corpus (`tests/fixtures/corpus/errors`), the two documents an agent could read
+ * are rendered by the CLI itself — `run(["check", file], io)` and
+ * `run(["check", file, "--format", "json"], io)` — and counted with the same estimator. The
+ * measurement is reported as it comes out. On this corpus the JSON document is *larger* than
+ * the text render, and the report says so rather than quietly dropping the mechanism.
  */
 
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { run, type CliIo } from "../cli.js";
+import { parseDiagnosticJson } from "../diagnostics/json.js";
 import { measureTaskSet, type TaskMeasurement } from "./run.js";
 import {
   AGENT_BASELINE_AGENT_NAME,
@@ -64,6 +82,7 @@ import {
 } from "./agent-task.js";
 import {
   CHARS_PER_TOKEN,
+  estimateTokens,
   type BenchmarkTaskSet,
   type BenchmarkTaskKind,
 } from "./taskset.js";
@@ -470,7 +489,7 @@ export const TOKEN_BENCHMARK_V2_AGENT_FIXTURE_DIRECTORY = AGENT_TASK_FIXTURE_DIR
 /** What the claim is about that neither measurement reproduces. Static text: it describes the
  *  plan and the two benchmarks, not the numbers. */
 export const TOKEN_BENCHMARK_V2_SCOPE_NOTE =
-  "The claim is about a whole 40-turn task that writes three targets by hand and uses all five token-economy mechanisms. The v1 measurement covers one mechanism — the module summary — on three one-shot tasks. The 40-turn agent task is one scripted task in one workspace: its baseline rewrites whole files in the same single language rather than writing three targets, and the run does not use the module summary, the pack hash cache, the structured diagnostics or the compact grammar. Neither number is the claim's measurement, and neither is reported as meeting it.";
+  "The claim is about a whole 40-turn task that writes three targets by hand and uses all five token-economy mechanisms. The v1 measurement covers one mechanism — the module summary — on three one-shot tasks. The 40-turn agent task is one scripted task in one workspace: its baseline rewrites whole files in the same single language rather than writing three targets, and the run does not use the module summary, the pack hash cache, the structured diagnostics or the compact grammar. The third measurement covers the structured diagnostics: it counts the tokens of one `setuc check` on a failing program, not the turns a repair takes, and on the corpus it measures the JSON document to be larger than the text render rather than smaller. None of the three numbers is the claim's measurement, and none is reported as meeting it.";
 
 /** How much of the plan's token-economy mechanism a measurement covers. */
 export type MechanismCoverage = "measured" | "partly-measured" | "not-measured";
@@ -513,9 +532,9 @@ export const TOKEN_BENCHMARK_V2_MECHANISMS: readonly TokenBenchmarkV2Mechanism[]
     id: "structured-diagnostics",
     name: "Structured diagnostics",
     planSaving: "45% fewer repair turns",
-    coverage: "not-measured",
-    measuredBy: [],
-    note: "Not measured. The 40-turn agent task's checks are text-level predicates that print one line each, and both of its runs run the same checks and are charged the same tokens for them, so no saving is attributed to diagnostics.",
+    coverage: "measured",
+    measuredBy: ["diagnostics"],
+    note: "Measured by the v2 diagnostics measurement: for each failing program of the error corpus, the tokens `setuc check` prints as text (message, source line, caret, cause and fix) against the tokens `setuc check --format json` prints for the same file. The measurement finds the JSON document to be larger than the text render, not smaller — the figures are in section (c). The plan's 45% is about the number of repair turns, which no measurement in this repository counts; the 40-turn agent task's checks are text-level predicates that both of its runs are charged the same tokens for.",
   },
   {
     id: "deterministic-diff",
@@ -571,6 +590,11 @@ export interface TokenBenchmarkV2Verdict {
   readonly moduleSummaryStatus: ClaimStatus;
   readonly agentTaskPercent: number;
   readonly agentTaskStatus: ClaimStatus;
+  /** Measurement (c): the aggregate saving of the structured diagnostics document over the text
+   *  render, as a percentage of the text render. Negative when the document costs more. */
+  readonly structuredDiagnosticsPercent: number;
+  /** True when the structured document is the smaller of the two in aggregate. */
+  readonly structuredDiagnosticsSaves: boolean;
   /** The mechanisms no measurement covers, by name. */
   readonly unmeasured: readonly string[];
   /** The mechanisms a measurement covers in part, by name. */
@@ -579,8 +603,9 @@ export interface TokenBenchmarkV2Verdict {
   readonly scopeNote: string;
 }
 
-/** Report v2: the v1 module-summary measurement and the 40-turn agent task side by side, the
- *  coverage of the plan's five mechanisms, and a verdict that says what neither number settles. */
+/** Report v2: the v1 module-summary measurement, the 40-turn agent task and the structured
+ *  diagnostics document side by side, the coverage of the plan's five mechanisms, and a verdict
+ *  that says what none of the three numbers settles. */
 export interface TokenBenchmarkV2 {
   readonly schemaVersion: number;
   readonly kind: string;
@@ -592,6 +617,8 @@ export interface TokenBenchmarkV2 {
   /** The v1 report, exactly as `buildBenchmarkReport` builds it. */
   readonly moduleSummary: BenchmarkReport;
   readonly agentTask: TokenBenchmarkV2AgentTask;
+  /** Measurement (c): `setuc check` text against `setuc check --format json` on the error corpus. */
+  readonly structuredDiagnostics: TokenBenchmarkV2Diagnostics;
   readonly mechanisms: readonly TokenBenchmarkV2Mechanism[];
   readonly verdict: TokenBenchmarkV2Verdict;
 }
@@ -656,6 +683,145 @@ export function measureAgentTaskBenchmark(directory: string): AgentTaskReport {
   return buildAgentTaskReport(task, run, grade, { run: baselineRun, grade: baselineGrade });
 }
 
+// ---- measurement (c): structured diagnostics -----------------------------------------------
+
+/** The directory the structured-diagnostics measurement reads, relative to the repository root.
+ *  The error corpus of the conformance set: failing programs, each one a reject case. */
+export const TOKEN_BENCHMARK_V2_DIAGNOSTICS_DIRECTORY = "tests/fixtures/corpus/errors";
+
+/** One failing program's row: the text render on one side, the JSON document on the other. */
+export interface TokenBenchmarkV2DiagnosticsRow {
+  /** The corpus file, relative to the repository root. */
+  readonly file: string;
+  /** How many diagnostics `setuc check` reported for it. */
+  readonly diagnostics: number;
+  /** The tokens of `setuc check <file>` (the text render: message, source line, caret, cause, fix). */
+  readonly textTokens: number;
+  /** The tokens of `setuc check <file> --format json` (the structured document). */
+  readonly jsonTokens: number;
+  /** `textTokens - jsonTokens`; negative when the structured document is the larger one. */
+  readonly savedTokens: number;
+  /** The saving as a percentage of the text render, rounded to one decimal place. */
+  readonly savedPercent: number;
+}
+
+/** Measurement (c): the structured diagnostics document against the text render, over the error
+ *  corpus. Every field is computed from the rows; nothing is typed in by hand. */
+export interface TokenBenchmarkV2Diagnostics {
+  readonly fixtureDirectory: string;
+  /** `.setu` files in the corpus directory. */
+  readonly files: number;
+  /** Files for which `setuc check` reported at least one diagnostic — the rows below. */
+  readonly filesWithDiagnostics: number;
+  /** Files that `check` accepts with no diagnostic, so there is nothing to compare. */
+  readonly filesWithoutDiagnostics: number;
+  readonly diagnostics: number;
+  readonly textTokens: number;
+  readonly jsonTokens: number;
+  /** `textTokens - jsonTokens`; negative when the structured document costs more. */
+  readonly savedTokens: number;
+  /** The aggregate saving as a percentage of the aggregate text render, one decimal place. */
+  readonly savedPercent: number;
+  /** True when the structured document is the smaller of the two in aggregate. */
+  readonly savesTokens: boolean;
+  readonly filesSavingTokens: number;
+  readonly lowestSavedPercent: number;
+  readonly highestSavedPercent: number;
+  readonly rows: readonly TokenBenchmarkV2DiagnosticsRow[];
+}
+
+/** The I/O the CLI needs to run `check` over a source held in memory: no disk, no process. */
+function inMemoryIo(source: string): CliIo {
+  return {
+    readFile: () => source,
+    writeFile: () => {},
+    makeTempDir: () => "",
+    removeDir: () => {},
+    runNode: () => ({ stdout: "", stderr: "", exitCode: 0, timedOut: false, error: null }),
+  };
+}
+
+/** Measure the structured-diagnostics mechanism over the error corpus in `directory`: for every
+ *  failing program, the tokens `setuc check` prints as text against the tokens
+ *  `setuc check --format json` prints for the same file, counted with the benchmark's own
+ *  estimator. Both documents are rendered by the CLI itself (`run`), so the measurement reads
+ *  exactly what an agent would be given. Files `check` accepts with no diagnostic are counted
+ *  and excluded — there is no diagnostic to read. The directory is read in sorted order, and the
+ *  file name that appears in the documents is the repository-relative one, so the result carries
+ *  no absolute path. */
+export function measureStructuredDiagnostics(directory: string): TokenBenchmarkV2Diagnostics {
+  const names = readdirSync(directory)
+    .filter((name) => name.endsWith(".setu"))
+    .sort();
+  const rows: TokenBenchmarkV2DiagnosticsRow[] = [];
+  let filesWithoutDiagnostics = 0;
+  let diagnostics = 0;
+  let textTokens = 0;
+  let jsonTokens = 0;
+  let filesSavingTokens = 0;
+  let lowest: number | null = null;
+  let highest: number | null = null;
+  for (const name of names) {
+    const source = readFileSync(join(directory, name), "utf8");
+    const file = `${TOKEN_BENCHMARK_V2_DIAGNOSTICS_DIRECTORY}/${name}`;
+    const io = inMemoryIo(source);
+    const text = run(["check", file], io).stdout;
+    const json = run(["check", file, "--format", "json"], io).stdout;
+    const document = parseDiagnosticJson(json);
+    if (document.summary.total === 0) {
+      filesWithoutDiagnostics += 1;
+      continue;
+    }
+    const textCount = estimateTokens(text);
+    const jsonCount = estimateTokens(json);
+    const saved = textCount - jsonCount;
+    const savedPercent = textCount === 0 ? 0 : roundToTenth((saved / textCount) * 100);
+    rows.push({
+      file: name,
+      diagnostics: document.summary.total,
+      textTokens: textCount,
+      jsonTokens: jsonCount,
+      savedTokens: saved,
+      savedPercent,
+    });
+    diagnostics += document.summary.total;
+    textTokens += textCount;
+    jsonTokens += jsonCount;
+    if (saved > 0) filesSavingTokens += 1;
+    lowest = lowest === null ? savedPercent : Math.min(lowest, savedPercent);
+    highest = highest === null ? savedPercent : Math.max(highest, savedPercent);
+  }
+  const savedTokens = textTokens - jsonTokens;
+  const savedPercent = textTokens === 0 ? 0 : roundToTenth((savedTokens / textTokens) * 100);
+  return {
+    fixtureDirectory: TOKEN_BENCHMARK_V2_DIAGNOSTICS_DIRECTORY,
+    files: names.length,
+    filesWithDiagnostics: rows.length,
+    filesWithoutDiagnostics,
+    diagnostics,
+    textTokens,
+    jsonTokens,
+    savedTokens,
+    savedPercent,
+    savesTokens: savedTokens > 0,
+    filesSavingTokens,
+    lowestSavedPercent: lowest === null ? 0 : lowest,
+    highestSavedPercent: highest === null ? 0 : highest,
+    rows,
+  };
+}
+
+/** The direction of the diagnostics measurement in words: which document is the smaller one. */
+export function diagnosticsDirection(measured: TokenBenchmarkV2Diagnostics): string {
+  if (measured.savedTokens > 0) {
+    return `${formatPercent(measured.savedPercent)} fewer tokens than the text render`;
+  }
+  if (measured.savedTokens < 0) {
+    return `${formatPercent(Math.abs(measured.savedPercent))} more tokens than the text render`;
+  }
+  return "the same tokens as the text render";
+}
+
 /** A measured percentage described against the claim, in words. */
 function claimPhrase(status: ClaimStatus): string {
   if (status === "above-claim") return "above the claim";
@@ -663,11 +829,13 @@ function claimPhrase(status: ClaimStatus): string {
   return "below the claim";
 }
 
-/** Build report v2 from the two measurements: the v1 report (module summary on the fixture task
- *  set) and the 40-turn agent task's report. Pure: every number comes from the two arguments. */
+/** Build report v2 from the three measurements: the v1 report (module summary on the fixture
+ *  task set), the 40-turn agent task's report, and the structured-diagnostics measurement over
+ *  the error corpus. Pure: every number comes from the three arguments. */
 export function buildTokenBenchmarkV2(
   moduleSummary: BenchmarkReport,
   agentTask: AgentTaskReport,
+  diagnostics: TokenBenchmarkV2Diagnostics,
   options: BenchmarkReportOptions = {},
 ): TokenBenchmarkV2 {
   const claimPercent = roundToTenth(options.claimPercent ?? BENCHMARK_REPORT_CLAIM_PERCENT);
@@ -679,6 +847,7 @@ export function buildTokenBenchmarkV2(
   const agentPercent = roundToTenth(measured.savedPercent);
   const moduleStatus = moduleSummary.verdict.status;
   const agentStatus = verdictFor(agentPercent, claimPercent, claimText, claimSource).status;
+  const diagnosticsPercent = roundToTenth(diagnostics.savedPercent);
 
   const mechanisms = TOKEN_BENCHMARK_V2_MECHANISMS;
   const unmeasured: string[] = [];
@@ -691,7 +860,8 @@ export function buildTokenBenchmarkV2(
   const statement =
     `Module summary on the ${moduleSummary.aggregate.tasks} one-shot tasks: ${formatPercent(modulePercent)} fewer tokens, ${claimPhrase(moduleStatus)} of ${claimPercent}%. ` +
     `The 40-turn agent task: ${formatPercent(agentPercent)} fewer tokens than its baseline (${measured.baselineTokens} -> ${measured.setuTokens}), ${claimPhrase(agentStatus)} of ${claimPercent}% — but on a baseline that rewrites whole files and writes one target, not three. ` +
-    `${unmeasured.length} of the ${mechanisms.length} mechanisms are not measured at all. Neither figure settles the claim.`;
+    `Structured diagnostics on the ${diagnostics.filesWithDiagnostics} failing programs that report a diagnostic: the JSON document is ${diagnosticsDirection(diagnostics)} (${diagnostics.textTokens} -> ${diagnostics.jsonTokens} tokens), so on this corpus the mechanism does not save tokens per check. ` +
+    `${unmeasured.length} of the ${mechanisms.length} mechanisms are not measured at all. None of the three figures settles the claim.`;
 
   return {
     schemaVersion: TOKEN_BENCHMARK_V2_VERSION,
@@ -699,6 +869,7 @@ export function buildTokenBenchmarkV2(
     claim: { percent: claimPercent, text: claimText, source: claimSource },
     moduleSummary,
     agentTask: measured,
+    structuredDiagnostics: diagnostics,
     mechanisms,
     verdict: {
       claimPercent,
@@ -708,6 +879,8 @@ export function buildTokenBenchmarkV2(
       moduleSummaryStatus: moduleStatus,
       agentTaskPercent: agentPercent,
       agentTaskStatus: agentStatus,
+      structuredDiagnosticsPercent: diagnosticsPercent,
+      structuredDiagnosticsSaves: diagnostics.savesTokens,
       unmeasured,
       partlyMeasured,
       statement,
@@ -734,6 +907,7 @@ export function renderTokenBenchmarkV2Markdown(report: TokenBenchmarkV2): string
   const summary = report.moduleSummary;
   const aggregate = summary.aggregate;
   const agent = report.agentTask;
+  const diagnostics = report.structuredDiagnostics;
   const verdict = report.verdict;
 
   lines.push("# Token benchmark report v2");
@@ -744,7 +918,7 @@ export function renderTokenBenchmarkV2Markdown(report: TokenBenchmarkV2): string
   lines.push("     run `npm run build && node tools/gen-benchmark-report.mjs` to regenerate. -->");
   lines.push("");
   lines.push(
-    "Two measurements of the same plan claim, side by side, and an account of what each of them covers. The claim:",
+    "Three measurements of the same plan claim, side by side, and an account of what each of them covers. The claim:",
   );
   lines.push("");
   lines.push(`> "${verdict.claimText}" — \`${verdict.claimSource}\`.`);
@@ -759,9 +933,12 @@ export function renderTokenBenchmarkV2Markdown(report: TokenBenchmarkV2): string
   lines.push(
     `| (b) 40-turn agent task | the scripted Setu agent's ${agent.turns} turns against the baseline agent's ${agent.baseline.turns} turns on the same task | ${formatPercent(verdict.agentTaskPercent)} |`,
   );
+  lines.push(
+    `| (c) Structured diagnostics | the tokens \`setuc check\` prints as text against the tokens \`setuc check --format json\` prints for the same file, ${diagnostics.filesWithDiagnostics} failing programs | ${formatPercent(verdict.structuredDiagnosticsPercent)} |`,
+  );
   lines.push("");
   lines.push(
-    "Both numbers are measured on the benchmark's own counter, `estimateTokens` (`ceil(codePoints / 4)`), by the code that renders this page. Neither is typed by hand and neither is the other one restated.",
+    "All three numbers are measured on the benchmark's own counter, `estimateTokens` (`ceil(codePoints / 4)`), by the code that renders this page. None is typed by hand and none is another one restated.",
   );
   lines.push("");
 
@@ -815,7 +992,34 @@ export function renderTokenBenchmarkV2Markdown(report: TokenBenchmarkV2): string
   );
   lines.push("");
 
-  lines.push("## (c) The plan's five mechanisms: what is measured and what is not");
+  lines.push("## (c) Structured diagnostics: `setuc check` text against `setuc check --format json`");
+  lines.push("");
+  lines.push(
+    `For every failing program in the error corpus \`${diagnostics.fixtureDirectory}\` the two documents an agent could read are rendered by the CLI itself — \`setuc check <file>\` (the text render: the message with its source line, caret, cause and fix) and \`setuc check <file> --format json\` (the structured document: \`schemaVersion\`, \`diagnostics[]\`, \`summary\`) — and counted with the same estimator.`,
+  );
+  lines.push("");
+  lines.push(
+    `Corpus: ${diagnostics.files} \`.setu\` files, ${diagnostics.filesWithDiagnostics} of which report at least one diagnostic (${diagnostics.diagnostics} diagnostics in all). The other ${diagnostics.filesWithoutDiagnostics} are accepted by \`check\` with no diagnostic and have nothing to compare, so they are counted here and excluded from the table.`,
+  );
+  lines.push("");
+  lines.push("| File | Diagnostics | Text tokens | JSON tokens | Saved tokens | Saved % |");
+  lines.push("|---|---:|---:|---:|---:|---:|");
+  for (const row of diagnostics.rows) {
+    lines.push(
+      `| \`${row.file}\` | ${row.diagnostics} | ${row.textTokens} | ${row.jsonTokens} | ${row.savedTokens} | ${formatPercent(row.savedPercent)} |`,
+    );
+  }
+  lines.push("");
+  lines.push(
+    `**Aggregate: ${formatPercent(diagnostics.savedPercent)}** — ${diagnostics.textTokens} tokens of text render -> ${diagnostics.jsonTokens} tokens of JSON document, ${diagnostics.savedTokens} tokens saved over ${diagnostics.filesWithDiagnostics} files. The structured document is ${diagnosticsDirection(diagnostics)}: it is ${diagnostics.savesTokens ? "the smaller of the two" : "the larger of the two"}, and ${diagnostics.filesSavingTokens} of the ${diagnostics.filesWithDiagnostics} files save tokens.`,
+  );
+  lines.push("");
+  lines.push(
+    `**This is a negative result, and the report states it as one.** On this corpus the structured diagnostics mechanism does not save tokens per check: the JSON document repeats the field names, the file path and the span offsets on every diagnostic, while the text render writes each diagnostic as prose. What the plan claims for the mechanism is 45% fewer *repair turns*, not a smaller check — the number of turns an agent needs to fix a program is not measured here, and no measurement in this repository counts it.`,
+  );
+  lines.push("");
+
+  lines.push("## (d) The plan's five mechanisms: what is measured and what is not");
   lines.push("");
   lines.push("| Mechanism | Plan's estimate | Measured by | Coverage |");
   lines.push("|---|---|---|---|");
@@ -851,12 +1055,16 @@ export function renderTokenBenchmarkV2Markdown(report: TokenBenchmarkV2): string
     `**Measured, 40-turn agent task:** ${formatPercent(verdict.agentTaskPercent)} — ${verdict.agentTaskStatus}, on a baseline that rewrites whole files in one language rather than writing three targets by hand.`,
   );
   lines.push("");
+  lines.push(
+    `**Measured, structured diagnostics:** ${formatPercent(verdict.structuredDiagnosticsPercent)} — the JSON document against the text render over ${diagnostics.filesWithDiagnostics} failing programs; ${verdict.structuredDiagnosticsSaves ? "the document is the smaller one" : "the document is the larger one, so the mechanism costs tokens per check here"}.`,
+  );
+  lines.push("");
   lines.push(verdict.statement);
   lines.push("");
   lines.push(verdict.scopeNote);
   lines.push("");
   lines.push(
-    "This report states both measured numbers as they are. The claim is not marked met on the strength of either, and neither figure is rounded towards it.",
+    "This report states all three measured numbers as they are, including the one that is not a saving. The claim is not marked met on the strength of any of them, and no figure is rounded towards it.",
   );
   lines.push("");
 

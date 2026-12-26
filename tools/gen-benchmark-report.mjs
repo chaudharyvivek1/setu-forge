@@ -13,7 +13,10 @@
  *
  * Every number in the four files comes from a run made here: v1 from `buildBenchmarkReport` over
  * the fixture task set, v2's second number from `measureAgentTaskBenchmark`, which plays the 40
- * turns of the agent task and its baseline and grades both. Nothing is typed in by hand.
+ * turns of the agent task and its baseline and grades both, and v2's third number from
+ * `measureStructuredDiagnostics`, which runs `setuc check` and `setuc check --format json` over
+ * the error corpus and counts both documents with the same estimator. Nothing is typed in by
+ * hand.
  *
  * The plan is read, never written: docs/setu-plan/** is not touched by this tool.
  *
@@ -30,6 +33,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist", "src", "benchmark");
 const FIXTURES = join(ROOT, "tests", "fixtures", "benchmark");
 const AGENT_FIXTURES = join(ROOT, "tests", "fixtures", "benchmark-agent-task");
+const DIAGNOSTICS_CORPUS = join(ROOT, "tests", "fixtures", "corpus", "errors");
 const OUT_DIR = join(ROOT, "docs", "benchmark");
 const MD_FILE = join(OUT_DIR, "token-benchmark-v1.md");
 const JSON_FILE = join(OUT_DIR, "token-benchmark-v1.json");
@@ -56,9 +60,11 @@ const report = reportModule.buildBenchmarkReport(taskSet);
 const markdown = reportModule.renderBenchmarkReportMarkdown(report);
 const json = reportModule.renderBenchmarkReportJson(report);
 
-// v2: the same v1 report, the 40-turn agent task measured here, and the mechanism coverage.
+// v2: the same v1 report, the 40-turn agent task measured here, the structured-diagnostics
+// measurement over the error corpus, and the mechanism coverage.
 const agentTaskReport = reportModule.measureAgentTaskBenchmark(AGENT_FIXTURES);
-const reportV2 = reportModule.buildTokenBenchmarkV2(report, agentTaskReport);
+const structuredDiagnostics = reportModule.measureStructuredDiagnostics(DIAGNOSTICS_CORPUS);
+const reportV2 = reportModule.buildTokenBenchmarkV2(report, agentTaskReport, structuredDiagnostics);
 
 const outputs = [
   { path: MD_FILE, text: markdown },
@@ -98,5 +104,11 @@ console.log(
   `v2: 40-turn agent task ${agentTask.taskId}: ${agentTask.baselineTokens} -> ${agentTask.setuTokens} tokens, ` +
     `${agentTask.savedTokens} saved (${agentTask.savedPercent.toFixed(1)}%); ` +
     `unmeasured: ${reportV2.verdict.unmeasured.join(", ")}`,
+);
+const diagnostics = reportV2.structuredDiagnostics;
+console.log(
+  `v2: structured diagnostics on ${diagnostics.filesWithDiagnostics} of ${diagnostics.files} corpus files: ` +
+    `${diagnostics.textTokens} text -> ${diagnostics.jsonTokens} JSON tokens ` +
+    `(${diagnostics.savedPercent.toFixed(1)}%)`,
 );
 console.log(`v2 verdict: ${reportV2.verdict.statement}`);

@@ -147,6 +147,1655 @@
     "savedTokens": 13663,
     "savedPercent": 78.6
   },
+  "structuredDiagnostics": {
+    "fixtureDirectory": "tests/fixtures/corpus/errors",
+    "files": 224,
+    "filesWithDiagnostics": 204,
+    "filesWithoutDiagnostics": 20,
+    "diagnostics": 387,
+    "textTokens": 28946,
+    "jsonTokens": 56922,
+    "savedTokens": -27976,
+    "savedPercent": -96.6,
+    "savesTokens": false,
+    "filesSavingTokens": 3,
+    "lowestSavedPercent": -208.2,
+    "highestSavedPercent": 19.4,
+    "rows": [
+      {
+        "file": "e1001-unterminated-multiline-string.setu",
+        "diagnostics": 1,
+        "textTokens": 79,
+        "jsonTokens": 177,
+        "savedTokens": -98,
+        "savedPercent": -124.1
+      },
+      {
+        "file": "e1001-unterminated-string-in-fn.setu",
+        "diagnostics": 1,
+        "textTokens": 77,
+        "jsonTokens": 176,
+        "savedTokens": -99,
+        "savedPercent": -128.6
+      },
+      {
+        "file": "e1001-unterminated-string-in-let.setu",
+        "diagnostics": 1,
+        "textTokens": 77,
+        "jsonTokens": 176,
+        "savedTokens": -99,
+        "savedPercent": -128.6
+      },
+      {
+        "file": "e1001-unterminated-string-in-print.setu",
+        "diagnostics": 2,
+        "textTokens": 148,
+        "jsonTokens": 300,
+        "savedTokens": -152,
+        "savedPercent": -102.7
+      },
+      {
+        "file": "e1002-unterminated-block-comment-after-stmt.setu",
+        "diagnostics": 1,
+        "textTokens": 76,
+        "jsonTokens": 178,
+        "savedTokens": -102,
+        "savedPercent": -134.2
+      },
+      {
+        "file": "e1002-unterminated-block-comment-at-eof.setu",
+        "diagnostics": 1,
+        "textTokens": 79,
+        "jsonTokens": 177,
+        "savedTokens": -98,
+        "savedPercent": -124.1
+      },
+      {
+        "file": "e1002-unterminated-block-comment-in-fn.setu",
+        "diagnostics": 2,
+        "textTokens": 157,
+        "jsonTokens": 308,
+        "savedTokens": -151,
+        "savedPercent": -96.2
+      },
+      {
+        "file": "e1002-unterminated-doc-block-comment.setu",
+        "diagnostics": 1,
+        "textTokens": 75,
+        "jsonTokens": 176,
+        "savedTokens": -101,
+        "savedPercent": -134.7
+      },
+      {
+        "file": "e1003-backslash-space.setu",
+        "diagnostics": 1,
+        "textTokens": 73,
+        "jsonTokens": 174,
+        "savedTokens": -101,
+        "savedPercent": -138.4
+      },
+      {
+        "file": "e1003-invalid-escape-in-char.setu",
+        "diagnostics": 1,
+        "textTokens": 74,
+        "jsonTokens": 176,
+        "savedTokens": -102,
+        "savedPercent": -137.8
+      },
+      {
+        "file": "e1003-invalid-escape-in-let.setu",
+        "diagnostics": 1,
+        "textTokens": 75,
+        "jsonTokens": 175,
+        "savedTokens": -100,
+        "savedPercent": -133.3
+      },
+      {
+        "file": "e1003-invalid-escape-in-string.setu",
+        "diagnostics": 1,
+        "textTokens": 75,
+        "jsonTokens": 176,
+        "savedTokens": -101,
+        "savedPercent": -134.7
+      },
+      {
+        "file": "e1004-empty-binary-literal.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 172,
+        "savedTokens": -100,
+        "savedPercent": -138.9
+      },
+      {
+        "file": "e1004-empty-hex-literal.setu",
+        "diagnostics": 1,
+        "textTokens": 71,
+        "jsonTokens": 171,
+        "savedTokens": -100,
+        "savedPercent": -140.8
+      },
+      {
+        "file": "e1004-empty-octal-literal.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 172,
+        "savedTokens": -100,
+        "savedPercent": -138.9
+      },
+      {
+        "file": "e1004-underscore-only-hex.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 172,
+        "savedTokens": -100,
+        "savedPercent": -138.9
+      },
+      {
+        "file": "e1005-hex-out-of-range.setu",
+        "diagnostics": 1,
+        "textTokens": 70,
+        "jsonTokens": 162,
+        "savedTokens": -92,
+        "savedPercent": -131.4
+      },
+      {
+        "file": "e1005-integer-above-i64-max.setu",
+        "diagnostics": 1,
+        "textTokens": 71,
+        "jsonTokens": 163,
+        "savedTokens": -92,
+        "savedPercent": -129.6
+      },
+      {
+        "file": "e1005-long-decimal.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 161,
+        "savedTokens": -89,
+        "savedPercent": -123.6
+      },
+      {
+        "file": "e1005-negated-integer-out-of-range.setu",
+        "diagnostics": 1,
+        "textTokens": 74,
+        "jsonTokens": 165,
+        "savedTokens": -91,
+        "savedPercent": -123
+      },
+      {
+        "file": "e1006-invalid-hex-digit-after-word.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 168,
+        "savedTokens": -96,
+        "savedPercent": -133.3
+      },
+      {
+        "file": "e1006-invalid-hex-digit-with-underscore.setu",
+        "diagnostics": 1,
+        "textTokens": 71,
+        "jsonTokens": 169,
+        "savedTokens": -98,
+        "savedPercent": -138
+      },
+      {
+        "file": "e1006-invalid-hex-digit-z.setu",
+        "diagnostics": 1,
+        "textTokens": 67,
+        "jsonTokens": 166,
+        "savedTokens": -99,
+        "savedPercent": -147.8
+      },
+      {
+        "file": "e1006-invalid-hex-digit.setu",
+        "diagnostics": 1,
+        "textTokens": 66,
+        "jsonTokens": 165,
+        "savedTokens": -99,
+        "savedPercent": -150
+      },
+      {
+        "file": "e1007-binary-digit-alone.setu",
+        "diagnostics": 1,
+        "textTokens": 63,
+        "jsonTokens": 162,
+        "savedTokens": -99,
+        "savedPercent": -157.1
+      },
+      {
+        "file": "e1007-binary-digit-in-the-middle.setu",
+        "diagnostics": 1,
+        "textTokens": 65,
+        "jsonTokens": 164,
+        "savedTokens": -99,
+        "savedPercent": -152.3
+      },
+      {
+        "file": "e1007-binary-digit-two.setu",
+        "diagnostics": 1,
+        "textTokens": 62,
+        "jsonTokens": 161,
+        "savedTokens": -99,
+        "savedPercent": -159.7
+      },
+      {
+        "file": "e1007-binary-letter.setu",
+        "diagnostics": 1,
+        "textTokens": 62,
+        "jsonTokens": 160,
+        "savedTokens": -98,
+        "savedPercent": -158.1
+      },
+      {
+        "file": "e1008-octal-digit-eight-in-the-middle.setu",
+        "diagnostics": 1,
+        "textTokens": 63,
+        "jsonTokens": 162,
+        "savedTokens": -99,
+        "savedPercent": -157.1
+      },
+      {
+        "file": "e1008-octal-digit-eight.setu",
+        "diagnostics": 1,
+        "textTokens": 60,
+        "jsonTokens": 159,
+        "savedTokens": -99,
+        "savedPercent": -165
+      },
+      {
+        "file": "e1008-octal-digit-nine-at-the-end.setu",
+        "diagnostics": 1,
+        "textTokens": 63,
+        "jsonTokens": 161,
+        "savedTokens": -98,
+        "savedPercent": -155.6
+      },
+      {
+        "file": "e1008-octal-digit-nine.setu",
+        "diagnostics": 1,
+        "textTokens": 59,
+        "jsonTokens": 158,
+        "savedTokens": -99,
+        "savedPercent": -167.8
+      },
+      {
+        "file": "e1009-empty-char-before-a-valid-char.setu",
+        "diagnostics": 1,
+        "textTokens": 68,
+        "jsonTokens": 168,
+        "savedTokens": -100,
+        "savedPercent": -147.1
+      },
+      {
+        "file": "e1009-empty-char-in-fn.setu",
+        "diagnostics": 1,
+        "textTokens": 66,
+        "jsonTokens": 165,
+        "savedTokens": -99,
+        "savedPercent": -150
+      },
+      {
+        "file": "e1009-empty-char-in-print.setu",
+        "diagnostics": 1,
+        "textTokens": 64,
+        "jsonTokens": 166,
+        "savedTokens": -102,
+        "savedPercent": -159.4
+      },
+      {
+        "file": "e1009-empty-char-literal.setu",
+        "diagnostics": 1,
+        "textTokens": 65,
+        "jsonTokens": 165,
+        "savedTokens": -100,
+        "savedPercent": -153.8
+      },
+      {
+        "file": "e1010-char-literal-in-fn.setu",
+        "diagnostics": 1,
+        "textTokens": 67,
+        "jsonTokens": 165,
+        "savedTokens": -98,
+        "savedPercent": -146.3
+      },
+      {
+        "file": "e1010-char-literal-three-chars.setu",
+        "diagnostics": 1,
+        "textTokens": 68,
+        "jsonTokens": 167,
+        "savedTokens": -99,
+        "savedPercent": -145.6
+      },
+      {
+        "file": "e1010-char-literal-two-chars.setu",
+        "diagnostics": 1,
+        "textTokens": 67,
+        "jsonTokens": 166,
+        "savedTokens": -99,
+        "savedPercent": -147.8
+      },
+      {
+        "file": "e1010-char-literal-two-escapes.setu",
+        "diagnostics": 1,
+        "textTokens": 68,
+        "jsonTokens": 167,
+        "savedTokens": -99,
+        "savedPercent": -145.6
+      },
+      {
+        "file": "e1011-unicode-escape-above-max.setu",
+        "diagnostics": 1,
+        "textTokens": 71,
+        "jsonTokens": 167,
+        "savedTokens": -96,
+        "savedPercent": -135.2
+      },
+      {
+        "file": "e1011-unicode-escape-empty.setu",
+        "diagnostics": 1,
+        "textTokens": 67,
+        "jsonTokens": 166,
+        "savedTokens": -99,
+        "savedPercent": -147.8
+      },
+      {
+        "file": "e1011-unicode-escape-not-hex.setu",
+        "diagnostics": 1,
+        "textTokens": 68,
+        "jsonTokens": 166,
+        "savedTokens": -98,
+        "savedPercent": -144.1
+      },
+      {
+        "file": "e1011-unicode-escape-too-wide.setu",
+        "diagnostics": 1,
+        "textTokens": 73,
+        "jsonTokens": 167,
+        "savedTokens": -94,
+        "savedPercent": -128.8
+      },
+      {
+        "file": "e1012-second-raw-string-unterminated.setu",
+        "diagnostics": 1,
+        "textTokens": 70,
+        "jsonTokens": 166,
+        "savedTokens": -96,
+        "savedPercent": -137.1
+      },
+      {
+        "file": "e1012-unterminated-raw-single-quoted.setu",
+        "diagnostics": 1,
+        "textTokens": 67,
+        "jsonTokens": 166,
+        "savedTokens": -99,
+        "savedPercent": -147.8
+      },
+      {
+        "file": "e1012-unterminated-raw-string-in-print.setu",
+        "diagnostics": 2,
+        "textTokens": 138,
+        "jsonTokens": 290,
+        "savedTokens": -152,
+        "savedPercent": -110.1
+      },
+      {
+        "file": "e1012-unterminated-raw-string.setu",
+        "diagnostics": 1,
+        "textTokens": 65,
+        "jsonTokens": 164,
+        "savedTokens": -99,
+        "savedPercent": -152.3
+      },
+      {
+        "file": "e1013-empty-interpolation-after-text.setu",
+        "diagnostics": 1,
+        "textTokens": 76,
+        "jsonTokens": 173,
+        "savedTokens": -97,
+        "savedPercent": -127.6
+      },
+      {
+        "file": "e1013-empty-interpolation-in-print.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 172,
+        "savedTokens": -100,
+        "savedPercent": -138.9
+      },
+      {
+        "file": "e1013-empty-interpolation-only.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 171,
+        "savedTokens": -99,
+        "savedPercent": -137.5
+      },
+      {
+        "file": "e1013-empty-interpolation.setu",
+        "diagnostics": 1,
+        "textTokens": 71,
+        "jsonTokens": 170,
+        "savedTokens": -99,
+        "savedPercent": -139.4
+      },
+      {
+        "file": "e1014-backtick.setu",
+        "diagnostics": 3,
+        "textTokens": 187,
+        "jsonTokens": 390,
+        "savedTokens": -203,
+        "savedPercent": -108.6
+      },
+      {
+        "file": "e1014-smart-quotes.setu",
+        "diagnostics": 3,
+        "textTokens": 192,
+        "jsonTokens": 393,
+        "savedTokens": -201,
+        "savedPercent": -104.7
+      },
+      {
+        "file": "e1014-tilde-between-operands.setu",
+        "diagnostics": 3,
+        "textTokens": 214,
+        "jsonTokens": 416,
+        "savedTokens": -202,
+        "savedPercent": -94.4
+      },
+      {
+        "file": "e1014-tilde.setu",
+        "diagnostics": 1,
+        "textTokens": 63,
+        "jsonTokens": 164,
+        "savedTokens": -101,
+        "savedPercent": -160.3
+      },
+      {
+        "file": "e1015-double-tab-indent.setu",
+        "diagnostics": 1,
+        "textTokens": 73,
+        "jsonTokens": 172,
+        "savedTokens": -99,
+        "savedPercent": -135.6
+      },
+      {
+        "file": "e1015-space-then-tab-indent.setu",
+        "diagnostics": 1,
+        "textTokens": 74,
+        "jsonTokens": 173,
+        "savedTokens": -99,
+        "savedPercent": -133.8
+      },
+      {
+        "file": "e1015-tab-and-space-indent.setu",
+        "diagnostics": 1,
+        "textTokens": 73,
+        "jsonTokens": 173,
+        "savedTokens": -100,
+        "savedPercent": -137
+      },
+      {
+        "file": "e1015-tab-indent-in-print.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 173,
+        "savedTokens": -101,
+        "savedPercent": -140.3
+      },
+      {
+        "file": "e1016-dollar-name-at-top-level.setu",
+        "diagnostics": 2,
+        "textTokens": 128,
+        "jsonTokens": 281,
+        "savedTokens": -153,
+        "savedPercent": -119.5
+      },
+      {
+        "file": "e1016-dollar-name-in-fn.setu",
+        "diagnostics": 1,
+        "textTokens": 62,
+        "jsonTokens": 163,
+        "savedTokens": -101,
+        "savedPercent": -162.9
+      },
+      {
+        "file": "e1016-dollar-name-in-let.setu",
+        "diagnostics": 2,
+        "textTokens": 123,
+        "jsonTokens": 278,
+        "savedTokens": -155,
+        "savedPercent": -126
+      },
+      {
+        "file": "e1016-dollar-name-in-print.setu",
+        "diagnostics": 2,
+        "textTokens": 124,
+        "jsonTokens": 276,
+        "savedTokens": -152,
+        "savedPercent": -122.6
+      },
+      {
+        "file": "e1017-hyphen-between-operands.setu",
+        "diagnostics": 3,
+        "textTokens": 200,
+        "jsonTokens": 406,
+        "savedTokens": -206,
+        "savedPercent": -103
+      },
+      {
+        "file": "e1017-hyphen-in-binding-and-use.setu",
+        "diagnostics": 6,
+        "textTokens": 441,
+        "jsonTokens": 797,
+        "savedTokens": -356,
+        "savedPercent": -80.7
+      },
+      {
+        "file": "e1017-hyphen-in-let-name.setu",
+        "diagnostics": 6,
+        "textTokens": 433,
+        "jsonTokens": 786,
+        "savedTokens": -353,
+        "savedPercent": -81.5
+      },
+      {
+        "file": "e1017-hyphen-in-return.setu",
+        "diagnostics": 2,
+        "textTokens": 139,
+        "jsonTokens": 290,
+        "savedTokens": -151,
+        "savedPercent": -108.6
+      },
+      {
+        "file": "e1018-unterminated-interpolation-after-label.setu",
+        "diagnostics": 1,
+        "textTokens": 73,
+        "jsonTokens": 170,
+        "savedTokens": -97,
+        "savedPercent": -132.9
+      },
+      {
+        "file": "e1018-unterminated-interpolation-in-let.setu",
+        "diagnostics": 1,
+        "textTokens": 69,
+        "jsonTokens": 168,
+        "savedTokens": -99,
+        "savedPercent": -143.5
+      },
+      {
+        "file": "e1018-unterminated-interpolation-with-comma.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 169,
+        "savedTokens": -97,
+        "savedPercent": -134.7
+      },
+      {
+        "file": "e1018-unterminated-interpolation.setu",
+        "diagnostics": 1,
+        "textTokens": 67,
+        "jsonTokens": 166,
+        "savedTokens": -99,
+        "savedPercent": -147.8
+      },
+      {
+        "file": "e1019-float-exponent-minus-sign.setu",
+        "diagnostics": 7,
+        "textTokens": 521,
+        "jsonTokens": 928,
+        "savedTokens": -407,
+        "savedPercent": -78.1
+      },
+      {
+        "file": "e1019-float-exponent-no-digits.setu",
+        "diagnostics": 1,
+        "textTokens": 60,
+        "jsonTokens": 159,
+        "savedTokens": -99,
+        "savedPercent": -165
+      },
+      {
+        "file": "e1019-float-exponent-trailing-sign.setu",
+        "diagnostics": 7,
+        "textTokens": 526,
+        "jsonTokens": 933,
+        "savedTokens": -407,
+        "savedPercent": -77.4
+      },
+      {
+        "file": "e1019-float-exponent-upper-e.setu",
+        "diagnostics": 7,
+        "textTokens": 515,
+        "jsonTokens": 923,
+        "savedTokens": -408,
+        "savedPercent": -79.2
+      },
+      {
+        "file": "e1020-float-above-max.setu",
+        "diagnostics": 1,
+        "textTokens": 61,
+        "jsonTokens": 160,
+        "savedTokens": -99,
+        "savedPercent": -162.3
+      },
+      {
+        "file": "e1020-float-huge-exponent.setu",
+        "diagnostics": 1,
+        "textTokens": 62,
+        "jsonTokens": 161,
+        "savedTokens": -99,
+        "savedPercent": -159.7
+      },
+      {
+        "file": "e1020-float-just-above-max.setu",
+        "diagnostics": 1,
+        "textTokens": 63,
+        "jsonTokens": 161,
+        "savedTokens": -98,
+        "savedPercent": -155.6
+      },
+      {
+        "file": "e1020-float-mantissa-above-max.setu",
+        "diagnostics": 1,
+        "textTokens": 65,
+        "jsonTokens": 162,
+        "savedTokens": -97,
+        "savedPercent": -149.2
+      },
+      {
+        "file": "e1021-float-suffix.setu",
+        "diagnostics": 1,
+        "textTokens": 71,
+        "jsonTokens": 169,
+        "savedTokens": -98,
+        "savedPercent": -138
+      },
+      {
+        "file": "e1021-letter-after-single-digit.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 173,
+        "savedTokens": -101,
+        "savedPercent": -140.3
+      },
+      {
+        "file": "e1021-letter-suffix-on-integer.setu",
+        "diagnostics": 1,
+        "textTokens": 74,
+        "jsonTokens": 172,
+        "savedTokens": -98,
+        "savedPercent": -132.4
+      },
+      {
+        "file": "e1021-unknown-base-letter.setu",
+        "diagnostics": 1,
+        "textTokens": 71,
+        "jsonTokens": 171,
+        "savedTokens": -100,
+        "savedPercent": -140.8
+      },
+      {
+        "file": "e1022-continuation-after-literal.setu",
+        "diagnostics": 1,
+        "textTokens": 82,
+        "jsonTokens": 182,
+        "savedTokens": -100,
+        "savedPercent": -122
+      },
+      {
+        "file": "e1022-continuation-after-operator.setu",
+        "diagnostics": 7,
+        "textTokens": 542,
+        "jsonTokens": 953,
+        "savedTokens": -411,
+        "savedPercent": -75.8
+      },
+      {
+        "file": "e1022-continuation-between-strings.setu",
+        "diagnostics": 7,
+        "textTokens": 551,
+        "jsonTokens": 956,
+        "savedTokens": -405,
+        "savedPercent": -73.5
+      },
+      {
+        "file": "e1022-continuation-inside-a-call.setu",
+        "diagnostics": 1,
+        "textTokens": 81,
+        "jsonTokens": 182,
+        "savedTokens": -101,
+        "savedPercent": -124.7
+      },
+      {
+        "file": "e1023-nested-block-comment-after-stmt.setu",
+        "diagnostics": 1,
+        "textTokens": 70,
+        "jsonTokens": 170,
+        "savedTokens": -100,
+        "savedPercent": -142.9
+      },
+      {
+        "file": "e1023-nested-block-comment-at-top.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 169,
+        "savedTokens": -97,
+        "savedPercent": -134.7
+      },
+      {
+        "file": "e1023-nested-block-comment-in-fn.setu",
+        "diagnostics": 1,
+        "textTokens": 69,
+        "jsonTokens": 169,
+        "savedTokens": -100,
+        "savedPercent": -144.9
+      },
+      {
+        "file": "e1023-nested-block-comment.setu",
+        "diagnostics": 5,
+        "textTokens": 398,
+        "jsonTokens": 691,
+        "savedTokens": -293,
+        "savedPercent": -73.6
+      },
+      {
+        "file": "e1024-bom-after-a-comment.setu",
+        "diagnostics": 1,
+        "textTokens": 67,
+        "jsonTokens": 170,
+        "savedTokens": -103,
+        "savedPercent": -153.7
+      },
+      {
+        "file": "e1024-bom-before-second-statement.setu",
+        "diagnostics": 1,
+        "textTokens": 69,
+        "jsonTokens": 172,
+        "savedTokens": -103,
+        "savedPercent": -149.3
+      },
+      {
+        "file": "e1024-bom-inside-a-fn.setu",
+        "diagnostics": 1,
+        "textTokens": 67,
+        "jsonTokens": 169,
+        "savedTokens": -102,
+        "savedPercent": -152.2
+      },
+      {
+        "file": "e1024-bom-on-its-own-line.setu",
+        "diagnostics": 1,
+        "textTokens": 65,
+        "jsonTokens": 170,
+        "savedTokens": -105,
+        "savedPercent": -161.5
+      },
+      {
+        "file": "e1025-replacement-char-after-statement.setu",
+        "diagnostics": 1,
+        "textTokens": 70,
+        "jsonTokens": 170,
+        "savedTokens": -100,
+        "savedPercent": -142.9
+      },
+      {
+        "file": "e1025-replacement-char-alone.setu",
+        "diagnostics": 1,
+        "textTokens": 63,
+        "jsonTokens": 168,
+        "savedTokens": -105,
+        "savedPercent": -166.7
+      },
+      {
+        "file": "e1025-replacement-char-in-block.setu",
+        "diagnostics": 1,
+        "textTokens": 65,
+        "jsonTokens": 168,
+        "savedTokens": -103,
+        "savedPercent": -158.5
+      },
+      {
+        "file": "e1025-replacement-char-in-expression.setu",
+        "diagnostics": 1,
+        "textTokens": 69,
+        "jsonTokens": 170,
+        "savedTokens": -101,
+        "savedPercent": -146.4
+      },
+      {
+        "file": "e1026-cr-only-in-fn.setu",
+        "diagnostics": 6,
+        "textTokens": 891,
+        "jsonTokens": 718,
+        "savedTokens": 173,
+        "savedPercent": 19.4
+      },
+      {
+        "file": "e1026-cr-only-line-endings.setu",
+        "diagnostics": 5,
+        "textTokens": 728,
+        "jsonTokens": 615,
+        "savedTokens": 113,
+        "savedPercent": 15.5
+      },
+      {
+        "file": "e1026-cr-only-mixed-with-lf.setu",
+        "diagnostics": 1,
+        "textTokens": 64,
+        "jsonTokens": 162,
+        "savedTokens": -98,
+        "savedPercent": -153.1
+      },
+      {
+        "file": "e1026-cr-only-with-comment.setu",
+        "diagnostics": 5,
+        "textTokens": 737,
+        "jsonTokens": 616,
+        "savedTokens": 121,
+        "savedPercent": 16.4
+      },
+      {
+        "file": "e1027-byte-literal-newline-escape.setu",
+        "diagnostics": 1,
+        "textTokens": 67,
+        "jsonTokens": 166,
+        "savedTokens": -99,
+        "savedPercent": -147.8
+      },
+      {
+        "file": "e1027-byte-literal-short-hex-escape.setu",
+        "diagnostics": 1,
+        "textTokens": 68,
+        "jsonTokens": 167,
+        "savedTokens": -99,
+        "savedPercent": -145.6
+      },
+      {
+        "file": "e1027-byte-literal-unknown-escape.setu",
+        "diagnostics": 1,
+        "textTokens": 67,
+        "jsonTokens": 166,
+        "savedTokens": -99,
+        "savedPercent": -147.8
+      },
+      {
+        "file": "e1027-byte-literal-z-escape.setu",
+        "diagnostics": 1,
+        "textTokens": 66,
+        "jsonTokens": 165,
+        "savedTokens": -99,
+        "savedPercent": -150
+      },
+      {
+        "file": "e1028-shebang-after-blank-line.setu",
+        "diagnostics": 1,
+        "textTokens": 64,
+        "jsonTokens": 164,
+        "savedTokens": -100,
+        "savedPercent": -156.2
+      },
+      {
+        "file": "e1028-shebang-after-comment.setu",
+        "diagnostics": 1,
+        "textTokens": 63,
+        "jsonTokens": 163,
+        "savedTokens": -100,
+        "savedPercent": -158.7
+      },
+      {
+        "file": "e1028-shebang-after-fn.setu",
+        "diagnostics": 1,
+        "textTokens": 62,
+        "jsonTokens": 162,
+        "savedTokens": -100,
+        "savedPercent": -161.3
+      },
+      {
+        "file": "e1028-shebang-after-let.setu",
+        "diagnostics": 1,
+        "textTokens": 62,
+        "jsonTokens": 162,
+        "savedTokens": -100,
+        "savedPercent": -161.3
+      },
+      {
+        "file": "e1029-raw-string-in-print.setu",
+        "diagnostics": 1,
+        "textTokens": 68,
+        "jsonTokens": 168,
+        "savedTokens": -100,
+        "savedPercent": -147.1
+      },
+      {
+        "file": "e1029-raw-string-odd-backslashes.setu",
+        "diagnostics": 1,
+        "textTokens": 71,
+        "jsonTokens": 170,
+        "savedTokens": -99,
+        "savedPercent": -139.4
+      },
+      {
+        "file": "e1029-raw-string-single-quoted-odd-backslash.setu",
+        "diagnostics": 1,
+        "textTokens": 73,
+        "jsonTokens": 173,
+        "savedTokens": -100,
+        "savedPercent": -137
+      },
+      {
+        "file": "e1029-raw-string-three-backslashes.setu",
+        "diagnostics": 1,
+        "textTokens": 71,
+        "jsonTokens": 170,
+        "savedTokens": -99,
+        "savedPercent": -139.4
+      },
+      {
+        "file": "e1030-doc-comment-close-delimiter.setu",
+        "diagnostics": 1,
+        "textTokens": 69,
+        "jsonTokens": 166,
+        "savedTokens": -97,
+        "savedPercent": -140.6
+      },
+      {
+        "file": "e1030-doc-comment-open-delimiter.setu",
+        "diagnostics": 1,
+        "textTokens": 68,
+        "jsonTokens": 166,
+        "savedTokens": -98,
+        "savedPercent": -144.1
+      },
+      {
+        "file": "e1030-doc-comment-second-line.setu",
+        "diagnostics": 1,
+        "textTokens": 68,
+        "jsonTokens": 165,
+        "savedTokens": -97,
+        "savedPercent": -142.6
+      },
+      {
+        "file": "e1030-doc-comment-stray-closer.setu",
+        "diagnostics": 1,
+        "textTokens": 64,
+        "jsonTokens": 166,
+        "savedTokens": -102,
+        "savedPercent": -159.4
+      },
+      {
+        "file": "e2001-close-paren-as-expression.setu",
+        "diagnostics": 3,
+        "textTokens": 217,
+        "jsonTokens": 423,
+        "savedTokens": -206,
+        "savedPercent": -94.9
+      },
+      {
+        "file": "e2001-missing-left-operand.setu",
+        "diagnostics": 5,
+        "textTokens": 371,
+        "jsonTokens": 678,
+        "savedTokens": -307,
+        "savedPercent": -82.7
+      },
+      {
+        "file": "e2001-stray-close-brace.setu",
+        "diagnostics": 2,
+        "textTokens": 145,
+        "jsonTokens": 307,
+        "savedTokens": -162,
+        "savedPercent": -111.7
+      },
+      {
+        "file": "e2001-two-expressions-in-a-row.setu",
+        "diagnostics": 2,
+        "textTokens": 164,
+        "jsonTokens": 311,
+        "savedTokens": -147,
+        "savedPercent": -89.6
+      },
+      {
+        "file": "e2002-let-without-a-name.setu",
+        "diagnostics": 2,
+        "textTokens": 142,
+        "jsonTokens": 298,
+        "savedTokens": -156,
+        "savedPercent": -109.9
+      },
+      {
+        "file": "e2002-member-name-missing.setu",
+        "diagnostics": 3,
+        "textTokens": 200,
+        "jsonTokens": 404,
+        "savedTokens": -204,
+        "savedPercent": -102
+      },
+      {
+        "file": "e2002-params-without-close-paren.setu",
+        "diagnostics": 9,
+        "textTokens": 720,
+        "jsonTokens": 1192,
+        "savedTokens": -472,
+        "savedPercent": -65.6
+      },
+      {
+        "file": "e2002-struct-field-without-colon.setu",
+        "diagnostics": 4,
+        "textTokens": 305,
+        "jsonTokens": 568,
+        "savedTokens": -263,
+        "savedPercent": -86.2
+      },
+      {
+        "file": "e2003-unclosed-call-paren.setu",
+        "diagnostics": 1,
+        "textTokens": 67,
+        "jsonTokens": 169,
+        "savedTokens": -102,
+        "savedPercent": -152.2
+      },
+      {
+        "file": "e2003-unclosed-grouping-paren.setu",
+        "diagnostics": 1,
+        "textTokens": 71,
+        "jsonTokens": 170,
+        "savedTokens": -99,
+        "savedPercent": -139.4
+      },
+      {
+        "file": "e2003-unclosed-inner-paren.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 170,
+        "savedTokens": -98,
+        "savedPercent": -136.1
+      },
+      {
+        "file": "e2003-unclosed-nested-paren.setu",
+        "diagnostics": 4,
+        "textTokens": 259,
+        "jsonTokens": 516,
+        "savedTokens": -257,
+        "savedPercent": -99.2
+      },
+      {
+        "file": "e2004-fn-body-not-closed.setu",
+        "diagnostics": 1,
+        "textTokens": 78,
+        "jsonTokens": 176,
+        "savedTokens": -98,
+        "savedPercent": -125.6
+      },
+      {
+        "file": "e2004-if-body-not-closed.setu",
+        "diagnostics": 1,
+        "textTokens": 75,
+        "jsonTokens": 176,
+        "savedTokens": -101,
+        "savedPercent": -134.7
+      },
+      {
+        "file": "e2004-inner-block-closed-outer-open.setu",
+        "diagnostics": 1,
+        "textTokens": 81,
+        "jsonTokens": 179,
+        "savedTokens": -98,
+        "savedPercent": -121
+      },
+      {
+        "file": "e2004-struct-body-not-closed.setu",
+        "diagnostics": 1,
+        "textTokens": 77,
+        "jsonTokens": 177,
+        "savedTokens": -100,
+        "savedPercent": -129.9
+      },
+      {
+        "file": "e2005-else-if-chain-without-final-else.setu",
+        "diagnostics": 3,
+        "textTokens": 260,
+        "jsonTokens": 428,
+        "savedTokens": -168,
+        "savedPercent": -64.6
+      },
+      {
+        "file": "e2005-if-expression-comparison.setu",
+        "diagnostics": 3,
+        "textTokens": 235,
+        "jsonTokens": 421,
+        "savedTokens": -186,
+        "savedPercent": -79.1
+      },
+      {
+        "file": "e2005-if-expression-in-print.setu",
+        "diagnostics": 4,
+        "textTokens": 326,
+        "jsonTokens": 562,
+        "savedTokens": -236,
+        "savedPercent": -72.4
+      },
+      {
+        "file": "e2005-if-expression-without-else.setu",
+        "diagnostics": 3,
+        "textTokens": 235,
+        "jsonTokens": 423,
+        "savedTokens": -188,
+        "savedPercent": -80
+      },
+      {
+        "file": "e2006-fn-with-params-no-return-type.setu",
+        "diagnostics": 2,
+        "textTokens": 164,
+        "jsonTokens": 312,
+        "savedTokens": -148,
+        "savedPercent": -90.2
+      },
+      {
+        "file": "e2006-fn-without-return-type.setu",
+        "diagnostics": 2,
+        "textTokens": 154,
+        "jsonTokens": 308,
+        "savedTokens": -154,
+        "savedPercent": -100
+      },
+      {
+        "file": "e2006-pub-fn-without-return-type.setu",
+        "diagnostics": 2,
+        "textTokens": 160,
+        "jsonTokens": 310,
+        "savedTokens": -150,
+        "savedPercent": -93.7
+      },
+      {
+        "file": "e2007-first-param-without-type.setu",
+        "diagnostics": 1,
+        "textTokens": 70,
+        "jsonTokens": 168,
+        "savedTokens": -98,
+        "savedPercent": -140
+      },
+      {
+        "file": "e2007-param-without-type.setu",
+        "diagnostics": 1,
+        "textTokens": 67,
+        "jsonTokens": 166,
+        "savedTokens": -99,
+        "savedPercent": -147.8
+      },
+      {
+        "file": "e2007-second-param-without-type.setu",
+        "diagnostics": 1,
+        "textTokens": 73,
+        "jsonTokens": 168,
+        "savedTokens": -95,
+        "savedPercent": -130.1
+      },
+      {
+        "file": "e2008-duplicate-param-among-three.setu",
+        "diagnostics": 2,
+        "textTokens": 143,
+        "jsonTokens": 274,
+        "savedTokens": -131,
+        "savedPercent": -91.6
+      },
+      {
+        "file": "e2008-duplicate-param.setu",
+        "diagnostics": 2,
+        "textTokens": 129,
+        "jsonTokens": 268,
+        "savedTokens": -139,
+        "savedPercent": -107.8
+      },
+      {
+        "file": "e2008-param-repeated-three-times.setu",
+        "diagnostics": 4,
+        "textTokens": 280,
+        "jsonTokens": 499,
+        "savedTokens": -219,
+        "savedPercent": -78.2
+      },
+      {
+        "file": "e2009-match-arm-starting-with-comma.setu",
+        "diagnostics": 6,
+        "textTokens": 456,
+        "jsonTokens": 815,
+        "savedTokens": -359,
+        "savedPercent": -78.7
+      },
+      {
+        "file": "e2009-match-arm-starting-with-operator.setu",
+        "diagnostics": 6,
+        "textTokens": 460,
+        "jsonTokens": 820,
+        "savedTokens": -360,
+        "savedPercent": -78.3
+      },
+      {
+        "file": "e2009-match-arm-without-pattern.setu",
+        "diagnostics": 6,
+        "textTokens": 453,
+        "jsonTokens": 810,
+        "savedTokens": -357,
+        "savedPercent": -78.8
+      },
+      {
+        "file": "e2010-match-arm-without-arrow.setu",
+        "diagnostics": 5,
+        "textTokens": 371,
+        "jsonTokens": 675,
+        "savedTokens": -304,
+        "savedPercent": -81.9
+      },
+      {
+        "file": "e2010-second-arm-without-arrow.setu",
+        "diagnostics": 3,
+        "textTokens": 227,
+        "jsonTokens": 436,
+        "savedTokens": -209,
+        "savedPercent": -92.1
+      },
+      {
+        "file": "e2010-wildcard-arm-without-arrow.setu",
+        "diagnostics": 5,
+        "textTokens": 383,
+        "jsonTokens": 688,
+        "savedTokens": -305,
+        "savedPercent": -79.6
+      },
+      {
+        "file": "e2011-empty-match-in-let.setu",
+        "diagnostics": 3,
+        "textTokens": 212,
+        "jsonTokens": 404,
+        "savedTokens": -192,
+        "savedPercent": -90.6
+      },
+      {
+        "file": "e2011-empty-match-in-return.setu",
+        "diagnostics": 3,
+        "textTokens": 226,
+        "jsonTokens": 416,
+        "savedTokens": -190,
+        "savedPercent": -84.1
+      },
+      {
+        "file": "e2011-empty-match.setu",
+        "diagnostics": 3,
+        "textTokens": 210,
+        "jsonTokens": 399,
+        "savedTokens": -189,
+        "savedPercent": -90
+      },
+      {
+        "file": "e2012-for-without-block.setu",
+        "diagnostics": 3,
+        "textTokens": 233,
+        "jsonTokens": 423,
+        "savedTokens": -190,
+        "savedPercent": -81.5
+      },
+      {
+        "file": "e2012-if-without-block.setu",
+        "diagnostics": 3,
+        "textTokens": 226,
+        "jsonTokens": 422,
+        "savedTokens": -196,
+        "savedPercent": -86.7
+      },
+      {
+        "file": "e2012-try-without-block.setu",
+        "diagnostics": 3,
+        "textTokens": 221,
+        "jsonTokens": 423,
+        "savedTokens": -202,
+        "savedPercent": -91.4
+      },
+      {
+        "file": "e2012-while-without-block.setu",
+        "diagnostics": 3,
+        "textTokens": 234,
+        "jsonTokens": 425,
+        "savedTokens": -191,
+        "savedPercent": -81.6
+      },
+      {
+        "file": "e2021-empty-generic-list.setu",
+        "diagnostics": 1,
+        "textTokens": 71,
+        "jsonTokens": 171,
+        "savedTokens": -100,
+        "savedPercent": -140.8
+      },
+      {
+        "file": "e2021-generic-bound-missing.setu",
+        "diagnostics": 1,
+        "textTokens": 76,
+        "jsonTokens": 174,
+        "savedTokens": -98,
+        "savedPercent": -128.9
+      },
+      {
+        "file": "e2021-generic-list-leading-comma.setu",
+        "diagnostics": 2,
+        "textTokens": 162,
+        "jsonTokens": 312,
+        "savedTokens": -150,
+        "savedPercent": -92.6
+      },
+      {
+        "file": "e2022-let-without-a-type.setu",
+        "diagnostics": 1,
+        "textTokens": 65,
+        "jsonTokens": 166,
+        "savedTokens": -101,
+        "savedPercent": -155.4
+      },
+      {
+        "file": "e2022-number-as-a-type.setu",
+        "diagnostics": 4,
+        "textTokens": 273,
+        "jsonTokens": 529,
+        "savedTokens": -256,
+        "savedPercent": -93.8
+      },
+      {
+        "file": "e2022-param-without-a-type.setu",
+        "diagnostics": 1,
+        "textTokens": 68,
+        "jsonTokens": 166,
+        "savedTokens": -98,
+        "savedPercent": -144.1
+      },
+      {
+        "file": "e2901-malformed-node-after-close-bracket.setu",
+        "diagnostics": 3,
+        "textTokens": 224,
+        "jsonTokens": 430,
+        "savedTokens": -206,
+        "savedPercent": -92
+      },
+      {
+        "file": "e2901-malformed-node-after-extra-token.setu",
+        "diagnostics": 2,
+        "textTokens": 168,
+        "jsonTokens": 315,
+        "savedTokens": -147,
+        "savedPercent": -87.5
+      },
+      {
+        "file": "e2901-malformed-node-after-hyphen.setu",
+        "diagnostics": 4,
+        "textTokens": 299,
+        "jsonTokens": 553,
+        "savedTokens": -254,
+        "savedPercent": -84.9
+      },
+      {
+        "file": "e2901-malformed-node-in-match-arm.setu",
+        "diagnostics": 6,
+        "textTokens": 453,
+        "jsonTokens": 812,
+        "savedTokens": -359,
+        "savedPercent": -79.2
+      },
+      {
+        "file": "e2902-missing-import-alias.setu",
+        "diagnostics": 2,
+        "textTokens": 155,
+        "jsonTokens": 299,
+        "savedTokens": -144,
+        "savedPercent": -92.9
+      },
+      {
+        "file": "e2902-missing-let-name.setu",
+        "diagnostics": 2,
+        "textTokens": 141,
+        "jsonTokens": 297,
+        "savedTokens": -156,
+        "savedPercent": -110.6
+      },
+      {
+        "file": "e2902-missing-module-name.setu",
+        "diagnostics": 2,
+        "textTokens": 144,
+        "jsonTokens": 299,
+        "savedTokens": -155,
+        "savedPercent": -107.6
+      },
+      {
+        "file": "e2902-missing-struct-field-name.setu",
+        "diagnostics": 2,
+        "textTokens": 143,
+        "jsonTokens": 299,
+        "savedTokens": -156,
+        "savedPercent": -109.1
+      },
+      {
+        "file": "e2903-macro-declaration.setu",
+        "diagnostics": 1,
+        "textTokens": 60,
+        "jsonTokens": 160,
+        "savedTokens": -100,
+        "savedPercent": -166.7
+      },
+      {
+        "file": "e2903-two-macro-declarations.setu",
+        "diagnostics": 2,
+        "textTokens": 121,
+        "jsonTokens": 274,
+        "savedTokens": -153,
+        "savedPercent": -126.4
+      },
+      {
+        "file": "e3001-unknown-name-in-binding.setu",
+        "diagnostics": 1,
+        "textTokens": 66,
+        "jsonTokens": 162,
+        "savedTokens": -96,
+        "savedPercent": -145.5
+      },
+      {
+        "file": "e3003-duplicate-let-in-one-block.setu",
+        "diagnostics": 1,
+        "textTokens": 57,
+        "jsonTokens": 155,
+        "savedTokens": -98,
+        "savedPercent": -171.9
+      },
+      {
+        "file": "e3008-type-name-not-in-scope.setu",
+        "diagnostics": 2,
+        "textTokens": 130,
+        "jsonTokens": 271,
+        "savedTokens": -141,
+        "savedPercent": -108.5
+      },
+      {
+        "file": "e3013-duplicate-struct-field.setu",
+        "diagnostics": 1,
+        "textTokens": 55,
+        "jsonTokens": 156,
+        "savedTokens": -101,
+        "savedPercent": -183.6
+      },
+      {
+        "file": "e3015-duplicate-enum-case.setu",
+        "diagnostics": 1,
+        "textTokens": 49,
+        "jsonTokens": 151,
+        "savedTokens": -102,
+        "savedPercent": -208.2
+      },
+      {
+        "file": "e3016-duplicate-generic-parameter.setu",
+        "diagnostics": 2,
+        "textTokens": 122,
+        "jsonTokens": 264,
+        "savedTokens": -142,
+        "savedPercent": -116.4
+      },
+      {
+        "file": "e4001-let-annotation-mismatch.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 165,
+        "savedTokens": -93,
+        "savedPercent": -129.2
+      },
+      {
+        "file": "e4002-assignment-mismatch.setu",
+        "diagnostics": 1,
+        "textTokens": 65,
+        "jsonTokens": 163,
+        "savedTokens": -98,
+        "savedPercent": -150.8
+      },
+      {
+        "file": "e4003-return-mismatch.setu",
+        "diagnostics": 1,
+        "textTokens": 63,
+        "jsonTokens": 165,
+        "savedTokens": -102,
+        "savedPercent": -161.9
+      },
+      {
+        "file": "e4004-argument-type-mismatch.setu",
+        "diagnostics": 1,
+        "textTokens": 66,
+        "jsonTokens": 164,
+        "savedTokens": -98,
+        "savedPercent": -148.5
+      },
+      {
+        "file": "e4005-argument-count-mismatch.setu",
+        "diagnostics": 1,
+        "textTokens": 68,
+        "jsonTokens": 169,
+        "savedTokens": -101,
+        "savedPercent": -148.5
+      },
+      {
+        "file": "e4007-unknown-field.setu",
+        "diagnostics": 1,
+        "textTokens": 60,
+        "jsonTokens": 163,
+        "savedTokens": -103,
+        "savedPercent": -171.7
+      },
+      {
+        "file": "e4010-wrong-type-argument-count.setu",
+        "diagnostics": 1,
+        "textTokens": 84,
+        "jsonTokens": 175,
+        "savedTokens": -91,
+        "savedPercent": -108.3
+      },
+      {
+        "file": "e4013-condition-not-bool.setu",
+        "diagnostics": 1,
+        "textTokens": 68,
+        "jsonTokens": 166,
+        "savedTokens": -98,
+        "savedPercent": -144.1
+      },
+      {
+        "file": "e4014-index-non-indexable.setu",
+        "diagnostics": 1,
+        "textTokens": 57,
+        "jsonTokens": 160,
+        "savedTokens": -103,
+        "savedPercent": -180.7
+      },
+      {
+        "file": "e4016-operator-not-defined.setu",
+        "diagnostics": 1,
+        "textTokens": 72,
+        "jsonTokens": 166,
+        "savedTokens": -94,
+        "savedPercent": -130.6
+      },
+      {
+        "file": "e4017-branches-no-common-type.setu",
+        "diagnostics": 1,
+        "textTokens": 78,
+        "jsonTokens": 162,
+        "savedTokens": -84,
+        "savedPercent": -107.7
+      },
+      {
+        "file": "e4018-call-non-function.setu",
+        "diagnostics": 1,
+        "textTokens": 65,
+        "jsonTokens": 166,
+        "savedTokens": -101,
+        "savedPercent": -155.4
+      },
+      {
+        "file": "e4019-field-on-non-struct.setu",
+        "diagnostics": 1,
+        "textTokens": 57,
+        "jsonTokens": 160,
+        "savedTokens": -103,
+        "savedPercent": -180.7
+      },
+      {
+        "file": "e4021-coalesce-non-optional.setu",
+        "diagnostics": 1,
+        "textTokens": 60,
+        "jsonTokens": 161,
+        "savedTokens": -101,
+        "savedPercent": -168.3
+      },
+      {
+        "file": "e8901-impl-block.setu",
+        "diagnostics": 3,
+        "textTokens": 163,
+        "jsonTokens": 359,
+        "savedTokens": -196,
+        "savedPercent": -120.2
+      },
+      {
+        "file": "e8901-trait-and-impl.setu",
+        "diagnostics": 6,
+        "textTokens": 372,
+        "jsonTokens": 688,
+        "savedTokens": -316,
+        "savedPercent": -84.9
+      },
+      {
+        "file": "e8902-byte-literal-bad-escape.setu",
+        "diagnostics": 1,
+        "textTokens": 66,
+        "jsonTokens": 165,
+        "savedTokens": -99,
+        "savedPercent": -150
+      },
+      {
+        "file": "e8902-for-loop-list-pattern.setu",
+        "diagnostics": 2,
+        "textTokens": 128,
+        "jsonTokens": 274,
+        "savedTokens": -146,
+        "savedPercent": -114.1
+      },
+      {
+        "file": "e8902-pipe-into-non-callable.setu",
+        "diagnostics": 1,
+        "textTokens": 69,
+        "jsonTokens": 167,
+        "savedTokens": -98,
+        "savedPercent": -142
+      },
+      {
+        "file": "e8902-pipe-into-paren-expression.setu",
+        "diagnostics": 1,
+        "textTokens": 73,
+        "jsonTokens": 168,
+        "savedTokens": -95,
+        "savedPercent": -130.1
+      }
+    ]
+  },
   "mechanisms": [
     {
       "id": "module-summary",
@@ -170,9 +1819,11 @@
       "id": "structured-diagnostics",
       "name": "Structured diagnostics",
       "planSaving": "45% fewer repair turns",
-      "coverage": "not-measured",
-      "measuredBy": [],
-      "note": "Not measured. The 40-turn agent task's checks are text-level predicates that print one line each, and both of its runs run the same checks and are charged the same tokens for them, so no saving is attributed to diagnostics."
+      "coverage": "measured",
+      "measuredBy": [
+        "diagnostics"
+      ],
+      "note": "Measured by the v2 diagnostics measurement: for each failing program of the error corpus, the tokens `setuc check` prints as text (message, source line, caret, cause and fix) against the tokens `setuc check --format json` prints for the same file. The measurement finds the JSON document to be larger than the text render, not smaller — the figures are in section (c). The plan's 45% is about the number of repair turns, which no measurement in this repository counts; the 40-turn agent task's checks are text-level predicates that both of its runs are charged the same tokens for."
     },
     {
       "id": "deterministic-diff",
@@ -201,15 +1852,16 @@
     "moduleSummaryStatus": "below-claim",
     "agentTaskPercent": 78.6,
     "agentTaskStatus": "above-claim",
+    "structuredDiagnosticsPercent": -96.6,
+    "structuredDiagnosticsSaves": false,
     "unmeasured": [
       "Pack hash cache",
-      "Structured diagnostics",
       "Compact grammar"
     ],
     "partlyMeasured": [
       "Deterministic diff"
     ],
-    "statement": "Module summary on the 3 one-shot tasks: 43.6% fewer tokens, below the claim of 55%. The 40-turn agent task: 78.6% fewer tokens than its baseline (17382 -> 3719), above the claim of 55% — but on a baseline that rewrites whole files and writes one target, not three. 3 of the 5 mechanisms are not measured at all. Neither figure settles the claim.",
-    "scopeNote": "The claim is about a whole 40-turn task that writes three targets by hand and uses all five token-economy mechanisms. The v1 measurement covers one mechanism — the module summary — on three one-shot tasks. The 40-turn agent task is one scripted task in one workspace: its baseline rewrites whole files in the same single language rather than writing three targets, and the run does not use the module summary, the pack hash cache, the structured diagnostics or the compact grammar. Neither number is the claim's measurement, and neither is reported as meeting it."
+    "statement": "Module summary on the 3 one-shot tasks: 43.6% fewer tokens, below the claim of 55%. The 40-turn agent task: 78.6% fewer tokens than its baseline (17382 -> 3719), above the claim of 55% — but on a baseline that rewrites whole files and writes one target, not three. Structured diagnostics on the 204 failing programs that report a diagnostic: the JSON document is 96.6% more tokens than the text render (28946 -> 56922 tokens), so on this corpus the mechanism does not save tokens per check. 2 of the 5 mechanisms are not measured at all. None of the three figures settles the claim.",
+    "scopeNote": "The claim is about a whole 40-turn task that writes three targets by hand and uses all five token-economy mechanisms. The v1 measurement covers one mechanism — the module summary — on three one-shot tasks. The 40-turn agent task is one scripted task in one workspace: its baseline rewrites whole files in the same single language rather than writing three targets, and the run does not use the module summary, the pack hash cache, the structured diagnostics or the compact grammar. The third measurement covers the structured diagnostics: it counts the tokens of one `setuc check` on a failing program, not the turns a repair takes, and on the corpus it measures the JSON document to be larger than the text render rather than smaller. None of the three numbers is the claim's measurement, and none is reported as meeting it."
   }
 }

@@ -189,11 +189,13 @@ compiles and runs.</li>
 <li><strong>Specified but not implemented yet:</strong> the standard library (63 modules — no <code>fs</code>, <code>http</code>, JSON);
 12 of 17 backends are structural-check-only. <code>impl</code> methods and <code>agent</code> blocks now emit on the
 JavaScript target (a method on the struct prototype; an agent as a module-level descriptor).</li>
-<li><strong>Token benchmark:</strong> two measured numbers against the plan&#39;s 55% claim. The module summary
+<li><strong>Token benchmark:</strong> three measured numbers against the plan&#39;s 55% claim. The module summary
 saves <strong>43.6%</strong> (4,442 → 2,506 tokens on 3 one-shot tasks) and the 40-turn agent task saves
-<strong>78.6%</strong> (17,382 → 3,719 tokens, against a baseline that rewrites whole files). Of the plan&#39;s
-five mechanisms, one is measured outright, one in part, and three — pack hash cache,
-structured diagnostics, compact grammar — are not measured at all. See
+<strong>78.6%</strong> (17,382 → 3,719 tokens, against a baseline that rewrites whole files). The third
+measurement is a negative one: over the 204 failing programs of the error corpus that report a
+diagnostic, the <code>setuc check --format json</code> document costs <strong>96.6%</strong> more tokens than the text
+render. Of the plan&#39;s five mechanisms, two are measured outright, one in part, and two — pack
+hash cache, compact grammar — are not measured at all. See
 <a href="benchmark-token-benchmark-v2.html">the v2 report</a> and <a href="benchmark-token-benchmark-v1.html">v1</a>.</li>
 <li><strong>Known gaps</strong> listed in the <a href="index.html">README</a>: labelled <code>break</code>, parameter
 immutability, 185 plan codes without a catalogue page, stdlib missing.</li>

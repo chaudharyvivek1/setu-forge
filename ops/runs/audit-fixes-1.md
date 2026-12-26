@@ -79,3 +79,15 @@ Checked and fine over the 484-file corpus: fmt idempotence (295/295 clean files)
 
 The fuzz sweep also found one legitimate divergence class worth knowing: `ints past 2^53` is
 reachable from the shipped generator through nested function calls (seed 68890).
+
+# Audit fixes — batch 6
+
+**When:** 2026-12-26. **Gate:** 2,242 tests (2,236 pass, 6 skipped), VERIFY PASSED.
+
+| Finding | Fix |
+|---|---|
+| P1 — 12 of 17 backends structural-check-only | `tools/check-backends.sh` + `.github/workflows/backends.yml`: for the six backends whose toolchain is on GitHub's `ubuntu-latest` image (java, go, rust, cs, php, ruby) the emitted probe is compiled and run with the real toolchain and its stdout compared with the JavaScript run; a missing toolchain is a clean `skip`. The other six stay structural-only. |
+| P2 — 3 of 5 token mechanisms unmeasured | the **structured diagnostics** mechanism is measured, and the result is **negative**: `setuc check --format json` is 96.6 % more tokens than the text render over the 204 failing corpus programs (28,946 → 56,922). The report says so; the plan's 45 % is about repair *turns*, which nothing here counts. Two mechanisms remain unmeasured: pack hash cache, compact grammar. |
+
+The toolchain check skips in this sandbox (no JDK, Go, Rust, .NET, PHP or Ruby here) — the first
+real compile is the new workflow on the GitHub runner.
