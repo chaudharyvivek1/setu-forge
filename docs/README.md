@@ -1,7 +1,7 @@
 # Documentation index
 
 Everything under `docs/`, in one place. The specification is `docs/setu-plan` — read it, never
-edit it. The four folders beside it are the documentation that describes the compiler that exists
+edit it. The folders beside it are the documentation that describes the compiler that exists
 in this repository today.
 
 | Folder | What is in it | Start with |
@@ -9,9 +9,10 @@ in this repository today.
 | [`setu-plan/`](setu-plan/INDEX.md) | The plan document set: the specification the compiler is built against. Read-only. | [Folder index](setu-plan/INDEX.md) |
 | [`guides/`](guides/README.md) | How to use the compiler: the per-construct pitfalls, and the standard library's effects. | [Guides index](guides/README.md) |
 | [`diagnostics/`](diagnostics/README.md) | The compiler's diagnostics: the per-family guide, the wording rules, the message catalogue and one generated page per code. | [Diagnostics index](diagnostics/README.md) |
-| [`backends/`](backends/README.md) | The generated backend feature matrix: the five backends against the language features. | [Backends index](backends/README.md) |
+| [`backends/`](backends/README.md) | The generated backend feature matrix: the backends against the language features. | [Backends index](backends/README.md) |
 | [`benchmark/`](benchmark/README.md) | The generated token benchmark report, as a page and as JSON. | [Benchmark report](benchmark/README.md) |
 | [`fleet/`](fleet/README.md) | The generated fleet agent metrics page: spans, tool calls, LLM calls, handoffs and error rate per agent, from a recorded trace. | [Fleet metrics](fleet/README.md) |
+| [`teaching/`](teaching/README.md) | The teaching set: 200 small runnable examples, one JSONL record each. | [Teaching set](teaching/README.md) |
 
 ## What is checked, and where
 
@@ -33,12 +34,23 @@ checker skips it.
 
 ## Counts today
 
-- `docs/diagnostics` holds **111** generated code pages: E10xx 30, E20xx 40, E30xx 16, E40xx 25.
-  `tools/gen-diagnostic-catalogue.mjs` writes 70 of them and
-  `tools/gen-diagnostic-catalogue-e3-e4.mjs` writes the other 41.
+- `docs/diagnostics` holds **310** generated code pages, from 40 record tables: E10xx, E20xx,
+  E29xx, E30xx, E40xx, E50xx, E60xx, E88xx, E89xx, E9xxx and W10xx. `messages.md` lists
+  **288** codes · **296** records · **40** tables.
 - `docs/setu-plan/02-compiler/diagnostics` holds **320** diagnostic pages (the index excluded).
+- `docs/teaching` holds **200** examples; `docs/guides` holds 5 pages; `docs/backends` 2;
+  `docs/benchmark` 2; `docs/fleet` 2.
 
-**Drift cleared.** Earlier the two diagnostics pages said "113 pages today" and 212 codes with no
-page; the folder holds 111 pages and 209 have none. Both numbers are corrected, and
-`tools/check_docs_extra.py` now reports 0 drift. Run it with `--strict` to make any future drift
-fail the gate.
+`tools/check_docs_extra.py` checks every count a page in those folders states against the
+folder it counts, and reports **0 wrong, 0 drift**. Run it with `--strict` to make any future
+drift fail the gate.
+
+## The documentation site
+
+`docs/site/build.mjs` renders `README.md` and `docs/**/*.md` into the static site that
+`.github/workflows/pages.yml` publishes at <https://chaudharyvivek1.github.io/setu-forge/>.
+After editing a markdown file, run:
+
+```bash
+node docs/site/build.mjs
+```

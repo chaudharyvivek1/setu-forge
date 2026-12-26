@@ -1,0 +1,24 @@
+// hello.setu — the smallest Setu program that does something: build a value, print it.
+module hello
+
+enum Colour { Red, Green, Blue }
+
+fn describe(c: Colour) -> string {
+  return match c {
+    Colour.Red => "red"
+    Colour.Green => "green"
+    Colour.Blue => "blue"
+  }
+}
+
+fn total(xs: list[int]) -> int {
+  let mut acc = 0
+  for x in xs {
+    acc += x
+  }
+  return acc
+}
+
+print(describe(Colour.Green))
+print(total([1, 2, 3, 4]))
+print([1, 2, 3])
