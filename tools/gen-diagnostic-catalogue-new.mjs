@@ -11,20 +11,24 @@
  * GAP-6 extends the same generator to the one family GAP-3 left out: the Zig backend's records
  * (E88xx, `src/backend/zig/diagnostics.ts`, nine records).
  *
- * Two more sets of records have no page and are deliberately NOT catalogued here, because the
- * two generators that own those ranges have acceptance tests this package does not own:
+ * GAP-15 extends it to the last five records that had no page, the ones GAP-3 and GAP-6 left
+ * uncatalogued because the two tests that own the older ranges pinned their pages by range:
  *
  *   - E29xx (three records: `src/frontend/cst-to-ast.ts`'s AST_DIAGNOSTIC_RECORDS and
  *     `src/hir/lower.ts`'s HIR_DIAGNOSTIC_RECORDS). tests/diagnostics/catalogue-e1-e2.test.ts
- *     selects the pages it pins with `/^E[12]\d{3}\.md$/`, which matches E29xx too, so a page
- *     for E2901, E2902 or E2903 breaks it (`70 !== 73`).
+ *     selected the pages it pinned with `/^E[12]\d{3}\.md$/`, which matched E29xx too, so a page
+ *     for E2901, E2902 or E2903 broke it (`70 !== 73`).
  *   - E4027 and E4032 (the ownership check's and the monomorphiser's records that no generator
- *     reads). tests/diagnostics/catalogue-e3-e4.test.ts selects its pages with
- *     `/^E[34]\d{3}$/`, which matches both.
+ *     read). tests/diagnostics/catalogue-e3-e4.test.ts selected its pages with
+ *     `/^E[34]\d{3}$/`, which matched both.
  *
- * Each is a one-line fix in the test that owns the range (select the codes the test's own tables
- * define, not a range), followed by adding the table to TABLES below and the code to OWNED_CODE.
- * The gap is recorded in docs/diagnostics/families.md, "Gaps in this guide".
+ * Both tests now select the codes their own tables define (the E10xx/E20xx families, and the
+ * E30xx/E40xx codes their six tables carry) instead of a range, so the five pages can be written
+ * here: the two AST/HIR tables and the monomorphiser's are in TABLES, the ownership check's was
+ * already there for E60xx, and E29xx/E4027/E4032 are in OWNED_CODE. The E40xx codes the E30xx/E40xx
+ * generator owns (E4031, E4034, E4035, E4036 and the type-check records) are NOT in OWNED_CODE, so
+ * no page is written twice. The gap is recorded in docs/diagnostics/families.md, "Gaps in this
+ * guide", and pinned by tests/docs/catalogue-remaining.test.ts.
  *
  * The SIR verifier and SIR lowering tables (`SIR-E0xx`, `SIR-LOWER-*`) and the summary emitter's
  * (`SUM-W0xx`) are not catalogued either: their codes are internal identifiers, not the `E`/`W`
@@ -125,12 +129,23 @@ const TABLES = [
 
   // ---- GAP-6: the Zig emitter, the one backend table GAP-3 left out ----
   { module: "backend/zig/diagnostics.js", table: "ZIG_BACKEND_DIAGNOSTIC_RECORDS", pass: "Zig emitter", source: "src/backend/zig/diagnostics.ts" },
+
+  // ---- GAP-15: the last five records — the E29xx lowering codes and E4027/E4032 ----
+  // The ownership check's table (E4027) is already above, under E60xx; the two lowering tables and
+  // the monomorphiser's are added here. Each table may carry codes another generator owns
+  // (the monomorphiser's carries E3001, E4010 and E4011 from the name-resolution and type-check
+  // tables); OWNED_CODE keeps those out.
+  { module: "frontend/cst-to-ast.js", table: "AST_DIAGNOSTIC_RECORDS", pass: "CST to AST lowering", source: "src/frontend/cst-to-ast.ts" },
+  { module: "hir/lower.js", table: "HIR_DIAGNOSTIC_RECORDS", pass: "HIR lowering", source: "src/hir/lower.ts" },
+  { module: "mono/diagnostics.js", table: "MONO_DIAGNOSTIC_RECORDS", pass: "monomorphisation", source: "src/mono/diagnostics.ts" },
 ];
 
 /** The family label of a code, keyed by its three-character prefix. The labels are the plan's
  *  own for the families the plan files (E50xx, E60xx, E90xx, W10xx) and the emitter's name for
  *  the families the plan does not file. */
 const FAMILIES = {
+  E29: "AST lowering errors (E29xx)",
+  E40: "Type errors (E40xx)",
   E50: "Effect errors (E50xx)",
   E60: "Ownership and concurrency errors (E60xx)",
   E88: "Zig backend errors (E88xx)",
@@ -148,8 +163,10 @@ const FAMILIES = {
   W10: "Warnings (W10xx)",
 };
 
-/** The families this catalogue owns by range: E50xx, E60xx, E88xx, E89xx, E9xxx and W10xx. */
-const OWNED_CODE = /^(?:E[56]\d{3}|E88\d{2}|E89\d{2}|E9\d{3}|W10\d{2})$/;
+/** The families this catalogue owns: E50xx, E60xx, E88xx, E89xx, E9xxx and W10xx by range, and
+ *  the five GAP-15 codes (E29xx, E4027, E4032), which are named one by one because the rest of the
+ *  E29xx/E40xx range belongs to the E10xx/E20xx and E30xx/E40xx generators. */
+const OWNED_CODE = /^(?:E[56]\d{3}|E88\d{2}|E89\d{2}|E9\d{3}|W10\d{2}|E29\d{2}|E4027|E4032)$/;
 
 /** Whether this catalogue owns the page for a code. */
 export function ownsCode(code) {
@@ -455,7 +472,7 @@ async function main() {
 
   console.log(
     allFamilies
-      ? `diagnostic catalogue (E50xx, E60xx, E88xx, E89xx, E9xxx, W10xx)`
+      ? `diagnostic catalogue (E29xx, E40xx, E50xx, E60xx, E88xx, E89xx, E9xxx, W10xx)`
       : `diagnostic catalogue (E50xx, E60xx, E89xx, E9xxx, W10xx)`,
   );
   console.log(`  pages ${checkOnly ? "in sync" : "written"}: ${checkOnly ? selected.length - stale.length : written.length} of ${selected.length} -> ${outDir}`);

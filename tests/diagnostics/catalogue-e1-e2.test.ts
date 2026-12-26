@@ -7,6 +7,12 @@
  *   - each page's Compiler record block equals the code's record field for field;
  *   - the page count equals the implemented codes plus the plan-only codes;
  *   - the page says whether the code is implemented and whether the plan record agrees.
+ *
+ * GAP-15 relaxation: the page set is selected by the two family prefixes this test owns
+ * (E10xx, E20xx) instead of the whole `/^E[12]\d{3}$/` range. The range also matched the E29xx
+ * pages (E2901–E2903), which `tools/gen-diagnostic-catalogue-new.mjs` writes and
+ * `tests/docs/catalogue-remaining.test.ts` pins; this test still pins every E10xx and E20xx code
+ * the lexer and parser tables define, and the plan-only codes of the two families.
  */
 
 import assert from "node:assert/strict";
@@ -48,19 +54,26 @@ const IMPLEMENTED: ReadonlyMap<string, Spec> = new Map(
   ]),
 );
 
+/** The codes this test owns: the E10xx and E20xx families, the two the lexer and parser tables
+ *  define. It is written as the two family prefixes rather than the whole E1xxx/E2xxx range,
+ *  because the range also holds E29xx — the AST and HIR lowering's codes, which
+ *  `tools/gen-diagnostic-catalogue-new.mjs` writes and `tests/docs/catalogue-remaining.test.ts`
+ *  pins. A page in that family is not a page this test counts. */
+const OWNED_CODE = /^E(?:10|20)\d{2}$/;
+
 /** The E10xx and E20xx codes the plan defines, read from its page filenames. */
 function planCodes(): string[] {
   return readdirSync(PLAN)
-    .filter((name) => /^E[12]\d{3}\.md$/.test(name))
-    .map((name) => name.slice(0, -3))
+    .map((name) => (name.endsWith(".md") ? name.slice(0, -3) : ""))
+    .filter((code) => OWNED_CODE.test(code))
     .sort();
 }
 
-/** The generated catalogue pages for the two families. */
+/** The generated catalogue pages for the two families this test owns. */
 function catalogueCodes(): string[] {
   return readdirSync(CATALOGUE)
-    .filter((name) => /^E[12]\d{3}\.md$/.test(name))
-    .map((name) => name.slice(0, -3))
+    .map((name) => (name.endsWith(".md") ? name.slice(0, -3) : ""))
+    .filter((code) => OWNED_CODE.test(code))
     .sort();
 }
 

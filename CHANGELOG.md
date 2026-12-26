@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- GAP-15: catalogue pages for E2901, E2902, E2903, E4027, E4032 (304 -> 309 pages)
+- GAP-14: the JS backend emits `defer` (try/finally, LIFO)
 - GAP-8: `match` and enum variants work on the JavaScript target
 - GAP-10: list literals lower to SIR (list_new + list_push)
 - GAP-7: list literals end to end — `[1, 2, 3]` and `[]` parse, type, lower and run on the JS target

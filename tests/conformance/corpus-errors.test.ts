@@ -33,8 +33,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const CORPUS = join(here, "..", "..", "..", "tests", "fixtures", "corpus", "errors");
 
 /** How many cases the corpus holds: the WP-032 corpus, plus the E30xx/E40xx cases the runner's
- *  pipeline change made reachable. */
-const CASE_COUNT = 228;
+ *  pipeline change made reachable, less the two `defer` cases GAP-14 retired (the JavaScript
+ *  backend emits `defer` now, so no source reports E8902 for one). */
+const CASE_COUNT = 226;
 
 /** The WP-032 target the corpus must meet. */
 const TARGET_COUNT = 200;

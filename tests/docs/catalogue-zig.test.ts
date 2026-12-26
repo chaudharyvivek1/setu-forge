@@ -12,7 +12,7 @@
  *   - every count docs/diagnostics/families.md and docs/diagnostics/README.md state matches the
  *     folder it counts;
  *   - the `E`/`W` codes that any record table in dist/ defines and that still have no page are
- *     exactly the recorded residue — E2901, E2902, E2903, E4027 and E4032. Those five cannot be
+ *     exactly the recorded residue — E2901, E2902, E2903, E4027 and E4032. Those five could not be
  *     published from this package: the two generators that own the E10xx/E20xx and E30xx/E40xx
  *     ranges have acceptance tests (tests/diagnostics/catalogue-e1-e2.test.ts,
  *     tests/diagnostics/catalogue-e3-e4.test.ts) that select the pages they pin by range —
@@ -20,6 +20,11 @@
  *     of them breaks a test this package does not own. The set is pinned here so that it cannot
  *     grow unnoticed and so that the day those tests select their codes by table instead of by
  *     range, this test says so.
+ *
+ * GAP-15 closed that gap: the two tests now select the codes their own tables define,
+ * `tools/gen-diagnostic-catalogue-new.mjs` writes the five pages, and the residue is empty. This
+ * test keeps the sweep: a record table that grows a code with no page still fails here. The five
+ * pages themselves are pinned by tests/docs/catalogue-remaining.test.ts.
  */
 
 import assert from "node:assert/strict";
@@ -80,8 +85,9 @@ const FAMILY_LABELS: Readonly<Record<string, string>> = {
 };
 
 /** The `E`/`W` codes a record table defines and no page exists for, as recorded in
- *  docs/diagnostics/families.md ("Gaps in this guide") — see the file comment for why. */
-const RECORDED_RESIDUE: readonly string[] = ["E2901", "E2902", "E2903", "E4027", "E4032"];
+ *  docs/diagnostics/families.md ("Gaps in this guide"). Empty since GAP-15 published the five
+ *  records that were left (E2901, E2902, E2903, E4027, E4032) — see the file comment. */
+const RECORDED_RESIDUE: readonly string[] = [];
 
 /** The family section label of a code: `E8801` is in `E88xx`. */
 function familyOf(code: string): string {
@@ -328,7 +334,7 @@ test("diagnostics: Zig and the remaining catalogue pages", () => {
     assert.notEqual(today, null, `${page} states the catalogue total`);
     assert.equal(Number(today?.[1]), codes.length, `${page} states the catalogue total (${codes.length})`);
   }
-  assert.equal(codes.length, 304, "the catalogue holds 304 code pages after the gap closure");
+  assert.equal(codes.length, 309, "the catalogue holds 309 code pages after the gap closure");
   assert.ok(totalCount <= codes.length, "the generator owns no more pages than the folder holds");
 
   // ---- 4. No `E`/`W` code of any record table is left without a page, bar the recorded five -----
@@ -351,7 +357,12 @@ test("diagnostics: Zig and the remaining catalogue pages", () => {
     assert.ok(swept.codes.includes(code), `${code} is still defined by a record table`);
   }
   assert.ok(
-    guide.includes("Five records still have no page: the three E29xx ones and two in E40xx."),
-    "families.md records the five records the catalogue does not cover yet",
+    guide.includes("The five records that had no page were published by GAP-15."),
+    "families.md records that GAP-15 published the five records the catalogue did not cover",
+  );
+  assert.equal(
+    guide.includes("Five records still have no page"),
+    false,
+    "families.md no longer records five records as unpublished",
   );
 });

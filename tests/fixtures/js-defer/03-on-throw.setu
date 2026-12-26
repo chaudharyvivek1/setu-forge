@@ -1,0 +1,17 @@
+// GAP-14 fixture: a defer runs when its block throws, and the throw still propagates.
+fn risky() -> int effect[io] {
+  defer print("cleanup")
+  print("before")
+  throw "boom"
+}
+
+fn main() -> int effect[io] {
+  try {
+    risky()
+  } catch err {
+    print("caught")
+  }
+  return 0
+}
+
+print(main())

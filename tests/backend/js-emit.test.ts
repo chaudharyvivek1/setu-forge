@@ -118,9 +118,16 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     '// import "std/io" is not mapped by the JS backend yet.',
     // WP-027 emits structs: the declaration of 06 is now a factory, not a diagnostic.
     'const Point = __setu.structType("Point", ["x", "y"]);',
-    'const named = call(1, "x");',
-    "// defer is not emitted by the JS backend yet.",
+    // GAP-14 emits `defer`: the function body is a `try`, the deferred call its `finally`, and
+    // the bindings the body declares are declared above the `try` so the `finally` still sees
+    // them.
+    "let named;",
+    "let picked;",
+    "  try {",
+    'named = call(1, "x");',
     "return a + 1;",
+    "  } finally {",
+    "cleanup();",
   ],
 };
 
@@ -282,9 +289,9 @@ test("js backend: constructs it does not emit are reported, never dropped silent
   const result = emitFixture("06-unsupported.setu");
   const codes = result.diagnostics.map((diagnostic) => diagnostic.code).sort();
   // WP-027 emits structs, so the E8901 of this fixture is gone; trait, impl and agent stay.
-  // GAP-8 emits `match`, so the fixture's match arm is no longer an E8902: the one E8902 left is
-  // the `defer` statement.
-  assert.deepEqual(codes, ["E8902", "E8903", "E8905", "E8906"]);
+  // GAP-8 emits `match` and GAP-14 emits `defer`, so neither is an E8902 any more: the fixture
+  // holds no E8902 at all now.
+  assert.deepEqual(codes, ["E8903", "E8905", "E8906"]);
   for (const diagnostic of result.diagnostics) {
     assert.equal(diagnostic.severity, "error");
     assert.ok(diagnostic.title.length > 0);

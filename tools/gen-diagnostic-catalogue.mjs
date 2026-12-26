@@ -277,8 +277,11 @@ async function main() {
       const file = join(OUT_DIR, `${code}.md`);
       if (!existsSync(file) || readFileSync(file, "utf8") !== text) stale.push(code);
     }
+    // The pages this generator owns are the E10xx and E20xx families. The `/^E[12]\d{3}\.md$/`
+    // range also holds E29xx, whose pages `tools/gen-diagnostic-catalogue-new.mjs` writes (GAP-15),
+    // so the two family prefixes are named here instead of the whole E1xxx/E2xxx range.
     const present = existsSync(OUT_DIR)
-      ? readdirSync(OUT_DIR).filter((n) => /^E[12]\d{3}\.md$/.test(n)).map((n) => n.slice(0, -3))
+      ? readdirSync(OUT_DIR).filter((n) => /^E(?:10|20)\d{2}\.md$/.test(n)).map((n) => n.slice(0, -3))
       : [];
     const extra = present.filter((code) => !pages.has(code));
     if (stale.length > 0 || extra.length > 0) {

@@ -1,6 +1,10 @@
 // Conformance case 05: a construct the JavaScript backend does not emit yet.
 // kind: reject — the compile reports E8902 and no module is run.
-// A `defer` statement is what the backend still refuses (a match is emitted since GAP-8).
+// An or-pattern that binds a name is what the backend still refuses (a match is emitted since
+// GAP-8 and a defer since GAP-14).
 let total = 1
-defer print(total)
-print(total)
+let picked = match total {
+  1 | n => n
+  _ => 0
+}
+print(picked)

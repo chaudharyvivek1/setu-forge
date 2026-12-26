@@ -1,0 +1,9 @@
+// GAP-14 fixture: two defers of one block run at its exit, in reverse order of declaration.
+fn work() -> int effect[io] {
+  defer print("first")
+  defer print("second")
+  print("body")
+  return 0
+}
+
+print(work())

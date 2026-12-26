@@ -1,0 +1,16 @@
+// GAP-14 fixture: a defer block runs its statements at exit, and a nested block is a block of
+// its own, so its defer runs at the end of that block and not at the end of the function.
+fn run() -> int effect[io] {
+  defer {
+    print("outer a")
+    print("outer b")
+  }
+  {
+    defer print("inner")
+    print("inner body")
+  }
+  print("after inner")
+  return 0
+}
+
+print(run())

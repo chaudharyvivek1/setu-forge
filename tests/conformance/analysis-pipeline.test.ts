@@ -65,8 +65,9 @@ test("conformance: the pipeline reports the earliest failing pass first", () => 
   assert.deepEqual(mistyped.diagnosticCodes, ["E4001"], "the type checker reports E4001");
   assert.deepEqual(mistyped.analysisDiagnosticCodes, ["E4001"]);
 
-  // A `defer` statement is what the JavaScript backend still refuses (a match is emitted now).
-  const unemitted = compileToJs("let x = 1\ndefer print(x)\n");
+  // An or-pattern that binds a name is what the JavaScript backend still refuses (a `match`
+  // and a `defer` are both emitted now, GAP-8 and GAP-14).
+  const unemitted = compileToJs("let v = 1\nlet r = match v {\n  1 | n => n\n  _ => 0\n}\nprint(r)\n");
   assert.equal(unemitted.diagnosticCodes[0], "E8902", "the backend reports last");
   assert.deepEqual(unemitted.analysisDiagnosticCodes, [], "the analysis is clean on that source");
 });

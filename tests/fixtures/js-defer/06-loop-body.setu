@@ -1,0 +1,13 @@
+// GAP-14 fixture: the body of a loop is the block a defer belongs to, so it runs once per
+// iteration — after that iteration's statements, and reading the `mut` binding at its value at
+// the exit of the block, which is the incremented one (LANG-053).
+fn count() -> int effect[io] {
+  let mut i = 0
+  while i < 3 {
+    defer print(i)
+    i = i + 1
+  }
+  return 0
+}
+
+print(count())
