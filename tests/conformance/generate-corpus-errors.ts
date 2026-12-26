@@ -1189,18 +1189,6 @@ export const ERROR_CASES: readonly ErrorCase[] = [
     source: "impl T for S {\n  fn f(self: S) -> int {\n    return 1\n  }\n}\n",
   },
   {
-    id: "e8901-agent-declaration",
-    expect: ["E8901"],
-    note: "an agent declaration, which the JavaScript backend does not emit",
-    source: "agent A {\n  fn f() -> int {\n    return 1\n  }\n}\n",
-  },
-  {
-    id: "e8901-agent-with-task",
-    expect: ["E8901"],
-    note: "an agent with a task item, reported once for the declaration",
-    source: "agent A {\n  task t() -> int {\n    return 1\n  }\n}\n",
-  },
-  {
     id: "e8901-trait-and-impl",
     expect: ["E3008", "E8901", "E8901"],
     note: "a trait and an impl block in one module: the types are not in scope, then each block is reported once",

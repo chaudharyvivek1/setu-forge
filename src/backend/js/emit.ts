@@ -171,6 +171,7 @@
 import type { DiagnosticSpec } from "../../diagnostics/record.js";
 import type { Diagnostic, Span } from "../../frontend/token.js";
 import type {
+  HirAgent,
   HirArg,
   HirAssign,
   HirBinary,
@@ -183,6 +184,7 @@ import type {
   HirFunction,
   HirIfExpr,
   HirIfStmt,
+  HirImpl,
   HirLambda,
   HirLiteral,
   HirMatchArm,
@@ -193,11 +195,17 @@ import type {
   HirPipe,
   HirStmt,
   HirStruct,
+  HirTask,
   HirTryStmt,
   HirType,
   HirTypeAlias,
   HirUnary,
 } from "../../hir/hir.js";
+import {
+  parseBudgetRecord,
+  parseNameList,
+  positiveConstant,
+} from "../../agents/check.js";
 import { RUNTIME_NAME, runtimeLines } from "./runtime.js"
 import { canonicalIntLiteral } from "../literals.js";
 
@@ -532,6 +540,14 @@ class JsEmitter {
    *  `invoice` -> `total` -> `invoice_total`. Empty when the imports are not mapped. */
   private readonly importItems: ReadonlyMap<string, ReadonlyMap<string, string>>;
 
+  /** The struct names this module emitted as a factory. An `impl` is installed on the factory
+   *  of its target, so it needs that name to be bound; an impl whose target is not here is
+   *  E8901. */
+  private readonly emittedStructs = new Set<string>();
+
+  /** The `impl` blocks of the module, emitted after every declaration (see `emitImpl`). */
+  private readonly impls: HirImpl[] = [];
+
   constructor(
     private readonly inlineRuntime: boolean,
     private readonly importBindings: readonly (JsImportBinding | null)[] | null,
@@ -565,6 +581,11 @@ class JsEmitter {
       this.line("");
       this.line("// ---- declarations ----");
       for (const declaration of module.declarations) this.emitDeclaration(declaration);
+    }
+    if (this.impls.length > 0) {
+      this.line("");
+      this.line("// ---- impl blocks ----");
+      for (const impl of this.impls) this.emitImpl(impl);
     }
     if (module.init.statements.length > 0 || module.init.value !== null) {
       this.line("");
@@ -630,6 +651,14 @@ class JsEmitter {
       case "typeAlias":
         this.emitTypeAlias(declaration);
         return;
+      case "impl":
+        // Collected and emitted after every declaration: a method is installed on the struct's
+        // factory, which the module may declare below the impl (see `emitImpl`).
+        this.impls.push(declaration);
+        return;
+      case "agent":
+        this.emitAgent(declaration);
+        return;
       default:
         this.report("E8901", declaration.span, `${declaration.kind} '${declaration.name}'`);
         this.line(`// ${declaration.kind} '${declaration.name}' is not emitted by the JS backend yet.`);
@@ -660,6 +689,7 @@ class JsEmitter {
     this.line(
       `const ${declaration.name} = ${RUNTIME_NAME}.structType(${JSON.stringify(declaration.name)}, [${fieldList}]);`,
     );
+    this.emittedStructs.add(declaration.name);
   }
 
   /** An enum is the namespace of a tagged union: one property per variant, a function when the
@@ -701,6 +731,182 @@ class JsEmitter {
     );
   }
 
+  // ---- impl blocks --------------------------------------------------------------------------
+
+  /** The struct name an `impl` attaches its methods to: the type after `for`, or the impl's own
+   *  name for an inherent impl. `null` when the target is not a plain named type (`impl T for
+   *  int | Text` has no descriptor to attach to). */
+  private implTarget(impl: HirImpl): string | null {
+    if (impl.forType === null) return impl.name;
+    return impl.forType.kind === "typeRef" ? impl.forType.name : null;
+  }
+
+  /** An `impl` block: every method becomes a property of its target struct type's prototype, so
+   *  that `p.get()` in Setu emits `p.get()` in JavaScript and runs with `p` as the receiver.
+   *
+   *  The runtime installs the wrapper (`__setu.method`): the emitted function keeps the Setu
+   *  signature, `self` first, and the wrapper passes the JavaScript `this` of the call as that
+   *  first argument. `mut self` therefore mutates the receiver itself, which is the object the
+   *  call site holds.
+   *
+   *  A method without a `self` parameter is an associated function (`Point.new(3)`, LANG-035):
+   *  there is no receiver, so it is emitted on the factory itself, where the call site looks.
+   *
+   *  The block is emitted after every declaration, so an `impl` written above its `struct` still
+   *  finds the factory bound. An impl whose target is not a struct this module emitted — a
+   *  primitive, an enum, a type from another module, a struct the module had to skip as E8908 —
+   *  has nothing to attach to and is E8901. */
+  private emitImpl(impl: HirImpl): void {
+    const target = this.implTarget(impl);
+    const trait = impl.forType === null ? "" : ` for ${typeText(impl.forType)}`;
+    const head = `// impl ${impl.name}${trait}`;
+    if (target === null || !this.emittedStructs.has(target)) {
+      this.report("E8901", impl.span, `impl '${impl.name}${trait}'`);
+      this.line(
+        `${head} — not emitted: its target is not a struct this module declares.`,
+      );
+      return;
+    }
+    this.line(head);
+    for (const method of impl.methods) {
+      if (RESERVED_FIELD_NAMES.has(method.name)) {
+        this.report("E8907", method.span, `method '${method.name}' of impl '${impl.name}'`);
+        this.line(
+          `// method '${method.name}' of impl '${impl.name}' is a name the emitted JavaScript reserves.`,
+        );
+        continue;
+      }
+      this.emitMethod(target, method);
+    }
+  }
+
+  /** One method of an impl: a prototype method when its first parameter is the receiver `self`
+   *  (the rule `src/typecheck/env.ts` uses to drop the receiver), an associated function on the
+   *  factory otherwise. */
+  private emitMethod(target: string, method: HirFunction): void {
+    const params = method.params.map((param) => param.name).join(", ");
+    this.checkShadowedParams(method);
+    const receiver = method.params[0]?.name === "self";
+    if (receiver) {
+      this.line(
+        `${RUNTIME_NAME}.method(${target}, ${JSON.stringify(method.name)}, function (${params}) {`,
+      );
+    } else {
+      this.line(`${target}.${method.name} = function (${params}) {`);
+    }
+    this.emitBlockBody(method.body, 1, "return");
+    this.line(receiver ? "});" : "};");
+  }
+
+  // ---- agent blocks --------------------------------------------------------------------------
+
+  /** An `agent` block as a module-level descriptor: `const Reviewer = __setu.agent("Reviewer",
+   *  spec)` where `spec` holds the declared tools, the budget caps, and the block's tasks and
+   *  functions as the emitted functions themselves.
+   *
+   *      agent Reviewer {                       const Reviewer = __setu.agent("Reviewer", (() => {
+   *        tools: [read_file, run_tests]          function review(diff) {
+   *        budget: { tokens: 20_000 }               return check(diff);
+   *        task review(diff) -> V { ... }         }
+   *      }                                        return {
+   *                                                 tools: ["read_file", "run_tests"],
+   *                                                 budget: { tokens: 20000 },
+   *                                                 tasks: { review: review },
+   *                                                 fns: { },
+   *                                               };
+   *                                             })());
+   *
+   *  The functions live inside the closure so that a task calling another task or function of the
+   *  same agent resolves to the name the agent scope gave it (E3001 keeps those names out of the
+   *  module scope), and the descriptor exposes them so a caller can reach them as
+   *  `Reviewer.tasks.review(...)`.
+   *
+   *  The tools list becomes the names it declared (LANG-114: a tool is a name from the registry,
+   *  not a value in the module) and the budget becomes a record of numbers (LANG-117: a cap is a
+   *  positive integer constant). A value that is neither — an item that is not `tools`, `budget`
+   *  or `model`, a list whose elements are not names, a cap that is not a positive constant — has
+   *  no place in the descriptor and is E8901, with the source text kept as a comment. */
+  private emitAgent(agent: HirAgent): void {
+    if (!this.checkTypeName(agent.name, agent.span, "agent")) return;
+    const tools: string[] = [];
+    const budget: string[] = [];
+    const extra: string[] = [];
+    for (const member of agent.items) {
+      if (member.kind !== "agentItem") continue;
+      if (member.name === "tools") {
+        const parsed = parseNameList(member.value.raw);
+        if (!parsed.ok) {
+          this.report("E8901", member.span, `tools of agent '${agent.name}'`);
+          this.line(`// tools of agent '${agent.name}': ${member.value.raw} — not a list of tool names.`);
+        }
+        for (const name of parsed.names) tools.push(JSON.stringify(name));
+        continue;
+      }
+      if (member.name === "budget") {
+        const parsed = parseBudgetRecord(member.value.raw);
+        if (!parsed.ok) {
+          this.report("E8901", member.span, `budget of agent '${agent.name}'`);
+          this.line(`// budget of agent '${agent.name}': ${member.value.raw} — not a record of caps.`);
+        }
+        for (const field of parsed.fields) {
+          const value = positiveConstant(field.value);
+          if (value === null) {
+            this.report("E8901", member.span, `budget cap '${field.name}' of agent '${agent.name}'`);
+            this.line(
+              `// budget cap '${field.name}' of agent '${agent.name}': ${field.value} — not a positive integer constant.`,
+            );
+            continue;
+          }
+          budget.push(`${field.name}: ${String(value)}`);
+        }
+        continue;
+      }
+      if (member.name === "model") {
+        const text = member.value.raw.trim();
+        const quoted =
+          text.length >= 2 && (text.startsWith('"') || text.startsWith("'")) ? text : null;
+        if (quoted === null) {
+          this.report("E8901", member.span, `model of agent '${agent.name}'`);
+          this.line(`// model of agent '${agent.name}': ${member.value.raw} — not a model name.`);
+          continue;
+        }
+        extra.push(`model: ${JSON.stringify(quoted.slice(1, -1))}`);
+        continue;
+      }
+      this.report("E8901", member.span, `item '${member.name}' of agent '${agent.name}'`);
+      this.line(`// item '${member.name}' of agent '${agent.name}' is not emitted by the JS backend.`);
+    }
+    const fns: HirFunction[] = [];
+    const tasks: HirTask[] = [];
+    for (const member of agent.items) {
+      if (member.kind === "function") fns.push(member);
+      else if (member.kind === "task") tasks.push(member);
+    }
+    this.line(`// agent ${agent.name}`);
+    this.line(`const ${agent.name} = ${RUNTIME_NAME}.agent(${JSON.stringify(agent.name)}, (() => {`);
+    for (const fn of fns) this.emitAgentFn(fn, 1);
+    for (const task of tasks) this.emitAgentFn(task, 1);
+    this.line("return {", 1);
+    this.line(`tools: [${tools.join(", ")}],`, 2);
+    this.line(budget.length === 0 ? "budget: { }," : `budget: { ${budget.join(", ")} },`, 2);
+    for (const one of extra) this.line(`${one},`, 2);
+    const taskEntries = tasks.map((task) => `${task.name}: ${task.name}`).join(", ");
+    const fnEntries = fns.map((fn) => `${fn.name}: ${fn.name}`).join(", ");
+    this.line(taskEntries.length === 0 ? "tasks: { }," : `tasks: { ${taskEntries} },`, 2);
+    this.line(fnEntries.length === 0 ? "fns: { }," : `fns: { ${fnEntries} },`, 2);
+    this.line("};", 1);
+    this.line("})());");
+  }
+
+  /** One function or task of an agent, as a function declaration inside the agent's closure. */
+  private emitAgentFn(fn: HirFunction | HirTask, depth: number): void {
+    const params = fn.params.map((param) => param.name).join(", ");
+    this.checkShadowedParams(fn);
+    this.line(`function ${fn.name}(${params}) {`, depth);
+    this.emitBlockBody(fn.body, depth + 1, "return");
+    this.line("}", depth);
+  }
+
   /** A struct or enum name that the emitted module cannot bind is reported (E8908) and the
    *  declaration is left out as a comment: emitting `const class = ...` would be a syntax error. */
   private checkTypeName(name: string, span: Span, kind: string): boolean {
@@ -727,7 +933,7 @@ class JsEmitter {
    * SyntaxError. A nested block is a scope of its own in JavaScript too, so only the body's own
    * statements are checked.
    */
-  private checkShadowedParams(fn: HirFunction): void {
+  private checkShadowedParams(fn: HirFunction | HirTask): void {
     const params = new Set(fn.params.map((param) => param.name));
     if (params.size === 0) return;
     for (const statement of fn.body.statements) {

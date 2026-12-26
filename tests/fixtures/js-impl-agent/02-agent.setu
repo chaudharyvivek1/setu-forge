@@ -1,0 +1,15 @@
+// An agent block: the tools it may use, its budget caps, one function and two tasks. The
+// descriptor the backend emits is `Reviewer`; a task calls a sibling task by name.
+agent Reviewer {
+  tools: [read_source, run_tests]
+  budget: { tokens: 20_000, calls: 40, seconds: 120 }
+  fn score(n: int) -> int {
+    return n * 2
+  }
+  task review(diff: int) -> int {
+    score(diff) + 1
+  }
+  task twice(diff: int) -> int {
+    review(diff) + review(diff)
+  }
+}
