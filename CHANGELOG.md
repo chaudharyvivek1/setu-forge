@@ -2,7 +2,7 @@
 
 All notable changes to Setu Forge. One line per merged work package, newest first.
 
-## Unreleased
+## 0.0.2 — 2026-12-26
 
 - audit P1: the backend toolchain check now covers 11 backends — cpp, swift, lua, wasm and sql added
 - docs(plan): the grammar pages (GRAM-012/004/017/003/005) updated to the parser's shapes; grammar.ts regenerated
