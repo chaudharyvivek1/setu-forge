@@ -91,3 +91,16 @@ reachable from the shipped generator through nested function calls (seed 68890).
 
 The toolchain check skips in this sandbox (no JDK, Go, Rust, .NET, PHP or Ruby here) — the first
 real compile is the new workflow on the GitHub runner.
+
+## What the new toolchain CI found on its first run
+
+The `backends` workflow compiled the probes with real toolchains for the first time:
+
+- **C# — a real emitter bug**: `var total = 0L;` inferred `long`, then `total = SetuRuntime.add(total, i)`
+  returned `object?` → `CS0266: Cannot implicitly convert type 'object' to 'long'`. Locals are now
+  declared `object?`, and the pinned snippets in `tests/backend/cs-emit.test.ts` follow.
+- **Go — a check-script bug**: the generated `go.mod` pinned `go 1.16` while the shim uses `any`
+  (go1.18+). Raised to `go 1.21`.
+
+After both: **java, go, rust, cs, php, ruby all compile, run and print what the JavaScript backend
+prints** — on every push and pull request.
