@@ -284,12 +284,18 @@ export interface GenericParam extends AstNodeBase {
   readonly bound: string | null;
 }
 
-/** `param = ident [ ':' type ]`. A declared function's parameter always has a type (E2007
- *  otherwise); a lambda's may not, so `type` is nullable. */
+/** `param = ['mut'] ident [ ':' type ]`. A declared function's parameter always has a type (E2007
+ *  otherwise); a lambda's may not, so `type` is nullable.
+ *
+ *  `mutable` is present (`true`) exactly when the parameter is written `mut`
+ *  (`fn bump(mut self: P)`, `fn add(mut x: int)`), and absent otherwise. A parameter without
+ *  `mut` is immutable — an assignment to it is E4026 (LANG-031, LANG-032) — so the field records
+ *  the exception only, and an absent field and `false` mean the same thing. */
 export interface Param extends AstNodeBase {
   readonly kind: "param";
   readonly name: string;
   readonly type: Type | null;
+  readonly mutable?: boolean;
 }
 
 /** Every declaration node that may stand at module level. */

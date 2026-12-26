@@ -166,11 +166,13 @@ export interface HirFunction extends HirNodeBase {
 }
 
 /** A parameter. `type` is the annotation, or `null` when the source left it out (a lambda
- *  parameter; the type checker fills it). */
+ *  parameter; the type checker fills it). `mutable` is present (`true`) exactly when the source
+ *  wrote `mut`; a parameter without it is immutable (E4026). */
 export interface HirParam extends HirNodeBase {
   readonly kind: "param";
   readonly name: string;
   readonly type: HirType | null;
+  readonly mutable?: boolean;
 }
 
 /** A generic parameter, with its bound name or `null`. */

@@ -474,6 +474,10 @@ class Lowerer {
       name: node.name,
       // A lambda parameter may have no annotation; the type checker fills the slot.
       type: node.type === null ? null : this.type(node.type),
+      // `mut` is carried through: the HIR records which parameters the source made assignable,
+      // and only those. The JavaScript backend erases it — a parameter is a plain parameter
+      // either way — and so does every other target.
+      ...(node.mutable === true ? { mutable: true } : {}),
       span: node.span,
     };
   }

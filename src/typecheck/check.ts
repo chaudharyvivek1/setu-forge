@@ -63,6 +63,7 @@ import type {
   Literal,
   MatchExpr,
   Member,
+  Param,
   Pattern,
   Pipe,
   SourceFile,
@@ -269,11 +270,11 @@ class Checker {
   private readonly diagnostics: TypeCheckDiagnostic[] = [];
   /** The bindings an assignment may not target (LANG-031, LANG-032, E4026), by symbol id, each
    *  with the sentence the diagnostic's detail carries: a `let` binding declared without `mut`,
-   *  and a name a pattern binds — the loop variable of a `for` loop is immutable inside the body
-   *  (LANG-031, for-loop.md) and a `match` arm binds its names the same way. A parameter is not
-   *  recorded: the plan's page for parameters (function-decl.md) does not say a parameter is
-   *  immutable, so this pass does not reject an assignment to one (see summary.md). A binding is
-   *  never removed: shadowing gives the inner name a symbol of its own. */
+   *  a parameter declared without `mut` (a declared function's, a method's, a task's or a
+   *  lambda's), and a name a pattern binds — the loop variable of a `for` loop is immutable
+   *  inside the body (LANG-031, for-loop.md) and a `match` arm binds its names the same way. A
+   *  `mut` parameter is not recorded and stays assignable. A binding is never removed: shadowing
+   *  gives the inner name a symbol of its own. */
   private readonly immutable = new Map<SymbolId, string>();
   private readonly supply: VarSupply;
 
@@ -403,7 +404,18 @@ class Checker {
       if (type === undefined) return;
       this.bindSymbolAt(param.span, type);
       this.record(param, type);
+      this.markParamBinding(param);
     });
+  }
+
+  /** A parameter is an immutable binding unless it is declared `mut` (LANG-031, LANG-032): an
+   *  assignment to a plain parameter is E4026, the same code a `let` without `mut` reports, and
+   *  `mut self` / `mut x: T` is assignable. The receiver `self` is an ordinary parameter here, so
+   *  `self = other` is E4026 while `self.field = 1` — a member assignment, not a binding one —
+   *  stays legal, which is what mutation through `self` has always meant. */
+  private markParamBinding(param: Param): void {
+    if (param.mutable === true) return;
+    this.markImmutable(param.span, `\`${param.name}\` is a parameter without \`mut\`.`);
   }
 
   // ---- pass 2: the bodies --------------------------------------------------------------------
@@ -1188,6 +1200,8 @@ class Checker {
       params.push(type);
       this.bindSymbolAt(param.span, type);
       this.record(param, type);
+      // A lambda parameter is a parameter too: immutable unless written `mut`.
+      this.markParamBinding(param);
     }
     const result =
       expr.body.kind === "block" ? this.checkBlock(expr.body, TOP_LEVEL) : this.typeOf(expr.body, ctx);

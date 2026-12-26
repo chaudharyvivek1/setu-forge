@@ -27,8 +27,8 @@
  *      `match` arm binds all report the same code, for `=` and for the compound forms; a `let`
  *      declared with `mut` is accepted;
  *   4. what is not reported: reading an immutable binding, shadowing it in an inner block
- *      (LANG-031 says shadowing is legal) and a parameter, which the plan's page for parameters
- *      (function-decl.md) does not say is immutable;
+ *      (LANG-031 says shadowing is legal) and a `mut` parameter. A plain parameter is immutable
+ *      since AUDIT-P3 — see tests/frontend/mut-param.test.ts;
  *   5. the diagnostic: the plan's record verbatim, the span on the target name, the detail
  *      naming the binding, and the pass is a pure function of its input.
  */
@@ -220,7 +220,7 @@ test("typecheck: a `let mut` binding accepts every assignment form", () => {
 
 // ---- 4. what is not reported -------------------------------------------------------------------
 
-test("typecheck: reading, shadowing and a parameter are not E4026", () => {
+test("typecheck: reading and shadowing are not E4026, and a plain parameter is", () => {
   // Reading an immutable binding is fine.
   const read = checkSource(
     ["fn main() -> int {", "  let i = 2", "  return i * 3", "}", ""].join("\n"),
@@ -245,12 +245,16 @@ test("typecheck: reading, shadowing and a parameter are not E4026", () => {
   );
   assert.deepEqual(codes(shadow), [CODE], "only the inner immutable binding is reported");
 
-  // The plan's page for parameters (function-decl.md) does not say a parameter is immutable, so
-  // the checker does not reject an assignment to one. See summary.md.
+  // A parameter is an immutable binding unless it is written `mut` (AUDIT-P3, mut-param.test.ts):
+  // an assignment to a plain parameter reports E4026, and the `mut` form is clean.
   const param = checkSource(
     ["fn bump(a: int) -> int {", "  a = a + 1", "  return a", "}", ""].join("\n"),
   );
-  assert.deepEqual(codes(param), [], "an assignment to a parameter is not E4026");
+  assert.deepEqual(codes(param), [CODE], "an assignment to a plain parameter is E4026");
+  const mutParam = checkSource(
+    ["fn bump(mut a: int) -> int {", "  a = a + 1", "  return a", "}", ""].join("\n"),
+  );
+  assert.deepEqual(codes(mutParam), [], "an assignment to a `mut` parameter is not E4026");
 });
 
 // ---- 5. the diagnostic -------------------------------------------------------------------------

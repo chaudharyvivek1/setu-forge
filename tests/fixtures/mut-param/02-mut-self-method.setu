@@ -1,0 +1,26 @@
+// `mut self: Counter` on an impl method: the receiver is a parameter, and `mut` makes the
+// receiver binding assignable as well as its fields.
+struct Counter {
+  n: int
+}
+
+impl Counter {
+  fn bump(mut self: Counter) -> int {
+    self.n = self.n + 1
+    return self.n
+  }
+
+  fn replaced(mut self: Counter) -> int {
+    self = Counter(self.n + 10)
+    return self.n
+  }
+}
+
+fn main() -> int {
+  let c = Counter(1)
+  let a = c.bump()
+  let b = c.replaced()
+  return a * 100 + b
+}
+
+print(main())

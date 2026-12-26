@@ -35,7 +35,7 @@
 </div>
 <div class="group" data-group="benchmark">
   <p class="group-title">benchmark</p>
-  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li></ul>
+  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v2.html" data-slug="benchmark-token-benchmark-v2">Token benchmark report v2</a></li></ul>
 </div>
 <div class="group" data-group="diagnostics">
   <p class="group-title">diagnostics</p>
@@ -59,12 +59,12 @@
 </div></nav>
   <main class="content">
     <section class="hero">
-  <p class="eyebrow">TypeScript · MIT · 517 pages</p>
+  <p class="eyebrow">TypeScript · MIT · 518 pages</p>
   <h1>Setu Forge</h1>
   <p class="lead">The Setu language and the setuc compiler: a compiler, a standard library, a runtime for agent code, and a documentation set of 2,210 linked pages.</p>
   <div class="cta">
     <a class="btn primary" href="https://github.com/chaudharyvivek1/setu-forge" target="_blank" rel="noreferrer">Repository on GitHub ↗</a>
-    <a class="btn" href="docs-index.html">Browse all 517 pages</a>
+    <a class="btn" href="docs-index.html">Browse all 518 pages</a>
   </div>
 </section><article class="md">
 <p><a href="https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml"><img src="https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
@@ -267,7 +267,7 @@ python3 tools/ledger.py status   # where the project is
 </tr>
 <tr>
 <td><a href="benchmark.html"><code>docs/benchmark/</code></a></td>
-<td>the token benchmark report (v1)</td>
+<td>the token benchmark reports (v1: the module summary; v2: the 40-turn agent task beside it)</td>
 </tr>
 <tr>
 <td><a href="fleet.html"><code>docs/fleet/</code></a></td>
@@ -332,8 +332,13 @@ the conformance corpus runs on JavaScript and Python (both 200/200), TypeScript 
 <li>a function parameter is assignable — the plan does not say a parameter is immutable.</li>
 <li>185 plan codes have no catalogue page yet (E41xx, E70xx, E80xx, parts of other families).</li>
 <li>the standard library is specified in the plan (63 modules) and not implemented.</li>
-<li>the token benchmark measures 43.6 % against the plan&#39;s 55 % claim; the 200-step long-task
-benchmark and the 40-turn agent task are in <code>src/benchmark/</code>.</li>
+<li>the token benchmark measures two numbers against the plan&#39;s 55 % claim: <strong>43.6 %</strong> for the
+module summary on 3 one-shot tasks and <strong>78.6 %</strong> for the 40-turn agent task (17,382 → 3,719
+tokens, its baseline rewriting whole files). Three of the plan&#39;s five mechanisms — pack hash
+cache, structured diagnostics, compact grammar — are not measured at all, and the claim is
+about a 40-turn task that writes three targets by hand, which neither measurement reproduces.
+See <a href="benchmark.html"><code>docs/benchmark/</code></a>. The 200-step long-task benchmark is in
+<code>src/benchmark/</code>.</li>
 </ul>
 <h2>How the project moves</h2>
 <ul>

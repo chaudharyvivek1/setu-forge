@@ -241,6 +241,16 @@ class CstParser {
     return tok !== undefined && tok.kind === "ident" && tok.text === word;
   }
 
+  /** True when the next two tokens are `mut` and a parameter name: the mut parameter modifier
+   *  (`mut x: int`, `mut self: P`). `mut` is a keyword, and a keyword is accepted in the name
+   *  position of a parameter, so `mut` followed by `:`, `,` or `)` is the parameter *named* `mut`
+   *  and is not a modifier. */
+  private atMutModifier(): boolean {
+    if (!this.atKeyword("mut")) return false;
+    const next = this.peek(1);
+    return next !== undefined && (next.kind === "ident" || next.kind === "keyword");
+  }
+
   private isAtEnd(): boolean {
     return this.pos >= this.tokens.length;
   }
@@ -1185,10 +1195,18 @@ class CstParser {
     this.depth -= 1;
   }
 
-  /** `param = ident [ ':' type ]`. A declared function's parameter without a type is E2007, and
-   *  a name used twice in one list is E2008. */
+  /** `param = ['mut'] ident [ ':' type ]`. A declared function's parameter without a type is
+   *  E2007, and a name used twice in one list is E2008.
+   *
+   *  `mut` before the name is the mut parameter (`fn bump(mut self: P)`, `fn add(mut x: int)`).
+   *  GRAM-005's `param` production spells no `mut` — declarations.md writes `params` without
+   *  defining it, and `grammar/setu.ebnf` has `param = ident [ ':' type ]` — so this is the
+   *  smallest extension that gives LANG-032's `mut` a meaning on a parameter; see summary.md.
+   *  It is taken as the modifier only when a name follows, so a parameter that is itself named
+   *  `mut` (a keyword the name position accepts) keeps parsing as before. */
   private parseParam(requireTypes = false, seen?: Set<string>): CstNode {
     this.start("param");
+    if (this.atMutModifier()) this.bump(); // 'mut'
     if (this.at("ident") || this.at("keyword")) {
       const name = this.bump();
       if (seen !== undefined) {

@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- audit P3: `mut` parameters parse; a plain parameter is immutable (E4026)
+- audit P2: token benchmark v2 — 43.6 % summary + 78.6 % on the 40-turn agent task, measured
 - audit P2: labelled `break outer` / `continue outer` and loop labels on for/while (E3020/E3021)
 - audit P2: catalogue pages for every plan code — 495 pages, 185 of them marked not implemented
 - audit P2: the JS backend emits `impl` methods and `agent` blocks (E8901 gone for them)

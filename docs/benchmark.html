@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Token benchmark report v1 · Setu Forge</title>
+<title>Token benchmark report · Setu Forge</title>
 <meta name="description" content="The Setu language and the setuc compiler: a compiler, a standard library, a runtime for agent code, and a documentation set of 2,210 linked pages." />
 <link rel="stylesheet" href="site/site.css" />
 <script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
@@ -35,7 +35,7 @@
 </div>
 <div class="group" data-group="benchmark">
   <p class="group-title">benchmark</p>
-  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li></ul>
+  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v2.html" data-slug="benchmark-token-benchmark-v2">Token benchmark report v2</a></li></ul>
 </div>
 <div class="group" data-group="diagnostics">
   <p class="group-title">diagnostics</p>
@@ -59,10 +59,10 @@
 </div></nav>
   <main class="content">
     <p class="crumbs"><a href="index.html">Setu Forge</a> / benchmark</p>
-<article class="md"><h1>Token benchmark report v1</h1>
-<p><strong>Work package:</strong> WP-043 | <strong>Plan:</strong> OVR-009 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/00-overview/token-economy.md">token-economy.md</a>), SUCCESS-METRICS (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/00-overview/success-metrics.md">success-metrics.md</a>)</p>
-<p>This directory holds the generated token benchmark report. Both files are output — do not edit
-them by hand:</p>
+<article class="md"><h1>Token benchmark report</h1>
+<p><strong>Work package:</strong> WP-043 | <strong>Plan:</strong> OVR-009 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/00-overview/token-economy.md">token-economy.md</a>), SUCCESS-METRICS (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/00-overview/success-metrics.md">success-metrics.md</a>) | <strong>Audit:</strong> <a href="audit-repository-audit.html">REPOSITORY_AUDIT.md</a>, finding P2</p>
+<p>This directory holds the generated token benchmark reports, v1 and v2. All four files are output
+— do not edit them by hand:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -78,23 +78,93 @@ them by hand:</p>
 <td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/benchmark/token-benchmark-v1.json"><code>token-benchmark-v1.json</code></a></td>
 <td>The same report as JSON, for a tool that wants the numbers rather than the prose.</td>
 </tr>
+<tr>
+<td><a href="benchmark-token-benchmark-v2.html"><code>token-benchmark-v2.md</code></a></td>
+<td>Both measurements side by side: the module-summary saving on the v1 task set and the 40-turn agent task&#39;s saving, with the coverage of the plan&#39;s five mechanisms.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/benchmark/token-benchmark-v2.json"><code>token-benchmark-v2.json</code></a></td>
+<td>The same report as JSON.</td>
+</tr>
 </tbody></table></div>
-<p>The report is built by <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/benchmark/report.ts"><code>src/benchmark/report.ts</code></a> on top of the
-benchmark runner from WP-042 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/benchmark/run.ts"><code>src/benchmark/run.ts</code></a>). The task set
-it measures is the fixture set in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/tests/fixtures/benchmark"><code>tests/fixtures/benchmark</code></a>.</p>
+<h2>The two numbers</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>What it measures</th>
+<th align="right">Saving</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>(a) v1</td>
+<td>the module summary against the full source, 3 one-shot tasks</td>
+<td align="right">43.6%</td>
+</tr>
+<tr>
+<td>(b) v2</td>
+<td>the 40-turn agent task (WP-085): the scripted Setu agent against a baseline that re-reads the whole workspace and rewrites whole files</td>
+<td align="right">78.6%</td>
+</tr>
+</tbody></table></div>
+<p>Both are measured on the same counter by the code that renders the pages; neither is typed by
+hand. v2 carries the v1 report as it is, so the two pages cannot disagree about (a).</p>
+<h2>What is measured and what is not</h2>
+<p>The plan&#39;s five mechanisms (<code>token-economy.md</code>) and the coverage the two measurements give them:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Coverage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Module summary</td>
+<td>measured — by v1, on the 3 one-shot tasks</td>
+</tr>
+<tr>
+<td>Pack hash cache</td>
+<td>not measured</td>
+</tr>
+<tr>
+<td>Structured diagnostics</td>
+<td>not measured</td>
+</tr>
+<tr>
+<td>Deterministic diff</td>
+<td>partly measured — the agent task&#39;s patch edits against whole-file rewrites, not the compiler&#39;s AST diff</td>
+</tr>
+<tr>
+<td>Compact grammar</td>
+<td>not measured</td>
+</tr>
+</tbody></table></div>
+<p>The claim is about a 40-turn task that writes three targets by hand and uses all five mechanisms.
+Neither measurement reproduces that baseline — the agent task&#39;s baseline writes one target, in
+the same language — so neither number is reported as meeting the claim. v2 says so in its
+verdict and its scope note, and lists the unmeasured mechanisms by name.</p>
+<p>The reports are built by <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/benchmark/report.ts"><code>src/benchmark/report.ts</code></a> on top of the
+benchmark runner from WP-042 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/benchmark/run.ts"><code>src/benchmark/run.ts</code></a>). v1 measures
+the fixture task set in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/tests/fixtures/benchmark"><code>tests/fixtures/benchmark</code></a>; v2 adds the
+40-turn agent task of WP-085 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/benchmark/agent-task.ts"><code>src/benchmark/agent-task.ts</code></a>)
+over the workspace in
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/tests/fixtures/benchmark-agent-task"><code>tests/fixtures/benchmark-agent-task</code></a>.</p>
 <h2>Regenerate</h2>
 <pre><code class="language-sh">npm run build
 node tools/gen-benchmark-report.mjs
 </code></pre>
-<p><code>--check</code> compares the two committed files with what the generator would write and exits non-zero
-if they differ:</p>
+<p><code>--check</code> compares the four committed files with what the generator would write and exits non-zero
+if any of them differ:</p>
 <pre><code class="language-sh">node tools/gen-benchmark-report.mjs --check
 </code></pre>
-<p>The report is deterministic: no timestamp, no absolute path, no unordered iteration, so the same
-task set always renders to the same bytes. The acceptance test
-(<code>tests/benchmark/report.test.ts</code>, test name <code>benchmark: token benchmark report v1</code>) fails when the
-committed files and the generated ones drift apart.</p>
-<h2>What it measures</h2>
+<p>The reports are deterministic: no timestamp, no absolute path, no unordered iteration, so the same
+task set and the same agent task always render to the same bytes. Two acceptance tests fail when
+the committed files and the generated ones drift apart: <code>tests/benchmark/report.test.ts</code> (test
+name <code>benchmark: token benchmark report v1</code>) for v1, and
+<code>tests/benchmark/token-claims.test.ts</code> (test name <code>benchmark: the token claims are measured</code>) for
+v2 — the second also checks that the numbers the page states are the numbers the two benchmarks
+compute and that the page states what is unmeasured.</p>
+<h2>What v1 measures</h2>
 <p>For each task of the set, on the same counter (<code>estimateTokens</code>, <code>ceil(codePoints / 4)</code>):</p>
 <ul>
 <li><strong>full source tokens</strong> — the task&#39;s input files as an agent reads them by hand, one estimate per
@@ -106,6 +176,12 @@ difference as a percentage of the full source, rounded to one decimal.</li>
 </ul>
 <p>The aggregate sums both sides over the set and reports the saving as a percentage of the aggregate
 full source, together with the lowest and highest task saving.</p>
+<h2>What v2 adds</h2>
+<p>v2 is an addition, not a rewrite: <code>token-benchmark-v1.md</code> is unchanged. On top of the v1 report it
+carries the 40-turn agent task — the scripted Setu agent&#39;s 40 turns against the baseline agent&#39;s
+40 turns on the same task, both graded by the same grader on the final state, measured by
+<code>measureAgentTaskBenchmark</code> in <code>src/benchmark/report.ts</code> — and the table of the plan&#39;s five
+mechanisms with the coverage each measurement gives them.</p>
 <h2>The verdict, and what it is worth</h2>
 <p>The report ends with a verdict against the plan&#39;s claim in <code>success-metrics.md</code>: <em>&quot;Token saving on
 a 40-turn task: 55% fewer tokens than writing 3 targets by hand&quot;</em>.</p>
@@ -113,8 +189,13 @@ a 40-turn task: 55% fewer tokens than writing 3 targets by hand&quot;</em>.</p>
 OVR-009 — the module summary — on the fixture task set, one summary read per task, while the claim
 is about a whole 40-turn task that uses all five. The measured saving therefore does not settle
 the claim either way, and the report says so in the page rather than rounding the figure up to the
-target. When the remaining mechanisms (pack hash cache, structured diagnostics, deterministic diff,
-compact grammar) are measured, the verdict moves only on what they measure.</p>
+target.</p>
+<p>v2 adds the 40-turn agent task, which is closer to the claim&#39;s shape but not the claim&#39;s
+measurement either: its baseline rewrites whole files in the same single language, and the run
+uses neither the module summary, the pack hash cache, the structured diagnostics nor the compact
+grammar. So one of the five mechanisms is measured outright, one in part, and three not at all;
+the verdict says so and marks the claim met on the strength of neither number. When the remaining
+mechanisms are measured, the verdict moves only on what they measure.</p>
 <h2>Changing the benchmark</h2>
 <p>To add or change a task, edit the manifest and modules under <code>tests/fixtures/benchmark/</code> (that is
 WP-042&#39;s fixture set; WP-043 does not own it), then rebuild and regenerate:</p>
@@ -125,9 +206,13 @@ needs no hand edit. <code>docs/setu-plan/**</code> is read for the claim, never 
 <h2>Files</h2>
 <ul>
 <li><code>src/benchmark/report.ts</code> — <code>buildBenchmarkReport</code>, <code>renderBenchmarkReportMarkdown</code>,
-<code>renderBenchmarkReportJson</code>, <code>aggregateRows</code>, <code>verdictFor</code>.</li>
-<li><code>tools/gen-benchmark-report.mjs</code> — writes the two files above, with <code>--check</code>.</li>
-<li><code>tests/benchmark/report.test.ts</code> — the acceptance test.</li>
+<code>renderBenchmarkReportJson</code>, <code>aggregateRows</code>, <code>verdictFor</code>; and for v2
+<code>measureAgentTaskBenchmark</code>, <code>agentTaskMeasurement</code>, <code>buildTokenBenchmarkV2</code>,
+<code>renderTokenBenchmarkV2Markdown</code>, <code>renderTokenBenchmarkV2Json</code>, <code>TOKEN_BENCHMARK_V2_MECHANISMS</code>.</li>
+<li><code>tools/gen-benchmark-report.mjs</code> — writes the four files above, with <code>--check</code>.</li>
+<li><code>tests/benchmark/report.test.ts</code> — the v1 acceptance test.</li>
+<li><code>tests/benchmark/token-claims.test.ts</code> — the v2 acceptance test,
+<code>benchmark: the token claims are measured</code>.</li>
 </ul>
 </article>
     <footer class="foot">

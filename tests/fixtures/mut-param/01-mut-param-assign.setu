@@ -1,0 +1,12 @@
+// A `mut` parameter is assignable (LANG-032, AUDIT-P3): `mut x: int` is the mutable form of a
+// parameter, and a plain `x: int` is an immutable binding (E4026).
+fn bump(mut x: int) -> int {
+  x = x + 1
+  return x
+}
+
+fn main() -> int {
+  return bump(41)
+}
+
+print(main())
