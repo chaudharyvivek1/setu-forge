@@ -798,6 +798,9 @@ class DartEmitter {
         return this.unary(node);
       case "ifExpr":
         return this.ifExpr(node);
+      case "listLiteral":
+        this.report("E8963", node.span, "list literal");
+        return "null";
       case "matchExpr":
         return this.matchExpr(node);
       case "lambda":

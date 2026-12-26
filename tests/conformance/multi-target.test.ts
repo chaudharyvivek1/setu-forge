@@ -98,7 +98,8 @@ function withTempCorpus(body: (directory: string) => void): void {
   }
 }
 
-/** A struct program: the JavaScript backend emits it, the Python backend reports E8971. */
+/** A struct program: both the JavaScript and the Python backend emit it (GAP-9 closed the
+ *  Python backend's E8971 for structs). */
 const STRUCT_SOURCE = `struct Point {
   x: int,
   y: int
@@ -327,7 +328,7 @@ test("conformance: multi-target runner", async (t) => {
     });
   });
 
-  await t.test("a case the Python backend cannot emit is a py failure, not a skip", () => {
+  await t.test("a struct case runs on both targets now that Python emits structs", () => {
     withTempCorpus((directory) => {
       writeCase(directory, "struct-print", STRUCT_SOURCE, {
         id: "struct-print",
@@ -350,16 +351,13 @@ test("conformance: multi-target runner", async (t) => {
 
       if (python.available) {
         const py = summaryOf(report, "py");
-        assert.equal(py.passed, 0);
-        assert.equal(py.failed, 1, "the Python backend reports E8971: a failure, not a skip");
+        assert.equal(py.passed, 1, "the Python backend emits the struct case (GAP-9)");
+        assert.equal(py.failed, 0);
         assert.equal(py.skipped, 0);
-        assert.deepEqual(py.diagnostics, ["E8971"]);
         const pyResult = resultOf(report, "struct-print", "py");
-        assert.equal(pyResult.outcome, "compile-error");
-        assert.equal(pyResult.status, "fail");
-        assert.ok(pyResult.emissionDiagnosticCodes.includes("E8971"));
-        assert.equal(pyResult.exitCode, null);
-        assert.equal(report.ok, false);
+        assert.equal(pyResult.status, "pass");
+        assert.equal(pyResult.stdout, "Point { x: 1, y: 2 }");
+        assert.equal(report.ok, true);
       }
     });
   });

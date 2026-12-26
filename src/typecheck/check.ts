@@ -52,6 +52,7 @@ import type {
   Item,
   Lambda,
   LetStmt,
+  ListLiteral,
   Literal,
   MatchExpr,
   Member,
@@ -81,6 +82,7 @@ import {
   createVarSupply,
   fnOf,
   freshVar,
+  listOf,
   optionalOf,
   renderType,
   resolve,
@@ -573,7 +575,33 @@ class Checker {
         return this.memberType(expr, ctx);
       case "index":
         return this.indexType(expr, ctx);
+      case "listLiteral":
+        return this.listLiteralType(expr, ctx);
     }
+  }
+
+  /** `[a, b, c]` (GRAM-011): `list[T]` where every element has the type `T`. The first element
+   *  fixes `T`; a later element whose type does not unify with it is E4017 at that element, the
+   *  code the pass already uses when two values have no common type. The empty list `[]` has a
+   *  fresh element type, so it takes the element type of wherever it is used. */
+  private listLiteralType(expr: ListLiteral, ctx: Ctx): SType {
+    const first = expr.elements[0];
+    if (first === undefined) return listOf(freshVar(this.supply, "element"));
+    let element = this.typeOf(first, ctx);
+    for (const next of expr.elements.slice(1)) {
+      const type = this.typeOf(next, ctx);
+      const result = unify(element, type);
+      if (!result.ok) {
+        this.report(
+          "E4017",
+          next.span,
+          `The list elements have types \`${renderType(element)}\` and \`${renderType(type)}\`.`,
+        );
+        continue;
+      }
+      element = commonType(element, type, result.substitution);
+    }
+    return listOf(element);
   }
 
   /** The type of a literal: `int`, `float`, `string` (a character literal included), `bytes`,

@@ -1,9 +1,10 @@
-/** Setu compiler — the Python runtime shim (WP-036, extended by WP-037).
+/** Setu compiler — the Python runtime shim (WP-036, extended by WP-037 and GAP-9).
  *
  * The emitted Python calls a handful of helpers the target does not have natively: the Option
  * and Result constructors and their accessors, the combinators that transform a Result or an
  * Option without unwrapping it, structural equality, the bounds-checked index read and write,
- * the value a `throw` carries through a Python exception, and the printable form of a value.
+ * the value a `throw` carries through a Python exception, the base class of an emitted struct
+ * and the namespace of an emitted enum, and the printable form of a value.
  * This module is those helpers, as one self-contained piece of Python 3 source that the emitter
  * places at the top of a module (option `runtime: "inline"`, the default), so the emitted file
  * runs on its own with nothing else to install and no import of the compiler.
@@ -66,6 +67,13 @@
  *   __setu.SetuError              the exception a Setu throw raises; `.value` is the thrown value
  *   __setu.caught(exception)      the Setu value of a caught exception
  *
+ *   -- structs and enums (GAP-9) --
+ *   __setu.Struct                 the base class of an emitted struct: equality and the printed
+ *                                 form; the emitted class names itself and its fields
+ *   __setu.enum_type(name, variants)  the namespace of one enum, from its (attribute, tag,
+ *                                 arity) variant list: a unit variant is a value, a payload
+ *                                 variant is a factory taking the payload in declaration order
+ *
  *   -- sequences, equality and output --
  *   __setu.eq(a, b)               structural equality (what Setu `==` lowers to)
  *   __setu.index(target, i)       bounds-checked read; IndexError out of bounds, KeyError on a
@@ -98,9 +106,13 @@
  *
  * ## Limits (what the shim does not do)
  *
- *   - generics are erased: there is one tag class, not a `Result[T, E]` and an `Option[T]`;
- *   - a struct or enum is not emitted by this backend yet (E8971), so a tag holds no named
- *     fields and `show` writes a value that has no form of its own with `str`;
+ *   - generics are erased: there is one tag class, not a `Result[T, E]` and an `Option[T]`, and
+ *     one struct class per struct, not a parameterised one;
+ *   - a struct is a plain mutable object: its fields are attributes, so `p.x = 9` is an ordinary
+ *     assignment, and there is no copy-on-write or sharing behaviour;
+ *   - an enum payload is a tuple, so `s.payload[0]` is a bounds-checked read of it, but the
+ *     payload is not destructured (`match` is still E8972);
+ *   - a trait, an impl and an agent are still E8971: there is no class protocol for them yet;
  *   - the combinators are reachable from emitted code only for the method names the emitter
  *     maps (`map`, `andThen`, `mapErr`, `orElse`, `okOr`, `okOrElse`, `expectErr` and the
  *     accessors); anything else must call the namespace directly;
@@ -296,6 +308,86 @@ def _setu_caught(error):
     return error.value if isinstance(error, _setu_SetuError) else error
 
 
+# ---- structs and enums (GAP-9) -------------------------------------------------------------
+# A struct value is an instance of the class the emitter wrote for it: one attribute per field,
+# in field order, named after the field. An enum value is a _setu_EnumValue: the variant's tag
+# and its payload, a tuple in declaration order (empty for a unit variant). _setu_show and
+# _setu_eq know both, so print and == work on them without the emitter doing anything special.
+
+
+class _setu_Struct:
+    """The base class of an emitted Setu struct.
+
+    The emitted class names itself and its fields (_setu_name, _setu_fields, and _setu_attrs when
+    a field's Python spelling differs from the Setu name) and defines the constructor; this base
+    gives the value its printed form and its structural equality.
+    """
+
+    _setu_name = ""
+    _setu_fields = ()
+    _setu_attrs = None
+
+    def __repr__(self):
+        return _setu_show(self)
+
+    def __eq__(self, other):
+        return _setu_eq(self, other)
+
+    def __ne__(self, other):
+        return not _setu_eq(self, other)
+
+
+class _setu_EnumValue:
+    """One Setu enum value: the variant's tag and its payload, a tuple of the variant's fields."""
+
+    __slots__ = ("_setu_enum", "tag", "payload")
+
+    def __init__(self, enum_name, tag, payload):
+        self._setu_enum = enum_name
+        self.tag = tag
+        self.payload = payload
+
+    def __repr__(self):
+        return _setu_show(self)
+
+    def __eq__(self, other):
+        return _setu_eq(self, other)
+
+    def __ne__(self, other):
+        return not _setu_eq(self, other)
+
+
+def _setu_make_variant(enum_name, tag, arity):
+    """The attribute of one enum variant: the value itself when it has no payload, a factory
+    taking the payload's values in declaration order when it has one."""
+    if arity == 0:
+        return _setu_EnumValue(enum_name, tag, ())
+
+    def build(*payload):
+        if len(payload) != arity:
+            raise _setu_SetuError(
+                enum_name + "." + tag + " takes " + str(arity) + " value(s), got " + str(len(payload))
+            )
+        return _setu_EnumValue(enum_name, tag, payload)
+
+    build.__name__ = tag
+    return build
+
+
+class _setu_EnumType:
+    """The namespace of one Setu enum: one attribute per variant, named as the emitter spells it."""
+
+    def __init__(self, name, variants):
+        self._setu_name = name
+        for attribute, tag, arity in variants:
+            setattr(self, attribute, _setu_make_variant(name, tag, arity))
+
+
+def _setu_enum_type(name, variants):
+    """The namespace of one Setu enum, from its (attribute, tag, arity) variant list."""
+    return _setu_EnumType(name, variants)
+
+
 def _setu_eq(a, b):
     if a is b:
         return True
@@ -313,6 +405,23 @@ def _setu_eq(a, b):
         return len(a) == len(b) and all(_setu_eq(x, y) for x, y in zip(a, b))
     if isinstance(a, dict) and isinstance(b, dict):
         return len(a) == len(b) and all(k in b and _setu_eq(v, b[k]) for k, v in a.items())
+    if isinstance(a, _setu_Struct) and isinstance(b, _setu_Struct):
+        # Two struct values are equal when they are of the same struct and every field is equal.
+        if a._setu_name != b._setu_name:
+            return False
+        left = a._setu_attrs or a._setu_fields
+        right = b._setu_attrs or b._setu_fields
+        if len(left) != len(right):
+            return False
+        return all(_setu_eq(getattr(a, x), getattr(b, y)) for x, y in zip(left, right))
+    if isinstance(a, _setu_EnumValue) and isinstance(b, _setu_EnumValue):
+        # Two enum values are equal when they are of the same enum, the same variant, and carry
+        # equal payloads: a unit variant is never equal to a payload variant.
+        if a._setu_enum != b._setu_enum or a.tag != b.tag:
+            return False
+        return len(a.payload) == len(b.payload) and all(
+            _setu_eq(x, y) for x, y in zip(a.payload, b.payload)
+        )
     return False
 
 
@@ -344,6 +453,22 @@ def _setu_show(value, nested=False, depth=0):
             for k, v in value.items()
         )
         return "{ " + body + " }"
+    if isinstance(value, _setu_Struct):
+        labels = value._setu_fields
+        if not labels:
+            return value._setu_name
+        attrs = value._setu_attrs or labels
+        body = ", ".join(
+            label + ": " + _setu_show(getattr(value, attr), True, depth + 1)
+            for label, attr in zip(labels, attrs)
+        )
+        return value._setu_name + " { " + body + " }"
+    if isinstance(value, _setu_EnumValue):
+        if not value.payload:
+            return value.tag
+        return value.tag + "(" + ", ".join(
+            _setu_show(item, True, depth + 1) for item in value.payload
+        ) + ")"
     if callable(value):
         return "<fn " + str(getattr(value, "__name__", "anonymous")) + ">"
     return str(value)
@@ -405,6 +530,8 @@ __setu.show = _setu_show
 __setu.index = _setu_index
 __setu.index_set = _setu_index_set
 __setu.SetuError = _setu_SetuError
+__setu.Struct = _setu_Struct
+__setu.enum_type = _setu_enum_type
 
 
 def print(value):

@@ -1,10 +1,10 @@
 {
   "id": "col04-empty-list",
-  "kind": "reject",
+  "kind": "run",
   "targets": [
     "js"
   ],
-  "expectDiagnostics": [
-    "E2001"
-  ]
+  "expectStdout": "1\n",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
 }

@@ -1,0 +1,4 @@
+// The empty list literal: `[]` with the element type given by the annotation.
+let empty: list[int] = []
+print(empty)
+print(empty == [])

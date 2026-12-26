@@ -176,6 +176,9 @@ const EXPR_KINDS: ReadonlySet<CstNodeKind> = new Set<CstNodeKind>([
   // expression.
   "tryExpr",
   "ifLetExpr",
+  // A list literal (GRAM-011): `[1, 2, 3]`. The same CST kind also holds an agent's whole
+  // `tools: [...]` text; that one is lowered by `agentItem`, never through `expr`.
+  "listLiteral",
 ]);
 
 const TYPE_KINDS: ReadonlySet<CstNodeKind> = new Set<CstNodeKind>([
@@ -587,8 +590,21 @@ class Lowerer {
     return { kind: "agentItem", span: node.span, name, value };
   }
 
+  /** An agent's `tools: [...]` item: the text is kept whole, so it carries no elements. */
   private listLiteral(node: CstNode): ListLiteral {
-    return { kind: "listLiteral", span: node.span, raw: codeText(node) };
+    return { kind: "listLiteral", span: node.span, raw: codeText(node), elements: [] };
+  }
+
+  /** `list = '[' [ expr { ',' expr } ] ']'` (GRAM-011): the element expressions, in source order,
+   *  plus the literal's source text. The empty list `[]` has no elements. An element that does not
+   *  lower (a syntax error already reported) is left out rather than invented. */
+  private listLiteralExpr(node: CstNode): ListLiteral {
+    return {
+      kind: "listLiteral",
+      span: node.span,
+      raw: codeText(node),
+      elements: this.exprChildren(node),
+    };
   }
 
   private recordLiteral(node: CstNode): RecordLiteral {
@@ -1079,6 +1095,8 @@ class Lowerer {
         return this.tryExpr(node);
       case "ifLetExpr":
         return this.ifLetExpr(node);
+      case "listLiteral":
+        return this.listLiteralExpr(node);
       case "error":
         return null;
       default:

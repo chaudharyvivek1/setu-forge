@@ -693,6 +693,7 @@ test("js backend: the runtime namespace is one frozen object with the helpers na
     "isNone",
     "isOk",
     "isSome",
+    "list",
     "none",
     "ok",
     "show",

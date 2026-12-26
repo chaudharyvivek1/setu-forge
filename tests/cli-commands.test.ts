@@ -198,8 +198,15 @@ test("cli: build emits all three targets for a module every backend can lower", 
 test("cli: build reports a backend diagnostic and writes nothing", () => {
   const directory = mkdtempSync(join(tmpdir(), "setuc-cli-"));
   try {
-    const out = join(directory, "good.py");
-    const r = run(["build", GOOD, "--target", "py", "--out", out]);
+    // A trait is a declaration the Python backend still cannot emit (E8971).
+    const source = join(directory, "trait.setu");
+    writeFileSync(
+      source,
+      "trait Show {\n  fn show(self: Self) -> int\n}\n\npub fn main() -> int {\n  0\n}\n",
+      "utf8",
+    );
+    const out = join(directory, "trait.py");
+    const r = run(["build", source, "--target", "py", "--out", out]);
     assert.equal(r.code, 1);
     assert.equal(r.stdout, "");
     assert.match(r.stderr, /error\[E8971\]: Declaration not emitted by the Python backend yet/);

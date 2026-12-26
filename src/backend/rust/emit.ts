@@ -995,6 +995,9 @@ class RustEmitter {
         // Rust has no assignment expression: an assignment is emitted as a statement only.
         this.report("E9102", node.span, "assignment used as an expression");
         return RUNTIME_NONE;
+      case "listLiteral":
+        this.report("E9102", node.span, "list literal");
+        return RUNTIME_NONE;
       case "matchExpr":
         return this.matchExpr(node);
     }

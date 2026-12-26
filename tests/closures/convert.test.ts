@@ -120,6 +120,8 @@ function typeText(type: HirType | null): string {
 /** An expression as a compact source-like text, for the assertions that read a rewritten body. */
 function exprText(node: HirExpr): string {
   switch (node.kind) {
+    case "listLiteral":
+      return `[${node.elements.map(exprText).join(", ")}]`;
     case "literal":
       return node.text;
     case "ident":

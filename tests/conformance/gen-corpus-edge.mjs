@@ -135,8 +135,8 @@ export const EDGE_CASES = [
   { id: "col01-empty-if-block", about: "an if whose block is empty", kind: "run", source: "if true {\n}\nprint(1)\n" },
   { id: "col02-empty-while-body", about: "a while whose body is empty and whose condition is false", kind: "run", source: "let mut n = 0\nwhile n < 0 {\n}\nprint(n)\n" },
   { id: "col03-empty-struct", about: "a struct declaration with no field", kind: "run", source: "struct S {\n}\nprint(1)\n" },
-  { id: "col04-empty-list", about: "the empty list literal, which the parser does not accept yet", kind: "reject", source: "let l = []\nprint(1)\n" },
-  { id: "col05-single-element-list", about: "a one-element list literal, which the parser does not accept yet", kind: "reject", source: "let l = [1]\nprint(1)\n" },
+  { id: "col04-empty-list", about: "the empty list literal", kind: "run", source: "let l = []\nprint(1)\n", expectStdout: "1\n" },
+  { id: "col05-single-element-list", about: "a one-element list literal", kind: "run", source: "let l = [1]\nprint(1)\n", expectStdout: "1\n" },
   { id: "col06-empty-parens", about: "an empty pair of parentheses as an expression", kind: "reject", source: "print(())\n" },
 
   // ---- shadowing ------------------------------------------------------------------------------

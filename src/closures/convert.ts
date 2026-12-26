@@ -682,7 +682,7 @@ class Converter {
 
   private rawLiteral(node: HirRawLiteral): HirRawLiteral {
     return node.kind === "listLiteral"
-      ? { kind: "listLiteral", raw: node.raw, span: node.span }
+      ? { kind: "listLiteral", raw: node.raw, span: node.span, elements: [] }
       : { kind: "recordLiteral", raw: node.raw, span: node.span };
   }
 
@@ -841,6 +841,8 @@ class Converter {
 
   private expr(node: HirExpr, ctx: Ctx): HirExpr {
     switch (node.kind) {
+      case "listLiteral":
+        return { ...node, elements: node.elements.map((element) => this.expr(element, ctx)) };
       case "literal":
         return node;
       case "ident":

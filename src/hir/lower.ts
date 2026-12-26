@@ -420,7 +420,8 @@ class Lowerer {
 
   private rawLiteral(node: ListLiteral | RecordLiteral): HirListLiteral | HirRecordLiteral {
     if (node.kind === "listLiteral") {
-      return { kind: "listLiteral", raw: node.raw, span: node.span };
+      // An agent's `tools` item: the raw text is the item, and it carries no expression elements.
+      return { kind: "listLiteral", raw: node.raw, elements: [], span: node.span };
     }
     return { kind: "recordLiteral", raw: node.raw, span: node.span };
   }
@@ -825,7 +826,20 @@ class Lowerer {
         // nowhere to go. Report the construct and lower the value expression in its place.
         this.unsupported(node, "the 'if let' expression has no HIR representation yet");
         return this.expr(node.value);
+      case "listLiteral":
+        return this.listLiteral(node);
     }
+  }
+
+  /** `[a, b, c]` — a list literal: the elements, in source order, and the literal's source text.
+   *  The empty list `[]` lowers to an empty `elements`. */
+  private listLiteral(node: ListLiteral): HirListLiteral {
+    return {
+      kind: "listLiteral",
+      raw: node.raw,
+      elements: node.elements.map((element) => this.expr(element)),
+      span: node.span,
+    };
   }
 
   private literal(node: Literal): HirLiteral {

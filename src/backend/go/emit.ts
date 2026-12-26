@@ -1107,6 +1107,9 @@ class GoEmitter {
 
   private expr(node: HirExpr): string {
     switch (node.kind) {
+      case "listLiteral":
+        this.report("E8992", node.span, "list literal");
+        return "nil";
       case "literal":
         return this.literal(node);
       case "ident":

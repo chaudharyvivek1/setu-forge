@@ -119,8 +119,13 @@ export type CstNodeKind =
   | "atPat"
   /** `pat 'if' expr`: the pattern and its guard. */
   | "guardPat"
-  // literals (GRAM-011) kept whole by the parser, used by an agent's tools and budget items
+  // literals (GRAM-011)
+  /** `list = '[' [ expr { ',' expr } ] ']'` — a list literal. Two shapes share this kind: an
+   *  expression list literal, whose children are the element expressions (and the `[`, `,` and
+   *  `]` leaves), and an agent's `tools: [...]` item, which the parser keeps whole as leaves
+   *  (GRAM-009; the agent checker reads its text). */
   | "listLiteral"
+  /** An agent's `budget: {...}` item, kept whole as leaves. */
   | "recordLiteral"
   // recovery
   /** Tokens the parser could not place in the grammar; kept so the tree stays lossless. */

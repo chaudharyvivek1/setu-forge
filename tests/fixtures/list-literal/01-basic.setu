@@ -1,0 +1,5 @@
+// A list literal of ints, its element type and a read of one element.
+let xs = [1, 2, 3]
+print(xs[0])
+print(xs[2])
+print(xs)

@@ -796,6 +796,9 @@ class SwiftEmitter {
         return this.unary(node);
       case "ifExpr":
         return this.ifExpr(node);
+      case "listLiteral":
+        this.report("E9402", node.span, "list literal");
+        return "nil";
       case "matchExpr":
         return this.matchExpr(node);
       case "lambda":

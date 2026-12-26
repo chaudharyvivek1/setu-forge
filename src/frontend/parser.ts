@@ -15,7 +15,7 @@
  *   ??  or  and  ==  !=  <  <=  >  >=  +  -  *  /  %    all left-associative, one level each
  *   unary       - ! +
  *   postfix     call  member .  index []  try `?`
- *   primary     literal  ident  ( expr )  if  if-let  match  fn
+ *   primary     literal  ident  ( expr )  [ expr, … ]  if  if-let  match  fn
  */
 
 import {
@@ -927,6 +927,8 @@ class CstParser {
         break;
       case "(":
         return this.parseGroup();
+      case "[":
+        return this.parseListLiteral();
       default:
         break;
     }
@@ -945,6 +947,30 @@ class CstParser {
     if (!this.at(")")) this.push(this.parseExpr());
     this.skipNewlinesInside();
     this.closeDelimiter(open, ")", false);
+    this.depth -= 1;
+    return this.finish(this.here());
+  }
+
+  /** `list = '[' [ expr { ',' expr } ] ']'` (GRAM-011) — a list literal. The grammar writes the
+   *  elements as literals; every expression is accepted here, so the literal forms are a subset
+   *  of what the parser takes. The empty list `[]` is the rule's empty branch, and a trailing
+   *  comma is allowed the way it is in an argument list. */
+  private parseListLiteral(): CstNode {
+    this.start("listLiteral");
+    const open = this.bump(); // '['
+    this.depth += 1;
+    this.skipNewlinesInside();
+    if (!this.at("]")) {
+      for (;;) {
+        this.push(this.parseExpr());
+        this.skipNewlinesInside();
+        if (!this.at(",")) break;
+        this.bump(); // ','
+        this.skipNewlinesInside();
+        if (this.at("]")) break; // a trailing comma
+      }
+    }
+    this.closeDelimiter(open, "]", false);
     this.depth -= 1;
     return this.finish(this.here());
   }
@@ -1936,6 +1962,7 @@ function startsExpression(token: Token): boolean {
     case "char":
     case "byte":
     case "(":
+    case "[":
     case "-":
     case "!":
       return true;

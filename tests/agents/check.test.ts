@@ -125,7 +125,7 @@ function item(name: string, value: ListLiteral | RecordLiteral, at = 0): AgentIt
 
 /** A hand-built list literal with the given raw text. */
 function list(raw: string, at = 0): ListLiteral {
-  return { kind: "listLiteral", span: span(at, at + raw.length), raw };
+  return { kind: "listLiteral", span: span(at, at + raw.length), raw, elements: [] };
 }
 
 /** A hand-built record literal with the given raw text. */

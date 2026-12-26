@@ -190,7 +190,8 @@ export const JS_RUNTIME_SOURCE: string = [
   `    target[i] = value;`,
   `    return value;`,
   `  };`,
-  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, enumType, eq, show, index, indexSet });`,
+  `  const list = (...items) => items;`,
+  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, enumType, eq, show, index, indexSet, list });`,
   `})();`,
   `const print = (value) => console.log(__setu.show(value, false));`,
 ].join("\n");

@@ -1184,6 +1184,9 @@ class CppEmitter {
         return this.unaryText(node);
       case "ifExpr":
         return this.ifExprText(node, expected);
+      case "listLiteral":
+        this.report("E9302", node.span, "list literal");
+        return "";
       case "matchExpr":
         return this.matchText(node, expected);
       case "lambda":
@@ -1812,6 +1815,8 @@ class CppEmitter {
   private inferType(node: HirExpr | null): string | null {
     if (node === null) return null;
     switch (node.kind) {
+      case "listLiteral":
+        return null;
       case "literal":
         return literalType(node.literalKind);
       case "ident": {

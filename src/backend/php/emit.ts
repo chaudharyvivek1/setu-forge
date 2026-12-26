@@ -809,6 +809,9 @@ class PhpEmitter {
         return this.unary(node);
       case "ifExpr":
         return this.ifExpr(node);
+      case "listLiteral":
+        this.report("E9702", node.span, "list literal");
+        return "null";
       case "matchExpr":
         return this.matchExpr(node);
       case "lambda":

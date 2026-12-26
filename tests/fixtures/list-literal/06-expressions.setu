@@ -1,0 +1,5 @@
+// The elements are expressions, not only literals: names and arithmetic are allowed.
+let n = 2
+let xs = [n, n + 1, n * 2, -n]
+print(xs[3])
+print(xs)
