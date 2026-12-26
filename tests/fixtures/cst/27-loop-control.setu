@@ -1,0 +1,13 @@
+// loop control: the two statements LANG-048 gives a loop (GAP-17)
+for item in items {
+  if item == 0 {
+    continue
+  }
+  if item > 10 {
+    break
+  }
+  show(item)
+}
+while running {
+  break
+}

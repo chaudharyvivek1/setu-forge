@@ -274,6 +274,10 @@ function statementWord(statement: Stmt): string {
       return "defer";
     case "guardStmt":
       return "guard";
+    case "breakStmt":
+      return "break";
+    case "continueStmt":
+      return "continue";
     case "block":
       return "block";
   }

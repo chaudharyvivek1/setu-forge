@@ -79,6 +79,8 @@ export const AST_NODE_KINDS = [
   "throwStmt",
   "deferStmt",
   "guardStmt",
+  "breakStmt",
+  "continueStmt",
   "block",
   // expressions (GRAM-003)
   "literal",
@@ -505,6 +507,19 @@ export interface GuardStmt extends AstNodeBase {
   readonly body: Block;
 }
 
+/** `break`: leave the innermost loop (LANG-048, `loop-control.md`).
+ *
+ * No label: the statement grammar defines no `break ident` production, so the AST node carries no
+ * name. Whether a loop encloses it is the type checker's question (E2013). */
+export interface BreakStmt extends AstNodeBase {
+  readonly kind: "breakStmt";
+}
+
+/** `continue`: skip to the next iteration of the innermost loop (LANG-048). */
+export interface ContinueStmt extends AstNodeBase {
+  readonly kind: "continueStmt";
+}
+
 /** `block = '{' { stmt } [expr] '}'`. The last expression without a trailing `;` is the block's
  *  value (CST `blockValue`); every other statement is in `statements`. */
 export interface Block extends AstNodeBase {
@@ -525,6 +540,8 @@ export type Stmt =
   | ThrowStmt
   | DeferStmt
   | GuardStmt
+  | BreakStmt
+  | ContinueStmt
   | Block;
 
 // ---- expressions (GRAM-003) ------------------------------------------------------------------

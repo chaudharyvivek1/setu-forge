@@ -68,6 +68,7 @@ const GOOD_FIXTURES = [
   "03-statements.setu",
   "04-agent.setu",
   "05-toplevel.setu",
+  "06-loop-control.setu",
 ];
 
 function readFixture(dir: string, name: string): string {

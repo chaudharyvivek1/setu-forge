@@ -197,6 +197,10 @@ function stmtText(node: HirStmt): string {
       return `defer ${blockText(node.body)}`;
     case "guardStmt":
       return `guard ${exprText(node.condition)} ${blockText(node.body)}`;
+    case "breakStmt":
+      return "break";
+    case "continueStmt":
+      return "continue";
   }
 }
 

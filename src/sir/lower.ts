@@ -67,6 +67,8 @@
  * | `member` | `field_get` (the field index when the struct is declared) |
  * | `index` | `index_get` |
  * | `[a, b, c]` | `list_new %l = list[T]()`, then `list_push %l, %v` per element in source order |
+ * | list pattern `[a, b]` in a `match` arm | `list_len` + `eq` on the length, then `index_get` per element in the block the length check guards |
+ * | list pattern `[a, b]` in a `for` | the same, and a `panic` block for an element that does not match |
  * | `pipe` | a call, or a method call when the right side is `obj.m` |
  * | `lambda` | not lowered: `SIR-LOWER-UNSUPPORTED` |
  *
@@ -75,8 +77,7 @@
  * terminator gets a `const false` condition or a `const 0` value to stand in for the missing
  * value, so the module still verifies while the diagnostic says what was dropped. The gaps as
  * of this pass: `lambda` (there is no closure body to splice), `*`, `%` and unary `-` on
- * `float` (the SIR has `fadd` and `fdiv` only), a list pattern, and a `|>` whose right side is
- * not a call.
+ * `float` (the SIR has `fadd` and `fdiv` only), and a `|>` whose right side is not a call.
  *
  * ## Lists
  *
@@ -92,6 +93,41 @@
  * signature's own `T` when the list is empty or the elements disagree. The type is a label on
  * the allocation only - `list_new` has result type `unit` on its page and the verifier
  * compares no destination type against it, so the destination carries no `: type`.
+ *
+ * ## List patterns
+ *
+ * A list pattern `[a, b]` needs two things the flat pattern test cannot give it: the list's
+ * length, and its elements. The SIR has both - `list_len` (IR-043) and `index_get` (IR-009,
+ * "reads a list element with a bounds check") - but `index_get` traps out of bounds, so it
+ * must only run once the length is known to match. The test is therefore a branch, not a bool
+ * register:
+ *
+ * ```
+ * list_len %0 = %xs : int
+ * const %1 = 2 : int
+ * eq %2 = %0 == %1 : bool
+ * branch %2 ? match.list : match.test1
+ * match.list:
+ *     const %3 = 0 : int
+ *     index_get %4 = %xs[%3]
+ *     const %5 = 1 : int
+ *     index_get %6 = %xs[%5]
+ *     jump arm0
+ * ```
+ *
+ * `list_get` (IR-042) is the other read the SIR has, and it is not used here: it returns `T?`,
+ * so every element would need an `Option` tag check and an `enum_payload` read, and the payload
+ * read is only meaningful when the option is `Some`. Under the length check `index_get` is the
+ * element itself.
+ *
+ * The length is exact: `HirListPat` carries no rest element, so a list pattern matches a list of
+ * exactly its own length - the same condition the JS backend emits (`length === n`). A nested
+ * list pattern (`[[a, b], c]`) is tested the same way, one guarded block per level, and a list
+ * pattern inside a tuple, struct, `|` or guard pattern goes through the same branching test.
+ *
+ * A `for` loop over a list pattern (`for [a, b] in xs`) has no arm to fall through to, so an
+ * element whose length does not match ends the loop with `panic "no match"` - the block a
+ * `match` reaches when no arm matched.
  *
  * ## Conventions this lowering fixes
  *
@@ -446,6 +482,31 @@ function singleCallOf(body: HirBlock): HirCall | null {
 /** True for the patterns that match anything and bind nothing (or just the subject). */
 function isDefaultPattern(pattern: HirPattern): boolean {
   return pattern.kind === "wildcardPat" || pattern.kind === "identPat";
+}
+
+/** True when `pattern` is a list pattern, or holds one anywhere inside it.
+ *
+ * A list pattern is the one pattern whose test cannot be a single bool register: its element
+ * reads are only in bounds once the length has been checked, so the length check has to be a
+ * branch that guards them. Every other pattern - and a list pattern with nothing else inside
+ * it - takes the flat form of `emitTest`. */
+function containsListPattern(pattern: HirPattern): boolean {
+  switch (pattern.kind) {
+    case "listPat":
+      return true;
+    case "tuplePat":
+      return pattern.elements.some((element) => containsListPattern(element));
+    case "structPat":
+      return pattern.fields.some((field) => field.pattern !== null && containsListPattern(field.pattern));
+    case "orPat":
+      return containsListPattern(pattern.left) || containsListPattern(pattern.right);
+    case "atPat":
+      return containsListPattern(pattern.pattern);
+    case "guardPat":
+      return containsListPattern(pattern.pattern);
+    default:
+      return false;
+  }
 }
 
 /* ------------------------------------------------------------- one function */
@@ -1551,17 +1612,26 @@ class FunctionLower {
       const arm = arms[index];
       if (arm === undefined) break;
       const bindings: PatternBinding[] = [];
-      const cond = this.emitTest(arm.pattern, subject, bindings);
-      if (this.cur === null) return null;
       perArm[index] = bindings;
       const label = armLabels[index];
       if (label === undefined) return null;
+      const nextLabel = this.freshLabel(index + 1 < arms.length ? `match.test${index + 1}` : "match.none");
+      if (containsListPattern(arm.pattern)) {
+        /* A list pattern branches on its length before it reads an element, so this arm's test
+         * is a chain of blocks rather than one bool register. */
+        this.emitBranchTest(arm.pattern, subject, bindings, label, nextLabel);
+        this.openLabeled(nextLabel);
+        index += 1;
+        if (index >= arms.length) this.emitNoMatch();
+        continue;
+      }
+      const cond = this.emitTest(arm.pattern, subject, bindings);
+      if (this.cur === null) return null;
       if (cond === null) {
         /* The pattern matches anything: this arm is the default and the rest is dead. */
         this.jumpTo(label);
         break;
       }
-      const nextLabel = this.freshLabel(index + 1 < arms.length ? `match.test${index + 1}` : "match.none");
       this.branchTo(cond, label, nextLabel);
       this.openLabeled(nextLabel);
       index += 1;
@@ -1647,8 +1717,172 @@ class FunctionLower {
         return cond;
       }
       case "listPat":
-        this.report("SIR-LOWER-UNSUPPORTED", "a list pattern is not lowered", pattern.span);
+        /* The flat test cannot guard the element reads, so every caller reaches a list pattern
+         * through `emitBranchTest`; this is the safety net for one that does not. */
+        this.report("SIR-LOWER-UNSUPPORTED", "a list pattern is not lowered by the flat pattern test", pattern.span);
         return this.constBool(false);
+    }
+  }
+
+  /** Test one pattern against a register and branch: to `okLabel` when it matches, to
+   *  `failLabel` when it does not. The current block is ended, and the names the pattern binds
+   *  are pushed to `bindings`.
+   *
+   *  A pattern that holds no list pattern takes the flat form of `emitTest` - one bool register
+   *  and one `branch`. A list pattern cannot: its element reads (`index_get`, IR-009, which
+   *  traps out of bounds) are only safe once the length is known, so the test branches on
+   *  `list_len` (IR-043) first and reads the elements in the block that branch guards. */
+  private emitBranchTest(
+    pattern: HirPattern,
+    subject: string,
+    bindings: PatternBinding[],
+    okLabel: string,
+    failLabel: string,
+  ): void {
+    if (this.cur === null) return;
+    if (!containsListPattern(pattern)) {
+      this.emitFlatBranchTest(pattern, subject, bindings, okLabel, failLabel);
+      return;
+    }
+    switch (pattern.kind) {
+      case "listPat": {
+        const length = this.emitValue("list_len", [subject], "int");
+        const count = this.emitValue("const", [String(pattern.elements.length)], "int");
+        const exact = this.emitValue("eq", [length, "==", count], "bool");
+        const readLabel = this.freshLabel("match.list");
+        this.branchTo(exact, readLabel, failLabel);
+        this.openLabeled(readLabel);
+        const obligations: PatternObligation[] = [];
+        for (let i = 0; i < pattern.elements.length; i += 1) {
+          const element = pattern.elements[i];
+          if (element === undefined) continue;
+          const index = this.emitValue("const", [String(i)], "int");
+          obligations.push({ pattern: element, subject: this.emitValue("index_get", [`${subject}[${index}]`], null) });
+        }
+        this.emitTestChain(obligations, bindings, okLabel, failLabel);
+        return;
+      }
+      case "tuplePat": {
+        const obligations: PatternObligation[] = [];
+        for (let i = 0; i < pattern.elements.length; i += 1) {
+          const element = pattern.elements[i];
+          if (element === undefined) continue;
+          obligations.push({ pattern: element, subject: this.emitValue("tuple_get", [`${subject}.${i}`], null) });
+        }
+        this.emitTestChain(obligations, bindings, okLabel, failLabel);
+        return;
+      }
+      case "structPat": {
+        const obligations: PatternObligation[] = [];
+        for (const field of pattern.fields) {
+          const access = this.fieldAccess(subject, field.name);
+          const value = this.emitValue("field_get", [access.text], access.type);
+          if (field.pattern === null) {
+            bindings.push({ name: field.name, value: { reg: value, type: access.type } });
+            continue;
+          }
+          obligations.push({ pattern: field.pattern, subject: value });
+        }
+        this.emitTestChain(obligations, bindings, okLabel, failLabel);
+        return;
+      }
+      case "atPat": {
+        bindings.push({ name: pattern.name, value: { reg: subject, type: this.typeOf(subject) } });
+        this.emitBranchTest(pattern.pattern, subject, bindings, okLabel, failLabel);
+        return;
+      }
+      case "orPat": {
+        const rightLabel = this.freshLabel("match.or");
+        this.emitBranchTest(pattern.left, subject, bindings, okLabel, rightLabel);
+        if (!this.openJoin(rightLabel)) return;
+        this.emitBranchTest(pattern.right, subject, bindings, okLabel, failLabel);
+        return;
+      }
+      case "guardPat": {
+        const guardLabel = this.freshLabel("match.guard");
+        this.emitBranchTest(pattern.pattern, subject, bindings, guardLabel, failLabel);
+        if (!this.openJoin(guardLabel)) return;
+        const guard = this.lowerExpr(pattern.guard);
+        if (this.cur === null) return;
+        if (guard === null) this.jumpTo(okLabel);
+        else this.branchTo(guard, okLabel, failLabel);
+        return;
+      }
+      default:
+        /* `containsListPattern` is false for a leaf pattern, so this is only reached when the
+         * switch above matched none of them. */
+        this.emitFlatBranchTest(pattern, subject, bindings, okLabel, failLabel);
+        return;
+    }
+  }
+
+  /** The flat form of `emitBranchTest`: one bool register from `emitTest`, then one `branch`. */
+  private emitFlatBranchTest(
+    pattern: HirPattern,
+    subject: string,
+    bindings: PatternBinding[],
+    okLabel: string,
+    failLabel: string,
+  ): void {
+    if (this.cur === null) return;
+    const cond = this.emitTest(pattern, subject, bindings);
+    if (this.cur === null) return;
+    if (cond === null) this.jumpTo(okLabel);
+    else this.branchTo(cond, okLabel, failLabel);
+  }
+
+  /** Test each obligation in turn: one that does not match branches to `failLabel`, and the
+   *  last one branches to `okLabel` when it does. The current block must be open; it is ended.
+   *  A pattern that needs a guard block (a list pattern) gets one per obligation.
+   *
+   *  Trailing patterns that match anything are bound first and in the same block: `[a, b]`
+   *  needs the one block the length check guards and no other. */
+  private emitTestChain(
+    obligations: readonly PatternObligation[],
+    bindings: PatternBinding[],
+    okLabel: string,
+    failLabel: string,
+  ): void {
+    let end = obligations.length;
+    while (end > 0) {
+      const tail = obligations[end - 1];
+      if (tail === undefined) {
+        end -= 1;
+        continue;
+      }
+      if (tail.pattern.kind === "identPat") {
+        bindings.push({ name: tail.pattern.name, value: { reg: tail.subject, type: this.typeOf(tail.subject) } });
+        end -= 1;
+        continue;
+      }
+      if (tail.pattern.kind === "wildcardPat") {
+        end -= 1;
+        continue;
+      }
+      break;
+    }
+    if (end === 0) {
+      this.jumpTo(okLabel);
+      return;
+    }
+    for (let i = 0; i < end; i += 1) {
+      const obligation = obligations[i];
+      if (obligation === undefined) continue;
+      const last = i === end - 1;
+      /* A pattern that matches anything in the middle of the chain binds and moves on in the
+       * same block, with no guard of its own. */
+      if (obligation.pattern.kind === "identPat") {
+        bindings.push({
+          name: obligation.pattern.name,
+          value: { reg: obligation.subject, type: this.typeOf(obligation.subject) },
+        });
+        continue;
+      }
+      if (obligation.pattern.kind === "wildcardPat") continue;
+      const next = last ? okLabel : this.freshLabel("match.next");
+      this.emitBranchTest(obligation.pattern, obligation.subject, bindings, next, failLabel);
+      if (last) return;
+      if (!this.openJoin(next)) return;
     }
   }
 
@@ -1696,6 +1930,28 @@ class FunctionLower {
           const element = pattern.elements[i];
           if (element === undefined) continue;
           this.bindPattern(element, this.emitValue("tuple_get", [`${reg}.${i}`], null));
+        }
+        return;
+      }
+      case "listPat": {
+        /* `for [a, b] in xs`: the length is checked before an element is read, and an element
+         * that does not match ends the loop with the same `panic` a `match` reaches when no
+         * arm matched - a `for` has no arm to fall through to. */
+        if (this.cur === null) return;
+        const length = this.emitValue("list_len", [reg], "int");
+        const count = this.emitValue("const", [String(pattern.elements.length)], "int");
+        const exact = this.emitValue("eq", [length, "==", count], "bool");
+        const bindLabel = this.freshLabel("for.bind");
+        const noMatchLabel = this.freshLabel("for.nomatch");
+        this.branchTo(exact, bindLabel, noMatchLabel);
+        this.openLabeled(noMatchLabel);
+        this.emitNoMatch();
+        this.openLabeled(bindLabel);
+        for (let i = 0; i < pattern.elements.length; i += 1) {
+          const element = pattern.elements[i];
+          if (element === undefined) continue;
+          const index = this.emitValue("const", [String(i)], "int");
+          this.bindPattern(element, this.emitValue("index_get", [`${reg}[${index}]`], null));
         }
         return;
       }
@@ -1792,6 +2048,12 @@ interface SwitchPlan {
 interface PatternBinding {
   readonly name: string;
   readonly value: Binding;
+}
+
+/** One pattern still to be tested against the register its value lives in. */
+interface PatternObligation {
+  readonly pattern: HirPattern;
+  readonly subject: string;
 }
 
 /* ---------------------------------------------------------- the module pass */

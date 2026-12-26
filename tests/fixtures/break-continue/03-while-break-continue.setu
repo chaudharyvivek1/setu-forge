@@ -1,0 +1,19 @@
+// The same two statements in a `while` loop: the condition is checked again after `continue`.
+fn main() -> int effect[io] {
+  let mut i = 0
+  let mut sum = 0
+  while i < 10 {
+    i += 1
+    if i == 3 {
+      continue
+    }
+    if i == 6 {
+      break
+    }
+    sum += i
+  }
+  print(sum)
+  print(i)
+  return 0
+}
+main()

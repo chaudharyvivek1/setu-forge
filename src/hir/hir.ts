@@ -90,6 +90,8 @@ export const HIR_NODE_KINDS = [
   "throwStmt",
   "deferStmt",
   "guardStmt",
+  "breakStmt",
+  "continueStmt",
   // expressions
   "literal",
   "ident",
@@ -532,6 +534,16 @@ export interface HirGuardStmt extends HirNodeBase {
   readonly body: HirBlock;
 }
 
+/** `break`: leave the innermost loop (LANG-048). No label: the statement grammar has none. */
+export interface HirBreakStmt extends HirNodeBase {
+  readonly kind: "breakStmt";
+}
+
+/** `continue`: skip to the next iteration of the innermost loop (LANG-048). */
+export interface HirContinueStmt extends HirNodeBase {
+  readonly kind: "continueStmt";
+}
+
 /** A statement. A block is a statement too. */
 export type HirStmt =
   | HirLetStmt
@@ -544,6 +556,8 @@ export type HirStmt =
   | HirThrowStmt
   | HirDeferStmt
   | HirGuardStmt
+  | HirBreakStmt
+  | HirContinueStmt
   | HirBlock;
 
 // ---- expressions ------------------------------------------------------------------------------

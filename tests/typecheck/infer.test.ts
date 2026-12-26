@@ -41,7 +41,11 @@ import { lower, walkAst } from "../../src/frontend/cst-to-ast.js";
 import { lex } from "../../src/frontend/lexer.js";
 import { bindingAt, resolveNames } from "../../src/frontend/name-resolution.js";
 import { parse } from "../../src/frontend/parser.js";
-import { DIAGNOSTIC_RECORDS, type TypeCheckDiagnosticCode } from "../../src/typecheck/diagnostics.js";
+import {
+  DIAGNOSTIC_RECORDS,
+  recordOf,
+  type TypeCheckDiagnosticCode,
+} from "../../src/typecheck/diagnostics.js";
 import {
   checkExpressionsWithInference,
   inferLetTypes,
@@ -439,7 +443,7 @@ test("typecheck: infer — every diagnostic carries the record of its code", () 
   for (const [fixture] of FAILURE_FIXTURES) {
     const result = inferFixture(fixture);
     for (const diagnostic of result.diagnostics) {
-      const record = DIAGNOSTIC_RECORDS[diagnostic.code];
+      const record = recordOf(diagnostic.code);
       assert.equal(diagnostic.code, record.code);
       assert.equal(diagnostic.severity, record.severity);
       assert.equal(diagnostic.title, record.title);

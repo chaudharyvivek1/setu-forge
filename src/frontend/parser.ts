@@ -7,6 +7,10 @@
  * GRAM-005 (declarations), GRAM-006 (patterns), GRAM-018 (ambiguities), and the parser
  * diagnostics E2001–E2012, E2021 and E2022.
  *
+ * `break` and `continue` (LANG-048, GAP-17) are statements here: the lexer already has both as
+ * keywords, and the parser gives each a node of its own. Whether the statement is inside a loop is
+ * not the parser's question — that is E2013/E2014 from the type checker (see summary.md).
+ *
  * Precedence, lowest first (GRAM-003: "The pipe operator is left-associative with the lowest
  * precedence above assignment"):
  *
@@ -464,6 +468,12 @@ class CstParser {
         case "defer":
           this.push(this.parseDeferStmt());
           return;
+        case "break":
+          this.push(this.parseBreakStmt());
+          return;
+        case "continue":
+          this.push(this.parseContinueStmt());
+          return;
         default:
           break;
       }
@@ -612,6 +622,44 @@ class CstParser {
     this.push(this.parseExpr());
     this.push(this.parseRequiredBlock());
     return this.finish(this.here());
+  }
+
+  /** `breakStmt = 'break'` — leaves the innermost loop (LANG-048, `loop-control.md`).
+   *
+   * The statement grammar (GRAM-004, `grammar/statements.md`) has no `breakStmt` production and
+   * no labelled-loop production, so the statement is the bare keyword: no label can be carried
+   * (`LANG-049`'s `break outer` is not in the grammar the parser is built from). A word after
+   * `break` is therefore E2001 here rather than a second statement, and the word is kept in an
+   * `error` node so the tree stays lossless. */
+  private parseBreakStmt(): CstNode {
+    this.start("breakStmt");
+    this.bump(); // 'break'
+    this.rejectLabelAfter("break");
+    return this.finish(this.here());
+  }
+
+  /** `continueStmt = 'continue'` — the next iteration of the innermost loop (LANG-048). */
+  private parseContinueStmt(): CstNode {
+    this.start("continueStmt");
+    this.bump(); // 'continue'
+    this.rejectLabelAfter("continue");
+    return this.finish(this.here());
+  }
+
+  /** A word after `break`/`continue` on the same line: the labelled form the grammar does not
+   *  define. It is reported as E2001 and consumed into an `error` node, so the rest of the line
+   *  is not reported a second time by `finishStatement`. */
+  private rejectLabelAfter(keyword: string): void {
+    const tok = this.peek();
+    if (tok === undefined || tok.kind !== "ident") return;
+    this.report(
+      "E2001",
+      tok.span,
+      `Found '${tok.text}' after '${keyword}': the statement grammar has no labelled ${keyword}.`,
+    );
+    this.start("error");
+    this.bump();
+    this.push(this.finish(this.here()));
   }
 
   private parseReturnStmt(): CstNode {

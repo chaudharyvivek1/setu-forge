@@ -1,0 +1,13 @@
+// A `break` inside a block that holds a `defer`: the deferred call still runs on the way out.
+fn main() -> int effect[io] {
+  for n in [1, 2, 3] {
+    defer print(n)
+    if n == 2 {
+      break
+    }
+    print(0)
+  }
+  print(9)
+  return 0
+}
+main()

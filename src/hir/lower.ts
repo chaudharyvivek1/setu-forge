@@ -267,7 +267,8 @@ class Lowerer {
       if (item.kind === "letStmt" || item.kind === "exprStmt" || item.kind === "ifStmt" ||
           item.kind === "forStmt" || item.kind === "whileStmt" || item.kind === "returnStmt" ||
           item.kind === "tryStmt" || item.kind === "throwStmt" || item.kind === "deferStmt" ||
-          item.kind === "guardStmt" || item.kind === "block") {
+          item.kind === "guardStmt" || item.kind === "breakStmt" ||
+          item.kind === "continueStmt" || item.kind === "block") {
         statements.push(this.stmt(item));
         continue;
       }
@@ -677,6 +678,10 @@ class Lowerer {
         return this.deferStmt(node);
       case "guardStmt":
         return this.guardStmt(node);
+      case "breakStmt":
+        return { kind: "breakStmt", span: node.span };
+      case "continueStmt":
+        return { kind: "continueStmt", span: node.span };
       case "block":
         return this.block(node);
     }

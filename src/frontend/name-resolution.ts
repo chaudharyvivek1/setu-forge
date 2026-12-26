@@ -830,6 +830,11 @@ class Resolver {
         this.visit(node.condition, scope);
         this.block(node.body, scope);
         return;
+      case "breakStmt":
+      case "continueStmt":
+        // `break` and `continue` (LANG-048) name nothing: they carry no identifier to resolve.
+        // The loop they belong to is the type checker's question (E2013/E2014), not a name.
+        return;
       case "block":
         this.block(node, scope);
         return;

@@ -766,6 +766,12 @@ class WasmEmitter {
       case "deferStmt":
         this.report("E8942", node.span, "'defer'");
         return [];
+      case "breakStmt":
+      case "continueStmt":
+        // GAP-17 gives `break` and `continue` to the JavaScript target; this backend does not
+        // lower them yet, and reports that rather than dropping the statement.
+        this.report("E8942", node.span, `'${node.kind === "breakStmt" ? "break" : "continue"}'`);
+        return [];
     }
   }
 

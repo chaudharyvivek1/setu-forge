@@ -243,11 +243,59 @@ export const DIAGNOSTIC_RECORDS: Readonly<Record<TypeCheckDiagnosticCode, TypeCh
     },
   };
 
+/** The loop-control codes the type checker reports (GAP-17): E2013 "break outside a loop" and
+ *  E2014 "continue outside a loop".
+ *
+ * The plan puts both in the parser family (`docs/setu-plan/02-compiler/diagnostics/E2013.md`,
+ * E2014.md: "Phase | parser"), and they are reported here for the same reason the declaration
+ * checker reports E2033, E3013, E3015 and E3016 (see the note at the top of this file): no pass
+ * before this one asks whether a loop encloses the statement, so this is the pass that can. The
+ * wording is the plan's, copied from its "Compiler record" block.
+ *
+ * They live in a table of their own rather than in `DIAGNOSTIC_RECORDS` because the E20xx
+ * catalogue (`tools/gen-diagnostic-catalogue.mjs`) generates the pages of docs/diagnostics from
+ * the parser's table, and the pages of E2013 and E2014 still read "not implemented"; adding the
+ * records to the type checker's exported table would also make docs/diagnostics/messages.md stale
+ * (docs/ is outside this package's files). The records are the plan's, so the day the catalogue
+ * covers them they can move into the exported table unchanged. See summary.md. */
+export type LoopControlDiagnosticCode = "E2013" | "E2014";
+
+/** Every code a `TypeCheckDiagnostic` can carry: the exported table's, plus the two loop-control
+ *  codes above. */
+export type AnyTypeCheckDiagnosticCode = TypeCheckDiagnosticCode | LoopControlDiagnosticCode;
+
+/** The plan's records for E2013 and E2014, verbatim from their "Compiler record" blocks. */
+export const LOOP_CONTROL_DIAGNOSTIC_TABLE: Readonly<
+  Record<LoopControlDiagnosticCode, TypeCheckDiagnosticRecord>
+> = {
+  E2013: {
+    code: "E2013",
+    severity: "error",
+    title: "break outside a loop",
+    cause: "break appears where no loop encloses it.",
+    fix: "Remove the break, or add the loop.",
+  },
+  E2014: {
+    code: "E2014",
+    severity: "error",
+    title: "continue outside a loop",
+    cause: "continue appears where no loop encloses it.",
+    fix: "Remove the continue, or add the loop.",
+  },
+};
+
 /** A diagnostic of the type checker: the plan's record, the span, and the specific cause as
  *  text. The same shape the name resolver's diagnostics have (`ResolutionDiagnostic`). */
 export interface TypeCheckDiagnostic extends Diagnostic {
-  readonly code: TypeCheckDiagnosticCode;
+  readonly code: AnyTypeCheckDiagnosticCode;
   readonly detail: string;
+}
+
+/** The record of any code the type checker reports: the exported table's, or the loop-control
+ *  table's for E2013 and E2014. */
+export function recordOf(code: AnyTypeCheckDiagnosticCode): TypeCheckDiagnosticRecord {
+  if (code === "E2013" || code === "E2014") return LOOP_CONTROL_DIAGNOSTIC_TABLE[code];
+  return DIAGNOSTIC_RECORDS[code];
 }
 
 /** Build a diagnostic from the code table. The record's fields are copied unchanged; the detail
@@ -257,9 +305,26 @@ export function typeCheckDiagnostic(
   span: Span,
   detail: string,
 ): TypeCheckDiagnostic {
-  const record = DIAGNOSTIC_RECORDS[code];
+  return recordDiagnostic(DIAGNOSTIC_RECORDS[code], span, detail);
+}
+
+/** Build a loop-control diagnostic (E2013, E2014) from `LOOP_CONTROL_DIAGNOSTIC_TABLE`. */
+export function loopControlDiagnostic(
+  code: LoopControlDiagnosticCode,
+  span: Span,
+  detail: string,
+): TypeCheckDiagnostic {
+  return recordDiagnostic(LOOP_CONTROL_DIAGNOSTIC_TABLE[code], span, detail);
+}
+
+/** One record of either table, plus the span and the detail, as a diagnostic. */
+function recordDiagnostic(
+  record: TypeCheckDiagnosticRecord,
+  span: Span,
+  detail: string,
+): TypeCheckDiagnostic {
   return {
-    code: record.code as TypeCheckDiagnosticCode,
+    code: record.code as AnyTypeCheckDiagnosticCode,
     severity: record.severity,
     title: record.title,
     cause: record.cause,

@@ -98,7 +98,9 @@ import {
 import { unify } from "../types/unify.js";
 import {
   compareTypeCheckDiagnostics,
+  loopControlDiagnostic,
   typeCheckDiagnostic,
+  type LoopControlDiagnosticCode,
   type TypeCheckDiagnostic,
   type TypeCheckDiagnosticCode,
 } from "./diagnostics.js";
@@ -137,12 +139,27 @@ export interface SourceCheckResult extends TypeCheckResult {
 
 /** The context an expression is checked in: the declared return type of the function whose body
  *  it appears in, or `null` at module level and inside a lambda body (a `return` there has no
- *  declared type to check against in this pass). */
+ *  declared type to check against in this pass), and how many loops enclose the node. */
 interface Ctx {
   readonly returnType: SType | null;
+  /** The number of loops whose body encloses this node. `break` and `continue` need at least
+   *  one (LANG-048: "A break outside a loop is a syntax error"); a lambda body and a `defer`
+   *  body start again at 0, because neither is inside the loop it is written in. */
+  readonly loopDepth: number;
 }
 
-const TOP_LEVEL: Ctx = { returnType: null };
+const TOP_LEVEL: Ctx = { returnType: null, loopDepth: 0 };
+
+/** The context inside one loop body: the same function, one loop deeper. */
+function inLoop(ctx: Ctx): Ctx {
+  return { ...ctx, loopDepth: ctx.loopDepth + 1 };
+}
+
+/** The context inside a `defer` body: the defer runs when its block exits, so no loop encloses
+ *  it, whatever block it is written in. */
+function inDeferredBody(ctx: Ctx): Ctx {
+  return { ...ctx, loopDepth: 0 };
+}
 
 const ARITHMETIC_OPS: ReadonlySet<string> = new Set(["+", "-", "*", "/", "%"]);
 const ORDER_OPS: ReadonlySet<string> = new Set(["<", ">", "<=", ">="]);
@@ -201,6 +218,8 @@ function isStmt(node: Item): node is Stmt {
     case "throwStmt":
     case "deferStmt":
     case "guardStmt":
+    case "breakStmt":
+    case "continueStmt":
     case "block":
       return true;
     default:
@@ -260,6 +279,15 @@ class Checker {
 
   private report(code: TypeCheckDiagnosticCode, span: Span, detail: string): void {
     this.diagnostics.push(typeCheckDiagnostic(code, span, detail));
+  }
+
+  /** Report one of the two loop-control codes (E2013, E2014) from the plan's own record. */
+  private reportLoopControl(
+    code: LoopControlDiagnosticCode,
+    span: Span,
+    detail: string,
+  ): void {
+    this.diagnostics.push(loopControlDiagnostic(code, span, detail));
   }
 
   /** Report a failed unification of `found` against `expected` with the pass's code for the
@@ -349,7 +377,7 @@ class Checker {
   /** Check one function body against its declared return type. */
   private checkFunction(decl: FnDecl | TaskDecl): void {
     const signature = signatureOf(decl, this.env);
-    const ctx: Ctx = { returnType: signature.returnType };
+    const ctx: Ctx = { returnType: signature.returnType, loopDepth: 0 };
     const bodyType = this.checkBlock(decl.body, ctx);
     // The block's last expression is the function's value; when the body has none, the return
     // comes from a statement (`return`, or an `if`/`match` the lowering kept as a statement) and
@@ -393,12 +421,12 @@ class Checker {
         const iterable = this.typeOf(stmt.iterable, ctx);
         const element = this.elementType(iterable, stmt.iterable.span);
         this.bindPattern(stmt.pattern, element, ctx);
-        this.checkBlock(stmt.body, ctx);
+        this.checkBlock(stmt.body, inLoop(ctx));
         return;
       }
       case "whileStmt":
         this.checkCondition(stmt.condition, ctx);
-        this.checkBlock(stmt.body, ctx);
+        this.checkBlock(stmt.body, inLoop(ctx));
         return;
       case "returnStmt": {
         if (ctx.returnType === null) {
@@ -423,13 +451,31 @@ class Checker {
       case "throwStmt":
         this.typeOf(stmt.value, ctx);
         return;
-      case "deferStmt":
-        if (stmt.body.kind === "block") this.checkBlock(stmt.body, ctx);
-        else this.checkStmt(stmt.body, ctx);
+      case "deferStmt": {
+        // A deferred body runs when its block exits, not inside the loop it is written in: no
+        // loop encloses it, so a `break` there is E2013.
+        const deferred = inDeferredBody(ctx);
+        if (stmt.body.kind === "block") this.checkBlock(stmt.body, deferred);
+        else this.checkStmt(stmt.body, deferred);
         return;
+      }
       case "guardStmt":
         this.checkCondition(stmt.condition, ctx);
         this.checkBlock(stmt.body, ctx);
+        return;
+      case "breakStmt":
+        // LANG-048: `break` leaves the innermost loop; with no loop around it there is nothing
+        // to leave (E2013). A statement that transfers control has type `never` (LANG-029).
+        if (ctx.loopDepth === 0) {
+          this.reportLoopControl("E2013", stmt.span, "No loop encloses this 'break'.");
+        }
+        this.record(stmt, NEVER);
+        return;
+      case "continueStmt":
+        if (ctx.loopDepth === 0) {
+          this.reportLoopControl("E2014", stmt.span, "No loop encloses this 'continue'.");
+        }
+        this.record(stmt, NEVER);
         return;
       case "block":
         this.checkBlock(stmt, ctx);
