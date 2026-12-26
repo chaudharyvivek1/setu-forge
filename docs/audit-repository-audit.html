@@ -297,8 +297,8 @@ retired (226 → 224); <code>E8901</code> stays for what still cannot be express
 v1 tasks and <strong>78.6 %</strong> for the 40-turn agent task (17,382 → 3,719 tokens). It also tabulates the
 plan&#39;s five mechanisms and says plainly which are measured. A third measurement was added: the
 <strong>structured diagnostics</strong> mechanism is a <em>negative</em> result — <code>setuc check --format json</code> is
-96.6 % <strong>more</strong> tokens than the text render over the 204 failing corpus programs (28,946 →
-56,922), because the document repeats the field names and spans on every diagnostic.</p>
+96.6 % <strong>more</strong> tokens than the text render over the 204 failing corpus programs (29,018 →
+57,042 — one diagnostic more than at first, after E4031 was wired into <code>setuc check</code>), because the document repeats the field names and spans on every diagnostic.</p>
 <p>The last two are measured too, so the table reads &quot;Not measured at all (0 of 5)&quot;: the <strong>pack hash
 cache</strong> — 4 of the 40 model calls of the 40-turn task repeat a pack hash (10.0 %, the plan says
 30 %), saving 714 of 3,719 pack tokens (19.2 %) under the rule that a repeated hash costs

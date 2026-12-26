@@ -2,7 +2,7 @@
 
 **When:** 2026-12-26. **Commit audited:** `479e515` (main, clean tree, v0.0.2 in `package.json`).
 **Method:** every finding was reproduced in a checkout of `main` — `npm run build`, `npm test`
-(2,244 tests: 2,238 pass, 6 skipped, 0 fail), `bash tools/verify.sh` (VERIFY PASSED), and the
+(2,244 tests at the audit; 2,247 after A-01), `bash tools/verify.sh` (VERIFY PASSED), and the
 CLI. No source behaviour was changed by this task.
 
 | File | What it answers |

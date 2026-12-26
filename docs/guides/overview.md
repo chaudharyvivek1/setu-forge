@@ -97,7 +97,7 @@ verified against the original — and it exposed four compiler gaps that are now
 
 ## Honest status — what is real today
 
-- **Tests:** 2,244 (2,238 pass, 6 skipped); the gate is `bash tools/verify.sh`.
+- **Tests:** 2,247 (2,241 pass, 6 skipped); the gate is `bash tools/verify.sh`.
 - **Works today:** the conformance corpus runs on the JavaScript and Python targets (both
   200/200; TypeScript is compile-only on Node 20); the core language above compiles and runs.
   Eleven backends — java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql — are compiled and

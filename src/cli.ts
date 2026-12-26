@@ -97,6 +97,7 @@ import { fromDiagnostic, positionAt, type DiagnosticRecord } from "./diagnostics
 import { renderSarifLog } from "./diagnostics/sarif.js";
 import { renderDiagnostics } from "./diagnostics/text.js";
 import { checkEffects } from "./effects/check.js";
+import { checkExhaustiveness } from "./exhaustiveness/check.js";
 import type { GenericParam, Item, Param, SourceFile, Type } from "./frontend/ast.js";
 import { lower as lowerCstToAst } from "./frontend/cst-to-ast.js";
 import { format } from "./frontend/formatter.js";
@@ -342,6 +343,10 @@ export function analyzeSource(source: string): AnalysisResult {
     compareTypeCheckDiagnostics,
   );
   const effects = checkEffects(resolution.ast, { resolution });
+  // PASS-011: a match that leaves a value out is E4031, an unreachable arm is W1006. The checker
+  // reads the same pattern matrix the SIR match-lower pass uses, and is fed the types the
+  // expression check just computed.
+  const exhaustiveness = checkExhaustiveness(resolution.ast, expressions.types);
 
   const emissionDiagnostics: Diagnostic[] = [
     ...lexed.diagnostics,
@@ -351,6 +356,7 @@ export function analyzeSource(source: string): AnalysisResult {
   const analysisDiagnostics: Diagnostic[] = [
     ...resolution.diagnostics,
     ...typeCheck,
+    ...exhaustiveness.diagnostics,
     ...effects.diagnostics,
   ];
   const diagnostics: Diagnostic[] = [...emissionDiagnostics, ...analysisDiagnostics];

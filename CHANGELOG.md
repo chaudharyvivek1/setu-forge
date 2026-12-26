@@ -2,6 +2,10 @@
 
 All notable changes to Setu Forge. One line per merged work package, newest first.
 
+## Unreleased
+
+- backlog A-01: the exhaustiveness checker is wired into `setuc check` — a non-exhaustive match is E4031, an unreachable arm W1006
+
 ## 0.0.2 — 2026-12-26
 
 - audit P2: the token benchmark now measures all five mechanisms — pack hash cache (10.0 % repeat, 19.2 % saved) and compact grammar (52.5 % fewer tokens) added

@@ -19,7 +19,7 @@ source, **17 targets**, and no silent mistakes.
 | | |
 |---|---|
 | Work packages | **150 / 150 merged** — phases 0–5 complete, plus nine gap-closure packages |
-| Tests | **2,244** (2,238 pass, 6 skipped — the JDK-only Java runtime cases) |
+| Tests | **2,247** (2,241 pass, 6 skipped — the JDK-only Java runtime cases) |
 | Gate | `bash tools/verify.sh` — typecheck, build, tests, docs, determinism — **green on `main`** |
 | Compiler | ~126k lines of TypeScript, Node 20, no runtime dependency |
 | Backends | **17** emitters under `src/backend/` |

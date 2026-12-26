@@ -16,7 +16,7 @@ checkEffects). Nothing in the CLI imports `src/build/`; only `src/benchmark/perf
 tests do. A fix to one (e.g. wiring a new check) silently misses the other. **Fix:** one driver,
 imported by both.
 
-## A-3 — the checks exist but the CLI never calls them (P0 for "no silent mistakes")
+## A-3 — the checks exist but the CLI never calls them (P0 for "no silent mistakes")  — **exhaustiveness FIXED (A-01)**
 
 A transitive import walk from `src/cli.ts`: **38 of 52 modules are library-only**. Reproduced:
 
@@ -29,9 +29,11 @@ node dist/src/cli.js run /tmp/ex.setu        # runs; prints what the js backend 
 `src/exhaustiveness/check.ts` (E4031) is reachable only through `passes/match-lower.ts`, i.e.
 through `setuc sir --passes match-lower`. Same for `src/ownership/check.ts`,
 `src/concurrency/check.ts`, `src/traits/resolve.ts`, `src/contracts/*`, `src/duplicates/*`,
-`src/mono/*`, `src/closures/*`. The README's "exhaustiveness checked" is not true of the CLI.
-**Fix (A-01 in the backlog):** call the exhaustiveness checker from `analyzeSource`; then
-ownership, concurrency, traits, contracts, one per work package.
+`src/mono/*`, `src/closures/*`. The README's "exhaustiveness checked" was not true of the CLI.
+**Fixed for exhaustiveness (A-01):** `analyzeSource` (`src/cli.ts`) now runs
+`checkExhaustiveness(resolution.ast, expressions.types)`; a non-exhaustive match is **E4031** from
+`setuc check`, an unreachable arm **W1006**. Ownership, concurrency, traits and contracts remain
+library-only (A-06).
 
 ## A-4 — the npm tarball ships the ledger and the fleet registry (P2)
 

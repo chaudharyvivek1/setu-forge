@@ -136,8 +136,8 @@ retired (226 → 224); `E8901` stays for what still cannot be expressed.
 v1 tasks and **78.6 %** for the 40-turn agent task (17,382 → 3,719 tokens). It also tabulates the
 plan's five mechanisms and says plainly which are measured. A third measurement was added: the
 **structured diagnostics** mechanism is a *negative* result — `setuc check --format json` is
-96.6 % **more** tokens than the text render over the 204 failing corpus programs (28,946 →
-56,922), because the document repeats the field names and spans on every diagnostic.
+96.6 % **more** tokens than the text render over the 204 failing corpus programs (29,018 →
+57,042 — one diagnostic more than at first, after E4031 was wired into `setuc check`), because the document repeats the field names and spans on every diagnostic.
 
 The last two are measured too, so the table reads "Not measured at all (0 of 5)": the **pack hash
 cache** — 4 of the 40 model calls of the 40-turn task repeat a pack hash (10.0 %, the plan says
