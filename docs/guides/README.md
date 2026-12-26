@@ -10,6 +10,7 @@ wins and the guide says so.
 
 | Guide | What it covers |
 |---|---|
+| [What Setu Forge is](overview.md) | The plain answer: what Setu is, the problem it solves, what `setuc` and the language provide, the RagForge port, and the honest status of what is real today. |
 | [Pitfalls by construct](pitfalls.md) | The mistake, what the compiler prints for it, and the form that is accepted instead, for each core construct: `let` and `const`, `if` and `else`, `match`, loops, `defer`, functions, closures, Option and Result, structs and enums, effects, generics, `?` propagation and `if let`. |
 | [Migrating between Setu language versions](migration.md) | How a program moves from one language version to the next: the plan's versioning and deprecation rules, the register of deprecated forms (`DEPRECATION_TABLE` in `src/migrate/deprecation.ts`), and the mechanical rewrites `migrate` performs. |
 | [Stdlib effects and complexity](stdlib-effects.md) | Which effect set each standard library module declares and what the plan says each operation costs. The standard library is planned, not implemented. |
