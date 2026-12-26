@@ -9,16 +9,19 @@
  * (expressions.md) likewise lists `call` and `pipe` and no member access, index, `?` postfix or
  * assignment, all of which the parser reads.
  *
- * So the corrections live where audit batch 4 put them: in the `(* @support *)` section, beside
- * the untouched page blocks.
+ * The corrections were first put in the `(* @support *)` section beside the untouched page
+ * blocks. On 2026-12-26 they were folded back into the pages that own them, so the page blocks
+ * are the truth and the support section carries none of them:
  *
- *   - a second `(* @prec *)` block carries the parser's table, tightest first — generated as
- *     SUPPORT_PRECEDENCE beside PRECEDENCE, which stays the plan's GRAM-012 table;
- *   - `member`, `index`, `tryExpr` and `assign` are the four expression productions GRAM-003
- *     does not have;
- *   - `catchClauseSupported` is the catch form the parser actually reads (`catch`, `catch e`,
- *     `catch (e)`), and GRAM-017's typed `catchClause` is recorded as not accepted;
- *   - `range`, `spawnExpr` and `handle` are recorded as not accepted by this parser.
+ *   - GRAM-012 (operators.md) carries the parser's table itself, tightest first — 15 levels,
+ *     shift above relational, equality at its own level, `&`, `^`, `|` above `and`, `??` above
+ *     `|>`. It is the only `(* @prec *)` block, generated as PRECEDENCE; SUPPORT_PRECEDENCE is
+ *     empty;
+ *   - `member`, `index`, `tryExpr` and `assign` are GRAM-003's own productions;
+ *   - `catchClause` in GRAM-017 is the catch form the parser reads (`catch`, `catch e`,
+ *     `catch (e)`); the typed form it used to give is rejected;
+ *   - `range`, `spawnExpr` and `handle` are still described by the plan as forward spec and are
+ *     recorded in @support as not accepted by this parser.
  *
  * Sections of the test:
  *   1. the acceptance case: "grammar: precedence and expression productions match the parser";
@@ -211,22 +214,21 @@ function parseExpression(source: string): CstNode {
 test("grammar: precedence and expression productions match the parser", async () => {
   const text = grammarText();
 
-  // two @prec blocks: GRAM-012's, which is the plan page verbatim, and the parser's
+  // one @prec block only: GRAM-012's, which is the plan page verbatim. Since 2026-12-26 that
+  // page carries the parser's own table, so the AUDIT-P3 support addendum is folded into it.
   const blocks = precBlocks(text);
-  assert.equal(blocks.length, 2, "the grammar carries the GRAM-012 @prec block and the support addendum");
-  const plan = at(blocks, 0, "the GRAM-012 @prec block");
-  const support = at(blocks, 1, "the support @prec block");
+  assert.equal(blocks.length, 1, "the grammar carries one @prec block, GRAM-012's");
+  const table = at(blocks, 0, "the GRAM-012 @prec block");
 
-  // the plan block is untouched: no bitwise and no shift operator in it, which is why the
-  // parser's table needs a block of its own
-  const planOperators = new Set(plan.flatMap((row) => row.operators));
+  // it names the bitwise and shift operators the plan page used to leave out
+  const planOperators = new Set(table.flatMap((row) => row.operators));
   for (const op of ["&", "^", "|", "<<", ">>", ">>>"]) {
-    assert.ok(!planOperators.has(op), `the GRAM-012 block names no '${op}' (it is a plan page block)`);
+    assert.ok(planOperators.has(op), `the GRAM-012 block names '${op}'`);
   }
 
-  // the support block names every binary operator the parser knows
+  // the table names every binary operator the parser knows
   const levelsOf = new Map<string, number[]>();
-  for (const row of support) {
+  for (const row of table) {
     for (const op of row.operators) {
       const seen = levelsOf.get(op) ?? [];
       seen.push(row.level);
@@ -242,7 +244,7 @@ test("grammar: precedence and expression productions match the parser", async ()
   for (const group of PARSER_BINARY_LEVELS) {
     for (const op of group) {
       const levels = binaryLevel(op);
-      assert.equal(levels.length, 1, `the support @prec table gives the binary operator '${op}' one level`);
+      assert.equal(levels.length, 1, `the @prec table gives the binary operator '${op}' one level`);
       const only = levels[0];
       if (only === undefined) throw new Error(`no binary level for ${op}`);
       levelOf.set(op, only);
@@ -289,8 +291,8 @@ test("grammar: precedence and expression productions match the parser", async ()
 
   // the postfix and unary levels, and the two levels above the binary operators
   const row = (level: number): readonly string[] => {
-    const found = support.find((entry) => entry.level === level);
-    if (found === undefined) throw new Error(`no support precedence level ${level}`);
+    const found = table.find((entry) => entry.level === level);
+    if (found === undefined) throw new Error(`no precedence level ${level}`);
     return found.operators;
   };
   assert.equal(at(row(1), 0, "postfix level"), ".", "level 1 is postfix, starting with '.'");
@@ -307,7 +309,7 @@ test("grammar: precedence and expression productions match the parser", async ()
     }
   }
   assert.equal(assignLevel, Math.max(...[...levelsOf.values()].flatMap((levels) => levels)), "'=' is the loosest level");
-  const assignRow = support.find((entry) => entry.level === assignLevel);
+  const assignRow = table.find((entry) => entry.level === assignLevel);
   assert.ok((assignRow?.note ?? "").includes("right associative"), "assignment is right associative");
   assert.deepEqual([...(assignRow?.operators ?? [])], ["=", "+=", "-="], "the assignment level");
 
@@ -355,13 +357,18 @@ test("grammar: precedence and expression productions match the parser", async ()
     "the right operand of a + b.c is the member access b.c",
   );
 
-  // the generated tables carry both blocks, in file order, and PRECEDENCE is still the plan's
+  // the generated PRECEDENCE is that one block, level for level; the support table is empty
   const generated = await tables();
-  assert.equal(generated.PRECEDENCE.length, 10, "PRECEDENCE is still the plan's 10-level GRAM-012 table");
+  assert.equal(generated.PRECEDENCE.length, 15, "PRECEDENCE is the 15-level GRAM-012 table");
   assert.deepEqual(
-    generated.SUPPORT_PRECEDENCE.map((entry) => ({ level: entry.level, operators: [...entry.operators] })),
-    support.map((entry) => ({ level: entry.level, operators: [...entry.operators] })),
-    "SUPPORT_PRECEDENCE is the support @prec block of grammar/setu.ebnf, level for level",
+    generated.PRECEDENCE.map((entry) => ({ level: entry.level, operators: [...entry.operators] })),
+    table.map((entry) => ({ level: entry.level, operators: [...entry.operators] })),
+    "PRECEDENCE is the GRAM-012 @prec block of grammar/setu.ebnf, level for level",
+  );
+  assert.equal(
+    generated.SUPPORT_PRECEDENCE.length,
+    0,
+    "no support precedence addendum is left: it was folded into GRAM-012",
   );
 });
 
@@ -372,9 +379,9 @@ test("grammar: catchClause, range, spawnExpr and handle are recorded as the pars
 
   // the catch form the parser reads: `catch`, `catch e`, `catch (e)` — no type
   assert.equal(
-    production(text, "catchClauseSupported"),
+    production(text, "catchClause"),
     "'catch' [ '(' ] [ ident ] [ ')' ] block",
-    "the accepted catch form is a production in the @support section",
+    "GRAM-017's own catchClause is the form the parser accepts",
   );
   for (const source of [
     "fn f() -> int {\n  try {\n    1\n  } catch {\n    2\n  }\n}\n",
@@ -383,7 +390,7 @@ test("grammar: catchClause, range, spawnExpr and handle are recorded as the pars
   ]) {
     assert.deepEqual(diagnosticCodes(source), [], `the parser accepts ${JSON.stringify(source)}`);
   }
-  // GRAM-017's typed form is what the parser rejects
+  // the typed form the page used to give is what the parser rejects
   assert.notDeepEqual(
     diagnosticCodes("fn f() -> int {\n  try {\n    1\n  } catch e: Error {\n    2\n  }\n}\n"),
     [],
@@ -421,9 +428,8 @@ test("grammar: catchClause, range, spawnExpr and handle are recorded as the pars
     );
   }
 
-  // `stmt` in GRAM-004 does not list break/continue; the parser's dispatch does, and the
-  // support section carries that list
-  const dispatch = production(text, "stmtSupport");
-  assert.ok(dispatch.includes("breakStmt"), "the parser's statement list includes breakStmt");
-  assert.ok(dispatch.includes("continueStmt"), "the parser's statement list includes continueStmt");
+  // `stmt` in GRAM-004 lists break and continue since 2026-12-26, as the parser's dispatch does
+  const dispatch = production(text, "stmt");
+  assert.ok(dispatch.includes("breakStmt"), "GRAM-004's statement list includes breakStmt");
+  assert.ok(dispatch.includes("continueStmt"), "GRAM-004's statement list includes continueStmt");
 });

@@ -7,12 +7,14 @@ syntax highlighting are generated from it and cannot drift
 generator for the tables that are committed to the repository:
 
     src/frontend/grammar.ts
-        - the GRAM-012 operator precedence table (10 levels, associativity where the
-          plan states it)
-        - the support precedence table: a second `(* @prec *)` block, which the @support
-          section carries for the operators the parser implements but GRAM-012 does not
-          name (the bitwise and shift operators, AUDIT-P3).  The first @prec block stays
-          the plan's GRAM-012 block, verbatim, so PRECEDENCE is untouched by it.
+        - the GRAM-012 operator precedence table (15 levels, associativity where the
+          plan states it).  Since 2026-12-26 the plan page operators.md carries the table
+          the parser implements (src/frontend/parser.ts, BINARY_LEVELS), including the
+          shift operators and the bitwise operators, so PRECEDENCE is the parser's table.
+        - the support precedence table: a second `(* @prec *)` block, for a grammar file
+          whose @support section still carries an operator table of its own.  The
+          AUDIT-P3 addendum has been folded into GRAM-012, so the committed grammar has
+          none and SUPPORT_PRECEDENCE is empty; the mechanism stays for the dialect.
         - the lexical token table (keywords / operators / punctuation)
         - the rule-name index (every production, its page and its Doc ID)
         - the syntax-highlighting groups
@@ -224,8 +226,8 @@ def load(path: Path) -> Grammar:
     mode = "top"
     current: Rule | None = None
     in_comment = False
-    # rows of the @prec block being read: the first block is the plan's GRAM-012 table,
-    # every later one (they live in the @support section) is the parser's own table
+    # rows of the @prec block being read: the first block is GRAM-012's (operators.md),
+    # every later one (they would live in the @support section) is a support table of its own
     prec_rows: list[dict] = grammar.precedence
 
     for lineno, line in enumerate(raw.splitlines(), 1):
@@ -439,10 +441,14 @@ def render(grammar: Grammar) -> str:
         )
     out.append("];")
     out.append("")
-    out.append("/** The parser's operator precedence table, tightest first: the @prec block the @support")
-    out.append(" *  section carries beside the GRAM-012 table. It names the operators the parser implements")
-    out.append(" *  but GRAM-012 does not (the bitwise and shift operators, AUDIT-P3), and it supersedes")
-    out.append(" *  PRECEDENCE where the two differ. PRECEDENCE itself stays the plan's 10-level table. */")
+    if grammar.precedence_support:
+        out.append("/** The parser's operator precedence table, tightest first: a second @prec block the")
+        out.append(" *  @support section carries beside the GRAM-012 table. It names the operators the parser")
+        out.append(" *  implements but GRAM-012 does not, and it supersedes PRECEDENCE where the two differ. */")
+    else:
+        out.append("/** The parser's operator precedence table where it differs from GRAM-012: the second @prec")
+        out.append(" *  block an @support section carries. Empty here: the AUDIT-P3 precedence addendum was")
+        out.append(" *  folded into GRAM-012 (operators.md) on 2026-12-26, so PRECEDENCE is the parser's table. */")
     out.append("export const SUPPORT_PRECEDENCE: readonly PrecedenceLevel[] = [")
     for row in grammar.precedence_support:
         out.append(

@@ -4,16 +4,21 @@ name: backends
 # only ever probed as text. Only js, py and ts are BUILD_TARGETS, so the conformance corpus and
 # `tools/verify.sh` run those two; the other emitters were checked by reading their output.
 #
-# The `ubuntu-latest` runner image carries the toolchains of six of them — a JDK (javac, java),
-# Go, Rust (rustc), .NET (dotnet), PHP and Ruby. This workflow runs tools/check-backends.sh,
-# which for each of those six emits the backend's arithmetic fixture, compiles it with the real
-# toolchain, runs it and compares its stdout with the JavaScript run of the same fixture. A
-# backend whose toolchain is not on the machine is skipped, never failed, so the same script is
+# The `ubuntu-latest` runner image carries the toolchains of eight of them — a JDK (javac, java),
+# Go, Rust (rustc), .NET (dotnet), PHP, Ruby, a C++ compiler (g++/clang++) and Swift (swiftc) —
+# and three more are one `apt-get install` away: lua5.4, wabt (wat2wasm, for the wasm backend,
+# which emits the text format) and sqlite3 (for the sql backend, which emits a schema and queries
+# rather than a program). This workflow installs those three and runs tools/check-backends.sh,
+# which for each covered backend emits the backend's probe fixture, compiles it with the real
+# toolchain, runs it and compares its stdout with the JavaScript run of the same fixture; for sql
+# the check is that sqlite3 accepts every emitted statement, because there is no program to run.
+# A backend whose toolchain is not on the machine is skipped, never failed, so the same script is
 # harmless on a laptop with no JDK.
 #
-# What this workflow does NOT cover: cpp, swift, kotlin, wasm, sql, lua, dart and zig have no
-# toolchain on the runner image and stay structural-check-only. The check is a compile-and-run
-# of one fixture per backend, not a conformance run of the corpus.
+# What this workflow does NOT cover: kotlin, dart and zig have no toolchain on the runner image
+# and the workflow does not download one, so they stay structural-check-only (as do the other
+# backends with no entry in the script). The check is a compile-and-run of one fixture per
+# backend, not a conformance run of the corpus.
 
 on:
   push:
@@ -36,15 +41,26 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # lua5.4 runs the lua backend's emitted program, wabt gives wat2wasm for the wasm backend's
+      # emitted text format, and sqlite3 parses and executes the sql backend's emitted schema and
+      # queries. g++ and swiftc are already on the runner image; g++ is named here too so the
+      # cpp check does not depend on the image's C++ package set staying as it is.
+      - name: Install the toolchains the runner image does not carry
+        run: sudo apt-get update && sudo apt-get install -y lua5.4 wabt sqlite3 g++
       - name: Toolchains on this runner
         run: |
-          for tool in javac java go rustc dotnet php ruby; do
-            printf '%-8s %s\n' "$tool" "$(command -v "$tool" || echo '(absent)')"
+          for tool in javac java go rustc dotnet php ruby g++ clang++ swiftc lua5.4 wat2wasm sqlite3; do
+            printf '%-10s %s\n' "$tool" "$(command -v "$tool" || echo '(absent)')"
           done
           rustc --version || true
           go version || true
           dotnet --version || true
           php --version | head -1 || true
           ruby --version || true
+          g++ --version | head -1 || true
+          swiftc --version || true
+          lua5.4 -v || true
+          wat2wasm --version || true
+          sqlite3 --version || true
       - name: Compile and run the emitted code of every available backend
         run: bash tools/check-backends.sh

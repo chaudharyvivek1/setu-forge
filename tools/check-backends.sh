@@ -8,27 +8,53 @@
 # emitter directly, the way tests/backend/*.test.ts does, through the small node program it
 # writes to a temporary directory.
 #
-# The six backends covered are the ones whose toolchain a GitHub `ubuntu-latest` runner image
-# carries:
+# The backends covered are the ones whose toolchain a GitHub `ubuntu-latest` runner image carries,
+# or carries after one `apt-get install` (the step is in .github/workflows/backends.yml):
 #
-#   java   javac + java   (a JDK)
-#   go     go
-#   rust   rustc
-#   cs     dotnet         (.NET SDK)
-#   php    php
-#   ruby   ruby
+#   java   javac + java   (a JDK, on the image)
+#   go     go             (on the image)
+#   rust   rustc          (on the image)
+#   cs     dotnet         (.NET SDK, on the image)
+#   php    php            (on the image)
+#   ruby   ruby           (on the image)
+#   cpp    g++ or clang++ (on the image; compiled with -std=c++23, the flag the emitter asks for)
+#   swift  swiftc         (on the image; compiled with -parse-as-library, because the emitted
+#                          module's entry point is an `@main` type)
+#   lua    lua5.4         (`apt-get install -y lua5.4`; a plain `lua` is accepted too)
+#   wasm   wat2wasm       (`apt-get install -y wabt`; the module is assembled and then run under
+#                          node, which is already here — the backend emits the text format)
+#   sql    sqlite3        (`apt-get install -y sqlite3`; the check is that sqlite3 accepts the
+#                          emitted file, see below)
 #
 # For each one the check is the same three steps:
 #
-#   1. emit that backend's own `tests/fixtures/<name>/01-arithmetic.setu` with its emitter
-#      (the same fixture its acceptance test uses) and fail if the emitter reports an error;
+#   1. emit that backend's probe fixture with its emitter (the same fixture its acceptance test
+#      uses; `probe_fixture` below names it per backend) and fail if the emitter reports an
+#      error;
 #   2. compile and run the emitted program with the real toolchain;
 #   3. compare its standard output, byte for byte, with the JavaScript backend's run of the
 #      same fixture — the JavaScript output is the reference, and every backend's runtime shim
 #      documents that it prints the same values.
 #
+# Two backends differ from that shape, and neither is allowed to pretend otherwise:
+#
+#   sql    emits no program. A module is a schema (CREATE TABLE per struct) and a set of queries
+#          (SELECT per fn), so step 2 is `sqlite3 -bail :memory: < file`: SQLite parses and
+#          executes every statement and stops at the first error. There is no stdout to compare
+#          with the JavaScript run, so step 3 does not apply and the check for sql is only that
+#          SQLite accepted the file.
+#   wasm   emits WebAssembly text (.wat), not a binary and not a program. Step 2 is
+#          `wat2wasm file.wat -o probe.wasm` and then `node tests/fixtures/backend-toolchain/wasm/
+#          host.mjs probe.wasm`, the small host that supplies the `env` print imports, calls the
+#          exported `__setu_init` and prints each value the way the other shims print it. Step 3
+#          then applies as it does for the other backends.
+#
 # A backend whose toolchain command is not on PATH is skipped, not failed: this sandbox has node
 # and python3 only. The exit code is 1 only when a backend that WAS available failed.
+#
+# kotlin, dart and zig are NOT covered: none of their toolchains is on the runner image, and this
+# script does not download one. They stay structural-only, as do the four other backends with no
+# entry here.
 #
 #   bash tools/check-backends.sh                # every backend it covers
 #   bash tools/check-backends.sh go rust        # a subset
@@ -43,7 +69,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
 
-ALL_BACKENDS=(java go rust cs php ruby)
+ALL_BACKENDS=(java go rust cs php ruby cpp swift lua wasm sql)
 if [ "$#" -gt 0 ]; then
   BACKENDS=("$@")
 else
@@ -86,6 +112,11 @@ const EMITTERS = {
   cs: ["dist/src/backend/cs/emit.js", "emitCsModule"],
   php: ["dist/src/backend/php/emit.js", "emitPhpModule"],
   ruby: ["dist/src/backend/ruby/emit.js", "emitRubyModule"],
+  cpp: ["dist/src/backend/cpp/emit.js", "emitCppModule"],
+  swift: ["dist/src/backend/swift/emit.js", "emitSwiftModule"],
+  lua: ["dist/src/backend/lua/emit.js", "emitLuaModule"],
+  wasm: ["dist/src/backend/wasm/emit.js", "emitWasmModule"],
+  sql: ["dist/src/backend/sql/emit.js", "emitSqlModule"],
 };
 
 const entry = EMITTERS[backend];
@@ -157,6 +188,11 @@ missing_tool() {
     cs) have_tool dotnet || echo dotnet ;;
     php) have_tool php || echo php ;;
     ruby) have_tool ruby || echo ruby ;;
+    cpp) have_tool g++ || have_tool clang++ || echo g++ ;;
+    swift) have_tool swiftc || echo swiftc ;;
+    lua) have_tool lua5.4 || have_tool lua || echo lua5.4 ;;
+    wasm) have_tool wat2wasm || echo wat2wasm ;;
+    sql) have_tool sqlite3 || echo sqlite3 ;;
   esac
 }
 
@@ -236,6 +272,55 @@ run_ruby() {
   "$ruby" "$file" >"$dir/stdout.txt" 2>"$dir/run.log" || return 1
 }
 
+run_cpp() {
+  local file="$1" dir="$2" cxx
+  cxx="$(resolve_tool g++)"
+  if ! have_tool g++; then cxx="$(resolve_tool clang++)"; fi
+  # `-std=c++23`: std::expected (the backend's Result[T, E]) is a C++23 library feature, and the
+  # emitted header says so. Same flags as tests/backend/cpp-emit.test.ts.
+  "$cxx" -std=c++23 -o "$dir/probe" "$file" >"$dir/build.log" 2>&1 || return 1
+  "$dir/probe" >"$dir/stdout.txt" 2>"$dir/run.log" || return 1
+}
+
+run_swift() {
+  local file="$1" dir="$2" swiftc
+  swiftc="$(resolve_tool swiftc)"
+  # `-parse-as-library`: the emitted module has no top-level code — its entry point is an `@main`
+  # type — so the file is compiled as a module, not as a script.
+  "$swiftc" -parse-as-library -o "$dir/probe" "$file" >"$dir/build.log" 2>&1 || return 1
+  "$dir/probe" >"$dir/stdout.txt" 2>"$dir/run.log" || return 1
+}
+
+run_lua() {
+  local file="$1" dir="$2" lua
+  lua="$(resolve_tool lua5.4)"
+  if ! have_tool lua5.4; then lua="$(resolve_tool lua)"; fi
+  "$lua" "$file" >"$dir/stdout.txt" 2>"$dir/run.log" || return 1
+}
+
+run_wasm() {
+  local file="$1" dir="$2" wat2wasm host
+  wat2wasm="$(resolve_tool wat2wasm)"
+  host="$ROOT/tests/fixtures/backend-toolchain/wasm/host.mjs"
+  # The backend emits the text format, so there is nothing to run until it is assembled: wat2wasm
+  # writes the binary module, and the node host instantiates it, supplies the `env` print imports
+  # and calls the exported `__setu_init` (the module initialiser is an exported function, not a
+  # WASM start function).
+  "$wat2wasm" "$file" -o "$dir/probe.wasm" >"$dir/build.log" 2>&1 || return 1
+  node "$host" "$dir/probe.wasm" >"$dir/stdout.txt" 2>"$dir/run.log" || return 1
+}
+
+run_sql() {
+  local file="$1" dir="$2" sqlite3
+  sqlite3="$(resolve_tool sqlite3)"
+  # sql emits no program: a module is a schema and a set of queries. `sqlite3 -bail :memory:` reads
+  # the file from stdin, parses and executes every statement and stops at the first error, which is
+  # a non-zero exit; anything on stderr is treated as a failure as well. The statement output goes
+  # to stdout.txt, which is empty for the probe (no rows) and is not compared with anything.
+  "$sqlite3" -bail :memory: <"$file" >"$dir/stdout.txt" 2>"$dir/build.log" || return 1
+  if [ -s "$dir/build.log" ]; then return 1; fi
+}
+
 # The first useful line of the build or run log of a failed backend: what to put in the FAIL line.
 failure_reason() {
   local dir="$1" line log
@@ -259,6 +344,26 @@ emitted_path() {
     cs) echo "$2/Probe.cs" ;;
     php) echo "$2/probe.php" ;;
     ruby) echo "$2/probe.rb" ;;
+    cpp) echo "$2/probe.cpp" ;;
+    swift) echo "$2/probe.swift" ;;
+    lua) echo "$2/probe.lua" ;;
+    wasm) echo "$2/probe.wat" ;;
+    sql) echo "$2/probe.sql" ;;
+  esac
+}
+
+# The Setu source the check emits for one backend. The first six use the arithmetic fixture their
+# acceptance test uses; the others use the first runnable fixture of their own package, except
+# sql, which needs a module carrying both statement shapes and so has its own probe under
+# tests/fixtures/backend-toolchain/. tests/backend/toolchain-check.test.ts asserts the same paths.
+probe_fixture() {
+  case "$1" in
+    cpp) echo "tests/fixtures/cpp/01-basics.setu" ;;
+    swift) echo "tests/fixtures/swift/01-functions.setu" ;;
+    lua) echo "tests/fixtures/lua/01-arithmetic.setu" ;;
+    wasm) echo "tests/fixtures/wasm/01-arithmetic.setu" ;;
+    sql) echo "tests/fixtures/backend-toolchain/sql/probe.setu" ;;
+    *) echo "tests/fixtures/$1/01-arithmetic.setu" ;;
   esac
 }
 
@@ -274,7 +379,7 @@ for name in "${BACKENDS[@]}"; do
 
   dir="$WORK/$name"
   mkdir -p "$dir"
-  fixture="tests/fixtures/$name/01-arithmetic.setu"
+  fixture="$(probe_fixture "$name")"
   if [ ! -f "$fixture" ]; then
     echo "FAIL $name: no probe fixture at $fixture"
     fail=1
@@ -285,6 +390,18 @@ for name in "${BACKENDS[@]}"; do
   if ! node "$WORK/emit.mjs" "$name" "$fixture" "$emitted" >"$dir/emit.log" 2>&1; then
     echo "FAIL $name: the emitter refused the fixture: $(grep -m1 -v '^[[:space:]]*$' "$dir/emit.log" | cut -c1-160)"
     fail=1
+    continue
+  fi
+
+  # sql emits no program and prints nothing to compare: the check for it is that sqlite3 accepted
+  # every statement of the emitted file (see run_sql).
+  if [ "$name" = "sql" ]; then
+    if run_sql "$emitted" "$dir"; then
+      echo "ok sql"
+    else
+      echo "FAIL sql: $(failure_reason "$dir")"
+      fail=1
+    fi
     continue
   fi
 

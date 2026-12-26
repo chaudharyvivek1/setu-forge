@@ -1,0 +1,29 @@
+// Toolchain probe for the sql backend (tools/check-backends.sh).
+//
+// sql emits no program: a module is a schema (one CREATE TABLE per struct) and a set of queries
+// (one SELECT per fn). The check is therefore that sqlite3 accepts the file — it parses and
+// executes every statement — not that it prints anything. This probe carries both statement
+// shapes the backend emits: one table, one query that returns a whole row and one that returns a
+// single column, and a bind parameter in each query that uses one.
+struct Item {
+  id: int
+  sku: string
+  price: float
+  in_stock: bool
+}
+
+fn in_stock_items() -> list[Item] {
+  for item in Item {
+    if item.in_stock == true {
+      return item
+    }
+  }
+}
+
+fn sku_of(sku: string) -> list[string] {
+  for item in Item {
+    if item.sku == sku {
+      return item.sku
+    }
+  }
+}

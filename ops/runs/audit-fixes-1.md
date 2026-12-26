@@ -124,3 +124,15 @@ Every page was checked against the compiler as it stands at 2,242 tests:
   recorded as immutable, so `const x = 1` followed by `x = 2` passed `setuc check` and then failed
   at run time with `TypeError: Assignment to constant variable`. `constDecl` now marks the binding
   immutable → E4026, with an assertion in `tests/typecheck/immutable.test.ts`.
+
+# Audit fixes — batch 7
+
+**When:** 2026-12-26. **Gate:** 2,243 tests (2,237 pass, 6 skipped), VERIFY PASSED.
+
+| Finding | Fix |
+|---|---|
+| the plan's own GRAM pages described the old shapes | **the plan pages were updated** (the user authorised it): GRAM-012's precedence table now has the parser's 15 levels (shift > relational > equality, `& ^ |`, unary `+`, `??` above `|>`); GRAM-003 gained `member`, `index`, postfix `?` and `assign`; GRAM-004 gained `break`/`continue` and labelled `for`/`while`; GRAM-005 gained `mut` parameters; GRAM-017's `catchClause` now matches the parser. The grammar's `@support` addendum folded back into the plan pages; `src/frontend/grammar.ts` regenerated (107 rules, one `@prec` table). `range`, `spawnExpr`, `handle` stay as the plan's forward spec (no page claims they are implemented). |
+| 8 backends structural-only | the toolchain check now covers **11** backends: the six from batch 6 plus cpp (g++), swift (swiftc), lua (lua5.4), wasm (wat2wasm + a node host) and sql (sqlite3 accepts every statement). `backends.yml` installs lua5.4, wabt, sqlite3 and g++. kotlin, dart, zig need a toolchain the image does not carry. |
+
+The toolchain check still skips cleanly here (11 `skip` lines, exit 0); the first real compile of
+cpp and swift is the runner.

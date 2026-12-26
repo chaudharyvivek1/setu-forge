@@ -5,12 +5,17 @@
  * so the conformance corpus and the verification gate run those, and the rest of the emitters were
  * checked by reading their output.
  *
- * `tools/check-backends.sh` gives the six backends whose toolchain a GitHub `ubuntu-latest` runner
- * image carries — java, go, rust, cs, php, ruby — a real compile-and-run check: it emits that
- * backend's arithmetic fixture with its emitter, compiles it with the real toolchain, runs the
- * program and compares its standard output with the JavaScript run of the same fixture. A backend
- * whose toolchain is absent is skipped, never failed, so the script is harmless in a sandbox that
- * has node and python3 only — which is where this test runs.
+ * `tools/check-backends.sh` gives the eleven backends whose toolchain a GitHub `ubuntu-latest`
+ * runner image carries, or carries after one `apt-get install` — java, go, rust, cs, php, ruby
+ * (all on the image), cpp and swift (also on the image: g++/clang++, swiftc), and lua, wasm, sql
+ * (lua5.4, wabt's wat2wasm, sqlite3) — a real compile-and-run check: it emits that backend's
+ * probe fixture with its emitter, compiles it with the real toolchain, runs the program and
+ * compares its standard output with the JavaScript run of the same fixture. Two of them differ:
+ * sql emits no program, so its check is that sqlite3 accepts every emitted statement, and wasm
+ * emits the WebAssembly text format, so the check assembles it with wat2wasm and runs it under
+ * node through the host in tests/fixtures/backend-toolchain/wasm/host.mjs. A backend whose
+ * toolchain is absent is skipped, never failed, so the script is harmless in a sandbox that has
+ * node and python3 only — which is where this test runs.
  *
  * What this test asserts:
  *   1. the script names every backend it covers, has a run function and a toolchain probe for
@@ -19,12 +24,15 @@
  *      it prints exactly one line per backend in the `ok` / `skip` / `FAIL` form;
  *   3. a backend the script does not cover is a usage error, not a silent skip;
  *   4. the workflow `.github/workflows/backends.yml` runs the script on `ubuntu-latest`, on push
- *      to main, on pull_request and on workflow_dispatch.
+ *      to main, on pull_request and on workflow_dispatch;
+ *   5. the five backends that need more than the runner image's default toolchain — cpp, swift,
+ *      lua, wasm, sql — are named by the script with their own probe fixture, and the workflow
+ *      installs what lua, wasm and sql need (lua5.4, wabt, sqlite3).
  *
- * It does NOT assert that any backend was actually compiled: on a machine with no JDK, no Go, no
- * Rust, no .NET, no PHP and no Ruby — this sandbox — every line is a skip, and claiming otherwise
- * would be the over-read the audit complained about. The compile-and-run happens in the
- * `backends` workflow, on a runner that has the toolchains.
+ * It does NOT assert that any backend was actually compiled: on a machine with none of these
+ * toolchains — this sandbox — every line is a skip, and claiming otherwise would be the over-read
+ * the audit complained about. The compile-and-run happens in the `backends` workflow, on a runner
+ * that has the toolchains.
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -40,8 +48,32 @@ const ROOT = join(here, "..", "..", "..");
 const SCRIPT = join(ROOT, "tools", "check-backends.sh");
 const WORKFLOW = join(ROOT, ".github", "workflows", "backends.yml");
 
-/** Every backend the script covers: the ones whose toolchain `ubuntu-latest` carries. */
-const BACKENDS = ["java", "go", "rust", "cs", "php", "ruby"] as const;
+/** Every backend the script covers, in the order its ALL_BACKENDS lists them. */
+const BACKENDS = ["java", "go", "rust", "cs", "php", "ruby", "cpp", "swift", "lua", "wasm", "sql"] as const;
+
+/** One backend the script covers. */
+type Backend = (typeof BACKENDS)[number];
+
+/** The probe fixture the script emits for each backend — the same mapping as its `probe_fixture`. */
+const PROBE_FIXTURES: Readonly<Record<Backend, string>> = {
+  java: "tests/fixtures/java/01-arithmetic.setu",
+  go: "tests/fixtures/go/01-arithmetic.setu",
+  rust: "tests/fixtures/rust/01-arithmetic.setu",
+  cs: "tests/fixtures/cs/01-arithmetic.setu",
+  php: "tests/fixtures/php/01-arithmetic.setu",
+  ruby: "tests/fixtures/ruby/01-arithmetic.setu",
+  cpp: "tests/fixtures/cpp/01-basics.setu",
+  swift: "tests/fixtures/swift/01-functions.setu",
+  lua: "tests/fixtures/lua/01-arithmetic.setu",
+  wasm: "tests/fixtures/wasm/01-arithmetic.setu",
+  sql: "tests/fixtures/backend-toolchain/sql/probe.setu",
+};
+
+/** The backends that need more than the runner image's default toolchain, and their probe. */
+const NEW_BACKENDS = ["cpp", "swift", "lua", "wasm", "sql"] as const;
+
+/** The host the wasm check runs the assembled module with. */
+const WASM_HOST = "tests/fixtures/backend-toolchain/wasm/host.mjs";
 
 /** One line of the script's output: `ok <name>`, `skip <name> (no <tool>)` or `FAIL <name>: ...`. */
 const LINE = /^(ok|skip|FAIL) ([a-z]+)(.*)$/;
@@ -62,8 +94,13 @@ test("backends: the toolchain check skips cleanly and the script is in the gate 
         `emitted ${name}`,
     );
     assert.ok(
-      existsSync(join(ROOT, "tests", "fixtures", name, "01-arithmetic.setu")),
-      `the probe fixture tests/fixtures/${name}/01-arithmetic.setu must exist`,
+      existsSync(join(ROOT, PROBE_FIXTURES[name])),
+      `the probe fixture ${PROBE_FIXTURES[name]} for '${name}' must exist`,
+    );
+    assert.match(
+      script,
+      new RegExp(`^\\s*${name}\\) (?:have_tool [^\n]*|for t in )`, "m"),
+      `tools/check-backends.sh must probe the toolchain of '${name}' in missing_tool`,
     );
   }
 
@@ -104,7 +141,7 @@ test("backends: the toolchain check skips cleanly and the script is in the gate 
     if (parts[1] === "skip") {
       assert.match(
         line,
-        /^skip [a-z]+ \(no [A-Za-z0-9_]+\)$/,
+        /^skip [a-z]+ \(no [A-Za-z0-9_+.-]+\)$/,
         `a skip line must name the missing toolchain command: '${line}'`,
       );
     }
@@ -146,4 +183,78 @@ test("backends: the toolchain check skips cleanly and the script is in the gate 
     ".github/workflows/backends.yml must build the compiler before running the check",
   );
   t.diagnostic(`check-backends.sh here: ${lines.join(" | ")}`);
+});
+
+test("backends: cpp, swift, lua, wasm and sql are named by the script and the workflow installs what they need", () => {
+  const script = readFileSync(SCRIPT, "utf8");
+  const workflow = readFileSync(WORKFLOW, "utf8");
+  const listLine = script.split("\n").find((line) => line.startsWith("ALL_BACKENDS=("));
+  assert.ok(listLine !== undefined, "tools/check-backends.sh must declare ALL_BACKENDS=(...)");
+
+  for (const name of NEW_BACKENDS) {
+    // The backend is in the list the script iterates.
+    assert.match(listLine, new RegExp(`\\b${name}\\b`), `ALL_BACKENDS must list '${name}'`);
+
+    // The script emits its probe fixture, and the fixture is a file in the repository.
+    assert.ok(
+      script.includes(`${name}) echo "${PROBE_FIXTURES[name]}" ;;`),
+      `probe_fixture must return ${PROBE_FIXTURES[name]} for '${name}'`,
+    );
+    assert.ok(
+      existsSync(join(ROOT, PROBE_FIXTURES[name])),
+      `the probe fixture ${PROBE_FIXTURES[name]} for '${name}' must exist`,
+    );
+
+    // The emitted text is written to a file the toolchain can take, and the emitter is registered
+    // in the emit helper the script writes.
+    assert.match(
+      script,
+      new RegExp(`^\\s*${name}\\) echo "\\$2/`, "m"),
+      `emitted_path must give '${name}' an output file name`,
+    );
+    assert.match(
+      script,
+      new RegExp(`${name}: \\["dist/src/backend/${name}/emit\\.js"`),
+      `the emit helper must load the ${name} emitter from dist/`,
+    );
+  }
+
+  // Each of the five has a real toolchain invocation in its run function, not a text check: the
+  // run function is where the compile-and-run happens.
+  assert.match(script, /^run_cpp\(\) \{/m, "run_cpp must exist");
+  assert.match(script, /-std=c\+\+23/, "run_cpp must compile with -std=c++23 (std::expected)");
+  assert.match(script, /^run_swift\(\) \{/m, "run_swift must exist");
+  assert.match(script, /swiftc/, "run_swift must use swiftc");
+  assert.match(script, /^run_lua\(\) \{/m, "run_lua must exist");
+  assert.match(script, /lua5\.4/, "run_lua must use lua5.4 (or a plain lua)");
+  assert.match(script, /^run_wasm\(\) \{/m, "run_wasm must exist");
+  assert.match(script, /wat2wasm/, "run_wasm must assemble the .wat with wat2wasm");
+  assert.match(script, /^run_sql\(\) \{/m, "run_sql must exist");
+  assert.match(script, /sqlite3/, "run_sql must hand the emitted sql to the sqlite3 CLI");
+
+  // The wasm backend emits the text format, so the check needs a host to run the assembled
+  // module; the script must point at it and the file must be there.
+  assert.ok(existsSync(join(ROOT, WASM_HOST)), `${WASM_HOST} must exist`);
+  assert.ok(script.includes(WASM_HOST), `tools/check-backends.sh must run the wasm host ${WASM_HOST}`);
+
+  // The workflow installs the three toolchains the runner image does not carry, in one apt-get
+  // step, and lists the new toolchains in its inventory step.
+  const install = workflow
+    .split("\n")
+    .filter((line) => line.includes("apt-get install"))
+    .join("\n");
+  assert.notEqual(install, "", ".github/workflows/backends.yml must install the missing toolchains");
+  for (const pkg of ["lua5.4", "wabt", "sqlite3"]) {
+    assert.match(
+      install,
+      new RegExp(`apt-get install -y[^\\n]*\\b${pkg.replace(".", "\\.")}\\b`),
+      `.github/workflows/backends.yml must apt-get install ${pkg}`,
+    );
+  }
+  for (const tool of ["g++", "swiftc", "lua5.4", "wat2wasm", "sqlite3"]) {
+    assert.ok(
+      workflow.includes(tool),
+      `.github/workflows/backends.yml must name the ${tool} toolchain it relies on`,
+    );
+  }
 });

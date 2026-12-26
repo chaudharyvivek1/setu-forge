@@ -326,11 +326,10 @@ python3 tools/ledger.py status   # where the project is
 <h2>Known gaps</h2>
 <p>Recorded in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/runs/final-report.md"><code>ops/runs/final-report.md</code></a> and the gap-closure reports:</p>
 <ul>
-<li>6 of the 17 backends are compiled and run in CI (java, go, rust, cs, php, ruby); the other 8
-(cpp, swift, kotlin, wasm, sql, lua, dart, zig) are structural-check-only, probed as text. The
-conformance corpus runs on JavaScript and Python (both 200/200); TypeScript is compile-only.</li>
-<li>the grammar file is a support addendum: the plan&#39;s own GRAM pages still describe the older
-shapes (the precedence table has no bitwise operators, no assignment production).</li>
+<li>11 of the 17 backends are compiled and run in CI (java, go, rust, cs, php, ruby, cpp, swift,
+lua, wasm, sql); the other 3 (kotlin, dart, zig) need a toolchain the runner image does not
+carry and stay structural-check-only. The conformance corpus runs on JavaScript and Python
+(both 200/200); TypeScript is compile-only.</li>
 <li>the standard library is specified in the plan (63 modules) and not implemented.</li>
 <li>every plan code has a catalogue page now, but 185 of them are marked <strong>not implemented</strong>.</li>
 <li>the token benchmark measures three numbers against the plan&#39;s 55 % claim: <strong>43.6 %</strong> for the

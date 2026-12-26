@@ -75,9 +75,9 @@ three concrete Python conformance failures.</p>
 <code>run</code>, <code>explain</code>, <code>fmt</code>, <code>sir</code>, <code>ledger</code> all run against the checkout.</li>
 <li>The <strong>JavaScript</strong> backend is the one the conformance corpus runs: 200/200 core cases pass.
 Python passes 197/200 (3 real failures, §4.1). TypeScript is compile-only on Node 20.</li>
-<li>8 of the 17 emitters are structural-check-only: no toolchain in CI, so no output is executed.
-(Six more — java, go, rust, cs, php, ruby — are compiled and run by <code>.github/workflows/backends.yml</code>
-since audit batch 6.)</li>
+<li>3 of the 17 emitters are structural-check-only (kotlin, dart, zig): no toolchain in CI, so no
+output is executed. The other 14 are compiled and run by <code>.github/workflows/backends.yml</code> (11 of
+them) or the conformance corpus (js, py, ts).</li>
 <li>The standard library is specified (63 modules) and <strong>not implemented</strong> — documented as such in
 the README and in <code>docs/guides/stdlib-effects.md</code>.</li>
 <li><code>impl</code> methods and <code>agent</code> blocks parse and type-check, but the JavaScript backend reports
@@ -261,7 +261,7 @@ so itself (§4.3).</li>
 <p><strong>Fixed.</strong> <code>%</code> on ints lowers to a <code>__setu.mod</code> helper that truncates like JavaScript; a lambda
 with a block body and a nested if-expression are hoisted to helper <code>def</code>s. The core corpus is now
 <strong>js 200/200, py 200/200</strong>, ts compile-only.</p>
-<h3>P1 — 12 of 17 backends are structural-check-only  — <strong>PARTLY FIXED</strong> (toolchain CI)</h3>
+<h3>P1 — 12 of 17 backends are structural-check-only  — <strong>FIXED</strong> for 9 of them (toolchain CI)</h3>
 <p><strong>Evidence.</strong> Only <code>js</code>, <code>py</code> and <code>ts</code> are <code>BUILD_TARGETS</code> (<code>src/build/targets.ts:40</code>); the
 multi-target runner can execute only js and py here (no JDK, no Go, no Rust toolchain in CI).
 The feature matrix cells are probes of the emitters&#39; text, not runs.</p>
@@ -269,11 +269,13 @@ The feature matrix cells are probes of the emitters&#39; text, not runs.</p>
 matrix and the README say so, but the claim is easy to over-read.</p>
 <p><strong>Suggested fix.</strong> Add per-toolchain CI jobs where a runner image has the toolchain (the Rust
 compile subtest already runs on GitHub&#39;s runner); otherwise keep the wording &quot;emitters&quot;.</p>
-<p><strong>Partly fixed.</strong> <code>tools/check-backends.sh</code> emits, compiles and runs a probe for the six backends
-whose toolchain is on GitHub&#39;s <code>ubuntu-latest</code> image — java, go, rust, cs, php, ruby — and
-compares stdout with the JavaScript run; a missing toolchain is a clean <code>skip</code>. A new
-<code>.github/workflows/backends.yml</code> runs it on every push and pull request. The other six (cpp, swift,
-kotlin, wasm, sql, lua, dart, zig) stay structural-only.</p>
+<p><strong>Fixed for 11 of the 17.</strong> <code>tools/check-backends.sh</code> emits, compiles and runs a probe for every
+backend whose toolchain the runner has or can install — java, go, rust, cs, php, ruby, and now
+cpp (g++), swift (swiftc), lua (lua5.4), wasm (wat2wasm + a node host) and sql (sqlite3 parses
+every statement) — and compares stdout with the JavaScript run; a missing toolchain is a clean
+<code>skip</code>. <code>.github/workflows/backends.yml</code> installs lua5.4, wabt, sqlite3 and g++ and runs it on
+every push and pull request. kotlin, dart and zig need a toolchain the image does not carry and
+stay structural-only.</p>
 <h3>P2 — <code>impl</code> methods and <code>agent</code> blocks are not emitted by the JavaScript backend  — <strong>FIXED</strong> (commit <code>6c49a03</code>)</h3>
 <p><strong>Evidence.</strong> <code>node dist/src/cli.js build tests/fixtures/agents/ok-agent.setu --target js</code> →
 <code>E8901 Declaration not emitted by the JavaScript backend yet</code> at the <code>agent</code> block; the same for
