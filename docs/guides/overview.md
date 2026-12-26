@@ -29,7 +29,7 @@ the model reads instead of the source.
 
 | Feature | What it does | Evidence |
 |---|---|---|
-| **17 target backends** | one source → JavaScript, Python, TypeScript, Java, Go, Rust, C#, C++, Swift, Kotlin, WASM, SQL, PHP, Ruby, Lua, Dart, Zig | `src/backend/`; the CLI builds `js`, `py`, `ts` today, the rest are emitters |
+| **17 target backends** | one source → JavaScript, Python, TypeScript, Java, Go, Rust, C#, C++, Swift, Kotlin, WASM, SQL, PHP, Ruby, Lua, Dart, Zig | `src/backend/`; `setuc build --target` accepts all 17, 11 of them compiled and run in CI |
 | **Pipeline with a real IR** | lexer → parser → CST → AST → name resolution → type check → effect check → HIR → **SIR (84 opcodes + verifier)** → optimisation passes → backend | `setuc sir examples/hello.setu --passes const-fold,cse,dce` |
 | **288 diagnostic codes**, each with a code, a cause and a fix | a wrong program is rejected *before* code is generated | e.g. `E4026` assignment to an immutable `let`; 495 catalogue pages (310 from the compiler's record tables, 185 plan-only) |
 | **Structured output for tools** | `check --format json` / `--format sarif` — machine-readable diagnostics for an agent loop | JSON with `schemaVersion`, `diagnostics[]`, `summary` |

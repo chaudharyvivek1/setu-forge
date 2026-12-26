@@ -37,7 +37,25 @@
  */
 
 /** The targets a build can emit, in the order a build reports them. */
-export const BUILD_TARGETS = ["js", "py", "ts"] as const;
+export const BUILD_TARGETS = [
+  "js",
+  "py",
+  "ts",
+  "java",
+  "go",
+  "rust",
+  "cs",
+  "cpp",
+  "swift",
+  "kotlin",
+  "wasm",
+  "sql",
+  "php",
+  "ruby",
+  "lua",
+  "dart",
+  "zig",
+] as const;
 
 /** One target a build can emit. */
 export type Target = (typeof BUILD_TARGETS)[number];
@@ -47,6 +65,20 @@ const TARGET_EXTENSIONS: Readonly<Record<Target, string>> = Object.freeze({
   js: ".js",
   py: ".py",
   ts: ".ts",
+  java: ".java",
+  go: ".go",
+  rust: ".rs",
+  cs: ".cs",
+  cpp: ".cpp",
+  swift: ".swift",
+  kotlin: ".kt",
+  wasm: ".wat",
+  sql: ".sql",
+  php: ".php",
+  ruby: ".rb",
+  lua: ".lua",
+  dart: ".dart",
+  zig: ".zig",
 });
 
 /** True when `value` names a target a build can emit. */

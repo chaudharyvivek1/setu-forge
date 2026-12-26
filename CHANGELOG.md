@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- backlog A-05: setuc build --target accepts all 17 emitters (was js, py, ts)
+- backlog A-04: the npm package ships dist/src + grammar only (653 files; ops/ and agents/ dropped)
 - backlog A-06: the ownership (E60xx) and concurrency (E61xx) checkers are wired into setuc check
 - backlog A-02: one front-end driver — analyzeSource and emitSource call runFrontEnd (the drift A-01 exposed)
 - backlog A-03: setuc --version reads the version from package.json (was a stale constant 0.0.1)

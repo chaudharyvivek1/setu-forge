@@ -79,9 +79,23 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, sep } from "node:path";
 
+import { emitCppModule } from "../backend/cpp/emit.js";
+import { emitCsModule } from "../backend/cs/emit.js";
+import { emitDartModule } from "../backend/dart/emit.js";
+import { emitGoModule } from "../backend/go/emit.js";
+import { emitJavaModule } from "../backend/java/emit.js";
 import { emitJsModule } from "../backend/js/emit.js";
+import { emitKotlinModule } from "../backend/kotlin/emit.js";
+import { emitLuaModule } from "../backend/lua/emit.js";
+import { emitPhpModule } from "../backend/php/emit.js";
 import { emitPyModule } from "../backend/py/emit.js";
+import { emitRubyModule } from "../backend/ruby/emit.js";
+import { emitRustModule } from "../backend/rust/emit.js";
+import { emitSqlModule } from "../backend/sql/emit.js";
+import { emitSwiftModule } from "../backend/swift/emit.js";
 import { emitTsModule } from "../backend/ts/emit.js";
+import { emitWasmModule } from "../backend/wasm/emit.js";
+import { emitZigModule } from "../backend/zig/emit.js";
 import type { Diagnostic } from "../frontend/token.js";
 import type { HirModule } from "../hir/hir.js";
 import { countErrors, runFrontEnd, type FrontEndResult } from "./pipeline.js";
@@ -233,10 +247,32 @@ function emitFor(
   target: Target,
   module: HirModule,
 ): { code: string; diagnostics: readonly Diagnostic[] } {
-  if (target === "js") return emitJsModule(module);
-  if (target === "py") return emitPyModule(module);
-  return emitTsModule(module);
+  const emit = EMITTERS[target];
+  return emit(module);
 }
+
+/** The emitter of every target a build can emit (audit backlog A-05). */
+const EMITTERS: Readonly<
+  Record<Target, (module: HirModule) => { code: string; diagnostics: readonly Diagnostic[] }>
+> = {
+  js: (m) => emitJsModule(m),
+  py: (m) => emitPyModule(m),
+  ts: (m) => emitTsModule(m),
+  java: (m) => emitJavaModule(m),
+  go: (m) => emitGoModule(m),
+  rust: (m) => emitRustModule(m),
+  cs: (m) => emitCsModule(m),
+  cpp: (m) => emitCppModule(m),
+  swift: (m) => emitSwiftModule(m),
+  kotlin: (m) => emitKotlinModule(m),
+  wasm: (m) => emitWasmModule(m),
+  sql: (m) => emitSqlModule(m),
+  php: (m) => emitPhpModule(m),
+  ruby: (m) => emitRubyModule(m),
+  lua: (m) => emitLuaModule(m),
+  dart: (m) => emitDartModule(m),
+  zig: (m) => emitZigModule(m),
+};
 
 /** Count the diagnostics of each severity. */
 function countDiagnostics(diagnostics: readonly Diagnostic[]): BuildCounts {
