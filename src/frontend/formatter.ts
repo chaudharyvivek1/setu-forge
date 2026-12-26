@@ -98,6 +98,18 @@ const NO_SPACE_BEFORE: ReadonlySet<string> = new Set<string>([
 /** Every token kind that takes no space after it: `f(x)`, `[1]`, `a.b`. */
 const NO_SPACE_AFTER: ReadonlySet<string> = new Set<string>(["(", "[", "."]);
 
+/** The prefix operators and the propagation `?`: two of them are never written against each
+ *  other, because the pair would read as one token or as a run of signs.
+ *
+ *  - `?` followed by `?` would be `??`, which is a *different* token kind (the null-coalescing
+ *    operator): `print(x? ?)` is two propagations, `print(x??)` is a parse error.
+ *  - `-` `-`, `+` `+`, `!` `!` and the mixed pairs are two nested unary operators: `- -8` is
+ *    `-( -8 )`, and writing it `--8` reads as one operator that the lexer does not have today
+ *    but that a later grammar may add.
+ *
+ *  The space is a layout choice only: the tokens, their order and their spelling are unchanged. */
+const KEEP_APART: ReadonlySet<string> = new Set<string>(["-", "+", "!", "?"]);
+
 /** Token kinds that an opening `(` or `[` glues to: `f(x)`, `fn f(x)`, `list[int]`, `items[0]`. */
 const GLUES_TO_OPENER: ReadonlySet<string> = new Set<string>([
   "ident",
@@ -141,6 +153,9 @@ function needsSpace(
   next: TokenKind | "comment",
   nextParent: CstNodeKind | null,
 ): boolean {
+  // Two prefix operators (or two `?`) never touch: see `KEEP_APART`. This has to come before
+  // the `noSpaceAfter` check, which is what glues a unary operator to its own operand.
+  if (KEEP_APART.has(prev.kind) && KEEP_APART.has(next)) return true;
   if (prev.noSpaceAfter) return false;
   if (next === "comment") return true;
   if (NO_SPACE_BEFORE.has(next)) return false;

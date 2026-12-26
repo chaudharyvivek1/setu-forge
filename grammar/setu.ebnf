@@ -123,7 +123,10 @@ f(x) { y }        // call then block, not two statements
    Minimal v0.1 bodies; WP-002/WP-003/WP-004 own their refinement. *)
 name = ident
 params = [ param { ',' param } ]
-param = ident [ ':' type ]
+(* mut parameter — LANG-032 (reference/mut-binding.md), AUDIT-P3.  `mut self: P`, `mut x: int`;
+   the parser takes `mut` as the modifier only when a name follows, so a parameter named `mut`
+   still reads as the plain form (src/frontend/parser.ts, parseParam). *)
+param = [ 'mut' ] ident [ ':' type ]
 fnSig = 'fn' ident '(' params ')' [ '->' type ] [ effects ]
 attrArgs = expr { ',' expr }
 bound = ident
@@ -152,6 +155,9 @@ operator = ? an operator terminal from the precedence table, GRAM-012 ?
 binary = expr operator expr
 unary = operator expr
 ifExpr = 'if' expr block [ 'else' block ]
+(* `if let` — LANG-020, LANG-068: an expression that also serves as a statement; its `else`
+   branch is optional (src/frontend/parser.ts, parseIfLet). *)
+ifLetExpr = 'if' 'let' pat '=' expr block [ 'else' ( block | ifExpr | ifLetExpr ) ]
 matchExpr = 'match' expr '{' { matchArm } '}'
 matchArm = pat '=>' expr
 lambda = '|' params '|' expr
@@ -165,11 +171,22 @@ traitDecl = 'trait' ident [ generic ] '{' { fnSig } '}'
 implDecl = 'impl' ident [ 'for' type ] '{' { fnDecl } '}'
 typeAlias = 'type' ident '=' type
 constDecl = 'const' ident '=' expr
-letStmt = 'let' ident [ ':' type ] '=' expr
+(* `let` binding — LANG-031 (reference/let-binding.md): the parser accepts `let mut x`, a type
+   without an initialiser, and a name with neither (src/frontend/parser.ts, parseLetStmt). *)
+letStmt = 'let' [ 'mut' ] ident [ ':' type ] [ '=' expr ]
 exprStmt = expr
 ifStmt = 'if' expr block [ 'else' ( block | ifStmt ) ]
-forStmt = 'for' pat 'in' expr block
-whileStmt = 'while' expr block
+(* loop control — LANG-048 (reference/loop-control.md), GAP-17: `break` and `continue` are
+   statements, not expressions (src/frontend/parser.ts, parseBreakStmt / parseContinueStmt).
+   GRAM-004's page block predates them and does not list them in `stmt`. *)
+breakStmt = 'break' [ label ]
+continueStmt = 'continue' [ label ]
+(* loop labels — LANG-049 (reference/labelled-break.md), AUDIT-P2: `outer: for …`,
+   `outer: while …`, `break outer`, `continue outer`.  A label goes on a loop and on nothing
+   else; the parser keeps the `ident` and `:` leaves inside the loop's own node. *)
+label = ident
+forStmt = [ label ':' ] 'for' pat 'in' expr block
+whileStmt = [ label ':' ] 'while' expr block
 returnStmt = 'return' [ expr ]
 deferStmt = 'defer' block
 guardStmt = 'guard' expr 'else' block

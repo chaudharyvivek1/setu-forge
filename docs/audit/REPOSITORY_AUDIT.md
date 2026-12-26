@@ -161,6 +161,11 @@ implemented form.
   (the ledger and the registry). Fine if intentional; trim if the package should be only the
   compiler.
 - 14 `TODO` strings in `src/` are benchmark check names, not unfinished work.
+- ~~`grammar/setu.ebnf` was stale~~ — **FIXED**: `mut` parameters, loop labels and
+  `break`/`continue` are in the grammar; `src/frontend/grammar.ts` regenerated (103 rules).
+- **Formatter bugs found in the audit sweep and fixed**: `print(- -8)` became `print(--8)` and
+  `print(f(1)? ?)` became `print(f(1)??)` (a different token, so the file stopped parsing);
+  `setuc fmt --check` exited 1 with an empty diff when only a final newline was missing.
 
 ## 5. Roadmap
 
