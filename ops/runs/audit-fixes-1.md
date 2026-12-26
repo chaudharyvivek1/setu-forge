@@ -43,3 +43,27 @@
 - 12 of 17 backends structural-check-only in CI
 - 3 of the plan's 5 token mechanisms unmeasured; the 55 % claim is not marked met
 - grammar file (grammar/setu.ebnf) does not yet show `mut` parameters or loop labels
+
+# Audit fixes — batch 4
+
+**When:** 2026-12-26. **Gate:** 2,235 tests (2,229 pass, 6 skipped), VERIFY PASSED.
+
+| Finding | Fix |
+|---|---|
+| P3 — `grammar/setu.ebnf` stale | the grammar now has `mut` parameters (`param = [ 'mut' ] ident [ ':' type ]`), loop labels (`forStmt = [ label ':' ] 'for' …`), `break`/`continue` statements (labelled and not), `let mut`, `if let`; `src/frontend/grammar.ts` regenerated from it (103 rules) |
+| P3 — formatter bug `print(- -8)` → `print(--8)` | fixed (a `KEEP_APART` set in `needsSpace`) |
+| P3 — formatter bug `print(f(1)? ?)` → `print(f(1)??)` | fixed: `??` is a different token kind, so the formatted file no longer lexed. Same root cause, same fix |
+| P3 — `setuc fmt --check` exited 1 with an empty diff on a missing final newline | `renderFormatDiff` now emits a git-style hunk with `\ No newline at end of file` |
+
+Checked and fine over the 484-file corpus: fmt idempotence (295/295 clean files), meaning preserved
+(emitted JS and printed output identical), `--check`/`--write` exit codes, JSON and SARIF shape on
+484/484, `explain`, `build --out`, `sir --verify`, usage errors exit 2, no uncaught exceptions.
+
+## Still open (from the audit)
+
+- 12 of 17 backends structural-check-only in CI
+- 3 of the plan's 5 token mechanisms unmeasured
+- grammar gaps that need a plan-page edit: bitwise/shift operators are not in the `@prec` table;
+  no productions for member access, index and `?` postfix; no assignment production; `catchClause`
+  in GRAM-017 says a typed catch the parser rejects; `range`, `spawnExpr`, `handle` are described
+  but rejected

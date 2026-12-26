@@ -936,15 +936,47 @@ function lineDiff(before: readonly string[], after: readonly string[]): DiffLine
   return ops;
 }
 
+/** The marker a unified diff puts after a line that has no newline after it. */
+const NO_NEWLINE_MARKER = "\\ No newline at end of file";
+
+/** The diff of a file whose lines are all equal and whose bytes are not: the last line ends
+ *  without a newline on one side and with one on the other, which a line diff cannot see.
+ *  `git diff` writes that hunk as the last line removed and added again, each with the
+ *  no-newline marker after the side that lacks it. */
+function renderFinalNewlineDiff(
+  file: string,
+  lines: readonly string[],
+  beforeEndsWithNewline: boolean,
+): string {
+  const count = lines.length;
+  const last = lines[count - 1] ?? "";
+  const removed = `-${last}`;
+  const added = `+${last}`;
+  const body = beforeEndsWithNewline
+    ? [removed, added, NO_NEWLINE_MARKER]
+    : [removed, NO_NEWLINE_MARKER, added];
+  const header = [`--- ${file}`, `+++ ${file} (formatted)`, `@@ -${count},1 +${count},1 @@`];
+  return `${[...header, ...body].join("\n")}\n`;
+}
+
 /** A unified diff of the formatted source against the file as it stands, with three lines of
  *  context per hunk. The empty string when the two are the same. */
 export function renderFormatDiff(file: string, before: string, after: string): string {
-  const ops = lineDiff(diffLines(before), diffLines(after));
+  const beforeLines = diffLines(before);
+  const afterLines = diffLines(after);
+  const ops = lineDiff(beforeLines, afterLines);
   const changed: number[] = [];
   ops.forEach((op, index) => {
     if (op.kind !== "same") changed.push(index);
   });
-  if (changed.length === 0) return "";
+  if (changed.length === 0) {
+    // No line changed. The two texts are still allowed to differ: a file that ends without a
+    // newline against the same file that ends with one (`setuc fmt --check` on a file whose only
+    // defect is its last byte). That difference has a hunk of its own, so `--check` never exits
+    // 1 with nothing to show.
+    if (before === after || beforeLines.length === 0) return "";
+    return renderFinalNewlineDiff(file, beforeLines, before.endsWith("\n"));
+  }
 
   const hunks: { start: number; end: number }[] = [];
   for (const index of changed) {

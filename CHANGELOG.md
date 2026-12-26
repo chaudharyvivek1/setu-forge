@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- audit P3: grammar/setu.ebnf synced (mut params, loop labels, break/continue); grammar.ts regenerated
+- audit P3: formatter keeps `- -8` and `x? ?` apart (was `--8` and `??`, the second no longer parsed); fmt --check diff for a missing final newline
 - audit P3: `mut` parameters parse; a plain parameter is immutable (E4026)
 - audit P2: token benchmark v2 — 43.6 % summary + 78.6 % on the 40-turn agent task, measured
 - audit P2: labelled `break outer` / `continue outer` and loop labels on for/while (E3020/E3021)

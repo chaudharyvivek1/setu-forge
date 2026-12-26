@@ -30,7 +30,7 @@ export const PRECEDENCE: readonly PrecedenceLevel[] = [
 ];
 
 /** Lexical token table: terminals that are lowercase words. */
-export const KEYWORDS: readonly string[] = ["after", "agent", "and", "as", "async", "budget", "catch", "const", "default", "defer", "effect", "else", "enum", "false", "fn", "for", "from", "guard", "handle", "if", "impl", "import", "in", "let", "macro", "match", "module", "none", "or", "pub", "quote", "return", "select", "spawn", "struct", "task", "throw", "tools", "trait", "true", "try", "type", "while", "with"];
+export const KEYWORDS: readonly string[] = ["after", "agent", "and", "as", "async", "break", "budget", "catch", "const", "continue", "default", "defer", "effect", "else", "enum", "false", "fn", "for", "from", "guard", "handle", "if", "impl", "import", "in", "let", "macro", "match", "module", "mut", "none", "or", "pub", "quote", "return", "select", "spawn", "struct", "task", "throw", "tools", "trait", "true", "try", "type", "while", "with"];
 
 /** Lexical token table: terminals made only of operator characters. */
 export const OPERATORS: readonly string[] = ["!", "!=", "%", "*", "*/", "+", "+=", "-", "-=", "->", ".", "..", "...", "/", "/*", "//", "///", "<", "<=", "=", "==", "=>", ">", ">=", "?", "??", "|", "|>"];
@@ -68,11 +68,13 @@ export const RULES: readonly RuleEntry[] = [
   { name: "blockComment", page: "comments.md", docId: "GRAM-014" },
   { name: "bool", page: "supporting", docId: "" },
   { name: "bound", page: "supporting", docId: "" },
+  { name: "breakStmt", page: "supporting", docId: "" },
   { name: "call", page: "expressions.md", docId: "GRAM-003" },
   { name: "catchClause", page: "error-handling.md", docId: "GRAM-017" },
   { name: "char", page: "supporting", docId: "" },
   { name: "comment", page: "lexical.md", docId: "GRAM-001" },
   { name: "constDecl", page: "supporting", docId: "" },
+  { name: "continueStmt", page: "supporting", docId: "" },
   { name: "decl", page: "declarations.md", docId: "GRAM-005" },
   { name: "deferStmt", page: "supporting", docId: "" },
   { name: "digit", page: "supporting", docId: "" },
@@ -99,12 +101,14 @@ export const RULES: readonly RuleEntry[] = [
   { name: "hex", page: "supporting", docId: "" },
   { name: "ident", page: "lexical.md", docId: "GRAM-001" },
   { name: "ifExpr", page: "supporting", docId: "" },
+  { name: "ifLetExpr", page: "supporting", docId: "" },
   { name: "ifStmt", page: "supporting", docId: "" },
   { name: "implDecl", page: "supporting", docId: "" },
   { name: "importDecl", page: "supporting", docId: "" },
   { name: "inlineTable", page: "supporting", docId: "" },
   { name: "int", page: "lexical.md", docId: "GRAM-001" },
   { name: "key", page: "packages.md", docId: "GRAM-015" },
+  { name: "label", page: "supporting", docId: "" },
   { name: "lambda", page: "supporting", docId: "" },
   { name: "letStmt", page: "supporting", docId: "" },
   { name: "letter", page: "supporting", docId: "" },
@@ -165,7 +169,7 @@ export interface HighlightGroup {
 }
 
 export const HIGHLIGHT_GROUPS: readonly HighlightGroup[] = [
-  { name: "keyword", terminals: ["after", "agent", "and", "as", "async", "budget", "catch", "const", "default", "defer", "effect", "else", "enum", "false", "fn", "for", "from", "guard", "handle", "if", "impl", "import", "in", "let", "macro", "match", "module", "none", "or", "pub", "quote", "return", "select", "spawn", "struct", "task", "throw", "tools", "trait", "true", "try", "type", "while", "with"], rules: [] },
+  { name: "keyword", terminals: ["after", "agent", "and", "as", "async", "break", "budget", "catch", "const", "continue", "default", "defer", "effect", "else", "enum", "false", "fn", "for", "from", "guard", "handle", "if", "impl", "import", "in", "let", "macro", "match", "module", "mut", "none", "or", "pub", "quote", "return", "select", "spawn", "struct", "task", "throw", "tools", "trait", "true", "try", "type", "while", "with"], rules: [] },
   { name: "operator", terminals: ["!", "!=", "%", "*", "*/", "+", "+=", "-", "-=", "->", ".", "..", "...", "/", "/*", "//", "///", "<", "<=", "=", "==", "=>", ">", ">=", "?", "??", "|", "|>"], rules: [] },
   { name: "punctuation", terminals: ["\"", "$", "(", ")", ",", "0b", "0o", "0x", ":", "@", "[", "]", "_", "{", "}"], rules: [] },
   { name: "comment", terminals: [], rules: ["blockComment", "comment", "docComment", "lineComment"] },
