@@ -9,18 +9,25 @@ This directory holds the generated token benchmark reports, v1 and v2. All four 
 |---|---|
 | [`token-benchmark-v1.md`](token-benchmark-v1.md) | The report as a page: the method, one row per task, the aggregate and the verdict. |
 | [`token-benchmark-v1.json`](token-benchmark-v1.json) | The same report as JSON, for a tool that wants the numbers rather than the prose. |
-| [`token-benchmark-v2.md`](token-benchmark-v2.md) | Both measurements side by side: the module-summary saving on the v1 task set and the 40-turn agent task's saving, with the coverage of the plan's five mechanisms. |
+| [`token-benchmark-v2.md`](token-benchmark-v2.md) | The three measurements side by side: the module-summary saving on the v1 task set, the 40-turn agent task's saving and the structured-diagnostics measurement over the error corpus, with the coverage of the plan's five mechanisms. |
 | [`token-benchmark-v2.json`](token-benchmark-v2.json) | The same report as JSON. |
 
-## The two numbers
+## The three numbers
 
 | | What it measures | Saving |
 |---|---|---:|
 | (a) v1 | the module summary against the full source, 3 one-shot tasks | 43.6% |
 | (b) v2 | the 40-turn agent task (WP-085): the scripted Setu agent against a baseline that re-reads the whole workspace and rewrites whole files | 78.6% |
+| (c) v2 | `setuc check` text against `setuc check --format json` on the 204 failing programs of the error corpus that report a diagnostic | -96.6% |
 
-Both are measured on the same counter by the code that renders the pages; neither is typed by
+All three are measured on the same counter by the code that renders the pages; none is typed by
 hand. v2 carries the v1 report as it is, so the two pages cannot disagree about (a).
+
+Measurement (c) is a negative result and the report states it as one: the JSON document repeats
+the field names, the file path and the span offsets on every diagnostic, so on this corpus it
+costs 96.6% **more** tokens than the text render (28,946 → 56,922). What the plan claims for the
+mechanism is 45% fewer *repair turns*, which is not a smaller check and is not measured anywhere
+in this repository.
 
 ## What is measured and what is not
 
@@ -30,13 +37,13 @@ The plan's five mechanisms (`token-economy.md`) and the coverage the two measure
 |---|---|
 | Module summary | measured — by v1, on the 3 one-shot tasks |
 | Pack hash cache | not measured |
-| Structured diagnostics | not measured |
+| Structured diagnostics | measured — by v2, on the error corpus: the JSON document is 96.6% larger than the text render |
 | Deterministic diff | partly measured — the agent task's patch edits against whole-file rewrites, not the compiler's AST diff |
 | Compact grammar | not measured |
 
 The claim is about a 40-turn task that writes three targets by hand and uses all five mechanisms.
-Neither measurement reproduces that baseline — the agent task's baseline writes one target, in
-the same language — so neither number is reported as meeting the claim. v2 says so in its
+None of the three measurements reproduces that baseline — the agent task's baseline writes one
+target, in the same language — so no number is reported as meeting the claim. v2 says so in its
 verdict and its scope note, and lists the unmeasured mechanisms by name.
 
 The reports are built by [`src/benchmark/report.ts`](../../src/benchmark/report.ts) on top of the
@@ -87,8 +94,26 @@ full source, together with the lowest and highest task saving.
 v2 is an addition, not a rewrite: `token-benchmark-v1.md` is unchanged. On top of the v1 report it
 carries the 40-turn agent task — the scripted Setu agent's 40 turns against the baseline agent's
 40 turns on the same task, both graded by the same grader on the final state, measured by
-`measureAgentTaskBenchmark` in `src/benchmark/report.ts` — and the table of the plan's five
-mechanisms with the coverage each measurement gives them.
+`measureAgentTaskBenchmark` in `src/benchmark/report.ts` — the structured-diagnostics measurement
+(see below), and the table of the plan's five mechanisms with the coverage each measurement
+gives them.
+
+### The structured-diagnostics measurement
+
+`measureStructuredDiagnostics` in `src/benchmark/report.ts` runs the CLI itself over the error
+corpus in [`tests/fixtures/corpus/errors`](../../tests/fixtures/corpus/errors) (224 failing
+programs) and counts two documents with the same estimator:
+
+- **baseline** — `setuc check <file>`: the text render, the message with its source line, caret,
+  cause and fix;
+- **candidate** — `setuc check <file> --format json`: the structured document (`schemaVersion`,
+  `diagnostics[]`, `summary`).
+
+Files `check` accepts with no diagnostic (20 of the 224) have nothing to compare and are counted
+and excluded. The result: 28,946 text tokens against 56,922 JSON tokens over 204 files and 387
+diagnostics, **-96.6%** — the structured document is the larger of the two, and only 3 of the 204
+files save tokens with it (the ones with several diagnostics, where the text render repeats the
+source line and caret for each).
 
 ## The verdict, and what it is worth
 
@@ -104,9 +129,11 @@ target.
 v2 adds the 40-turn agent task, which is closer to the claim's shape but not the claim's
 measurement either: its baseline rewrites whole files in the same single language, and the run
 uses neither the module summary, the pack hash cache, the structured diagnostics nor the compact
-grammar. So one of the five mechanisms is measured outright, one in part, and three not at all;
-the verdict says so and marks the claim met on the strength of neither number. When the remaining
-mechanisms are measured, the verdict moves only on what they measure.
+grammar. The third measurement covers the structured diagnostics, and it measures them to cost
+tokens rather than save them: one `setuc check` on a failing program, not the turns a repair
+takes. So two of the five mechanisms are measured outright, one in part, and two not at all;
+the verdict says so and marks the claim met on the strength of none of the three numbers. When
+the remaining mechanisms are measured, the verdict moves only on what they measure.
 
 ## Changing the benchmark
 
@@ -124,9 +151,11 @@ needs no hand edit. `docs/setu-plan/**` is read for the claim, never written.
 
 - `src/benchmark/report.ts` — `buildBenchmarkReport`, `renderBenchmarkReportMarkdown`,
   `renderBenchmarkReportJson`, `aggregateRows`, `verdictFor`; and for v2
-  `measureAgentTaskBenchmark`, `agentTaskMeasurement`, `buildTokenBenchmarkV2`,
-  `renderTokenBenchmarkV2Markdown`, `renderTokenBenchmarkV2Json`, `TOKEN_BENCHMARK_V2_MECHANISMS`.
+  `measureAgentTaskBenchmark`, `agentTaskMeasurement`, `measureStructuredDiagnostics`,
+  `diagnosticsDirection`, `buildTokenBenchmarkV2`, `renderTokenBenchmarkV2Markdown`,
+  `renderTokenBenchmarkV2Json`, `TOKEN_BENCHMARK_V2_MECHANISMS`.
 - `tools/gen-benchmark-report.mjs` — writes the four files above, with `--check`.
 - `tests/benchmark/report.test.ts` — the v1 acceptance test.
 - `tests/benchmark/token-claims.test.ts` — the v2 acceptance test,
-  `benchmark: the token claims are measured`.
+  `benchmark: the token claims are measured`, and the structured-diagnostics acceptance test,
+  `benchmark: the structured-diagnostics measurement is real`.

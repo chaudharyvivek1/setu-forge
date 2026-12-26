@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- audit P1: backend toolchain CI — java, go, rust, cs, php, ruby are compiled and run on the runner (tools/check-backends.sh + backends.yml)
+- audit P2: structured-diagnostics token measurement added to the benchmark v2 (a negative result: the JSON is 96.6 % more tokens than the text)
 - audit P3: grammar precedence table and expression productions synced with the parser (bitwise/shift, member, index, ? postfix, assignment)
 - audit P3: differential fuzz sweep — no backend bug in ~7,000 programs; `%` exclusion dropped, generator writes `%` again
 - audit P3: grammar/setu.ebnf synced (mut params, loop labels, break/continue); grammar.ts regenerated

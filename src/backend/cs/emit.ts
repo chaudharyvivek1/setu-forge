@@ -686,7 +686,9 @@ class CsEmitter {
       case "letStmt": {
         const init =
           stmt.initializer === null ? `${RUNTIME_NAME}.NONE` : this.expr(stmt.initializer);
-        this.line(`var ${csIdent(stmt.name)} = ${init};`, depth);
+        // `object?`, not `var`: the shim helpers return `object?`, so a local inferred as `long`
+        // from its initialiser would not accept the next assignment (CS0266).
+        this.line(`object? ${csIdent(stmt.name)} = ${init};`, depth);
         return;
       }
       case "exprStmt":

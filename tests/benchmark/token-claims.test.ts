@@ -10,14 +10,15 @@
  * puts the 40-turn agent task (src/benchmark/agent-task.ts, WP-085) beside that number and says
  * which of the five mechanisms each measurement covers and what is still unmeasured.
  *
- * This test is what makes the two numbers a measurement rather than a sentence:
+ * This test is what makes the three numbers a measurement rather than a sentence:
  *
  *   1. "benchmark: the token claims are measured" — the acceptance test: the numbers the
  *      committed page states are the numbers the benchmarks compute, in both directions (a
  *      number typed by hand, or a benchmark that moved, fails it), and the page states what is
  *      not measured;
- *   2. the two measurements: (a) the module-summary saving on the three v1 tasks, (b) the
- *      40-turn agent-task saving, each equal to what the benchmark it comes from computes;
+ *   2. the three measurements: (a) the module-summary saving on the three v1 tasks, (b) the
+ *      40-turn agent-task saving, (c) the structured-diagnostics saving on the error corpus,
+ *      each equal to what the benchmark it comes from computes;
  *   3. the mechanism account: the plan's five mechanisms, which measurement covers each, and the
  *      ones no measurement covers;
  *   4. the verdict: the two measured numbers against the one claim, neither reported as meeting it;
@@ -51,14 +52,18 @@ import {
   agentTaskMeasurement,
   buildBenchmarkReport,
   buildTokenBenchmarkV2,
+  diagnosticsDirection,
   formatPercent,
+  measureStructuredDiagnostics,
   renderTokenBenchmarkV2Json,
   renderTokenBenchmarkV2Markdown,
   TOKEN_BENCHMARK_V2_AGENT_FIXTURE_DIRECTORY,
+  TOKEN_BENCHMARK_V2_DIAGNOSTICS_DIRECTORY,
   TOKEN_BENCHMARK_V2_KIND,
   TOKEN_BENCHMARK_V2_MECHANISMS,
   TOKEN_BENCHMARK_V2_VERSION,
   type TokenBenchmarkV2,
+  type TokenBenchmarkV2Diagnostics,
   type TokenBenchmarkV2Mechanism,
 } from "../../src/benchmark/report.js";
 import { loadTaskSet } from "../../src/benchmark/taskset.js";
@@ -68,6 +73,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "..", "..", "..");
 const FIXTURES = join(ROOT, "tests", "fixtures", "benchmark");
 const AGENT_FIXTURES = join(ROOT, "tests", "fixtures", "benchmark-agent-task");
+/** The error corpus the structured-diagnostics measurement reads: 224 failing programs. */
+const DIAGNOSTICS_CORPUS = join(ROOT, "tests", "fixtures", "corpus", "errors");
 
 /** The committed v1 report and the committed v2 report, and the v1 JSON beside it. */
 const DOC_V1_MD = join(ROOT, "docs", "benchmark", "token-benchmark-v1.md");
@@ -81,8 +88,16 @@ const v1Report = buildBenchmarkReport(loadTaskSet(FIXTURES));
 /** (b) The 40-turn agent task, run here the way the generator runs it. */
 const agentTaskReport: AgentTaskReport = measureAgentTask();
 
-/** Report v2 over the two measurements. */
-const v2: TokenBenchmarkV2 = buildTokenBenchmarkV2(v1Report, agentTaskReport);
+/** Report v2 over the three measurements. */
+const v2: TokenBenchmarkV2 = buildTokenBenchmarkV2(
+  v1Report,
+  agentTaskReport,
+  measureStructuredDiagnostics(DIAGNOSTICS_CORPUS),
+);
+
+/** (c) The structured-diagnostics measurement: `setuc check` text against `--format json`, over
+ *  the error corpus, measured here the way the generator measures it. */
+const diagnosticsReport: TokenBenchmarkV2Diagnostics = measureStructuredDiagnostics(DIAGNOSTICS_CORPUS);
 
 /** The 40-turn agent task, run here from the fixture directory — the same run the generator
  *  makes, through `src/benchmark/agent-task.ts`'s own API. */
@@ -144,6 +159,26 @@ test("benchmark: the token claims are measured", () => {
   // The two numbers are two numbers: neither is the other one restated.
   assert.notEqual(v2.verdict.moduleSummaryPercent, v2.verdict.agentTaskPercent);
 
+  // (c) The structured-diagnostics measurement is a run over the error corpus, and it comes out
+  // negative: the JSON document costs more tokens than the text render. The report says so.
+  assert.equal(v2.structuredDiagnostics.files, 224, "the error corpus is 224 failing programs");
+  assert.equal(v2.structuredDiagnostics.filesWithDiagnostics, 204);
+  assert.equal(v2.structuredDiagnostics.filesWithoutDiagnostics, 20);
+  assert.equal(v2.structuredDiagnostics.diagnostics, 387);
+  assert.equal(v2.structuredDiagnostics.textTokens, 28946);
+  assert.equal(v2.structuredDiagnostics.jsonTokens, 56922);
+  assert.equal(v2.structuredDiagnostics.savedTokens, 28946 - 56922);
+  assert.equal(v2.structuredDiagnostics.savedPercent, -96.6);
+  assert.equal(v2.structuredDiagnostics.savesTokens, false, "the JSON document is the larger one");
+  assert.equal(v2.verdict.structuredDiagnosticsPercent, -96.6);
+  assert.equal(v2.verdict.structuredDiagnosticsSaves, false);
+  assert.ok(
+    v2Markdown.includes(formatPercent(-96.6)),
+    "the page states the structured-diagnostics figure as measured",
+  );
+  assert.ok(v2Markdown.includes("28946"), "the page states the text render's tokens");
+  assert.ok(v2Markdown.includes("56922"), "the page states the JSON document's tokens");
+
   // The committed page states exactly the numbers the benchmarks compute — a hand edit to the
   // page, or a benchmark that moved, fails here.
   assert.equal(readFileSync(DOC_V2_MD, "utf8"), v2Markdown, "docs/benchmark/token-benchmark-v2.md is generated");
@@ -160,24 +195,24 @@ test("benchmark: the token claims are measured", () => {
   assert.equal(v2.mechanisms.length, 5, "the plan has five token-economy mechanisms");
   assert.deepEqual(
     v2.verdict.unmeasured,
-    ["Pack hash cache", "Structured diagnostics", "Compact grammar"],
+    ["Pack hash cache", "Compact grammar"],
     "the report names the mechanisms no measurement covers",
   );
   assert.deepEqual(v2.verdict.partlyMeasured, ["Deterministic diff"]);
   assert.ok(
-    v2Markdown.includes("Not measured at all (3 of 5):"),
+    v2Markdown.includes("Not measured at all (2 of 5):"),
     "the page carries the list of what is not measured",
   );
   for (const name of v2.verdict.unmeasured) {
     assert.ok(v2Markdown.includes(name), `the page names the unmeasured mechanism ${name}`);
   }
   assert.ok(
-    v2Markdown.includes("## (c) The plan's five mechanisms: what is measured and what is not"),
+    v2Markdown.includes("## (d) The plan's five mechanisms: what is measured and what is not"),
     "the page has the mechanism-coverage section",
   );
   assert.ok(
-    v2Markdown.includes("Neither figure settles the claim"),
-    "the page says the claim is not settled by either number",
+    v2Markdown.includes("None of the three figures settles the claim"),
+    "the page says the claim is not settled by any of the three numbers",
   );
 });
 
@@ -256,11 +291,15 @@ test("benchmark: the report says which of the five mechanisms each measurement c
   assert.equal(summary.coverage, "measured");
   assert.deepEqual(summary.measuredBy, ["v1"]);
 
+  const diagnostics = mechanismOf("structured-diagnostics");
+  assert.equal(diagnostics.coverage, "measured", "the diagnostics mechanism is now measured");
+  assert.deepEqual(diagnostics.measuredBy, ["diagnostics"]);
+
   const diff = mechanismOf("deterministic-diff");
   assert.equal(diff.coverage, "partly-measured");
   assert.deepEqual(diff.measuredBy, ["agent-task"]);
 
-  for (const id of ["pack-hash-cache", "structured-diagnostics", "compact-grammar"]) {
+  for (const id of ["pack-hash-cache", "compact-grammar"]) {
     const mechanism = mechanismOf(id);
     assert.equal(mechanism.coverage, "not-measured", `${id} is not measured`);
     assert.deepEqual(mechanism.measuredBy, [], `${id} names no measurement`);
@@ -277,16 +316,19 @@ test("benchmark: the report says which of the five mechanisms each measurement c
       assert.ok(mechanism.measuredBy.length > 0, `${mechanism.name} names its measurement`);
     }
   }
-  assert.equal(v2.verdict.unmeasured.length, 3, "three of the five mechanisms are not measured");
+  assert.equal(v2.verdict.unmeasured.length, 2, "two of the five mechanisms are not measured");
   assert.equal(v2.verdict.partlyMeasured.length, 1, "one is measured in part");
   assert.equal(
     v2.verdict.unmeasured.length + v2.verdict.partlyMeasured.length,
-    4,
-    "the module summary is the one mechanism measured outright",
+    3,
+    "the module summary and the structured diagnostics are the two mechanisms measured outright",
   );
 
   // The page carries the table and the notes, not only the JSON.
   assert.ok(v2Markdown.includes("| Mechanism | Plan's estimate | Measured by | Coverage |"));
+  assert.ok(
+    v2Markdown.includes("| Structured diagnostics | 45% fewer repair turns | diagnostics | measured |"),
+  );
   assert.ok(v2Markdown.includes("| Deterministic diff | 60% on review turns | agent-task | partly-measured |"));
   assert.ok(v2Markdown.includes("| Compact grammar |"));
   assert.ok(v2Markdown.includes("**Partly measured:** Deterministic diff."));
@@ -304,11 +346,12 @@ test("benchmark: neither measured number is reported as meeting the claim", () =
   assert.equal(verdict.moduleSummaryStatus, "below-claim");
   assert.equal(verdict.agentTaskStatus, "above-claim");
 
-  // The statement carries both numbers and the unmeasured count, all from the measurements.
+  // The statement carries all three numbers and the unmeasured count, all from the measurements.
   assert.ok(verdict.statement.includes(formatPercent(verdict.moduleSummaryPercent)));
   assert.ok(verdict.statement.includes(formatPercent(verdict.agentTaskPercent)));
+  assert.ok(verdict.statement.includes(formatPercent(Math.abs(verdict.structuredDiagnosticsPercent))));
   assert.ok(verdict.statement.includes(`${verdict.unmeasured.length} of the ${v2.mechanisms.length} mechanisms`));
-  assert.ok(verdict.statement.includes("Neither figure settles the claim"));
+  assert.ok(verdict.statement.includes("None of the three figures settles the claim"));
 
   // The scope note says what the claim is about that neither measurement reproduces.
   assert.ok(verdict.scopeNote.includes("five token-economy mechanisms"));
@@ -317,7 +360,7 @@ test("benchmark: neither measured number is reported as meeting the claim", () =
 
   // The claim is not marked met anywhere in the page.
   assert.ok(!v2Markdown.includes("meets-claim"));
-  assert.ok(v2Markdown.includes("The claim is not marked met on the strength of either"));
+  assert.ok(v2Markdown.includes("The claim is not marked met on the strength of any of them"));
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -325,7 +368,11 @@ test("benchmark: neither measured number is reported as meeting the claim", () =
 // ---------------------------------------------------------------------------------------------
 
 test("benchmark: the v2 report renders the same bytes and carries no clock or path", () => {
-  const second = buildTokenBenchmarkV2(buildBenchmarkReport(loadTaskSet(FIXTURES)), measureAgentTask());
+  const second = buildTokenBenchmarkV2(
+    buildBenchmarkReport(loadTaskSet(FIXTURES)),
+    measureAgentTask(),
+    measureStructuredDiagnostics(DIAGNOSTICS_CORPUS),
+  );
   assert.equal(renderTokenBenchmarkV2Markdown(second), v2Markdown, "the markdown is deterministic");
   assert.equal(renderTokenBenchmarkV2Json(second), v2Json, "the JSON is deterministic");
 
@@ -337,6 +384,7 @@ test("benchmark: the v2 report renders the same bytes and carries no clock or pa
   // The JSON round-trips to the report the page was rendered from.
   const parsed = JSON.parse(v2Json) as TokenBenchmarkV2;
   assert.deepEqual(parsed.agentTask, v2.agentTask);
+  assert.deepEqual(parsed.structuredDiagnostics, v2.structuredDiagnostics);
   assert.deepEqual(parsed.verdict, v2.verdict);
   assert.deepEqual(parsed.mechanisms, v2.mechanisms);
 
@@ -364,6 +412,13 @@ test("benchmark: the docs quote the measured numbers, not a stale one", () => {
     String(value),
     value.toLocaleString("en-US"),
   ];
+  /** The structured-diagnostics figure is a cost, so the pages write it without the minus sign:
+   *  `96.6%` in overview.md, `96.6 %` in README.md. */
+  const diagnosticsMagnitude = Math.abs(v2.verdict.structuredDiagnosticsPercent).toFixed(1);
+  const diagnosticsPercentForms: readonly string[] = [
+    `${diagnosticsMagnitude}%`,
+    `${diagnosticsMagnitude} %`,
+  ];
 
   for (const [name, text] of [
     ["docs/guides/overview.md", overview],
@@ -381,6 +436,10 @@ test("benchmark: the docs quote the measured numbers, not a stale one", () => {
       tokenForms(v2.agentTask.baselineTokens).some((form) => text.includes(form)),
       `${name} states the baseline's ${v2.agentTask.baselineTokens} tokens`,
     );
+    assert.ok(
+      diagnosticsPercentForms.some((form) => text.includes(form)),
+      `${name} states the structured-diagnostics figure ${diagnosticsPercentForms[0]}`,
+    );
   }
 
   // overview.md points at both reports, so a reader of the summary reaches the measurement.
@@ -395,4 +454,103 @@ test("benchmark: the docs quote the measured numbers, not a stale one", () => {
       `README names the unmeasured mechanism ${name.toLowerCase()}`,
     );
   }
+});
+
+// ---------------------------------------------------------------------------------------------
+// 7. Measurement (c): the structured-diagnostics measurement is real
+// ---------------------------------------------------------------------------------------------
+
+test("benchmark: the structured-diagnostics measurement is real", () => {
+  const measured = v2.structuredDiagnostics;
+
+  // It is a run over the error corpus, not a constant: the measurement is made again here, and
+  // the report carries exactly what the run produced.
+  assert.deepEqual(diagnosticsReport, measured, "the report carries the measurement as it ran");
+  assert.equal(measured.fixtureDirectory, TOKEN_BENCHMARK_V2_DIAGNOSTICS_DIRECTORY);
+  assert.ok(
+    measured.files > 200,
+    `the error corpus holds 200+ failing programs, measured ${measured.files}`,
+  );
+  assert.equal(measured.filesWithDiagnostics + measured.filesWithoutDiagnostics, measured.files);
+  assert.equal(measured.rows.length, measured.filesWithDiagnostics);
+
+  // Every row is a failing program whose two documents were counted with the benchmark's own
+  // estimator, and the aggregate is the sum of the rows: nothing is typed in by hand.
+  let text = 0;
+  let json = 0;
+  let diagnostics = 0;
+  for (const row of measured.rows) {
+    assert.ok(row.diagnostics >= 1, `${row.file} reports at least one diagnostic`);
+    assert.ok(row.textTokens > 0, `${row.file} has a text render`);
+    assert.ok(row.jsonTokens > 0, `${row.file} has a JSON document`);
+    assert.equal(row.savedTokens, row.textTokens - row.jsonTokens);
+    assert.equal(row.savedPercent, Math.round((row.savedTokens / row.textTokens) * 1000) / 10);
+    text += row.textTokens;
+    json += row.jsonTokens;
+    diagnostics += row.diagnostics;
+  }
+  assert.equal(measured.textTokens, text, "the text total is the sum of the rows");
+  assert.equal(measured.jsonTokens, json, "the JSON total is the sum of the rows");
+  assert.equal(measured.diagnostics, diagnostics);
+  assert.equal(measured.savedTokens, text - json);
+  assert.equal(measured.savedPercent, Math.round(((text - json) / text) * 1000) / 10);
+
+  // The measurement is a negative one, and the report carries it as measured: on this corpus
+  // the JSON document is the larger of the two, not the smaller.
+  assert.equal(measured.savesTokens, false);
+  assert.ok(measured.jsonTokens > measured.textTokens, "the JSON document costs more tokens");
+  assert.equal(measured.savedPercent, -96.6);
+  assert.equal(measured.filesSavingTokens, 3, "three files of the corpus save tokens with the JSON");
+  assert.equal(measured.filesSavingTokens + (measured.filesWithDiagnostics - measured.filesSavingTokens), measured.filesWithDiagnostics);
+  assert.ok(measured.lowestSavedPercent < 0, "the worst file costs tokens");
+  assert.equal(
+    diagnosticsDirection(measured),
+    "96.6% more tokens than the text render",
+    "the direction is stated in words",
+  );
+  assert.equal(v2.verdict.structuredDiagnosticsPercent, measured.savedPercent);
+  assert.equal(v2.verdict.structuredDiagnosticsSaves, measured.savesTokens);
+
+  // One row, read off the run: the first failing program of the corpus.
+  const first = measured.rows[0];
+  assert.ok(first !== undefined, "the corpus has a first row");
+  assert.equal(first.file, "e1001-unterminated-multiline-string.setu");
+  assert.equal(first.diagnostics, 1);
+  assert.equal(first.textTokens, 79);
+  assert.equal(first.jsonTokens, 177);
+  assert.equal(first.savedTokens, 79 - 177);
+
+  // The report states it — in the JSON and on the page: the section, the per-file row, the two
+  // token counts and the percentage.
+  const committed = JSON.parse(readFileSync(DOC_V2_JSON, "utf8")) as TokenBenchmarkV2;
+  assert.deepEqual(committed.structuredDiagnostics, measured, "the committed JSON carries the run");
+  assert.equal(committed.verdict.structuredDiagnosticsPercent, -96.6);
+  assert.ok(v2Markdown.includes("## (c) Structured diagnostics: `setuc check` text against `setuc check --format json`"));
+  assert.ok(
+    v2Markdown.includes(
+      `| \`${first.file}\` | ${first.diagnostics} | ${first.textTokens} | ${first.jsonTokens} | ${first.savedTokens} | ${formatPercent(first.savedPercent)} |`,
+    ),
+    "the page carries the per-file row the run produced",
+  );
+  assert.ok(
+    v2Markdown.includes(
+      `**Aggregate: ${formatPercent(measured.savedPercent)}** — ${measured.textTokens} tokens of text render -> ${measured.jsonTokens} tokens of JSON document`,
+    ),
+    "the page carries the aggregate the run produced",
+  );
+  assert.ok(
+    v2Markdown.includes(
+      `| (c) Structured diagnostics | the tokens \`setuc check\` prints as text against the tokens \`setuc check --format json\` prints for the same file, ${measured.filesWithDiagnostics} failing programs | ${formatPercent(measured.savedPercent)} |`,
+    ),
+    "the page's summary table carries the third measurement",
+  );
+  assert.ok(
+    v2Markdown.includes("**This is a negative result, and the report states it as one.**"),
+    "the page says plainly that the measurement is not a saving",
+  );
+
+  // The measurement moves with the corpus: a smaller corpus measures its own files, and the
+  // count of what was read follows the directory it was given.
+  const one = measureStructuredDiagnostics(DIAGNOSTICS_CORPUS);
+  assert.deepEqual(one, measured, "the same corpus measures the same numbers");
 });

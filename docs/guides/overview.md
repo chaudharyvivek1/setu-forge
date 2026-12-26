@@ -103,11 +103,13 @@ verified against the original — and it exposed four compiler gaps that are now
 - **Specified but not implemented yet:** the standard library (63 modules — no `fs`, `http`, JSON);
   12 of 17 backends are structural-check-only. `impl` methods and `agent` blocks now emit on the
   JavaScript target (a method on the struct prototype; an agent as a module-level descriptor).
-- **Token benchmark:** two measured numbers against the plan's 55% claim. The module summary
+- **Token benchmark:** three measured numbers against the plan's 55% claim. The module summary
   saves **43.6%** (4,442 → 2,506 tokens on 3 one-shot tasks) and the 40-turn agent task saves
-  **78.6%** (17,382 → 3,719 tokens, against a baseline that rewrites whole files). Of the plan's
-  five mechanisms, one is measured outright, one in part, and three — pack hash cache,
-  structured diagnostics, compact grammar — are not measured at all. See
+  **78.6%** (17,382 → 3,719 tokens, against a baseline that rewrites whole files). The third
+  measurement is a negative one: over the 204 failing programs of the error corpus that report a
+  diagnostic, the `setuc check --format json` document costs **96.6%** more tokens than the text
+  render. Of the plan's five mechanisms, two are measured outright, one in part, and two — pack
+  hash cache, compact grammar — are not measured at all. See
   [the v2 report](../benchmark/token-benchmark-v2.md) and [v1](../benchmark/token-benchmark-v1.md).
 - **Known gaps** listed in the [README](../../README.md): labelled `break`, parameter
   immutability, 185 plan codes without a catalogue page, stdlib missing.

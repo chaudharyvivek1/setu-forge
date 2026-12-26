@@ -267,7 +267,7 @@ python3 tools/ledger.py status   # where the project is
 </tr>
 <tr>
 <td><a href="benchmark.html"><code>docs/benchmark/</code></a></td>
-<td>the token benchmark reports (v1: the module summary; v2: the 40-turn agent task beside it)</td>
+<td>the token benchmark reports (v1: the module summary; v2: the 40-turn agent task and the structured diagnostics beside it)</td>
 </tr>
 <tr>
 <td><a href="fleet.html"><code>docs/fleet/</code></a></td>
@@ -332,13 +332,15 @@ the conformance corpus runs on JavaScript and Python (both 200/200), TypeScript 
 <li>a function parameter is assignable — the plan does not say a parameter is immutable.</li>
 <li>185 plan codes have no catalogue page yet (E41xx, E70xx, E80xx, parts of other families).</li>
 <li>the standard library is specified in the plan (63 modules) and not implemented.</li>
-<li>the token benchmark measures two numbers against the plan&#39;s 55 % claim: <strong>43.6 %</strong> for the
-module summary on 3 one-shot tasks and <strong>78.6 %</strong> for the 40-turn agent task (17,382 → 3,719
-tokens, its baseline rewriting whole files). Three of the plan&#39;s five mechanisms — pack hash
-cache, structured diagnostics, compact grammar — are not measured at all, and the claim is
-about a 40-turn task that writes three targets by hand, which neither measurement reproduces.
-See <a href="benchmark.html"><code>docs/benchmark/</code></a>. The 200-step long-task benchmark is in
-<code>src/benchmark/</code>.</li>
+<li>the token benchmark measures three numbers against the plan&#39;s 55 % claim: <strong>43.6 %</strong> for the
+module summary on 3 one-shot tasks, <strong>78.6 %</strong> for the 40-turn agent task (17,382 → 3,719
+tokens, its baseline rewriting whole files), and a negative one for the structured diagnostics
+— on the 204 failing programs of the error corpus that report a diagnostic, the
+<code>setuc check --format json</code> document costs <strong>96.6 %</strong> more tokens than the text render. Two of
+the plan&#39;s five mechanisms — pack hash cache and compact grammar — are still not measured at
+all, and the claim is about a 40-turn task that writes three targets by hand, which none of
+the three measurements reproduces. See <a href="benchmark.html"><code>docs/benchmark/</code></a>. The
+200-step long-task benchmark is in <code>src/benchmark/</code>.</li>
 </ul>
 <h2>How the project moves</h2>
 <ul>
