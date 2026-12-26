@@ -113,17 +113,15 @@ fn name(c: Colour) -> string {
 print(name(Colour.Red))
 ```
 
-**What happens.** `match` works: `setuc check` prints `ok (0 diagnostics)`, `setuc build --target
-js` emits the module, and `setuc run` prints `red`. The missing `Blue` arm is reported by no
-compile command — the exhaustiveness checker runs inside match lowering and no CLI command
-reaches that pass. What catches it is the emitted program: when the scrutinee falls through every
-arm, the JavaScript throws
-
-```
-Error: non-exhaustive match
-```
-
-and exits 1. **Known gap**: a missing arm is a run-time error, not a compile error.
+**What happens.** `match` works: `setuc build --target js` emits the module and `setuc run`
+prints `red`. The missing `Blue` arm is a **compile error**: `setuc check` reports the
+exhaustiveness checker's *Non-exhaustive match* — cause "A match does not cover every case of the
+value it matches on.", fix "Add an arm for the missing case, or add a wildcard arm." — and exits
+1. The checker runs on the types the expression check just computed, and its detail names the
+case that is missing. An arm an earlier arm already covers is reported as the *Unreachable match
+arm* warning instead. Both codes are in the diagnostics catalogue. If a program with a missing
+arm is run anyway, the emitted JavaScript throws `Error: non-exhaustive match` when the
+scrutinee falls through every arm.
 
 What is caught at compile time: an empty match (`E2011`), an arm without `=>` (`E2010`), and arms
 with no common type (`E4017`). A `match` used as a statement — `match c { Colour.Red => print(1),
@@ -445,7 +443,7 @@ than a plain value.
 |---|---|---|
 | `let` / `const` | rebinding a `let` is `E4026` at check time; `let mut` and `mut` parameters are assignable | compile error |
 | `let` shadowing | silent | a lint when the shadow hides a used name |
-| `match` | works; a missing arm is a run-time `Error: non-exhaustive match`; a payload pattern and a `return` in an arm do not parse | a report from the exhaustiveness checker (its code is in the catalogue, with no plan page yet) |
+| `match` | works; a missing arm is a compile error from `setuc check` (the exhaustiveness checker's record), an unreachable arm a warning; a payload pattern and a `return` in an arm do not parse | exhaustive patterns with payloads |
 | loops | `break`, `continue`, labelled loops (`outer: for …`, `break outer`), list literals and list indexing work; a label on a bare block is `E2001` | loop control as in the reference |
 | closures | mutating capture is not diagnosed; runs and prints `1` on JS | capture by value |
 | Option / Result | no `Some` / `Ok` / `Err`, no `.unwrap()`, `let x = none` untyped | constructors and methods from the prelude |

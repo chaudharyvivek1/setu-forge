@@ -5,7 +5,7 @@
 
 | # | Risk | Severity | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|---|
-| R-1 | **A silent mistake passes `setuc check`** — the exhaustiveness, ownership, concurrency, trait and contract checks are libraries the CLI never calls (A-3) | High | Certain today | a wrong program compiles and runs; the product's core promise ("no silent mistakes") does not hold for these checks | wire the exhaustiveness checker first (A-01), then the rest one per package; a corpus case per check |
+| R-1 | **A silent mistake passes `setuc check`** — the exhaustiveness check is wired now (A-01); ownership, concurrency, trait and contract checks are still libraries the CLI never calls (A-3) | High | Reduced | a wrong program compiles and runs; the product's core promise ("no silent mistakes") does not hold for these checks | wire the exhaustiveness checker first (A-01), then the rest one per package; a corpus case per check |
 | R-2 | **Two pipelines drift** (`src/cli.ts` inline vs `src/build/pipeline.ts`, A-2) | Medium | High | a check added to one is missing from the other; tests pass while the CLI behaves differently | one driver, imported by both (A-02) |
 | R-3 | **Version drift** — `setuc --version` 0.0.1 vs package 0.0.2 (A-1) | Low | Certain | a user cannot tell which build they run; a bug report is misleading | one source of truth + a test |
 | R-4 | **The benchmark claim is not met** — 55 % against five measured figures (43.6 %, 78.6 %, −96.6 %, 19.2 %, 52.5 %) | Medium | Certain | an unmet public claim; the report states it honestly | keep the claim labelled as the target; a real-port benchmark (A-07) |

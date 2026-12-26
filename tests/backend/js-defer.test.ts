@@ -433,9 +433,14 @@ test("js backend: a defer in an arrow body and in an if-expression branch is low
 test("js backend: E8902 is still reported for the constructs the backend does not emit", () => {
   // The defer is emitted now; the code it used to be reported with was not weakened. An
   // or-pattern that binds a name is still outside what this backend can express, and the
-  // analysis is clean on that source, so the E8902 is the backend's own.
+  // analysis reports no error on that source (only W1006: `1 | n` covers everything, so the
+  // `_` arm is unreachable), so the E8902 is the backend's own.
   const source = ["let v = 1", "let r = match v {", "  1 | n => n", "  _ => 0", "}", ""].join("\n");
-  assert.deepEqual(checkCodes(source), [], "the analysis must be clean on that source");
+  assert.deepEqual(
+    checkCodes(source),
+    ["W1006"],
+    "the analysis reports only the unreachable-arm warning on that source",
+  );
   const result = emitJsModule(hirOf(source));
   assert.deepEqual(
     result.diagnostics.map((diagnostic) => diagnostic.code),

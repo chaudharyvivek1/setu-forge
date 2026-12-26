@@ -5,7 +5,7 @@ one regression test. Ordered by the risk it retires (see `risk-register.md`).
 
 | # | Work package | Why first | Acceptance test |
 |---|---|---|---|
-| A-01 | **Wire the exhaustiveness checker into `setuc check`** — call `src/exhaustiveness/check.ts` from `analyzeSource`, report **E4031** for a non-exhaustive `match`, keep the SIR `match-lower` pass working | R-1, the product's core promise; the check already exists and is tested | `tests/typecheck/exhaustiveness-wired.test.ts`: `match c { C.Red => 1 }` on `enum C { Red, Blue }` → E4031 from `setuc check`; an exhaustive match is clean; `setuc run` refuses the program |
+| A-01 | **DONE** — wire the exhaustiveness checker into `setuc check` — call `src/exhaustiveness/check.ts` from `analyzeSource`, report **E4031** for a non-exhaustive `match`, keep the SIR `match-lower` pass working | R-1, the product's core promise; the check already exists and is tested | `tests/typecheck/exhaustiveness-wired.test.ts`: `match c { C.Red => 1 }` on `enum C { Red, Blue }` → E4031 from `setuc check`; an exhaustive match is clean; `setuc run` refuses the program |
 | A-02 | **One front-end driver** — `src/cli.ts:analyzeSource` calls `src/build/pipeline.ts:runFrontEnd` (or the reverse) | R-2, drift | a test that both entry points return the same diagnostics for the 200-case corpus |
 | A-03 | **Version from one place** — `setuc --version` reads the `package.json` version | R-3, cheap | a test that `SETUC_VERSION` equals `package.json` `version` |
 | A-04 | **Trim the npm tarball** — `files` drops `ops/` and `agents/` (or moves them to `docs/`) | R-6 | `npm pack --dry-run` in a test: no `ops/` entry; the CLI still runs from the tarball |

@@ -148,13 +148,17 @@ fn name(c: Colour) -&gt; string {
 
 print(name(Colour.Red))
 </code></pre>
-<p><strong>What happens.</strong> <code>match</code> works: <code>setuc check</code> prints <code>ok (0 diagnostics)</code>, <code>setuc build --target js</code> emits the module, and <code>setuc run</code> prints <code>red</code>. The missing <code>Blue</code> arm is reported by no
-compile command — the exhaustiveness checker runs inside match lowering and no CLI command
-reaches that pass. What catches it is the emitted program: when the scrutinee falls through every
-arm, the JavaScript throws</p>
-<pre><code>Error: non-exhaustive match
-</code></pre>
-<p>and exits 1. <strong>Known gap</strong>: a missing arm is a run-time error, not a compile error.</p>
+<p><strong>What happens.</strong> <code>match</code> works: <code>setuc build --target js</code> emits the module and <code>setuc run</code>
+prints <code>red</code>. The missing <code>Blue</code> arm is a <strong>compile error</strong>: <code>setuc check</code> reports the
+exhaustiveness checker&#39;s <em>Non-exhaustive match</em> — cause &quot;A match does not cover every case of the
+value it matches on.&quot;, fix &quot;Add an arm for the missing case, or add a wildcard arm.&quot; — and exits</p>
+<ol>
+<li>The checker runs on the types the expression check just computed, and its detail names the
+case that is missing. An arm an earlier arm already covers is reported as the <em>Unreachable match
+arm</em> warning instead. Both codes are in the diagnostics catalogue. If a program with a missing
+arm is run anyway, the emitted JavaScript throws <code>Error: non-exhaustive match</code> when the
+scrutinee falls through every arm.</li>
+</ol>
 <p>What is caught at compile time: an empty match (<code>E2011</code>), an arm without <code>=&gt;</code> (<code>E2010</code>), and arms
 with no common type (<code>E4017</code>). A <code>match</code> used as a statement — <code>match c { Colour.Red =&gt; print(1), Colour.Blue =&gt; print(2) }</code> — now checks clean, builds and runs. A guarded arm
 (<code>x if x &gt; 0 =&gt; &quot;pos&quot;</code>) checks clean and runs too, as does a <code>match</code> over an <code>int</code>, a <code>bool</code> or a
@@ -414,8 +418,8 @@ than a plain value.</p>
 </tr>
 <tr>
 <td><code>match</code></td>
-<td>works; a missing arm is a run-time <code>Error: non-exhaustive match</code>; a payload pattern and a <code>return</code> in an arm do not parse</td>
-<td>a report from the exhaustiveness checker (its code is in the catalogue, with no plan page yet)</td>
+<td>works; a missing arm is a compile error from <code>setuc check</code> (the exhaustiveness checker&#39;s record), an unreachable arm a warning; a payload pattern and a <code>return</code> in an arm do not parse</td>
+<td>exhaustive patterns with payloads</td>
 </tr>
 <tr>
 <td>loops</td>
