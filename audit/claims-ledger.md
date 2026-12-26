@@ -21,7 +21,7 @@ checkout, the verdict, the correction. Reproduced with the commands named.
 | C-14 | "MIT licensed" | `LICENSE` MIT © 2026 Vivek Chaudhary; `licenseInfo` on GitHub = MIT | **True** | — |
 | C-15 | token benchmark "43.6 %" (v1) | `docs/benchmark/token-benchmark-v1.md` generated from a real run: 4,442 → 2,506 tokens | **True, one mechanism** | v2 adds the other four (43.6 %, 78.6 %, −96.6 %, 19.2 %, 52.5 %) |
 | C-16 | "55 % fewer tokens" (plan claim) | not settled by any of the five measurements; the report says so | **Unproven** | keep the plan claim labelled as the target |
-| C-17 | "the agent runtime executes tools safely" (README module map) | `src/runtime/*` is a library, not reachable from the CLI; no tool is executed from a model response anywhere | **Not a shipped capability** | describe as a library |
+| C-17 | "the agent runtime executes tools safely" (README module map) | **fixed in A-09**: the module map marks the runtime, context pack, replay, LSP, summary and every other library-only row **library**, with a note that no CLI command runs an agent | **True since A-09** | — |
 | C-18 | "standard library" (README "What works today" does not claim it; the plan specifies 63 modules) | nothing in `src/` implements a stdlib module | **Planned** | README says so |
 | C-19 | "`setuc explain` prints a module description" | ran: JSON with items and types | **True** | — |
 | C-20 | "`setuc fmt` formats" | ran; idempotent over the corpus; three formatter bugs fixed in audit batch 4 | **True** | — |

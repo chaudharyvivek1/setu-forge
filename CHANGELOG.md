@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- backlog A-09: the README module map marks every library-only module **library**
+- audit finding A-11: `import "path" as name` does not type-check (`m.f(1)` is E4019) — A-07 blocked
 - backlog A-05: setuc build --target accepts all 17 emitters (was js, py, ts)
 - backlog A-04: the npm package ships dist/src + grammar only (653 files; ops/ and agents/ dropped)
 - backlog A-06: the ownership (E60xx) and concurrency (E61xx) checkers are wired into setuc check

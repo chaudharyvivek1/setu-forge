@@ -11,9 +11,9 @@ one regression test. Ordered by the risk it retires (see `risk-register.md`).
 | A-04 | **DONE** — trim the npm tarball — `files` drops `ops/` and `agents/` (or moves them to `docs/`) | R-6 | `npm pack --dry-run` in a test: no `ops/` entry; the CLI still runs from the tarball |
 | A-05 | **DONE** — expose the emitters the toolchain check covers — `setuc build --target java|go|rust|…` for the 11 backends CI compiles | A-5, a user-facing gap | a test that `build --target java` emits and exits 0; unknown target still exits 2 |
 | A-06 | **DONE** — wire the ownership + concurrency checks into `analyzeSource` (one package each) | R-1 | a fixture that reports the plan's code from `setuc check` |
-| A-07 | **A multi-module corpus** — 5 cases with `import "path" as name`, run on js and py | R-7 | `tests/conformance/multi-module.test.ts`: all 5 pass on both targets |
+| A-07 | **BLOCKED** — a multi-module corpus: `import` does not type-check (finding A-11: `m.double(21)` is E4019). Split: A-07a make `import` work end to end, then A-07b the corpus | R-7 | `tests/conformance/multi-module.test.ts`: all 5 pass on both targets |
 | A-08 | **A per-backend probe set** — 3 programs per backend (arithmetic, struct, match) in `tools/check-backends.sh` | R-5 | the script compiles 3 probes per backend; skips cleanly here |
-| A-09 | **`setuc agent` or an honest label** — a CLI path for the agent runtime, or the README says "library" | R-8 | a test that the README's agent paragraph names what is shipped |
+| A-09 | **DONE** — `setuc agent` or an honest label: the README module map marks every library-only row **library** | R-8 | tests/docs/readme-library-label.test.ts |
 | A-10 | **A real-repository benchmark** — one ported module measured for tokens and time, in the benchmark report | R-4 | the report gains a section with numbers from a run; `--check` green |
 
 ## Not in the first ten (recorded, not forgotten)
