@@ -1,0 +1,39 @@
+// GAP-9 fixture: an enum is a namespace of tagged values. A unit variant is a value, a payload
+// variant is a call, `.tag` is the variant's name, `.payload` is the payload in declaration
+// order, `==` compares the variant and its payload, and the printed form is the variant's name
+// alone or `Variant(payload, ...)` — the form the JavaScript backend writes.
+enum Colour {
+  Red,
+  Green
+}
+
+enum Shape {
+  Circle(float),
+  Rect(float, float),
+  Empty
+}
+
+enum Msg {
+  Text(Text),
+  Num(int)
+}
+
+let c = Colour.Red
+print(c)
+print(c.tag)
+print(Colour.Red == Colour.Red)
+print(Colour.Red == Colour.Green)
+print(Shape.Circle(2.5))
+print(Shape.Rect(2.0, 3.0))
+print(Shape.Circle(1.5) == Shape.Circle(1.5))
+print(Shape.Circle(1.5) == Shape.Circle(2.5))
+print(Shape.Empty == Shape.Circle(1.0))
+let r = Shape.Rect(3, 4)
+print(r.payload[0])
+print(r.payload[1])
+print(Msg.Text("hi"))
+print(Msg.Num(3))
+let o = Some(Colour.Red)
+print(o.unwrap())
+print(o.isSome())
+print(Colour.Green.tag)

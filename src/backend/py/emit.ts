@@ -6,8 +6,9 @@
  * and the set of constructs is the one that backend emits today: literals, identifiers, binary
  * and unary operators, calls, member access and indexing, `if`/`else` (statement and
  * expression), `while`, `for`, blocks, `let`/`const`, `return`, function declarations, lambdas,
- * string literals and the Option/Result constructors and accessors of the runtime shim. Structs,
- * enums, traits and impls are a later package (E8971); `match` and `defer` are E8972.
+ * string literals, structs, enums, and the Option/Result constructors and accessors of the
+ * runtime shim. Traits, impls and agents are a later package (E8971); `match` and `defer` are
+ * E8972.
  *
  * ## Input: the HIR
  *
@@ -26,6 +27,19 @@
  *
  *   - the runtime shim (`src/backend/py/runtime.ts`) after the header, unless `runtime: "none"`;
  *   - a header comment naming the backend and the Setu module;
+ *   - every `struct Name { f: T, ... }` as a Python class: one attribute per field, in field
+ *     order (the layout contract), a positional constructor in the same order, and the runtime's
+ *     base class, which supplies the printed form (`Name { f: 1 }`) and the structural equality.
+ *     `Point(1, 2)` in Setu is `Point(1, 2)`, `p.x` is `p.x`, and `p.x = 9` is an ordinary
+ *     attribute assignment. The fields are named as the Setu fields are, with the trailing
+ *     underscore the name rule adds when a field is a Python keyword;
+ *   - every `enum Name { A, B(T, U) }` as the namespace of a tagged union,
+ *     `Name = __setu.enum_type("Name", [("A", "A", 0), ("B", "B", 2)])` — each entry is the
+ *     attribute, the variant's Setu name and its payload arity. `Name.A` is then a value and
+ *     `Name.B(1, 2)` a call; the value carries `.tag` (the variant's name) and `.payload` (a
+ *     tuple of the payload values), and the shim's `eq` and `show` compare and print it;
+ *   - a type alias as a comment: the plan erases it in codegen, and the emitted Python depends on
+ *     nothing in it;
  *   - every function declaration as a `def`; an `async fn` becomes `async def`; parameters are
  *     the Setu names in order; types, generics and effect annotations are erased (the Python
  *     target erases generics, and an annotation the emitter cannot map would be a lie about the
@@ -74,7 +88,9 @@
  * range the backends own; the JavaScript backend holds E8901-E8911, and the Python backend
  * takes the next block:
  *
- *   E8971  a declaration this package does not emit (struct, enum, trait, impl, agent)
+ *   E8971  a declaration this package does not emit (trait, impl, agent), or a struct or enum
+ *          whose name the emitted module cannot bind because a call to that name lowers to the
+ *          runtime shim (`Some`, `Ok`, `Err`, `None`)
  *   E8972  an expression or statement this package does not emit (`match`, `defer`, a for-loop
  *          pattern other than a name or `_`, an assignment used as an expression, a block with
  *          statements used as an expression, a lambda whose body has statements, a pipe whose
@@ -87,11 +103,28 @@
  *
  * ## Gaps (what a reader of the emitted file should know)
  *
- *   - a struct or enum is E8971, so a field is reachable as an attribute only on a value the
- *     module was handed from elsewhere; `p.x` still emits `p.x`. The plan's feature matrix
- *     (BACK-003) says this target emits dataclasses; that lowering is not in WP-036 or WP-037,
- *     and WP-036's own test pins E8971 for a struct and an enum, so the diagnostic stays until
- *     the work package that emits them;
+ *   - a trait, an impl and an agent are E8971: the Python target has no protocol or impl
+ *     lowering yet, so a module that declares one is reported and the declaration is left out as
+ *     a comment. A struct or enum named `Some`, `Ok`, `Err` or `None` is E8971 as well, because
+ *     a call to one of those names lowers to the Option/Result constructor of the shim and a
+ *     struct with that name would therefore never be built;
+ *   - a struct is a plain mutable Python object with one attribute per field: the fields are
+ *     read and written as attributes (`p.x`, `p.x = 9`), and the class carries no methods of its
+ *     own, because Setu's `impl` is E8971. Equality is structural (`__setu.eq`, and the class's
+ *     own `__eq__`), and `print` writes `Name { f: value }`, the same form the JavaScript
+ *     backend writes;
+ *   - an enum value is an instance of the shim's value class: `.tag` is the variant's name and
+ *     `.payload` is a tuple, so `s.payload[0]` reads the first payload value through the
+ *     bounds-checked index. A payload cannot be destructured: `match` is E8972. Generics are
+ *     erased, so `enum Name<T>` keeps its name and loses its parameter;
+ *   - a struct field whose Setu name starts with a double underscore (and does not end with one)
+ *     is Python's private name: inside the class body the emitted attribute is mangled, so the
+ *     field could not be read back. Such a struct is E8971 and is left out as a comment. A
+ *     field named like the base class's own method (`__eq__`, `__repr__`) is emitted as written:
+ *     an instance attribute does not shadow a special method, which Python looks up on the type;
+ *   - a struct or enum named `print` is emitted as written, and then shadows the shim's `print`:
+ *     the module's `print(...)` calls reach the Setu declaration, as they do in Setu, so the file
+ *     prints nothing. The same rule the function names follow applies to the type names;
  *   - the Option/Result combinators are `__setu` functions, not methods on the value: the
  *     emitter maps the method names listed above and nothing else. `__setu.ok_or`,
  *     `__setu.ok_or_else`, `__setu.expect_err`, `__setu.tag` and the rest of the shim are
@@ -115,10 +148,11 @@
  *     the same limitation;
  *   - `int` division is Python's: `/` on two ints is true division and yields a float, which
  *     `__setu.show` writes without a fractional part (`5.0` prints as `5`);
- *   - types, generics and effects are erased: no `typing` annotation is emitted yet, and
- *     `dataclasses` for structs arrive with the package that emits them.
+ *   - types, generics and effects are erased: no `typing` annotation is emitted yet. A struct
+ *     is a class with the runtime's base class rather than a `dataclasses` dataclass, because
+ *     the shim imports nothing but `json` and `sys`.
  *
- * Plan: BACK-003 (Python backend), PASS-036 (code emitter), WP-036, WP-037.
+ * Plan: BACK-003 (Python backend), PASS-036 (code emitter), WP-036, WP-037, GAP-9.
  */
 
 import type { DiagnosticSpec } from "../../diagnostics/record.js";
@@ -130,8 +164,10 @@ import type {
   HirBlock,
   HirCall,
   HirDeclaration,
+  HirEnum,
   HirExpr,
   HirFunction,
+  HirGenericParam,
   HirIfExpr,
   HirIfStmt,
   HirLambda,
@@ -141,6 +177,7 @@ import type {
   HirPattern,
   HirPipe,
   HirStmt,
+  HirStruct,
   HirTryStmt,
   HirType,
   HirUnary,
@@ -161,7 +198,7 @@ export const PY_BACKEND_DIAGNOSTIC_RECORDS: Readonly<
     code: "E8971",
     severity: "error",
     title: "Declaration not emitted by the Python backend yet",
-    cause: "The declaration is a kind the Python backend does not emit: it emits functions and constants only.",
+    cause: "The declaration is a kind the Python backend does not emit: it emits functions, constants, structs and enums only.",
     fix: "Keep the declaration in a module this backend does not have to emit yet, or wait for the work package that emits it.",
   },
   E8972: {
@@ -338,6 +375,12 @@ const SHIM_NAMES: ReadonlySet<string> = new Set([RUNTIME_NAME, "_json", "_sys"])
 /** The prefix every helper of the runtime shim starts with. */
 const SHIM_PREFIX = "_setu_";
 
+/** The names a struct or enum cannot take in the emitted module: the Option and Result
+ *  constructors, which a call site lowers to the runtime shim (`Some(1)` is `__setu.some(1)`), so
+ *  a struct or enum with one of those names would never be built (E8971). Every other name is
+ *  bindable: a Python keyword or a name the shim binds is spelled with a trailing underscore. */
+const RESERVED_TYPE_NAMES: ReadonlySet<string> = new Set(["Some", "Ok", "Err", "None"]);
+
 const INDENT = "    ";
 
 /** One rendered expression: its text and the Python precedence of that text. */
@@ -408,6 +451,12 @@ class PyEmitter {
       case "const":
         this.line(`${pyIdent(declaration.name)} = ${this.expr(declaration.value, 0)}`);
         return;
+      case "struct":
+        this.emitStruct(declaration);
+        return;
+      case "enum":
+        this.emitEnum(declaration);
+        return;
       case "typeAlias":
         this.line(
           `# type ${declaration.name} = ${typeText(declaration.type)}: erased, a type alias is not a distinct type.`,
@@ -420,6 +469,97 @@ class PyEmitter {
         );
         return;
     }
+  }
+
+  /** A struct is a Python class: one attribute per field, in field order (the layout contract),
+   *  a positional constructor in the same order, and the runtime shim's base class, which gives
+   *  the value its printed form and its structural equality. `Point(1, 2)` in Setu is
+   *  `Point(1, 2)` in Python, `p.x` is `p.x`, and `p.x = 9` is an ordinary attribute assignment.
+   *
+   *  The constructor's receiver is `_setu_self`, so a field named `self` needs no rename. A field
+   *  whose name Python mangles inside a class body (a leading double underscore) is reported
+   *  (E8971) and the declaration is left out: the attribute could not be read back. */
+  private emitStruct(declaration: HirStruct): void {
+    const labels = declaration.fields.map((field) => field.name);
+    const signature = declaration.fields
+      .map((field) => `${field.name}: ${typeText(field.type)}`)
+      .join(", ");
+    this.line(`# struct ${declaration.name}${genericSuffix(declaration.generics)} { ${signature} }`);
+    const mangled = declaration.fields.find((field) => isMangled(field.name));
+    if (mangled !== undefined) {
+      this.report(
+        "E8971",
+        mangled.span,
+        `field '${mangled.name}' of struct '${declaration.name}'`,
+      );
+      this.line(
+        `# struct '${declaration.name}' is not emitted: the field '${mangled.name}' is a Python private name.`,
+      );
+      return;
+    }
+    if (this.reserveTypeName(declaration.name, declaration.span, "struct")) return;
+    const attrs = labels.map(pyIdent);
+    this.line(`class ${pyIdent(declaration.name)}(${RUNTIME_NAME}.Struct):`);
+    this.line(`_setu_name = ${pyString(declaration.name)}`, 1);
+    this.line(`_setu_fields = ${pyTuple(labels)}`, 1);
+    if (attrs.some((attr, index) => attr !== labels[index])) {
+      // Only when a field is spelled differently in Python (a Python keyword, or a name the shim
+      // reserves): the printed form keeps the Setu name and reads the Python attribute.
+      this.line(`_setu_attrs = ${pyTuple(attrs)}`, 1);
+    }
+    this.line("");
+    const params = attrs.length === 0 ? "" : `_setu_self, ${attrs.join(", ")}`;
+    this.line(`def __init__(${params.length === 0 ? "_setu_self" : params}):`, 1);
+    if (attrs.length === 0) {
+      this.line("pass", 2);
+    } else {
+      for (let i = 0; i < attrs.length; i += 1) {
+        const attr = attrs[i] ?? "";
+        this.line(`_setu_self.${attr} = ${attr}`, 2);
+      }
+    }
+    this.line("");
+    this.line("");
+  }
+
+  /** An enum is the namespace of a tagged union: one attribute per variant. A variant with no
+   *  payload is a value, so `Colour.Red` is a value; a variant with a payload is a factory that
+   *  takes the payload's values in declaration order, so `Shape.Circle(2.5)` builds one. Each
+   *  entry of the shim's table is the attribute name, the variant's Setu name (its `.tag`) and
+   *  the payload arity. */
+  private emitEnum(declaration: HirEnum): void {
+    const variants = declaration.variants
+      .map((variant) =>
+        variant.payload.length === 0
+          ? variant.name
+          : `${variant.name}(${variant.payload.map(typeText).join(", ")})`,
+      )
+      .join(" | ");
+    this.line(`# enum ${declaration.name}${genericSuffix(declaration.generics)} { ${variants} }`);
+    if (this.reserveTypeName(declaration.name, declaration.span, "enum")) return;
+    const entries = declaration.variants
+      .map(
+        (variant) =>
+          `(${pyString(pyIdent(variant.name))}, ${pyString(variant.name)}, ${variant.payload.length})`,
+      )
+      .join(", ");
+    this.line(
+      `${pyIdent(declaration.name)} = ${RUNTIME_NAME}.enum_type(${pyString(declaration.name)}, [${entries}]);`,
+    );
+    this.line("");
+  }
+
+  /** A struct or enum name the emitted module cannot bind: `Some`, `Ok`, `Err` and `None` lower to
+   *  the Option/Result constructors of the runtime shim at every call site, so a struct or enum
+   *  with one of those names would never be built. The declaration is reported (E8971) and left
+   *  out as a comment. */
+  private reserveTypeName(name: string, span: Span, kind: string): boolean {
+    if (!RESERVED_TYPE_NAMES.has(name)) return false;
+    this.report("E8971", span, `${kind} '${name}'`);
+    this.line(
+      `# ${kind} '${name}' is not emitted: a call to '${name}' lowers to the runtime shim's constructor.`,
+    );
+    return true;
   }
 
   private emitFunction(fn: HirFunction): void {
@@ -885,6 +1025,29 @@ function pyIdent(name: string): string {
 }
 
 // ---- type helper ------------------------------------------------------------------------------
+
+/** The generic parameters of a declaration as Setu wrote them (`[T, U]`), for the comment the
+ *  emitter writes above a struct or an enum. The parameters themselves are erased: the Python
+ *  target has one struct class per struct, not a parameterised one. */
+function genericSuffix(generics: readonly HirGenericParam[]): string {
+  if (generics.length === 0) return "";
+  return `[${generics.map((parameter) => parameter.name).join(", ")}]`;
+}
+
+/** Whether Python mangles a name written inside a class body: a leading double underscore that
+ *  does not also end the name. A struct field with such a name could not be read back as the
+ *  attribute the emitter wrote, so the struct is reported (E8971) instead. */
+function isMangled(name: string): boolean {
+  return name.startsWith("__") && !name.endsWith("__");
+}
+
+/** A Python tuple literal of strings: `()`, `("x",)` or `("x", "y")`. A one-element tuple keeps
+ *  its trailing comma, without which Python would read a plain string. */
+function pyTuple(values: readonly string[]): string {
+  if (values.length === 0) return "()";
+  if (values.length === 1) return `(${pyString(values[0] ?? "")},)`;
+  return `(${values.map(pyString).join(", ")})`;
+}
 
 /** A type annotation as Setu wrote it, for the comments the emitter writes above a declaration.
  *  The annotation itself is erased: nothing in the emitted Python depends on this text. */

@@ -139,8 +139,9 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
   "05-strings.setu": ['raw = "a\\\\b"', 'banner = """', "b = 97"],
   "06-unsupported.setu": [
     '# import "std/io" is not mapped by the Python backend yet.',
-    "# struct 'Point' is not emitted by the Python backend yet.",
-    "# enum 'Colour' is not emitted by the Python backend yet.",
+    "# struct Point { x: int, y: int }",
+    'class Point(__setu.Struct):',
+    "# enum Colour { Red | Blue }",
     "# defer is not emitted by the Python backend yet.",
     "def unsupported(a):",
     "    return a + 1",
@@ -316,7 +317,7 @@ test("python backend: the runtime option", () => {
 test("python backend: constructs it does not emit are reported, never dropped silently", () => {
   const result = emitFixture("06-unsupported.setu");
   const codes = result.diagnostics.map((diagnostic) => diagnostic.code).sort();
-  assert.deepEqual(codes, ["E8971", "E8971", "E8972", "E8972", "E8974", "E8975"]);
+  assert.deepEqual(codes, ["E8972", "E8972", "E8974", "E8975"]);
   for (const diagnostic of result.diagnostics) {
     assert.equal(diagnostic.severity, "error");
     assert.ok(diagnostic.title.length > 0);

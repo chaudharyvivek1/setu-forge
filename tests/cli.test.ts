@@ -77,6 +77,9 @@ function fakeIo(
 const GOOD_FILE = "good.setu";
 const GOOD_FILES = { [GOOD_FILE]: GOOD_SOURCE };
 const FUNCTIONS_FILES = { "functions.setu": FUNCTIONS_SOURCE };
+const TRAIT_FILES = {
+  "trait.setu": "trait Show {\n  fn show(self: Self) -> int\n}\n\npub fn main() -> int {\n  0\n}\n",
+};
 
 // ---- the global flags -------------------------------------------------------------------------
 
@@ -278,9 +281,9 @@ test("build --target ts emits TypeScript", () => {
 });
 
 test("build exits 1 when the backend cannot emit a declaration", () => {
-  // The Python backend emits functions and constants only, so the struct and the enum of the
-  // good fixture are E8971 — an emission error, which blocks the output.
-  const r = run(["build", GOOD_FILE, "--target", "py"], fakeIo(GOOD_FILES));
+  // The Python backend emits functions, constants, structs and enums, but not a trait — E8971
+  // is an emission error, which blocks the output.
+  const r = run(["build", "trait.setu", "--target", "py"], fakeIo(TRAIT_FILES));
   assert.equal(r.code, 1);
   assert.equal(r.stdout, "");
   assert.match(r.stderr, /error\[E8971\]: Declaration not emitted by the Python backend yet/);
