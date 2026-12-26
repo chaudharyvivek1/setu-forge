@@ -1,0 +1,11 @@
+// GAP-14 fixture: a defer that captures a `mut` binding sees its value at block exit, not at the
+// declaration (the rule LANG-053 states).
+fn counter() -> int effect[io] {
+  let mut x = 1
+  defer print(x)
+  x = 5
+  print("set")
+  return 0
+}
+
+print(counter())

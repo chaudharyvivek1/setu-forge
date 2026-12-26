@@ -1,6 +1,0 @@
-{
-  "id": "e8902-defer-statement",
-  "kind": "reject",
-  "targets": ["js"],
-  "expectDiagnostics": ["E8902"]
-}

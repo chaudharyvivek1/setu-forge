@@ -1,8 +1,0 @@
-// Conformance case e8902-defer-block: a defer block inside a function body
-// kind: reject - the compile reports E8902 and no module is run.
-fn f() -> int {
-  defer {
-    print(1)
-  }
-  return 1
-}

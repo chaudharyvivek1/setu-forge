@@ -30,6 +30,6 @@ The cases:
 | `02-option-result` | run | `Some`/`None`/`Ok`/`Err` and the accessor methods |
 | `03-strings` | run | a raw string, concatenation, indexing, operator precedence |
 | `04-uncaught-throw` | run | an uncaught `throw` at the top level: exit code 1 |
-| `05-reject-unsupported` | reject | `match`, which the JS backend does not emit: E8902 |
+| `05-reject-unsupported` | reject | an or-pattern that binds a name, which the JS backend does not emit: E8902 (`match` is emitted since GAP-8 and `defer` since GAP-14) |
 | `06-reject-syntax` | reject | a syntax error in a signature: E2002 first |
 | `07-target-specific` | run | a case written for one target only (`targets: ["js"]`) |

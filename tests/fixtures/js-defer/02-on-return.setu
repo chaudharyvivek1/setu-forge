@@ -1,0 +1,9 @@
+// GAP-14 fixture: a defer runs before the function returns, and before the caller continues.
+fn compute() -> int effect[io] {
+  defer print("exit compute")
+  print("in compute")
+  return 7
+}
+
+print(compute())
+print("after")

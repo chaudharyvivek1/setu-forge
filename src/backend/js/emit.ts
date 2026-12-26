@@ -63,6 +63,7 @@
  *   - `Some`/`Ok`/`Err`/`None` and `.unwrap`/`.unwrapOr`/`.unwrapOrElse`/`.unwrapErr`/`.expect`/
  *     `.isOk`/`.isErr`/`.isSome`/`.isNone` map to the runtime shim;
  *   - a `guard c else { body }` becomes `if (!(c)) { body }`;
+ *   - a `defer` becomes a `try`/`finally` around the rest of its block (GAP-14, below);
  *   - a Setu lambda becomes a JS arrow, a block-bodied arrow when its body has statements;
  *   - a block used as an expression (an `if` expression branch) becomes an arrow IIFE;
  *   - a triple-quoted string becomes a JS template literal; a raw string becomes a JS string
@@ -74,10 +75,10 @@
  * a stable E89xx diagnostic, so the caller can see that the output is incomplete:
  *
  *   E8901  a declaration this package does not emit (trait, impl, agent)
- *   E8902  an expression or statement this package does not emit (`defer`, a for-loop pattern
- *          other than a name or `_`, an assignment to a non-place, a pipe whose right side is not
- *          callable, a match pattern it cannot express: an or-pattern that binds a name, or a
- *          guard nested inside another pattern)
+ *   E8902  an expression or statement this package does not emit (a for-loop pattern other than
+ *          a name or `_`, an assignment to a non-place, a pipe whose right side is not callable,
+ *          a match pattern it cannot express: an or-pattern that binds a name, or a guard nested
+ *          inside another pattern)
  *   E8903  a named call argument (JavaScript has no named arguments; the value is emitted in
  *          place, the name is dropped)
  *   E8904  an operator with no JavaScript mapping
@@ -113,6 +114,40 @@
  * are the member access and the call they look like, and the enum namespace `__setu.enumType`
  * made above answers both.
  *
+ * ## `defer` (GAP-14)
+ *
+ * `defer` runs its body when the enclosing block exits, in reverse order of declaration
+ * (LANG-053), and the plan's lowering for this target is `try`/`finally`. The emitter therefore
+ * splits each block's statements into the ones that run in place and the ones that are deferred,
+ * and wraps the first in a `try` whose `finally` holds the second, last-declared first:
+ *
+ *     let x = 1            let x = 1;
+ *     defer print(x)  ->   try {
+ *     print(2)               print(2);
+ *                          } finally {
+ *                            print(x);
+ *                          }
+ *
+ * The deferred body is emitted at the exit point, so it reads a `mut` binding at its value at
+ * block exit rather than at the declaration (the rule LANG-053 states), and the `finally` covers
+ * every way a block can leave it: the end of the block, a `return`, a `break`/`continue`, and a
+ * `throw` — the throw is not caught, so it still propagates after the deferred body has run. Two
+ * defers of one block run in reverse order because both sit in that one `finally`, in that order.
+ *
+ * Two details of the emitted text are there for the JavaScript scoping rules:
+ *
+ *   - a deferred body that declares a name at its own top level is wrapped in its own `{ }`,
+ *     because every deferred body of the block now shares the one `finally` block, and two
+ *     `let x` in one scope would be a SyntaxError;
+ *   - the `finally` is a scope of its own, so a binding the block declares is not visible from
+ *     it. The block's own `let` bindings are therefore declared before the `try` and assigned
+ *     inside it (`let x; try { x = 1; ... } finally { ... }`), which keeps them in the scope the
+ *     Setu source gave them — at the module level, the module's, so a function declared above
+ *     the initialiser still sees them.
+ *
+ * A `defer` inside a loop body runs once per iteration, because the loop body is the block it
+ * belongs to; a `defer` inside a defer's own block runs when that block exits, in the same way.
+ *
  * ## Gaps (what a reader of the emitted file should know)
  *
  *   - an enum payload is not destructured by a pattern: `Shape.Circle => ...` matches the tag and
@@ -139,6 +174,7 @@ import type {
   HirBlock,
   HirCall,
   HirDeclaration,
+  HirDeferStmt,
   HirEnum,
   HirExpr,
   HirFunction,
@@ -675,14 +711,88 @@ class JsEmitter {
 
   // ---- statements ---------------------------------------------------------------------------
 
+  /** The statements of a block, split into the ones that run in place and the ones that are
+   *  deferred to its exit (GAP-14). Both lists keep the source order; the deferred one is emitted
+   *  in reverse, which is the LIFO order LANG-053 gives. */
+  private splitDefers(block: HirBlock): {
+    readonly body: readonly HirStmt[];
+    readonly deferred: readonly HirDeferStmt[];
+  } {
+    const body: HirStmt[] = [];
+    const deferred: HirDeferStmt[] = [];
+    for (const statement of block.statements) {
+      if (statement.kind === "deferStmt") deferred.push(statement);
+      else body.push(statement);
+    }
+    return { body, deferred };
+  }
+
   /** The body of a function, a loop, a branch or a block: its statements, then the block's value
    *  — as `return value;` when the block is a function body (`mode: "return"`), as an expression
-   *  statement when the block is a control-flow body or a plain block (`mode: "discard"`). */
+   *  statement when the block is a control-flow body or a plain block (`mode: "discard"`).
+   *
+   *  A block with a `defer` in it is emitted as `try { <the rest> } finally { <the deferred> }`:
+   *  the `finally` is what makes the deferred body run on normal exit, on `return`, on
+   *  `break`/`continue` and on a `throw`, and the throw still propagates afterwards.
+   *
+   *  The `finally` is a scope of its own in JavaScript, so a binding declared inside the `try` is
+   *  not visible to the deferred body. The block's own top-level `let` bindings are therefore
+   *  declared before the `try` and assigned inside it, which keeps them in the block's scope —
+   *  the scope the Setu source gave them:
+   *
+   *      let x = 1;        let x;  try { x = 1; ... } finally { print(x); }
+   *      defer print(x);
+   *      ...
+   *
+   *  At the module level that scope is the module's, so the same hoisting is what keeps a
+   *  module-level binding visible to the functions declared above the initialiser. A block with
+   *  no defer in it is emitted exactly as it was. */
   private emitBlockBody(block: HirBlock, depth: number, mode: "return" | "discard"): void {
-    for (const statement of block.statements) this.emitStmt(statement, depth);
-    if (block.value === null) return;
-    const value = this.expr(block.value, 0);
-    this.line(mode === "return" ? `return ${value};` : `${value};`, depth);
+    const { body, deferred } = this.splitDefers(block);
+    if (deferred.length === 0) {
+      for (const statement of body) this.emitStmt(statement, depth);
+      if (block.value !== null) {
+        const value = this.expr(block.value, 0);
+        this.line(mode === "return" ? `return ${value};` : `${value};`, depth);
+      }
+      return;
+    }
+    for (const statement of body) {
+      if (statement.kind === "letStmt") this.line(`let ${statement.name};`, depth);
+    }
+    this.line("try {", depth);
+    for (const statement of body) {
+      if (statement.kind !== "letStmt") {
+        this.emitStmt(statement, depth + 1);
+        continue;
+      }
+      if (statement.initializer === null) continue;
+      this.line(`${statement.name} = ${this.expr(statement.initializer, 0)};`, depth + 1);
+    }
+    if (block.value !== null) {
+      const value = this.expr(block.value, 0);
+      this.line(mode === "return" ? `return ${value};` : `${value};`, depth + 1);
+    }
+    this.line("} finally {", depth);
+    this.emitDeferred(deferred, depth + 1);
+    this.line("}", depth);
+  }
+
+  /** The deferred bodies of one block, at its exit, in reverse order of declaration (LANG-053).
+   *  A body that declares a name at its own top level gets a block of its own: every deferred
+   *  body of the block shares the one `finally` block, and two `let x` in one scope would be a
+   *  JavaScript SyntaxError, while in the Setu source each defer body is its own block. */
+  private emitDeferred(deferred: readonly HirDeferStmt[], depth: number): void {
+    for (const statement of [...deferred].reverse()) {
+      const body = statement.body;
+      if (!body.statements.some((one) => one.kind === "letStmt")) {
+        this.emitBlockBody(body, depth, "discard");
+        continue;
+      }
+      this.line("{", depth);
+      this.emitBlockBody(body, depth + 1, "discard");
+      this.line("}", depth);
+    }
   }
 
   private emitStmt(stmt: HirStmt, depth: number): void {
@@ -724,8 +834,10 @@ class JsEmitter {
         this.line(`throw ${this.expr(stmt.value, 0)};`, depth);
         return;
       case "deferStmt":
-        this.report("E8902", stmt.span, "'defer'");
-        this.line("// defer is not emitted by the JS backend yet.", depth);
+        // A defer is lifted out of its block by `splitDefers` and emitted in that block's
+        // `finally` (GAP-14). Reaching this case means a statement outside a block body, which
+        // the emitter does not produce; the body is emitted in place so nothing is dropped.
+        this.emitBlockBody(stmt.body, depth, "discard");
         return;
       case "guardStmt":
         this.line(`if (!(${this.expr(stmt.condition, 0)})) {`, depth);
@@ -1187,16 +1299,13 @@ class JsEmitter {
 
   /** The statements of a block, one line each, and then its value: `return value;` when the
    *  block is a function or arrow body (`mode: "return"`), an expression statement otherwise.
-   *  Rendered into a scratch buffer, so the result can be joined onto one line. */
+   *  Rendered into a scratch buffer at depth 0, so the result can be joined onto one line; the
+   *  lowering is `emitBlockBody`'s, `defer` included. */
   private blockStatements(block: HirBlock, mode: "return" | "discard"): string[] {
     const saved = this.lines;
     this.lines = [];
     try {
-      for (const statement of block.statements) this.emitStmt(statement, 0);
-      if (block.value !== null) {
-        const value = this.expr(block.value, 0);
-        this.line(mode === "return" ? `return ${value};` : `${value};`, 0);
-      }
+      this.emitBlockBody(block, 0, mode);
       return this.lines;
     } finally {
       this.lines = saved;

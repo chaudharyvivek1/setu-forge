@@ -1208,18 +1208,6 @@ export const ERROR_CASES: readonly ErrorCase[] = [
       'trait Show {\n  fn show(self: Self) -> Text\n}\nimpl Show for Point {\n  fn show(self: Point) -> Text {\n    return "point"\n  }\n}\n',
   },
   {
-    id: "e8902-defer-statement",
-    expect: ["E8902"],
-    note: "a defer statement, which the JavaScript backend does not emit",
-    source: "let x = 1\ndefer print(x)\n",
-  },
-  {
-    id: "e8902-defer-block",
-    expect: ["E8902"],
-    note: "a defer block inside a function body",
-    source: "fn f() -> int {\n  defer {\n    print(1)\n  }\n  return 1\n}\n",
-  },
-  {
     id: "e8902-pipe-into-non-callable",
     expect: ["E4018", "E8902"],
     note: "a pipe whose right side is not callable: the type checker refuses the call, then the backend",
