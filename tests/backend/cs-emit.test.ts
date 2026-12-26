@@ -84,8 +84,8 @@ const FIXTURE_NAMES = [
 const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
   "01-arithmetic.setu": [
     "public static object? sum_to(object? n)",
-    "var total = 0L;",
-    "var i = 0L;",
+    "object? total = 0L;",
+    "object? i = 0L;",
     "while (SetuRuntime.truthy(SetuRuntime.lt(i, n)))",
     "total = SetuRuntime.add(total, i);",
     "i = SetuRuntime.add(i, 1L);",
@@ -105,10 +105,10 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     "return SetuRuntime.add(a, b);",
     "public static object? double_(object? n)",
     "return SetuRuntime.mul(n, 2L);",
-    "var inc = SetuRuntime.fn((object?[] __setu_args) =>",
+    "object? inc = SetuRuntime.fn((object?[] __setu_args) =>",
     "var x = __setu_args[0];",
     "return SetuRuntime.add(x, 1L);",
-    "var big = SetuRuntime.choice(SetuRuntime.truthy(SetuRuntime.gt(add_(1L, 2L), 2L)), () => \"big\", () => \"small\");",
+    "object? big = SetuRuntime.choice(SetuRuntime.truthy(SetuRuntime.gt(add_(1L, 2L), 2L)), () => \"big\", () => \"small\");",
     "SetuRuntime.print(SetuRuntime.sub(SetuRuntime.add(1L, SetuRuntime.mul(2L, 3L)), 4L));",
     "SetuRuntime.print(SetuRuntime.mul(SetuRuntime.add(1L, 2L), 3L));",
     "SetuRuntime.print(SetuRuntime.add(SetuRuntime.neg(5L), 3L));",
@@ -124,8 +124,8 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     "SetuRuntime.print(SetuRuntime.unwrapOr(safe_div(10L, 2L), 0L));",
     "SetuRuntime.print(SetuRuntime.isErr(safe_div(1L, 0L)));",
     "SetuRuntime.print(SetuRuntime.unwrap(safe_div(6L, 3L)));",
-    "var maybe = SetuRuntime.some(7L);",
-    "var nothing = SetuRuntime.NONE;",
+    "object? maybe = SetuRuntime.some(7L);",
+    "object? nothing = SetuRuntime.NONE;",
     "SetuRuntime.print(SetuRuntime.isSome(maybe));",
     "SetuRuntime.print(SetuRuntime.isNone(nothing));",
     "SetuRuntime.print(SetuRuntime.unwrapOr(nothing, 4L));",
@@ -134,8 +134,8 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     "if (!SetuRuntime.truthy(SetuRuntime.gt(n, 0L)))",
     "foreach (var ch in SetuRuntime.iterable(\"abc\"))",
     "SetuRuntime.print(SetuRuntime.index(\"setu\", 1L));",
-    "var out_ = text;",
-    "var inner = SetuRuntime.add(text, \"!\");",
+    "object? out_ = text;",
+    "object? inner = SetuRuntime.add(text, \"!\");",
     "out_ = inner;",
     "return out_;",
     "try",
@@ -145,9 +145,9 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     "SetuRuntime.print(err);",
   ],
   "05-strings.setu": [
-    'var raw = "a\\\\b";',
-    'var banner = "\\nline one\\nline two\\n";',
-    "var b = 97L;",
+    'object? raw = "a\\\\b";',
+    'object? banner = "\\nline one\\nline two\\n";',
+    "object? b = 97L;",
   ],
   "06-unsupported.setu": [
     "// import \"std/io\" is not mapped by the C# backend yet.",
@@ -169,10 +169,10 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     "public sealed record Empty : Shape;",
     "public abstract record Color",
     "public sealed record Red : Color;",
-    "var a = new Point(1L, 2L);",
+    "object? a = new Point(1L, 2L);",
     "SetuRuntime.print(SetuRuntime.member(a, \"x\"));",
     "SetuRuntime.print(SetuRuntime.eq(a, b));",
-    "var circle = new Shape.Circle(2.5);",
+    "object? circle = new Shape.Circle(2.5);",
     "SetuRuntime.print(describe(new Shape.Empty()));",
     "SetuRuntime.print(SetuRuntime.member(circle, \"tag\"));",
     "public static object? describe(object? s)",
@@ -383,11 +383,11 @@ test("csharp backend: string literals are emitted in the target's spelling", () 
   const result = emitFixture("05-strings.setu");
   assert.deepEqual(result.diagnostics, []);
   // A raw string loses its `r` prefix and its raw escapes are decoded.
-  assert.ok(result.code.includes('var raw = "a\\\\b";'));
+  assert.ok(result.code.includes('object? raw = "a\\\\b";'));
   // A triple-quoted string becomes a C# string literal with its newlines escaped.
-  assert.ok(result.code.includes('var banner = "\\nline one\\nline two\\n";'));
+  assert.ok(result.code.includes('object? banner = "\\nline one\\nline two\\n";'));
   // A byte literal becomes its numeric value, as a long like every other Setu int.
-  assert.ok(result.code.includes("var b = 97L;"));
+  assert.ok(result.code.includes("object? b = 97L;"));
 });
 
 // ---- 4. determinism and options ------------------------------------------------------------

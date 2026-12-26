@@ -240,7 +240,8 @@ failure_reason() {
   local dir="$1" line log
   for log in build.log run.log; do
     if [ -s "$dir/$log" ]; then
-      line="$(grep -m1 -v '^[[:space:]]*$' "$dir/$log" | cut -c1-160)"
+      # A Go build opens with a `# package` header; the error is the line after it.
+      line="$(grep -v '^[[:space:]]*$' "$dir/$log" | grep -v '^#' | head -1 | cut -c1-160)"
       if [ -n "$line" ]; then echo "$line"; return; fi
     fi
   done
