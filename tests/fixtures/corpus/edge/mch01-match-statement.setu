@@ -1,6 +1,5 @@
-// mch01-match-statement — a match used as a statement, which the JavaScript backend does not emit.
-// kind: reject — the compile reports E8902 and no module is run.
-// cascade: E8902.
+// mch01-match-statement — a match used as a statement.
+// kind: run — the case compiles clean, prints what it prints and exits 0.
 fn f(n: int) -> int {
   match n {
     1 => 10

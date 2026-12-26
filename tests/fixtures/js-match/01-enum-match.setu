@@ -1,0 +1,12 @@
+// GAP-8 fixture: a match on an enum, arms separated by commas.
+enum C { Red, Blue }
+
+fn pick(c: C) -> int {
+  return match c { C.Red => 1, C.Blue => 2 }
+}
+
+fn main() -> int { return pick(C.Red) }
+
+print(pick(C.Red))
+print(pick(C.Blue))
+print(main())

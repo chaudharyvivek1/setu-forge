@@ -17,7 +17,10 @@
  *     and `??` (E4016 when no operator exists for the operand types, E4021 for `??` on a value
  *     that is not optional);
  *   - member access on a struct (a field or a method), a tuple element (E4007 for a name the
- *     struct does not have, E4019 for `.` on a value that is not a struct);
+ *     struct does not have, E4019 for `.` on a value that is not a struct), and `Enum.Variant`:
+ *     a variant in a value position is the enum's value when it has no payload and a function
+ *     from its payload to the enum when it has one (LANG-018), so `C.Red` and `C.Circle(2.5)`
+ *     type check like any other value and call;
  *   - indexing a list, a map or a string (E4014 when the value cannot be indexed, E4015 when the
  *     index has the wrong type);
  *   - `if` and `match` expressions (E4013 for a non-bool condition, E4017 when the branches have
@@ -83,6 +86,7 @@ import {
   fnOf,
   freshVar,
   listOf,
+  named,
   optionalOf,
   renderType,
   resolve,
@@ -105,6 +109,7 @@ import {
   typeFromAst,
   type BuiltinFn,
   type DeclEnv,
+  type EnumInfo,
   type StructInfo,
 } from "./env.js";
 import { makeTypedView, type TypedEntry, type TypedView } from "./view.js";
@@ -1050,12 +1055,49 @@ class Checker {
     return UNIT;
   }
 
+  /** The enum a `Enum.Variant` member expression names, or `null` when the object of the `.` is
+   *  not an enum declaration. `C.Red` is a variant constructor, not a field read: the object is a
+   *  type name, so the checker looks the name up in the resolution (symbol kind `enum`) and then
+   *  reads the enum's shape from the declaration environment. */
+  private enumNamespace(expr: Member): EnumInfo | null {
+    if (expr.object.kind !== "ident") return null;
+    const binding = bindingAt(this.resolution, expr.object.span);
+    if (binding === null) return null;
+    const symbol = this.resolution.symbols.symbol(binding.symbol);
+    if (symbol.kind !== "enum") return null;
+    return this.env.enums.get(symbol.name) ?? null;
+  }
+
+  /** `Enum.Variant` in a value position (LANG-018): a unit variant is a value of the enum, a
+   *  variant with a payload is a function from its payload to the enum, so `C.Circle(2.5)` type
+   *  checks as a call of that function. A name the enum does not have a variant for is E4007.
+   *  The enum's generic parameters become fresh variables, so one declaration serves every use. */
+  private variantType(expr: Member, info: EnumInfo): SType {
+    const payload = info.variants.get(expr.name);
+    if (payload === undefined) {
+      this.report("E4007", expr.span, `\`${info.name}\` has no variant \`${expr.name}\`.`);
+      return NEVER;
+    }
+    const mapping = new Map<string, SType>();
+    const args = info.generics.map((generic) => {
+      const variable = freshVar(this.supply, generic);
+      mapping.set(generic, variable);
+      return variable;
+    });
+    const result = named(info.name, args);
+    const payloadTypes = payload.map((one) => instantiate(one, this.supply, mapping));
+    return payloadTypes.length === 0 ? result : fnOf(payloadTypes, result);
+  }
+
   /** `object.name`: a struct field or method, or a tuple element. A name the struct does not
    *  have is E4007; `.` on a value that is not a struct is E4019 (which is also what reading
    *  through an optional is: LANG-020, a field read through an optional needs `??` or `match`). */
   private memberType(expr: Member, ctx: Ctx): SType {
     const object = this.typeOf(expr.object, ctx);
     if (object.kind === "never") return NEVER;
+    // `Enum.Variant` builds a variant value: the object is a type name, not a struct value.
+    const variantOf = this.enumNamespace(expr);
+    if (variantOf !== null) return this.variantType(expr, variantOf);
     if (object.kind === "named") {
       const info: StructInfo | undefined = this.env.structs.get(object.name);
       if (info !== undefined) {

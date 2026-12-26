@@ -2063,7 +2063,7 @@ print("declared")`,
   {
     id: "enums-01-unit-print",
     topic: "enums",
-    prompt: "Declare an enum Color with cases Red, Green and Blue, bind Color.Red and print it. setuc check reports E4019 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare an enum Color with cases Red, Green and Blue, bind Color.Red and print it.",
     code: `enum Color {
   Red,
   Green,
@@ -2073,12 +2073,12 @@ print("declared")`,
 let c = Color.Red
 print(c)`,
     expectedOutput: "Red\n",
-    diagnostics: ["E4019"],
+    diagnostics: [],
   },
   {
     id: "enums-02-unit-eq",
     topic: "enums",
-    prompt: "Declare Color with Red and Green and print whether Color.Red equals Color.Red and whether it equals Color.Green. setuc check reports E4019 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Color with Red and Green and print whether Color.Red equals Color.Red and whether it equals Color.Green.",
     code: `enum Color {
   Red,
   Green
@@ -2087,12 +2087,12 @@ print(c)`,
 print(Color.Red == Color.Red)
 print(Color.Red == Color.Green)`,
     expectedOutput: "true\nfalse\n",
-    diagnostics: ["E4019", "E4019", "E4019", "E4019"],
+    diagnostics: [],
   },
   {
     id: "enums-03-payload-print",
     topic: "enums",
-    prompt: "Declare an enum Shape with a payload case Circle(float), build Shape.Circle(2.5) and print it. setuc check reports E4019 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare an enum Shape with a payload case Circle(float), build Shape.Circle(2.5) and print it.",
     code: `enum Shape {
   Circle(float)
 }
@@ -2100,24 +2100,24 @@ print(Color.Red == Color.Green)`,
 let s = Shape.Circle(2.5)
 print(s)`,
     expectedOutput: "Circle(2.5)\n",
-    diagnostics: ["E4019"],
+    diagnostics: [],
   },
   {
     id: "enums-04-payload-two",
     topic: "enums",
-    prompt: "Declare Shape with a Rect(float, float) case, build Shape.Rect(2.0, 3.0) and print it. setuc check reports E4019 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Shape with a Rect(float, float) case, build Shape.Rect(2.0, 3.0) and print it.",
     code: `enum Shape {
   Rect(float, float)
 }
 
 print(Shape.Rect(2.0, 3.0))`,
     expectedOutput: "Rect(2, 3)\n",
-    diagnostics: ["E4019"],
+    diagnostics: [],
   },
   {
     id: "enums-05-payload-eq",
     topic: "enums",
-    prompt: "Declare Shape with a Circle(float) case and print whether two equal Circle values are equal and whether two different ones are. setuc check reports E4019 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Shape with a Circle(float) case and print whether two equal Circle values are equal and whether two different ones are.",
     code: `enum Shape {
   Circle(float)
 }
@@ -2125,12 +2125,12 @@ print(Shape.Rect(2.0, 3.0))`,
 print(Shape.Circle(1.5) == Shape.Circle(1.5))
 print(Shape.Circle(1.5) == Shape.Circle(2.5))`,
     expectedOutput: "true\nfalse\n",
-    diagnostics: ["E4019", "E4019", "E4019", "E4019"],
+    diagnostics: [],
   },
   {
     id: "enums-06-payload-text",
     topic: "enums",
-    prompt: "Declare an enum Msg with a string payload case and an int payload case, build one of each and print them. setuc check reports E4019 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare an enum Msg with a string payload case and an int payload case, build one of each and print them.",
     code: `enum Msg {
   Text(string),
   Num(int)
@@ -2139,7 +2139,7 @@ print(Shape.Circle(1.5) == Shape.Circle(2.5))`,
 print(Msg.Text("hi"))
 print(Msg.Num(3))`,
     expectedOutput: "Text(\"hi\")\nNum(3)\n",
-    diagnostics: ["E4019", "E4019"],
+    diagnostics: [],
   },
   {
     id: "enums-07-payload-index",
@@ -2153,12 +2153,12 @@ let s = Shape.Rect(3, 4)
 print(s.payload[0])
 print(s.payload[1])`,
     expectedOutput: "3\n4\n",
-    diagnostics: ["E4019"],
+    diagnostics: ["E4019", "E4019"],
   },
   {
     id: "enums-08-in-function",
     topic: "enums",
-    prompt: "Declare Color with Red and Green, write name(c) that returns \"red\" when the value equals Color.Red and \"green\" otherwise, then print name(Color.Green). setuc check reports E4019 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Color with Red and Green, write name(c) that returns \"red\" when the value equals Color.Red and \"green\" otherwise, then print name(Color.Green).",
     code: `enum Color {
   Red,
   Green
@@ -2173,12 +2173,12 @@ fn name(c: Color) -> string {
 
 print(name(Color.Green))`,
     expectedOutput: "green\n",
-    diagnostics: ["E4019", "E4019"],
+    diagnostics: [],
   },
   {
     id: "enums-09-returned-from-function",
     topic: "enums",
-    prompt: "Declare Color with Red and Green, write pick(n) that returns Color.Red for a positive n and Color.Green otherwise, then print pick(1) and pick(-1). setuc check reports E4019 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Color with Red and Green, write pick(n) that returns Color.Red for a positive n and Color.Green otherwise, then print pick(1) and pick(-1).",
     code: `enum Color {
   Red,
   Green
@@ -2194,7 +2194,7 @@ fn pick(n: int) -> Color {
 print(pick(1))
 print(pick(-1))`,
     expectedOutput: "Red\nGreen\n",
-    diagnostics: ["E4019", "E4019"],
+    diagnostics: [],
   },
   {
     id: "enums-10-tag",
@@ -2212,7 +2212,7 @@ print(Color.Green.tag)`,
   {
     id: "enums-11-unit-neq",
     topic: "enums",
-    prompt: "Declare Shape with a Circle(float) case and an Empty case, then print whether Empty equals Circle(1.0). setuc check reports E4019 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Shape with a Circle(float) case and an Empty case, then print whether Empty equals Circle(1.0).",
     code: `enum Shape {
   Circle(float),
   Empty
@@ -2220,12 +2220,12 @@ print(Color.Green.tag)`,
 
 print(Shape.Empty == Shape.Circle(1.0))`,
     expectedOutput: "false\n",
-    diagnostics: ["E4019", "E4019"],
+    diagnostics: [],
   },
   {
     id: "enums-12-three-way-chain",
     topic: "enums",
-    prompt: "Declare Color with Red, Green and Blue, write name(c) as an if chain over all three cases, and print name(Color.Blue). setuc check reports E4019 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Color with Red, Green and Blue, write name(c) as an if chain over all three cases, and print name(Color.Blue).",
     code: `enum Color {
   Red,
   Green,
@@ -2244,7 +2244,7 @@ fn name(c: Color) -> string {
 
 print(name(Color.Blue))`,
     expectedOutput: "blue\n",
-    diagnostics: ["E4019", "E4019", "E4019"],
+    diagnostics: [],
   },
   // ---------------------------------------------------------------- lists
   {

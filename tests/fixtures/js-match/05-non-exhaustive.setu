@@ -1,0 +1,9 @@
+// GAP-8 fixture: a match that leaves a case out. The exhaustiveness checker (PASS-011) reports
+// E4031 for it; the JavaScript backend emits the arms that are there.
+enum C { Red, Blue }
+
+fn pick(c: C) -> int {
+  return match c {
+    C.Red => 1
+  }
+}

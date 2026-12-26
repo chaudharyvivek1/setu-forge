@@ -1,0 +1,21 @@
+// GAP-8 fixture: a match as a statement, as a call argument and as a `let` initialiser.
+enum C { Red, Blue }
+
+fn score(c: C) -> int {
+  match c {
+    C.Red => 10
+    C.Blue => 20
+  }
+}
+
+let chosen = match C.Blue {
+  C.Red => "red"
+  C.Blue => "blue"
+}
+
+print(score(C.Red))
+print(chosen)
+print(match 3 {
+  1 => "one"
+  _ => "other"
+})

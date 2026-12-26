@@ -54,6 +54,18 @@ export interface StructInfo {
   readonly methods: ReadonlyMap<string, FunctionType>;
 }
 
+/** One enum's shape: its variants, each with the types of its payload in declaration order, and
+ *  its generic parameter names. It is what `C.Red` and `C.Circle(2.5)` are typed from: a variant
+ *  with no payload is a value of the enum, a variant with a payload is a function from the
+ *  payload to the enum (LANG-018: enums are tagged unions, each case may carry a payload). */
+export interface EnumInfo {
+  readonly name: string;
+  /** The generic parameter names of the declaration, in order. */
+  readonly generics: readonly string[];
+  /** Variant name → its payload types, in order (an empty list for a unit variant). */
+  readonly variants: ReadonlyMap<string, readonly SType[]>;
+}
+
 /** One prelude function the checker knows the shape of. The prelude is LANG-102: the auto-
  *  imported items are `Option`, `Result`, `list`, `map`, `print`, `panic`, `assert`; the first
  *  four are type names, the last three are the functions modelled here. */
@@ -73,6 +85,8 @@ export interface BuiltinFn {
 export interface DeclEnv {
   /** Struct name → its fields and methods. */
   readonly structs: ReadonlyMap<string, StructInfo>;
+  /** Enum name → its variants and payload types, so a variant in a value position has a type. */
+  readonly enums: ReadonlyMap<string, EnumInfo>;
   /** Function name → its signature (a top-level `fn`, a method and a `task` are all here). */
   readonly fns: ReadonlyMap<string, FunctionType>;
   /** Type alias name → the type it stands for. */
@@ -266,12 +280,14 @@ interface MutableStruct {
  *  signatures and the prelude functions. Pure: the same AST gives the same environment. */
 export function buildDeclEnv(ast: SourceFile, supply: VarSupply): DeclEnv {
   const structs = new Map<string, MutableStruct>();
+  const enums = new Map<string, EnumInfo>();
   const fns = new Map<string, FunctionType>();
   const aliases = new Map<string, SType>();
   const paramNames = new Map<string, readonly string[]>();
   const generics = new Map<string, readonly string[]>();
   const env: DeclEnv = {
     structs,
+    enums,
     fns,
     aliases,
     paramNames,
@@ -297,6 +313,22 @@ export function buildDeclEnv(ast: SourceFile, supply: VarSupply): DeclEnv {
       fields.set(decl.name, typeFromAst(decl.type, env));
     }
     structs.set(item.name, { name: item.name, fields, methods: new Map() });
+  }
+
+  // Enum variants: a variant's payload types, with the enum's generic parameters kept as rigid
+  // parameters so that `C.Circle(2.5)` on `enum C[T]` instantiates like any generic declaration.
+  for (const item of ast.items) {
+    if (item.kind !== "enumDecl") continue;
+    const enumGenerics = item.generics.map((one) => one.name);
+    const names = new Set(enumGenerics);
+    const variants = new Map<string, readonly SType[]>();
+    for (const variant of item.variants) {
+      variants.set(
+        variant.name,
+        variant.payload.map((one) => typeFromAst(one, env, names)),
+      );
+    }
+    enums.set(item.name, { name: item.name, generics: enumGenerics, variants });
   }
 
   // Impl methods: `impl Point { ... }` and `impl Trait for Point { ... }` both belong to the

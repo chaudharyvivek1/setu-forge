@@ -1,10 +1,10 @@
 {
   "id": "mch01-match-statement",
-  "kind": "reject",
+  "kind": "run",
   "targets": [
     "js"
   ],
-  "expectDiagnostics": [
-    "E8902"
-  ]
+  "expectStdout": "10",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
 }

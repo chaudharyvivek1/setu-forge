@@ -227,7 +227,8 @@ test("conformance: edge-case corpus", async () => {
     (source("mch02-nested-match").match(/\bmatch\b/g) ?? []).length >= 2,
     "mch02 does not nest two matches",
   );
-  assert.equal(byId.get("mch02-nested-match")?.expectDiagnostics[0], "E8902");
+  // A match parses and the JS backend emits it now (GAP-8): the case is a run case.
+  assert.equal(byId.get("mch02-nested-match")?.kind, "run");
   assert.equal(byId.get("shd01-top-level")?.expectDiagnostics[0], "E3003");
   assert.equal(byId.get("shd02-block-scope")?.kind, "run");
 

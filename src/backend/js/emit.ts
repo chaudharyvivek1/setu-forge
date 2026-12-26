@@ -74,9 +74,10 @@
  * a stable E89xx diagnostic, so the caller can see that the output is incomplete:
  *
  *   E8901  a declaration this package does not emit (trait, impl, agent)
- *   E8902  an expression or statement this package does not emit (`match`, `defer`, a for-loop
- *          pattern other than a name or `_`, an assignment to a non-place, a pipe whose right
- *          side is not callable)
+ *   E8902  an expression or statement this package does not emit (`defer`, a for-loop pattern
+ *          other than a name or `_`, an assignment to a non-place, a pipe whose right side is not
+ *          callable, a match pattern it cannot express: an or-pattern that binds a name, or a
+ *          guard nested inside another pattern)
  *   E8903  a named call argument (JavaScript has no named arguments; the value is emitted in
  *          place, the name is dropped)
  *   E8904  an operator with no JavaScript mapping
@@ -95,10 +96,28 @@
  *   E8912  a local declaration shadows a parameter: the JavaScript target has one flat scope
  *          per function, so `let a = 5` inside `fn f(a: int)` would re-declare `a`
  *
+ * ## `match` (GAP-8)
+ *
+ * `match subject { arms }` is an arrow IIFE that evaluates the subject once into one `const` and
+ * then tries the arms in order as `if` statements; the first arm whose pattern matches returns
+ * its body. A pattern is a condition over the value plus the `const` bindings it makes, and a
+ * guard is an `if` around the body, so a guard that fails falls through to the next arm. The
+ * condition is written against the runtime's value model: an enum pattern tests the enum's name
+ * and the runtime's tag (`v.enum === "Shape" && v.tag === "Circle"`), a literal pattern compares
+ * with the shim's structural equality, a struct pattern tests `__type` and reads the fields, a
+ * list or tuple pattern tests `Array.isArray` and the length. The chain ends in a throw, because
+ * a match that leaves a value out is the exhaustiveness checker's E4031 and never reaches a
+ * checked program.
+ *
+ * A variant in a value position needs no special lowering: `Shape.Circle(2.5)` and `Color.Red`
+ * are the member access and the call they look like, and the enum namespace `__setu.enumType`
+ * made above answers both.
+ *
  * ## Gaps (what a reader of the emitted file should know)
  *
- *   - `match` is still E8902, so an enum payload can be built and compared but not destructured:
- *     the payload is reachable as `.payload` and the tag as `.tag` on the emitted object;
+ *   - an enum payload is not destructured by a pattern: `Shape.Circle => ...` matches the tag and
+ *     the payload is still reached as `.payload` (GRAM-006 writes `enumPat = ident '.' ident`,
+ *     with no payload sub-patterns);
  *   - a `?` propagation operator is not parsed by the front end yet, so it is not lowered;
  *   - `.map`/`.andThen`-style Option methods are deliberately not mapped: on a list `.map` is
  *     the JavaScript array method, and a receiver's type is not known here;
@@ -127,6 +146,8 @@ import type {
   HirIfStmt,
   HirLambda,
   HirLiteral,
+  HirMatchArm,
+  HirMatchExpr,
   HirMember,
   HirModule,
   HirPattern,
@@ -425,6 +446,11 @@ const RESERVED_TYPE_NAMES: ReadonlySet<string> = new Set([
 ]);
 
 const INDENT = "  ";
+
+/** The `const` a match keeps its subject in: `match` is an if-chain over one evaluation of the
+ *  subject, so the subject is named once. Derived from the runtime namespace so it is not a name
+ *  a Setu program is likely to have written itself. */
+const MATCH_TEMP = `${RUNTIME_NAME}Match`;
 
 /** One rendered expression: its text and the JavaScript precedence of that text. */
 interface Rendered {
@@ -806,8 +832,7 @@ class JsEmitter {
         return { text: `${RUNTIME_NAME}.list(${items.join(", ")})`, prec: PREC.postfix };
       }
       case "matchExpr":
-        this.report("E8902", node.span, "'match'");
-        return { text: "undefined", prec: PREC.primary };
+        return this.matchExpr(node);
     }
   }
 
@@ -957,6 +982,135 @@ class JsEmitter {
         ? this.expr(node.else, PREC.conditional)
         : this.blockAsExpr(node.else);
     return { text: `${condition} ? ${thenText} : ${elseText}`, prec: PREC.conditional };
+  }
+
+  /** `match subject { arms }` (LANG-045): an arrow IIFE that evaluates the subject once and then
+   *  tries the arms in order as a chain of `if` statements, so the first arm whose pattern
+   *  matches returns its body. A pattern is a condition over the value plus the `const` bindings
+   *  it makes, and a guard is an `if` around the body, so a guard that fails falls through to
+   *  the arms below it.
+   *
+   *  An enum pattern tests the runtime's tag: an enum value is `{ tag, payload }` with the enum's
+   *  name in a non-enumerable `enum` (WP-027), so `Shape.Circle => ...` becomes
+   *  `__setuMatch.enum === "Shape" && __setuMatch.tag === "Circle"`. The chain ends in a throw:
+   *  a match that leaves a value out is E4031 from the exhaustiveness checker, so reaching the
+   *  end means the program did not check. The subject is held in one `const` whose name is
+   *  derived from the runtime namespace (`__setuMatch`), so no Setu declaration shadows it by
+   *  accident.
+   */
+  private matchExpr(node: HirMatchExpr): Rendered {
+    const parts: string[] = [`const ${MATCH_TEMP} = ${this.expr(node.subject, 0)};`];
+    for (const arm of node.arms) {
+      const text = this.matchArm(arm, MATCH_TEMP);
+      if (text !== null) parts.push(text);
+    }
+    parts.push('throw new Error("non-exhaustive match");');
+    return { text: `(() => { ${parts.join(" ")} })()`, prec: PREC.postfix };
+  }
+
+  /** One arm as an `if` statement over the matched value: `if (condition) { bindings;
+   *  return body; }`, with the body behind the guard's `if` when the arm has one. `null` when
+   *  the pattern is one this backend does not emit — `patternMatch` has already reported it. */
+  private matchArm(arm: HirMatchArm, value: string): string | null {
+    let pattern: HirPattern = arm.pattern;
+    let guard: string | null = null;
+    if (pattern.kind === "guardPat") {
+      guard = this.expr(pattern.guard, 0);
+      pattern = pattern.pattern;
+    }
+    const matched = this.patternMatch(pattern, value);
+    if (matched === null) return null;
+    const body = this.expr(arm.body, 0);
+    const statements = [...matched.bindings];
+    if (guard === null) statements.push(`return ${body};`);
+    else statements.push(`if (${guard}) { return ${body}; }`);
+    return `if (${matched.condition}) { ${statements.join(" ")} }`;
+  }
+
+  /** A pattern as the condition that tests it and the `const` bindings it introduces, over the
+   *  JavaScript expression `value` that holds the value being matched. `null` when the pattern is
+   *  one this backend does not emit, after reporting it (E8902): an or-pattern whose alternatives
+   *  bind names, and a guard nested inside another pattern.
+   *
+   *  The shapes are the runtime's value model: an enum value is `{ tag, payload }` with its enum's
+   *  name in `enum`, a struct value is a plain record with its name in `__type`, a list and a
+   *  tuple are arrays. */
+  private patternMatch(
+    pattern: HirPattern,
+    value: string,
+  ): { readonly condition: string; readonly bindings: string[] } | null {
+    switch (pattern.kind) {
+      case "wildcardPat":
+        return { condition: "true", bindings: [] };
+      case "identPat":
+        return { condition: "true", bindings: [`const ${pattern.name} = ${value};`] };
+      case "literalPat": {
+        const literal: HirLiteral = {
+          kind: "literal",
+          literalKind: pattern.literalKind,
+          text: pattern.text,
+          span: pattern.span,
+        };
+        const text = this.literal(literal).text;
+        return { condition: `${RUNTIME_NAME}.eq(${value}, ${text})`, bindings: [] };
+      }
+      case "enumPat":
+        return {
+          condition: `${value}.enum === ${JSON.stringify(pattern.enumName)} && ${value}.tag === ${JSON.stringify(pattern.variant)}`,
+          bindings: [],
+        };
+      case "atPat": {
+        const inner = this.patternMatch(pattern.pattern, value);
+        if (inner === null) return null;
+        return {
+          condition: inner.condition,
+          bindings: [`const ${pattern.name} = ${value};`, ...inner.bindings],
+        };
+      }
+      case "orPat": {
+        const left = this.patternMatch(pattern.left, value);
+        const right = this.patternMatch(pattern.right, value);
+        if (left === null || right === null) return null;
+        if (left.bindings.length > 0 || right.bindings.length > 0) {
+          this.report("E8902", pattern.span, "or-pattern that binds a name");
+          return null;
+        }
+        return { condition: `(${left.condition}) || (${right.condition})`, bindings: [] };
+      }
+      case "structPat": {
+        const conditions = [`${value}.__type === ${JSON.stringify(pattern.structName)}`];
+        const bindings: string[] = [];
+        for (const field of pattern.fields) {
+          const path = `${value}.${field.name}`;
+          if (field.pattern === null) {
+            bindings.push(`const ${field.name} = ${path};`);
+            continue;
+          }
+          const inner = this.patternMatch(field.pattern, path);
+          if (inner === null) return null;
+          conditions.push(inner.condition);
+          bindings.push(...inner.bindings);
+        }
+        return { condition: conditions.join(" && "), bindings };
+      }
+      case "tuplePat":
+      case "listPat": {
+        const conditions = [`Array.isArray(${value})`, `${value}.length === ${pattern.elements.length}`];
+        const bindings: string[] = [];
+        for (const [index, element] of pattern.elements.entries()) {
+          const inner = this.patternMatch(element, `${value}[${index}]`);
+          if (inner === null) return null;
+          conditions.push(inner.condition);
+          bindings.push(...inner.bindings);
+        }
+        return { condition: conditions.join(" && "), bindings };
+      }
+      case "guardPat":
+        // A guard belongs to its arm, which `matchArm` puts around the body; a guard nested in
+        // another pattern has nowhere to go in an `if` chain.
+        this.report("E8902", pattern.span, "a guard inside a nested pattern");
+        return null;
+    }
   }
 
   private lambda(node: HirLambda): Rendered {

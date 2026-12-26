@@ -1,10 +1,10 @@
 {
   "id": "mch03-match-inline-nested",
-  "kind": "reject",
+  "kind": "run",
   "targets": [
     "js"
   ],
-  "expectDiagnostics": [
-    "E8902"
-  ]
+  "expectStdout": "3",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
 }
