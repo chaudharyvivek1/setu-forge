@@ -223,7 +223,7 @@ The records each backend exports (`<ID>_BACKEND_DIAGNOSTIC_RECORDS` in the backe
 
 ## Backends a build can select today
 
-`BUILD_TARGETS` in `src/build/targets.ts` lists **js, py, ts**: those are the targets `--target` accepts and the build driver emits, and the matrix has a column for each of them (the js backend, the py backend, the ts backend). The other fourteen backends have an emitter but are not selectable targets today: java (src/backend/java/emit.ts), go (src/backend/go/emit.ts), rust (src/backend/rust/emit.ts), cs (src/backend/cs/emit.ts), cpp (src/backend/cpp/emit.ts), swift (src/backend/swift/emit.ts), kotlin (src/backend/kotlin/emit.ts), wasm (src/backend/wasm/emit.ts), sql (src/backend/sql/emit.ts), php (src/backend/php/emit.ts), ruby (src/backend/ruby/emit.ts), lua (src/backend/lua/emit.ts), dart (src/backend/dart/emit.ts), zig (src/backend/zig/emit.ts).
+`BUILD_TARGETS` in `src/build/targets.ts` lists **js, py, ts, java, go, rust, cs, cpp, swift, kotlin, wasm, sql, php, ruby, lua, dart, zig**: those are the targets `--target` accepts and the build driver emits, and the matrix has a column for each of them (the js backend, the py backend, the ts backend, the java backend, the go backend, the rust backend, the cs backend, the cpp backend, the swift backend, the kotlin backend, the wasm backend, the sql backend, the php backend, the ruby backend, the lua backend, the dart backend, the zig backend). Every backend above is a selectable target.
 
 The plan (`docs/setu-plan/04-backends/INDEX.md`) names eighteen targets; the matrix above covers the seventeen this compiler has an emitter for.
 

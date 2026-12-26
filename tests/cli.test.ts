@@ -170,9 +170,10 @@ test("build without --target is an error", () => {
 });
 
 test("build with an unknown --target is an error", () => {
-  const r = run(["build", GOOD_FILE, "--target", "rust"], fakeIo(GOOD_FILES));
+  // rust is a target since audit backlog A-05 (every emitter); cobol is not one.
+  const r = run(["build", GOOD_FILE, "--target", "cobol"], fakeIo(GOOD_FILES));
   assert.equal(r.code, 2);
-  assert.match(r.stderr, /unknown target 'rust'/);
+  assert.match(r.stderr, /unknown target 'cobol'/);
 });
 
 test("a file that cannot be read is a usage error", () => {

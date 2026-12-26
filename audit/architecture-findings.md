@@ -38,19 +38,19 @@ through `setuc sir --passes match-lower`. Same for `src/ownership/check.ts`,
 E6004 double move) and the concurrency checker (E61xx, e.g. E6010 lock order cycle) into
 `runFrontEnd` as well. Traits and contracts remain library-only.
 
-## A-4 — the npm tarball ships the ledger and the fleet registry (P2)
+## A-4 — the npm tarball ships the ledger and the fleet registry (P2)  — **FIXED (A-04)**
 
 `package.json files: [dist/src, grammar, agents, ops, README.md, LICENSE, CHANGELOG.md]` →
 `npm pack --dry-run`: **747 files, 2.2 MB, 10.2 MB unpacked**, including `ops/workpackages.json`
-(37.9 kB), `ops/verifies/*`, `agents/*` (1,017 registry rows). **Fix:** ship `dist/src` + the
-grammar only, or move the registry to a docs package.
+(37.9 kB), `ops/verifies/*`, `agents/*` (1,017 registry rows). **Fixed (A-04):** `files` is now `dist/src`, `grammar`, `README.md`, `LICENSE`, `CHANGELOG.md` —
+653 files, 9.7 MB unpacked (was 747 / 10.2 MB); a test asserts `ops` and `agents` are not shipped.
 
-## A-5 — `setuc build --target` accepts 3 of the 17 emitters (P2)
+## A-5 — `setuc build --target` accepts 3 of the 17 emitters (P2)  — **FIXED (A-05)**
 
 `src/build/targets.ts:40` — `BUILD_TARGETS = ["js","py","ts"]`. The other 14 emitters are real
 and 11 of them compile and run in CI (`.github/workflows/backends.yml`), but a user cannot ask
-for them. **Fix:** expose every emitter the toolchain check covers, or say why not in the CLI
-help.
+for them. **Fixed (A-05):** `TARGETS` (CLI) and `BUILD_TARGETS` (driver) list all 17 emitters; the usage
+names them; the backend matrix was regenerated to say so.
 
 ## A-6 — the diagnostics catalogue is larger than the compiler's record tables (P3, documented)
 

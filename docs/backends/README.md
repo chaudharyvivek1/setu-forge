@@ -38,9 +38,9 @@ front end (`runFrontEnd` in `src/build/pipeline.ts`) and then through each backe
 
 No cell is filled in by hand, and nothing is inferred from the plan pages. The plan's
 [backends index](../setu-plan/04-backends/INDEX.md) names eighteen targets; this matrix covers the
-seventeen the compiler has an emitter for today. Only `js`, `py` and `ts` are selectable build
-targets (`BUILD_TARGETS` in `src/build/targets.ts`); the matrix says so in its "Backends a build
-can select today" section.
+seventeen the compiler has an emitter for today. Every one of them is a selectable build target
+(`BUILD_TARGETS` in `src/build/targets.ts` — all seventeen since audit backlog A-05); the matrix
+says so in its "Backends a build can select today" section.
 
 ## Related
 

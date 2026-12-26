@@ -1,7 +1,7 @@
 {
   "name": "setuc",
   "version": "0.0.2",
-  "description": "setuc — the Setu compiler (Setu Forge)",
+  "description": "setuc \u2014 the Setu compiler (Setu Forge)",
   "type": "module",
   "bin": {
     "setuc": "dist/src/cli.js"
@@ -42,8 +42,6 @@
   "files": [
     "dist/src",
     "grammar",
-    "agents",
-    "ops",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"

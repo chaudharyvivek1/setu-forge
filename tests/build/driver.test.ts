@@ -107,7 +107,7 @@ test("build: driver and target selection", () => {
   assert.deepEqual(pathsOf(nested, "py"), ["build/py/nested/helper.py"]);
 
   // An unknown target is an error, and it blocks the build: nothing is emitted.
-  const unknown = build({ modules, targets: "js,rust" });
+  const unknown = build({ modules, targets: "js,cobol" });
   assert.equal(unknown.ok, false);
   assert.equal(unknown.blocked, true);
   assert.equal(unknown.files.size, 0);
@@ -115,12 +115,15 @@ test("build: driver and target selection", () => {
   const error = unknown.errors[0];
   assert.ok(error);
   assert.equal(error.kind, "unknown-target");
-  assert.equal(error.value, "rust");
-  assert.equal(error.message, "unknown target 'rust' (expected js, py, ts)");
-  assert.deepEqual(error.expected, ["js", "py", "ts"]);
+  assert.equal(error.value, "cobol");
+  assert.equal(
+    error.message,
+    "unknown target 'cobol' (expected js, py, ts, java, go, rust, cs, cpp, swift, kotlin, wasm, sql, php, ruby, lua, dart, zig)",
+  );
+  assert.deepEqual(error.expected, BUILD_TARGETS);
 
   // The same rejection through the selection function alone.
-  const selection = parseTargetList("js,rust");
+  const selection = parseTargetList("js,cobol");
   assert.equal(selection.ok, false);
   assert.deepEqual(selection.targets, []);
   assert.equal(selection.errors.length, 1);
@@ -129,7 +132,7 @@ test("build: driver and target selection", () => {
   const none = build({ modules, targets: " , " });
   assert.equal(none.ok, false);
   assert.equal(none.errors[0]?.kind, "no-targets");
-  assert.equal(none.errors[0]?.message, "no target selected (expected js, py, ts)");
+  assert.equal(none.errors[0]?.message, "no target selected (expected js, py, ts, java, go, rust, cs, cpp, swift, kotlin, wasm, sql, php, ruby, lua, dart, zig)");
 
   // The output is deterministic: the same request twice is byte-identical, and so is the
   // request with the modules in the other order and the targets written in the other order.
@@ -157,14 +160,22 @@ test("build: target selection parses, rejects and dedupes a --target list", () =
   assert.deepEqual(parseTargetList(["js", "py,js"]).targets, ["js", "py"]);
 
   // Unknown items are reported, one error each, in the order they appeared.
-  const mixed = parseTargetList("js,rust,go");
+  const mixed = parseTargetList("js,cobol,fortran");
   assert.equal(mixed.ok, false);
   assert.deepEqual(mixed.targets, []);
   assert.deepEqual(
     mixed.errors.map((error) => [error.kind, error.value, error.message]),
     [
-      ["unknown-target", "rust", "unknown target 'rust' (expected js, py, ts)"],
-      ["unknown-target", "go", "unknown target 'go' (expected js, py, ts)"],
+      [
+        "unknown-target",
+        "cobol",
+        "unknown target 'cobol' (expected js, py, ts, java, go, rust, cs, cpp, swift, kotlin, wasm, sql, php, ruby, lua, dart, zig)",
+      ],
+      [
+        "unknown-target",
+        "fortran",
+        "unknown target 'fortran' (expected js, py, ts, java, go, rust, cs, cpp, swift, kotlin, wasm, sql, php, ruby, lua, dart, zig)",
+      ],
     ],
   );
 
@@ -177,7 +188,25 @@ test("build: target selection parses, rejects and dedupes a --target list", () =
   assert.equal(parseTargetList("").ok, false);
 
   // The extensions the layout rule uses.
-  assert.deepEqual(BUILD_TARGETS.map(targetExtension), [".js", ".py", ".ts"]);
+  assert.deepEqual(BUILD_TARGETS.map(targetExtension), [
+    ".js",
+    ".py",
+    ".ts",
+    ".java",
+    ".go",
+    ".rs",
+    ".cs",
+    ".cpp",
+    ".swift",
+    ".kt",
+    ".wat",
+    ".sql",
+    ".php",
+    ".rb",
+    ".lua",
+    ".dart",
+    ".zig",
+  ]);
   assert.equal(DEFAULT_OUT_DIR, "build");
 });
 
@@ -323,14 +352,15 @@ test("build: buildFromFiles reads the fixtures from disk and writeBuild writes t
   assert.deepEqual(written, [...result.files.keys()]);
 
   written.length = 0;
-  assert.deepEqual(writeBuild(build({ modules: [fixtureModule(HELLO)], targets: "rust" }), io), []);
+  // An unknown target selects nothing, so nothing is written (rust is a target now; cobol is not).
+  assert.deepEqual(writeBuild(build({ modules: [fixtureModule(HELLO)], targets: "cobol" }), io), []);
   assert.deepEqual(written, []);
 });
 
 test("build: the driver's targets are the CLI's targets", () => {
-  // `src/cli.ts` (WP-047) spells the same three targets; a target the driver emits is a target
-  // the CLI can ask for, and the other way round.
+  // `src/cli.ts` (WP-047) spells the same targets (17 since audit backlog A-05: every emitter);
+  // a target the driver emits is a target the CLI can ask for, and the other way round.
   const fromCli: readonly CliTarget[] = BUILD_TARGETS;
   const fromDriver: readonly Target[] = fromCli;
-  assert.deepEqual([...fromDriver], ["js", "py", "ts"]);
+  assert.deepEqual([...fromDriver], [...fromCli]);
 });

@@ -6,7 +6,7 @@
  * the `fmt` command of WP-048, "Formatter CLI and editor config":
  *
  *     setuc check <file.setu> [--format text|json|sarif]
- *     setuc build <file.setu> --target js|py|ts [--out <path>]
+ *     setuc build <file.setu> --target <target> [--out <path>]
  *     setuc run   <file.setu>
  *     setuc explain <file.setu>
  *     setuc fmt   <file.setu> [--check] [--write]
@@ -90,7 +90,21 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { emitJsModule } from "./backend/js/emit.js";
+import { emitCppModule } from "./backend/cpp/emit.js";
+import { emitCsModule } from "./backend/cs/emit.js";
+import { emitDartModule } from "./backend/dart/emit.js";
+import { emitGoModule } from "./backend/go/emit.js";
+import { emitJavaModule } from "./backend/java/emit.js";
+import { emitKotlinModule } from "./backend/kotlin/emit.js";
+import { emitLuaModule } from "./backend/lua/emit.js";
+import { emitPhpModule } from "./backend/php/emit.js";
 import { emitPyModule } from "./backend/py/emit.js";
+import { emitRubyModule } from "./backend/ruby/emit.js";
+import { emitRustModule } from "./backend/rust/emit.js";
+import { emitSqlModule } from "./backend/sql/emit.js";
+import { emitSwiftModule } from "./backend/swift/emit.js";
+import { emitWasmModule } from "./backend/wasm/emit.js";
+import { emitZigModule } from "./backend/zig/emit.js";
 import { emitTsModule } from "./backend/ts/emit.js";
 import { SETUC_TOOL_NAME, buildDiagnosticJson, renderDiagnosticJson } from "./diagnostics/json.js";
 import { fromDiagnostic, positionAt, type DiagnosticRecord } from "./diagnostics/record.js";
@@ -162,7 +176,7 @@ Usage:
   setuc --version
   setuc --help
   setuc check <file.setu> [--format text|json|sarif]
-  setuc build <file.setu> --target js|py|ts [--out <path>]
+  setuc build <file.setu> --target <target> [--out <path>]
   setuc run <file.setu>
   setuc explain <file.setu>
   setuc fmt <file.setu> [--check] [--write]
@@ -176,7 +190,8 @@ Commands:
            the diagnostics. The text renderer is the default; --format json prints the diagnostic
            document and --format sarif prints a SARIF 2.1.0 log.
   build    Emit the target source to stdout, or to --out <path>, and print a one-line summary.
-           The target is required: js, py or ts.
+           The target is required. Targets: js, py, ts, java, go, rust, cs, cpp, swift,
+           kotlin, wasm, sql, php, ruby, lua, dart, zig.
   run      Build JavaScript and run it with node. The program's stdout and stderr are forwarded
            and the command exits with the program's exit code.
   explain  Print a compact JSON description of the module: its items and their types.
@@ -226,10 +241,45 @@ export type DiagnosticFormat = "text" | "json" | "sarif";
 export const DIAGNOSTIC_FORMATS: readonly DiagnosticFormat[] = ["text", "json", "sarif"];
 
 /** The targets `build` can emit. */
-export type Target = "js" | "py" | "ts";
+export type Target =
+  | "js"
+  | "py"
+  | "ts"
+  | "java"
+  | "go"
+  | "rust"
+  | "cs"
+  | "cpp"
+  | "swift"
+  | "kotlin"
+  | "wasm"
+  | "sql"
+  | "php"
+  | "ruby"
+  | "lua"
+  | "dart"
+  | "zig";
 
 /** Every target `--target` accepts, in the order the usage names them. */
-export const TARGETS: readonly Target[] = ["js", "py", "ts"];
+export const TARGETS: readonly Target[] = [
+  "js",
+  "py",
+  "ts",
+  "java",
+  "go",
+  "rust",
+  "cs",
+  "cpp",
+  "swift",
+  "kotlin",
+  "wasm",
+  "sql",
+  "php",
+  "ruby",
+  "lua",
+  "dart",
+  "zig",
+];
 
 /** The output formats `sir` can print. */
 export type SirFormat = "text" | "json";
@@ -406,11 +456,33 @@ export function emitSource(source: string, target: Target): EmitResult {
   };
 }
 
+/** The emitter of every target (audit backlog A-05: `build --target` accepts all 17 emitters,
+ *  not just the three the conformance corpus runs). */
+const EMITTERS: Readonly<
+  Record<Target, (module: HirModule) => { code: string; diagnostics: readonly Diagnostic[] }>
+> = {
+  js: (m) => emitJsModule(m),
+  py: (m) => emitPyModule(m),
+  ts: (m) => emitTsModule(m),
+  java: (m) => emitJavaModule(m),
+  go: (m) => emitGoModule(m),
+  rust: (m) => emitRustModule(m),
+  cs: (m) => emitCsModule(m),
+  cpp: (m) => emitCppModule(m),
+  swift: (m) => emitSwiftModule(m),
+  kotlin: (m) => emitKotlinModule(m),
+  wasm: (m) => emitWasmModule(m),
+  sql: (m) => emitSqlModule(m),
+  php: (m) => emitPhpModule(m),
+  ruby: (m) => emitRubyModule(m),
+  lua: (m) => emitLuaModule(m),
+  dart: (m) => emitDartModule(m),
+  zig: (m) => emitZigModule(m),
+};
+
 /** The backend of one target. */
 function emitFor(target: Target, module: HirModule): { code: string; diagnostics: readonly Diagnostic[] } {
-  if (target === "js") return emitJsModule(module);
-  if (target === "py") return emitPyModule(module);
-  return emitTsModule(module);
+  return EMITTERS[target](module);
 }
 
 /** Lift a pass's diagnostics to the shared record shape, against the file and its source text. */
