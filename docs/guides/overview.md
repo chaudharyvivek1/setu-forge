@@ -100,9 +100,10 @@ verified against the original — and it exposed four compiler gaps that are now
 - **Tests:** 2,242 (2,236 pass, 6 skipped); the gate is `bash tools/verify.sh`.
 - **Works today:** the conformance corpus runs on the JavaScript and Python targets (both
   200/200; TypeScript is compile-only on Node 20); the core language above compiles and runs.
-  Six more backends — java, go, rust, cs, php, ruby — are compiled and run by CI on every push.
+  Eleven backends — java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql — are compiled and
+  run by CI on every push.
 - **Specified but not implemented yet:** the standard library (63 modules — no `fs`, `http`, JSON);
-  the other 8 backends are structural-check-only. `impl` methods and `agent` blocks emit on the
+  the other 3 backends (kotlin, dart, zig) are structural-check-only. `impl` methods and `agent` blocks emit on the
   JavaScript target (a method on the struct prototype; an agent as a module-level descriptor).
 - **Token benchmark:** three measured numbers against the plan's 55% claim. The module summary
   saves **43.6%** (4,442 → 2,506 tokens on 3 one-shot tasks) and the 40-turn agent task saves
@@ -112,9 +113,9 @@ verified against the original — and it exposed four compiler gaps that are now
   render. Of the plan's five mechanisms, two are measured outright, one in part, and two — pack
   hash cache, compact grammar — are not measured at all. See
   [the v2 report](../benchmark/token-benchmark-v2.md) and [v1](../benchmark/token-benchmark-v1.md).
-- **Known gaps** listed in the [README](../../README.md): 8 backends structural-only, the plan's
-  grammar pages older than the parser, 185 plan codes with a page marked not implemented, the
-  standard library missing.
+- **Known gaps** listed in the [README](../../README.md): 3 backends structural-only, 185 plan
+  codes with a page marked not implemented, the standard library missing, two of the five token
+  mechanisms unmeasured.
 
 ## Why someone would download / use it
 

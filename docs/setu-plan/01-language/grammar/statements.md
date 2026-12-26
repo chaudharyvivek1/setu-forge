@@ -15,12 +15,20 @@
 ```ebnf
 stmt  = letStmt | exprStmt | ifStmt | forStmt | whileStmt | returnStmt
       | tryStmt | throwStmt | deferStmt | guardStmt | block
+      | breakStmt | continueStmt
 block = '{' { stmt } [expr] '}'
+breakStmt = 'break' [ label ]
+continueStmt = 'continue' [ label ]
+label = ident
+forStmt = [ label ':' ] 'for' pat 'in' expr block
+whileStmt = [ label ':' ] 'while' expr block
 ```
 
 ## Notes
 
 A block's value is its last expression; a trailing semicolon discards the value.
+
+Corrected 2026-12-26: this page had no `break` / `continue` production and no loop label. The parser reads both as statements — not expressions — and accepts a label on a `for` or a `while` loop and on nothing else: `outer: for i in xs { break outer }`, `outer: while true { continue outer }`. The label is the loop's own `ident` and `:` leaves (`src/frontend/parser.ts`, `parseBreakStmt` / `parseContinueStmt` / `parseLoopLabel`).
 
 ## Rules
 

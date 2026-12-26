@@ -14,13 +14,15 @@
 
 ```ebnf
 tryStmt = 'try' block { catchClause }
-catchClause = 'catch' ident ':' type block
+catchClause = 'catch' [ '(' ] [ ident ] [ ')' ] block
 throwStmt = 'throw' expr
 ```
 
 ## Notes
 
 Catch clauses are tried top to bottom; the last clause must be a catch-all type if any error is unhandled.
+
+Corrected 2026-12-26: this page gave `catchClause` the typed form `catch ident ':' type block`, which the parser rejects (E2012 and E2001). It reads `catch`, `catch e` and `catch (e)` instead (`src/frontend/parser.ts`, `parseTryStmt`).
 
 ## Rules
 

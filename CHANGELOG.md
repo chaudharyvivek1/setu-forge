@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- audit P1: the backend toolchain check now covers 11 backends — cpp, swift, lua, wasm and sql added
+- docs(plan): the grammar pages (GRAM-012/004/017/003/005) updated to the parser's shapes; grammar.ts regenerated
 - fix(typecheck): a module-level `const` binding is immutable — assigning to it is E4026 (was silent, then a run-time TypeError)
 - docs: every page re-checked against the compiler — test count, backend coverage, labelled loops, the let/const entry
 - fix(cs): a local is declared `object?` not `var` (CS0266 found by the new toolchain CI)

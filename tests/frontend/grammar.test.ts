@@ -223,7 +223,7 @@ test("grammar/setu.ebnf exists and declares a rule for every grammar page", () =
 
 test("the GRAM-012 operator table is generated from grammar/setu.ebnf", async () => {
   const plan = planPrecedence();
-  assert.equal(plan.length, 10, "operators.md lists 10 precedence levels");
+  assert.equal(plan.length, 15, "operators.md lists 15 precedence levels (the parser's table)");
 
   const grammarText = readFileSync(GRAMMAR_FILE, "utf8");
   assert.equal(
@@ -233,11 +233,11 @@ test("the GRAM-012 operator table is generated from grammar/setu.ebnf", async ()
   );
 
   const generated = await tables();
-  assert.equal(generated.PRECEDENCE.length, 10, "the generated table has 10 levels");
+  assert.equal(generated.PRECEDENCE.length, 15, "the generated table has 15 levels");
   assert.deepEqual(
     generated.PRECEDENCE.map((row) => row.level),
-    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-    "levels 1…10 in order",
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    "levels 1…15 in order",
   );
   for (let i = 0; i < plan.length; i += 1) {
     const want = at(plan, i, "plan precedence level");
@@ -250,7 +250,7 @@ test("the GRAM-012 operator table is generated from grammar/setu.ebnf", async ()
   // the plan states right associativity for one level only
   const right = generated.PRECEDENCE.filter((row) => row.associativity === "right");
   assert.equal(right.length, 1, "exactly one level is right associative");
-  assert.equal(at(right, 0, "right associative level").level, 10);
+  assert.equal(at(right, 0, "right associative level").level, 15);
   assert.equal(at(right, 0, "right associative level").note, "right associative");
 });
 

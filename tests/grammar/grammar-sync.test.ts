@@ -11,14 +11,15 @@
  *   - `mut` parameters — LANG-032 (reference/mut-binding.md), AUDIT-P3:
  *     `fn bump(mut self: P)`, `fn add(mut x: int)`. The file said `param = ident [ ':' type ]`;
  *     the parser reads `param = [ 'mut' ] ident [ ':' type ]` (src/frontend/parser.ts,
- *     parseParam). GRAM-005 (declarations.md) leaves `params` undefined, so the production lives
- *     in @support and no plan page is edited.
+ *     parseParam). GRAM-005 (declarations.md) left `params` undefined; since 2026-12-26 the
+ *     production is that page's own, folded back from @support into the page block.
  *   - loop labels — LANG-049 (reference/labelled-break.md), AUDIT-P2: `outer: for …`,
- *     `outer: while …`, `break outer`, `continue outer`. GRAM-004 (statements.md) defines no
+ *     `outer: while …`, `break outer`, `continue outer`. GRAM-004 (statements.md) defined no
  *     label production; the parser reads `forStmt = [ label ':' ] 'for' …` and
- *     `whileStmt = [ label ':' ] 'while' …` (parseLoopLabel).
+ *     `whileStmt = [ label ':' ] 'while' …` (parseLoopLabel), and since 2026-12-26 both the
+ *     label and the labelled loops are GRAM-004's own productions.
  *   - `break` / `continue` — LANG-048 (reference/loop-control.md), GAP-17: two statements the
- *     GRAM-004 page block does not list in `stmt`. The parser reads
+ *     GRAM-004 page block did not list in `stmt`; since 2026-12-26 it does. The parser reads
  *     `breakStmt = 'break' [ label ]` and `continueStmt = 'continue' [ label ]`
  *     (parseBreakStmt / parseContinueStmt).
  *
@@ -202,9 +203,15 @@ test("grammar: the generator indexes the new productions", async () => {
     if (found === undefined) throw new Error(`no rule ${name}`);
     return found;
   };
-  // none of these has a grammar page of its own: they live in the @support section, so no plan
-  // page has to be edited to carry them (GRAM-004 and GRAM-005 are left verbatim)
-  for (const name of ["breakStmt", "continueStmt", "label", "param", "letStmt", "ifLetExpr"]) {
+  // the loop-control and label productions are GRAM-004's own since 2026-12-26 (statements.md),
+  // and `param` is GRAM-005's (declarations.md); `letStmt` and `ifLetExpr` stay in @support
+  for (const name of ["breakStmt", "continueStmt", "label", "forStmt", "whileStmt"]) {
+    assert.equal(rule(name).page, "statements.md", `${name} is a GRAM-004 production`);
+    assert.equal(rule(name).docId, "GRAM-004", `${name} carries the GRAM-004 Doc ID`);
+  }
+  assert.equal(rule("param").page, "declarations.md", "param is a GRAM-005 production");
+  assert.equal(rule("param").docId, "GRAM-005", "param carries the GRAM-005 Doc ID");
+  for (const name of ["letStmt", "ifLetExpr"]) {
     assert.equal(rule(name).page, "supporting", `${name} is a supporting rule`);
     assert.equal(rule(name).docId, "", `${name} claims no plan Doc ID`);
   }

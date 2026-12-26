@@ -14,14 +14,21 @@
 
 ```ebnf
 expr  = literal | ident | call | binary | unary | ifExpr | matchExpr | lambda | pipe
+      | member | index | tryExpr | assign
 call  = expr '(' [arg {',' arg}] ')'
 arg   = [ident ':'] expr
 pipe  = expr '|>' expr
+member = expr '.' ident
+index  = expr '[' expr ']'
+tryExpr = expr '?'
+assign = expr ( '=' | '+=' | '-=' ) expr
 ```
 
 ## Notes
 
 The pipe operator is left-associative with the lowest precedence above assignment.
+
+Corrected 2026-12-26: this page listed `call` and `pipe` and no other expression production. The parser also reads member access, index, the postfix `?` and assignment, each a CST node of that name; the three postfix forms bind tighter than every binary operator and chain left to right with a call, so `read(p)?.len` is `(read(p)?).len`, and assignment is the loosest level, right-associative (`src/frontend/parser.ts`, `parsePostfix` / `parseAssignment`). A `?` after a type is `typeOptional` (GRAM-002), a different production.
 
 ## Rules
 

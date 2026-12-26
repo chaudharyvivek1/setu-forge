@@ -16,11 +16,15 @@
 decl  = moduleDecl | importDecl | fnDecl | structDecl | enumDecl
       | traitDecl | implDecl | typeAlias | constDecl | agentDecl | macroDecl
 fnDecl = ['pub'] ['async'] 'fn' ident [generic] '(' params ')' ['->' type] [effects] block
+params = [ param { ',' param } ]
+param  = [ 'mut' ] ident [ ':' type ]
 ```
 
 ## Notes
 
 Declarations are allowed only at module level; a nested fn is a closure and needs the fn keyword with no name.
+
+Corrected 2026-12-26: this page left `params` undefined and its `param` carried no `mut`. The parser reads `mut self: P` and `mut x: int` — `mut` is taken as the modifier only when a name follows, so a parameter named `mut` still reads as the plain form (`src/frontend/parser.ts`, `parseParam`).
 
 ## Rules
 

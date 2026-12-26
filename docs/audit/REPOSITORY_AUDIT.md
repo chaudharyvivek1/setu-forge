@@ -17,9 +17,9 @@ three concrete Python conformance failures.
   `run`, `explain`, `fmt`, `sir`, `ledger` all run against the checkout.
 - The **JavaScript** backend is the one the conformance corpus runs: 200/200 core cases pass.
   Python passes 197/200 (3 real failures, §4.1). TypeScript is compile-only on Node 20.
-- 8 of the 17 emitters are structural-check-only: no toolchain in CI, so no output is executed.
-  (Six more — java, go, rust, cs, php, ruby — are compiled and run by `.github/workflows/backends.yml`
-  since audit batch 6.)
+- 3 of the 17 emitters are structural-check-only (kotlin, dart, zig): no toolchain in CI, so no
+  output is executed. The other 14 are compiled and run by `.github/workflows/backends.yml` (11 of
+  them) or the conformance corpus (js, py, ts).
 - The standard library is specified (63 modules) and **not implemented** — documented as such in
   the README and in `docs/guides/stdlib-effects.md`.
 - `impl` methods and `agent` blocks parse and type-check, but the JavaScript backend reports
@@ -88,7 +88,7 @@ three concrete Python conformance failures.
 with a block body and a nested if-expression are hoisted to helper `def`s. The core corpus is now
 **js 200/200, py 200/200**, ts compile-only.
 
-### P1 — 12 of 17 backends are structural-check-only  — **PARTLY FIXED** (toolchain CI)
+### P1 — 12 of 17 backends are structural-check-only  — **FIXED** for 9 of them (toolchain CI)
 
 **Evidence.** Only `js`, `py` and `ts` are `BUILD_TARGETS` (`src/build/targets.ts:40`); the
 multi-target runner can execute only js and py here (no JDK, no Go, no Rust toolchain in CI).
@@ -100,11 +100,13 @@ matrix and the README say so, but the claim is easy to over-read.
 **Suggested fix.** Add per-toolchain CI jobs where a runner image has the toolchain (the Rust
 compile subtest already runs on GitHub's runner); otherwise keep the wording "emitters".
 
-**Partly fixed.** `tools/check-backends.sh` emits, compiles and runs a probe for the six backends
-whose toolchain is on GitHub's `ubuntu-latest` image — java, go, rust, cs, php, ruby — and
-compares stdout with the JavaScript run; a missing toolchain is a clean `skip`. A new
-`.github/workflows/backends.yml` runs it on every push and pull request. The other six (cpp, swift,
-kotlin, wasm, sql, lua, dart, zig) stay structural-only.
+**Fixed for 11 of the 17.** `tools/check-backends.sh` emits, compiles and runs a probe for every
+backend whose toolchain the runner has or can install — java, go, rust, cs, php, ruby, and now
+cpp (g++), swift (swiftc), lua (lua5.4), wasm (wat2wasm + a node host) and sql (sqlite3 parses
+every statement) — and compares stdout with the JavaScript run; a missing toolchain is a clean
+`skip`. `.github/workflows/backends.yml` installs lua5.4, wabt, sqlite3 and g++ and runs it on
+every push and pull request. kotlin, dart and zig need a toolchain the image does not carry and
+stay structural-only.
 
 ### P2 — `impl` methods and `agent` blocks are not emitted by the JavaScript backend  — **FIXED** (commit `6c49a03`)
 
