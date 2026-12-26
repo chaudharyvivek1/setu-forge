@@ -298,11 +298,10 @@ fn main() -&gt; int {
 literal does not parse. The field name <code>x</code> inside the braces is <code>E3001</code>, and the <code>p.x</code> after it is
 <code>E4019</code> (the <code>let</code> it reads was never bound). Fields go one per line with a comma; the same goes
 for the cases of an enum.</p>
-<p>Then <code>Point(1, 2)</code> itself is reported by the type checker as <code>E4018</code> &quot;Cannot call a non-function&quot;,
-because a struct constructor is not modelled as a call. That one is a false positive you can
-ignore: it is an analysis error, so <code>setuc build --target js</code> prints it, counts it, and still
-emits the module. A field the struct does not have is <code>E4007</code> — <code>fn f(p: Point) -&gt; int { p.z }</code> —
-when the type of the value is known.</p>
+<p><code>Point(1, 2)</code> — the positional constructor — checks clean: the type checker types a struct name
+in callee position as the struct&#39;s constructor, its fields in declaration order as the
+parameters (a wrong count is <code>E4005</code>, a wrong field type is <code>E4004</code>). A field the struct does not
+have is <code>E4007</code> — <code>fn f(p: Point) -&gt; int { p.z }</code> — when the type of the value is known.</p>
 <p>Enum values work now. <code>let c = Colour.Red</code> checks clean, builds and prints <code>Red</code>; so does
 <code>Colour.Red == Colour.Red</code>, a payload case such as <code>Shape.Circle(2.5)</code>, and passing a case to a
 function that takes the enum. The earlier gap — a qualified case reported as <code>E4019</code>, field access
@@ -434,8 +433,8 @@ than a plain value.</p>
 </tr>
 <tr>
 <td>structs / enums</td>
-<td><code>Point(1, 2)</code> is <code>E4018</code>; the brace literal does not parse; <code>Colour.Red</code> works</td>
-<td>positional and named construction</td>
+<td>the brace literal does not parse; <code>Point(1, 2)</code> and <code>Colour.Red</code> work</td>
+<td>named construction</td>
 </tr>
 <tr>
 <td>effects</td>

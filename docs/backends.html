@@ -69,11 +69,11 @@
 <tbody><tr>
 <td><a href="backends-feature-matrix.html">feature-matrix.md</a></td>
 <td><code>tools/gen-backend-matrix.mjs</code> (WP-142)</td>
-<td>The five backends (js, py, ts, java, go) against twelve language features: what each backend emits today and what it reports as a diagnostic.</td>
+<td>The seventeen backends (js, py, ts, java, go, rust, cs, cpp, swift, kotlin, wasm, sql, php, ruby, lua, dart, zig) against twelve language features: what each backend emits today and what it reports as a diagnostic.</td>
 </tr>
 </tbody></table></div>
 <h2>Regenerating</h2>
-<p>Both pages read the build (<code>dist/</code>), so build first:</p>
+<p>The page reads the build (<code>dist/</code>), so build first:</p>
 <pre><code class="language-sh">npm run build
 node tools/gen-backend-matrix.mjs            # write docs/backends/feature-matrix.md
 node tools/gen-backend-matrix.mjs --check    # exit 1 when the page is out of date
@@ -82,8 +82,10 @@ node tools/gen-backend-matrix.mjs --check    # exit 1 when the page is out of da
 <h2>How the feature matrix is derived</h2>
 <p>Each feature has a small Setu probe module inside the generator. The probe goes through the shared
 front end (<code>runFrontEnd</code> in <code>src/build/pipeline.ts</code>) and then through each backend&#39;s own emitter
-(<code>emitJsModule</code>, <code>emitPyModule</code>, <code>emitTsModule</code>, <code>emitJavaModule</code>, <code>emitGoModule</code>) with that
-backend&#39;s default options. The cell is what came back:</p>
+(<code>emitJsModule</code>, <code>emitPyModule</code>, <code>emitTsModule</code>, <code>emitJavaModule</code>, <code>emitGoModule</code>, <code>emitRustModule</code>,
+<code>emitCsModule</code>, <code>emitCppModule</code>, <code>emitSwiftModule</code>, <code>emitKotlinModule</code>, <code>emitWasmModule</code>,
+<code>emitSqlModule</code>, <code>emitPhpModule</code>, <code>emitRubyModule</code>, <code>emitLuaModule</code>, <code>emitDartModule</code>,
+<code>emitZigModule</code>) with that backend&#39;s default options. The cell is what came back:</p>
 <ul>
 <li>a diagnostic code the backend reported for the construct, taken from the code the emitter
 returns (and titled from the backend&#39;s <code>&lt;ID&gt;_BACKEND_DIAGNOSTIC_RECORDS</code> table), or</li>
@@ -94,7 +96,9 @@ emitter threw, or nothing was reported while the construct is absent from the em
 </ul>
 <p>No cell is filled in by hand, and nothing is inferred from the plan pages. The plan&#39;s
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/04-backends/INDEX.md">backends index</a> names eighteen targets; this matrix covers the
-five the compiler has an emitter for today.</p>
+seventeen the compiler has an emitter for today. Only <code>js</code>, <code>py</code> and <code>ts</code> are selectable build
+targets (<code>BUILD_TARGETS</code> in <code>src/build/targets.ts</code>); the matrix says so in its &quot;Backends a build
+can select today&quot; section.</p>
 <h2>Related</h2>
 <ul>
 <li><a href="diagnostics-messages.html">Diagnostic catalogue</a> — the codes the matrix cells name.</li>

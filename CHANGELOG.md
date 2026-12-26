@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- fix/setu-port-findings (RagForge port): struct constructors type-check; `.len()` on list and string
+- fix/setu-port-findings: bitwise operators `& | ^ << >> >>>` and the `std.math` prelude on the JS target
 - docs: README rewritten (badges, status, what works, known gaps), docs index refreshed, docs site rebuilt to 330 pages
 - GAP-19: pitfalls guide and teaching set refreshed to what the compiler does now
 - GAP-18: assignment to an immutable `let` is E4026 (was a runtime TypeError)

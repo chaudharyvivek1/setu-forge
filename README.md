@@ -61,9 +61,11 @@ That file is [`examples/hello.setu`](examples/hello.setu) — run it with
 `node dist/src/cli.js run examples/hello.setu`.
 
 The front end and the JavaScript backend cover the core language: `let` / `let mut`, `if` /
-`else`, `while`, `for`, `break` / `continue`, functions, recursion, `struct`, `enum`, `match`,
-list literals and indexing, `Option` / `Result`, `try` / `throw` / `defer`, closures, pipes,
-`effect` declarations, `task` and `agent` blocks. Diagnostics carry a code, a cause and a fix;
+`else`, `while`, `for`, `break` / `continue`, functions, recursion, `struct` (with `Point(1, 2)`
+constructors), `enum`, `match`, list literals, indexing and `.len()`, the bitwise operators
+`&` `|` `^` `<<` `>>` `>>>`, the `std.math` prelude (`abs`, `min`, `max`, `floor`, `ceil`,
+`round`, `sqrt`, `ln`, `cos`, `sin`), `Option` / `Result`, `try` / `throw` / `defer`, closures,
+pipes, `effect` declarations, `task` and `agent` blocks. Diagnostics carry a code, a cause and a fix;
 `E4026` for instance rejects an assignment to an immutable `let` at compile time instead of
 letting it crash at run time.
 
