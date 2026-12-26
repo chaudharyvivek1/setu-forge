@@ -334,7 +334,7 @@ test("diagnostics: Zig and the remaining catalogue pages", () => {
     assert.notEqual(today, null, `${page} states the catalogue total`);
     assert.equal(Number(today?.[1]), codes.length, `${page} states the catalogue total (${codes.length})`);
   }
-  assert.equal(codes.length, 309, "the catalogue holds 309 code pages after the gap closure");
+  assert.equal(codes.length, 310, "the catalogue holds 310 code pages after the gap closure (E4026, GAP-18)");
   assert.ok(totalCount <= codes.length, "the generator owns no more pages than the folder holds");
 
   // ---- 4. No `E`/`W` code of any record table is left without a page, bar the recorded five -----

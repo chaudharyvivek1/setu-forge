@@ -1,0 +1,8 @@
+// GAP-18: reading an immutable binding is fine; only rebinding it is an error.
+fn main() -> int {
+  let i = 2
+  let j = i * 3
+  return j + i
+}
+
+print(main())

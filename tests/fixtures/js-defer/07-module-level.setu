@@ -1,6 +1,6 @@
 // GAP-14 fixture: a module-level defer runs when the module body exits, and a binding the
 // initialiser declares is still visible to the function declared above it.
-let count = 0
+let mut count = 0
 defer print("module exit")
 
 fn bump() -> int {

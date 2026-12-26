@@ -1,0 +1,10 @@
+// GAP-18: a name a `match` arm binds is immutable, so an assignment to it is E4026.
+fn main() -> int {
+  let n = 1
+  let y = match n {
+    m => m = 2
+  }
+  return n
+}
+
+print(main())

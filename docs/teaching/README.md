@@ -45,7 +45,7 @@ One line of `examples.jsonl` is one example:
 `diagnostics` is one field more than the five the work package lists, and it is there because the
 compiler of this build accepts and runs some forms that its type checker still flags — see
 [Gaps](#gaps) below. An example whose list is empty is clean on `setuc check` as well as on
-`setuc build` and `setuc run`. 157 of the 200 are clean; the other 43 carry one of the known-gap
+`setuc build` and `setuc run`. 165 of the 200 are clean; the other 35 carry one of the known-gap
 codes, and their `prompt` says which form triggers it.
 
 ## Topics
@@ -56,7 +56,7 @@ codes, and their `prompt` says which form triggers it.
 | `strings` | 15 | concatenation, indexing, escapes, raw and triple-quoted strings |
 | `let-const` | 12 | `let`, `let mut`, `const`, annotations, `type`, block scope |
 | `if-else` | 14 | `if` as a statement and as a value, `else if` chains, `and` / `or` / `!` |
-| `match` | 12 | the if / else chain that stands in for `match` in this build |
+| `match` | 12 | `match` over ints, strings and bools, guarded arms, `_` default, a `match` as a statement |
 | `loops` | 16 | `while`, nested loops, conditions, a `return` out of a loop |
 | `functions` | 16 | parameters, return types, higher-order functions, lambdas, `\|>`, generics |
 | `recursion` | 14 | factorial, Fibonacci, mutual recursion, GCD, Ackermann, strings |
@@ -64,7 +64,7 @@ codes, and their `prompt` says which form triggers it.
 | `result` | 12 | `Ok` / `Err`, `unwrap`, `unwrapOr`, `isOk` / `isErr` |
 | `structs` | 14 | declaration, positional construction, field read and write, equality |
 | `enums` | 12 | unit and payload cases, comparison, `.tag`, payload by index |
-| `lists` | 10 | `list[T]` parameters and `for` loops over them |
+| `lists` | 10 | list literals, `list[T]` parameters, `for` loops over them, a list in a struct field |
 | `effects` | 12 | `effect[io]`, the other six standard names, effect propagation |
 | `error-handling` | 12 | `guard`, `??` defaults, validation, a Result error path |
 
@@ -88,29 +88,35 @@ empty, the `prompt` says why, so the model is not taught a form that `setuc chec
 
 ## Gaps
 
-Two of the fifteen topics cannot be taught with the construct they are named for, because the
-compiler of this build does not emit it. Both are recorded in
-[`docs/guides/pitfalls.md`](../guides/pitfalls.md), which is the per-construct account of what the
-compiler really accepts today.
+Two topics used to be taught without the construct they are named for. Both of those gaps are
+closed and the examples now teach the real construct:
 
-- **`match`** — the JavaScript backend reports `E8902` on every `match` expression, so a program
-  containing one cannot be built or run at all. The twelve `match` examples teach the if / else
-  chain the compiler accepts instead, and every one of their prompts says so.
-- **`lists`** — a list literal does not parse (`E2001`), so no list value can be written, passed
-  or printed. The ten `lists` examples declare `list[T]` parameters, iterate them with a `for`
-  loop and return from them, inside functions that are never called; their prompts say so.
+- **`match`** — the JavaScript backend used to report `E8902` on every `match` expression, so no
+  example containing one could be built or run. `match` now lowers and emits: the twelve `match`
+  examples write `match` over ints, strings and bools, with guarded arms, a `_` default and one
+  `match` as a statement. Every one of their prompts still names `E8902`, so a model that has
+  seen the older guides is told that the construct works now.
+- **`lists`** — a list literal used to fail to parse (`E2001`). It now parses, types, lowers and
+  runs: the ten `lists` examples write list literals (`[1, 2, 3]`, `[]`, `[[1, 2], [3], []]`),
+  pass them to the function under test and print the result. Their prompts still name `E2001`
+  for the same reason.
 
-The rest of the known gaps show up as a diagnostic on an example rather than as a missing topic:
+The gaps that are still open show up as a diagnostic on an example rather than as a missing
+topic:
 
 | Diagnostic | Where it appears | What it is |
 |---|---|---|
-| `E4018` | `structs`, `option`, `result`, `error-handling` | a positional struct constructor is reported as a call of a non-function |
-| `E4019` | `enums`, `option`, `result`, `error-handling` | a qualified case name (`Color.Red`) is reported as field access on a non-struct |
+| `E4018` | `structs`, `lists`, `option`, `result`, `error-handling` | a positional struct constructor is reported as a call of a non-function |
+| `E4019` | `option`, `result`, `error-handling` | a method call on an Option or a Result value (`x.unwrap()`) is reported as field access on a non-struct |
 | `E3001` | `option`, `result`, `error-handling` | `Some`, `Ok` and `Err` are not in scope for the checker |
 
 Each of these is an **analysis** diagnostic: `setuc build` and `setuc run` still emit and run the
 program, which is why the example can print its expected output, but `setuc check` exits 1 on it.
 When a gap closes, regenerate the set and the `diagnostics` field of the affected records shrinks.
+
+The one loop-control gap is taught around inside the `loops` topic rather than listed above:
+`break` and `continue` still do not parse (`E2001`), so the two `loops` examples that would use
+them leave the loop with a condition or a `return`, and their prompts say so.
 
 ## How the set is checked
 
@@ -120,11 +126,11 @@ topics is covered; every example compiles through the compiler's own pipeline an
 codes `setuc check` reports are the ones the record lists; every example runs and prints its
 `expectedOutput` (all 200 in a sandbox, a sample of 20 again under a real `node` process); a
 prompt never hides a diagnostic — an example whose `diagnostics` is not empty names those codes
-in its prompt, and a `match` or `lists` example names the code that stops the construct; and the
-file on disk is the file the generator renders today.
+in its prompt, and a `match` or `lists` example names the code that used to stop the construct; and
+the file on disk is the file the generator renders today.
 
 An example whose `diagnostics` list is empty is clean: `setuc check`, `setuc build --target js`
-and `setuc run` all accept it. 157 of the 200 are.
+and `setuc run` all accept it. 165 of the 200 are.
 
 ## Related
 

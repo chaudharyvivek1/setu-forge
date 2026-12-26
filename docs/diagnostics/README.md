@@ -10,7 +10,7 @@ messages, and the per-family guide.
 | [families.md](families.md) | The per-family guide: what each family means, the codes you meet in it, how to read the message, how to fix the typical case. Start here. |
 | [style-guide.md](style-guide.md) | The wording rules every diagnostic message follows (title, cause, fix, example). |
 | [messages.md](messages.md) | Every record the compiler's diagnostic tables define today, one row per code. Generated. |
-| `E*.md` | The generated catalogue: one page per code, 309 pages today (E10xx 30, E20xx 40, E29xx 3, E30xx 16, E40xx 27, E50xx 13, E60xx 8, E88xx 9, E89xx 60, E90xx 17, E91xx 7, E92xx 7, E93xx 13, E94xx 8, E95xx 9, E96xx 10, E97xx 8, E98xx 8, E99xx 8, W10xx 8). Generated. |
+| `E*.md` | The generated catalogue: one page per code, 310 pages today (E10xx 30, E20xx 40, E29xx 3, E30xx 16, E40xx 28, E50xx 13, E60xx 8, E88xx 9, E89xx 60, E90xx 17, E91xx 7, E92xx 7, E93xx 13, E94xx 8, E95xx 9, E96xx 10, E97xx 8, E98xx 8, E99xx 8, W10xx 8). Generated. |
 
 ## Regenerating
 

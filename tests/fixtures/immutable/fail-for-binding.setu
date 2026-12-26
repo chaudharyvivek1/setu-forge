@@ -1,0 +1,12 @@
+// GAP-18: the loop variable of a `for` loop is immutable inside the body (for-loop.md), so an
+// assignment to it is E4026.
+fn main() -> int {
+  let mut total = 0
+  for x in [1, 2, 3] {
+    x = x + 1
+    total += x
+  }
+  return total
+}
+
+print(main())

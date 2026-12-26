@@ -4,10 +4,10 @@
 
 > What goes wrong with each core Setu construct, what the compiler does about it today, and what to write instead.
 
-This guide is the per-construct pitfalls pass of WP-140. It covers twelve constructs — `let` and
-`const`, `if` and `else`, `match`, loops, functions, closures, Option and Result, structs and enums,
-effects, generics, `?` propagation and `if let` — and for each one gives a short entry in three
-parts:
+This guide is the per-construct pitfalls pass of WP-140. It covers thirteen constructs — `let` and
+`const`, `if` and `else`, `match`, loops, `defer`, functions, closures, Option and Result, structs
+and enums, effects, generics, `?` propagation and `if let` — and for each one gives a short entry
+in three parts:
 
 - **Pitfall** — the mistake, as a small Setu program.
 - **What happens** — what `setuc check` prints for that program, with the diagnostic code.
@@ -51,12 +51,23 @@ fn main() -> int {
   x = 2
   return x
 }
+
+print(main())
 ```
 
 **What happens.** `setuc check` prints `ok (0 diagnostics)` and exits 0. The language reference
 says rebinding the name is a compile error, but the type checker of this build has no flow
-analysis and does not model immutability, so the rebinding is not reported. A `const` reassigned
-the same way is silent too. **Known gap.**
+analysis and does not model immutability, so the rebinding is not reported. The mistake is not
+silent any more, though: the JavaScript the compiler emits binds a `let` with `const`, so
+`setuc run` fails at run time with
+
+```
+TypeError: Assignment to constant variable.
+```
+
+and exits 1 — `setuc build --target js` still emits the module. A `const` reassigned the same
+way, and a compound assignment to a `let` (`x += 1`), fail identically. **Known gap**: the
+rebinding is caught by the target language at run time, not by `setuc check` at compile time.
 
 What the checker does catch is the type of an assignment and of an annotated binding: a `let mut
 x: int = 0` followed by `x = "text"` is `E4002`, and `let x: string = 1` is `E4001`. Shadowing a
@@ -64,8 +75,8 @@ name in an inner block is legal and is not reported either — the reference's l
 implemented.
 
 **What to do instead.** Write `let mut x = 1` when the value changes; the mutation is then
-intended, and a wrong-typed assignment is still `E4002`. Treat `let` and `const` as immutable by
-convention and catch rebinding in review until the checker covers it.
+intended, and a wrong-typed assignment is still `E4002`. Do not rely on `setuc check` to catch a
+rebinding of a `let` or a `const` — the only signal is the run-time `TypeError`.
 
 ## `if` and `else`
 
@@ -90,8 +101,7 @@ the checker does not treat a number as a truth value.
 
 ## `match`
 
-**Pitfall.** Relying on `setuc check` to say that a `match` is not exhaustive, or writing a
-`match` as a statement.
+**Pitfall.** A `match` that does not cover every case of the value it matches on.
 
 ```setu
 enum Colour {
@@ -102,25 +112,45 @@ enum Colour {
 
 fn name(c: Colour) -> string {
   match c {
-    Red => "red"
-    Green => "green"
+    Colour.Red => "red"
+    Colour.Green => "green"
   }
 }
+
+print(name(Colour.Red))
 ```
 
-**What happens.** `setuc check` prints `ok (0 diagnostics)`, with the `Blue` arm missing. The
-exhaustiveness checker runs inside match lowering, and neither `setuc check` nor the JavaScript,
-Python or TypeScript backend of this build reaches that pass: `setuc build --target js` stops
-first with "Construct not emitted by the JavaScript backend yet". So a missing arm is reported by
-no CLI command today. **Known gap.**
+**What happens.** `match` works: `setuc check` prints `ok (0 diagnostics)`, `setuc build --target
+js` emits the module, and `setuc run` prints `red`. The missing `Blue` arm is reported by no
+compile command — the exhaustiveness checker runs inside match lowering and no CLI command
+reaches that pass. What catches it is the emitted program: when the scrutinee falls through every
+arm, the JavaScript throws
 
-What is caught: an empty match (`E2011`), an arm without `=>` (`E2010`), and arms with no common
-type (`E4017`). A `match` used as a statement passes `check` and is refused by `build`.
+```
+Error: non-exhaustive match
+```
 
-**What to do instead.** Always write a `_` arm, or every case, so the program does not depend on
-the gap. Keep the `match` in a function that returns the value it produces. Case patterns may be
-written bare (`Red => …`) or qualified (`Colour.Red => …`); both check clean, and the qualified
-form is the one the reference shows.
+and exits 1. **Known gap**: a missing arm is a run-time error, not a compile error.
+
+What is caught at compile time: an empty match (`E2011`), an arm without `=>` (`E2010`), and arms
+with no common type (`E4017`). A `match` used as a statement — `match c { Colour.Red => print(1),
+Colour.Blue => print(2) }` — now checks clean, builds and runs. A guarded arm
+(`x if x > 0 => "pos"`) checks clean and runs too, as does a `match` over an `int`, a `bool` or a
+`string`.
+
+One pattern shape is still a gap: a payload pattern does not parse. `Shape.Circle(r) => …` is
+reported as `E2010`, "Match arm is missing =>", together with the parser's recovery diagnostics,
+whether the case name is qualified or bare. **Known gap.** So the left of
+`=>` may be a literal, a unit case name, a binding name with a guard, or `_` — and a payload case
+has to be taken apart by its index instead.
+
+An arm body is an expression, not a statement: `6 => return "weekend"` does not parse (`E2001`),
+so a `match` that wants to leave the function has to be the value the `return` returns. **Known
+gap.** An arm that calls something — `6 => print("weekend")` — is fine.
+
+**What to do instead.** Always write a `_` arm, or every case, so the program cannot fall through
+at run time. Case patterns may be written bare (`Red => …`) or qualified (`Colour.Red => …`);
+both check clean, and the qualified form is the one the reference shows.
 
 ## Loops: `for` and `while`
 
@@ -140,20 +170,57 @@ fn total(xs: list[int]) -> int {
 }
 ```
 
-**What happens.** `E2001` "Unexpected token" on `continue` — the parser found a token that cannot
-start an expression, so this build's parser has no loop-control statement inside a block. `break`
-reports the same, `break outer` the same, and a label (`outer: for …`) is `E2001` plus `E3001`.
-**Known gap**: the loop-control reference describes `break` and `continue`, the parser does not
-implement them.
+**What happens.** `break` and `continue` parse, type-check and run: the snippet above is
+accepted, and `if x < 0 { continue }` skips the iteration. A `break` or `continue` with no loop
+around it is `E2013` / `E2014`. A labelled form (`break outer`) and a loop label (`outer: for …`)
+still do not parse — `E2001` at the word, and a label is `E2001` plus `E3001`. **Known gap**: the
+grammar has no label production yet.
 
-A `for` loop over a `list[T]` parameter is clean (`ok`, 0 diagnostics). `for ch in "abc"` is
-`E4030` — a string is not iterable as characters here. `while n` with `n: int` is `E4013`. A list
-literal (`let xs = [1, 2, 3]`) does not parse — `E2001` at the `[` — and `range(0, 3)` is `E3001`,
-because the prelude functions are not in scope in this build. **Known gaps** as well.
+Everything else the loop body needs works now. A list literal parses, checks clean and runs:
+`let xs = [1, 2, 3]` followed by `print(xs)` prints `[1, 2, 3]`. `for x in xs` iterates it, and
+so does `for x in [1, 2, 3]` — a list literal written directly as the iterable. `xs[0]` reads an
+element. A `for` loop over a `list[T]` parameter is clean too.
 
-**What to do instead.** Loop over a `list[T]` you were given (a parameter or a call result), write
-the condition as a `bool`, and let the condition end the loop rather than `break`. For an early
-exit, return from the function, or fold the test into the condition (`while i < n and not done`).
+Still reported: `for ch in "abc"` is `E4030` — a string is not iterable as characters here; `while
+n` with `n: int` is `E4013`; `range(0, 3)` is `E3001` (the prelude functions are not in scope in
+this build) followed by `E4018`. The list operations that belong to the prelude are not in scope
+either: `len(xs)` is `E3001` plus `E4018`, and `xs.push(4)` is `E4019`, because `.push` is not a
+method the checker knows. A list literal with elements of two types (`[1, "a"]`) is `E4017`.
+
+**What to do instead.** Loop over a `list[T]` you were given or a list literal, write the
+condition as a `bool`, and let the condition end the loop rather than `break`. For an early exit,
+return from the function, or fold the test into the condition (`while i < n and not done`). Count
+the elements with a `for` loop and a counter rather than `len`, and build a list with a literal
+rather than `push`.
+
+## `defer`
+
+**Pitfall.** Expecting a `defer` to run where it is written, or writing one in a function that
+declares no effect.
+
+```setu
+fn greet() -> int {
+  defer print("bye")
+  print("hi")
+  return 0
+}
+
+print(greet())
+```
+
+**What happens.** `setuc check` reports `E5002` "Effect in a pure function" on each of the two
+`print` calls — the deferred one and the plain one — because `print` is an effect and `greet`
+declares none. That is an **analysis** error: `setuc build --target js` still emits the module
+and `setuc run` still runs it, printing `hi` and then `bye`. Add `effect[io]` to the signature —
+`fn greet() -> int effect[io]` — and both reports are gone. `defer` runs at the end of the block
+it is written in, last in first out: two `defer` statements in one block run in reverse order, a
+`defer` inside a `while` body runs once per iteration, and a `defer` at the top level of the file
+runs at the end of the module.
+
+**What to do instead.** Write `defer` in a function whose signature declares the effect the
+deferred call needs, and put the deferred call in the same block as the code it is meant to run
+after. Do not use `defer` in place of a plain sequence of statements when the order is what you
+care about.
 
 ## Functions
 
@@ -249,19 +316,24 @@ fn main() -> int {
 ```
 
 **What happens.** `E2001` at the `{`: a struct is built positionally, `Point(1, 2)`, and the brace
-literal does not parse. The `p.x` after it then reports `E4019` (the `let` it reads was never
-bound) and `E3001` on the field name. A field the struct does not have (`p.z`) is `E4007`. Fields
-go one per line with a comma; the same goes for the cases of an enum.
+literal does not parse. The field name `x` inside the braces is `E3001`, and the `p.x` after it is
+`E4019` (the `let` it reads was never bound). Fields go one per line with a comma; the same goes
+for the cases of an enum.
 
 Then `Point(1, 2)` itself is reported by the type checker as `E4018` "Cannot call a non-function",
 because a struct constructor is not modelled as a call. That one is a false positive you can
 ignore: it is an analysis error, so `setuc build --target js` prints it, counts it, and still
-emits the module. Enum values are the mirror image: `let c = Colour.Red` is `E4019` (field access
-on a non-struct), and a case name is accepted only inside a pattern. **Known gaps.**
+emits the module. A field the struct does not have is `E4007` — `fn f(p: Point) -> int { p.z }` —
+when the type of the value is known.
+
+Enum values work now. `let c = Colour.Red` checks clean, builds and prints `Red`; so does
+`Colour.Red == Colour.Red`, a payload case such as `Shape.Circle(2.5)`, and passing a case to a
+function that takes the enum. The earlier gap — a qualified case reported as `E4019`, field access
+on a non-struct — is closed. **Known gap**: the named-field struct literal still does not parse.
 
 **What to do instead.** Declare fields and cases one per line with commas. Construct structs
-positionally and read fields by their declared names. Keep enum values inside `match` patterns and
-pass them around as function parameters, until the enum case expression is modelled.
+positionally and read fields by their declared names. Write enum values qualified
+(`Colour.Red`), which is the form the reference shows.
 
 ## Effects
 
@@ -378,13 +450,13 @@ than a plain value.
 
 | Construct | What the compiler does today | What the reference asks for |
 |---|---|---|
-| `let` / `const` | rebinding is silent | compile error |
+| `let` / `const` | `check` is silent; `run` fails with `TypeError: Assignment to constant variable` | compile error |
 | `let` shadowing | silent | a lint when the shadow hides a used name |
-| `match` | a missing arm is reported by no CLI command | a report from the exhaustiveness checker (its code is in the catalogue, with no plan page yet) |
-| loops | `break`, `continue`, labels and list literals do not parse | loop control as in the reference |
+| `match` | works; a missing arm is a run-time `Error: non-exhaustive match`; a payload pattern and a `return` in an arm do not parse | a report from the exhaustiveness checker (its code is in the catalogue, with no plan page yet) |
+| loops | labels (`outer: for …`, `break outer`) do not parse; `break`, `continue`, list literals and list indexing work | loop control as in the reference |
 | closures | mutating capture is not diagnosed; runs and prints `1` on JS | capture by value |
 | Option / Result | no `Some` / `Ok` / `Err`, no `.unwrap()`, `let x = none` untyped | constructors and methods from the prelude |
-| structs / enums | `Point(1, 2)` is `E4018`; `Colour.Red` is `E4019` | positional and named construction |
+| structs / enums | `Point(1, 2)` is `E4018`; the brace literal does not parse; `Colour.Red` works | positional and named construction |
 | effects | `effect Name { … }` does not parse; seven standard names only | a declared effect |
 | generics | bound checked at the annotation only; recursive generic silent | bound at the call; `E4024` |
 | `?` | `Result` not modelled; `?` in a non-Option function silent | `?` on `Result` and `Option` |
@@ -400,6 +472,7 @@ than a plain value.
   [if / else](../setu-plan/01-language/reference/if-else.md),
   [match expressions](../setu-plan/01-language/reference/match-expression.md),
   [for loops](../setu-plan/01-language/reference/for-loop.md),
+  [defer](../setu-plan/01-language/reference/defer.md),
   [function declarations](../setu-plan/01-language/reference/function-decl.md),
   [closures](../setu-plan/01-language/reference/closures.md),
   [optional types](../setu-plan/01-language/reference/optional-type.md),

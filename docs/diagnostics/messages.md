@@ -8,7 +8,7 @@ diagnostic tables, sorted by code. The wording rules these messages follow are i
 `docs/setu-plan/02-compiler/diagnostics/`; a code that has no plan page is a gap, not a
 licence to invent one.
 
-**Codes:** 288 · **Records:** 296 · **Tables:** 40
+**Codes:** 289 · **Records:** 297 · **Tables:** 40
 
 One row per code. Where a code is defined in more than one table, the Table column names
 each of them; the copies carry the same text.
@@ -102,6 +102,7 @@ each of them; the copies carry the same text.
 | E4022 | error | ? used in a function that does not return Result | The ? operator needs a Result or Option return type. | Change the return type, or handle the error with match. | option-result |
 | E4023 | error | Error type mismatch in ? | The error type does not convert to the function's error type. | Add a From impl, or map the error with .map_err. | option-result |
 | E4024 | error | Recursive generic instantiation | A generic type instantiates itself with no progress. | Add an indirection such as Box or Option. | typecheck |
+| E4026 | error | Cannot mutate an immutable binding | A mutating operation targets a let binding without mut. | Declare the binding with mut. | typecheck |
 | E4027 | error | Cannot take a mutable borrow twice | Two live mutable borrows of the same value exist. | End the first borrow before taking the second. | ownership |
 | E4030 | error | String is not iterable as characters here | A for loop over a string is not allowed. | Use text.graphemes(s) or string.chars(s). | typecheck |
 | E4031 | error | Non-exhaustive match | A match does not cover every case of the value it matches on. | Add an arm for the missing case, or add a wildcard arm. | exhaustiveness |
@@ -315,7 +316,7 @@ each of them; the copies carry the same text.
 | cst-to-ast | `src/frontend/cst-to-ast.ts` | E29xx AST | 2 |
 | name-resolution | `src/frontend/name-resolution.ts` | E30xx names | 4 |
 | import-resolver | `src/frontend/import-resolver.ts` | E30xx modules | 4 |
-| typecheck | `src/typecheck/diagnostics.ts` | E40xx types | 23 |
+| typecheck | `src/typecheck/diagnostics.ts` | E40xx types | 24 |
 | exhaustiveness | `src/exhaustiveness/diagnostics.ts` | E4031 / W1006 match | 2 |
 | traits | `src/traits/resolve.ts` | E30xx traits | 6 |
 | option-result | `src/option-result/ergonomics.ts` | E40xx ergonomics | 9 |
@@ -353,5 +354,5 @@ each of them; the copies carry the same text.
 
 ## Notes
 
-- 296 records carry 288 distinct codes; the table above has one row per code.
+- 297 records carry 289 distinct codes; the table above has one row per code.
 - 7 codes are defined in more than one table (E3001 in name-resolution and mono, E4004 in typecheck and option-result, E4010 in typecheck and mono, E4011 in typecheck and traits and mono, E4016 in typecheck and option-result, E4017 in typecheck and option-result, E4021 in typecheck and option-result); the copies carry the same text; the checker reports a duplicate whose copies differ.

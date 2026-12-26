@@ -40,6 +40,11 @@ import type { Diagnostic, Span } from "../frontend/token.js";
  * struct, E3015 duplicate enum case, E3016 duplicate generic parameter, E4010 wrong number of
  * type arguments, E4011 type argument does not satisfy bound, E4024 recursive generic
  * instantiation.
+ *
+ * GAP-18 adds E4026 (cannot mutate an immutable binding): the plan's record for LANG-031, "let
+ * introduces an immutable binding. Rebinding the name is a compile error", and LANG-032, "mut
+ * allows reassignment". The checker reports it in `assignType` when the target is a binding
+ * declared without `mut`.
  */
 export type TypeCheckDiagnosticCode =
   | "E2033"
@@ -64,6 +69,7 @@ export type TypeCheckDiagnosticCode =
   | "E4019"
   | "E4021"
   | "E4024"
+  | "E4026"
   | "E4030";
 
 /** The fixed fields of one diagnostic record, in the shape the frontend's code tables use
@@ -233,6 +239,13 @@ export const DIAGNOSTIC_RECORDS: Readonly<Record<TypeCheckDiagnosticCode, TypeCh
       title: "Recursive generic instantiation",
       cause: "A generic type instantiates itself with no progress.",
       fix: "Add an indirection such as Box or Option.",
+    },
+    E4026: {
+      code: "E4026",
+      severity: "error",
+      title: "Cannot mutate an immutable binding",
+      cause: "A mutating operation targets a let binding without mut.",
+      fix: "Declare the binding with mut.",
     },
     E4030: {
       code: "E4030",

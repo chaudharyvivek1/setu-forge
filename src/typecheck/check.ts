@@ -24,7 +24,10 @@
  *   - indexing a list, a map or a string (E4014 when the value cannot be indexed, E4015 when the
  *     index has the wrong type);
  *   - `if` and `match` expressions (E4013 for a non-bool condition, E4017 when the branches have
- *     no common type), lambdas, pipes, blocks and `let` bindings (E4001, E4012).
+ *     no common type), lambdas, pipes, blocks and `let` bindings (E4001, E4012);
+ *   - an assignment to an immutable binding (E4026): `let` introduces an immutable binding and
+ *     rebinding the name is a compile error (LANG-031); `let mut` is the mutable form (LANG-032),
+ *     and the loop variable of a `for` loop and the names a `match` arm binds are immutable too.
  *
  * What is not in this work package: declarations, generics (WP-012) and flow analysis. The
  * checker reads the declaration facts an expression needs — function signatures, struct fields,
@@ -37,7 +40,8 @@
  * the same diagnostics in the same order.
  *
  * Plan: PASS-010, LANG-016 (local inference), LANG-020 (optional types), LANG-029 (never),
- * GRAM-003 (expressions), PROC-017 (diagnostic style), WP-011.
+ * GRAM-003 (expressions), PROC-017 (diagnostic style), WP-011, LANG-031 (immutable let), LANG-032
+ * (mutable bindings), GAP-18.
  */
 
 import type {
@@ -233,6 +237,14 @@ class Checker {
   private readonly symbolTypes = new Map<SymbolId, SType>();
   private readonly entries: TypedEntry[] = [];
   private readonly diagnostics: TypeCheckDiagnostic[] = [];
+  /** The bindings an assignment may not target (LANG-031, LANG-032, E4026), by symbol id, each
+   *  with the sentence the diagnostic's detail carries: a `let` binding declared without `mut`,
+   *  and a name a pattern binds — the loop variable of a `for` loop is immutable inside the body
+   *  (LANG-031, for-loop.md) and a `match` arm binds its names the same way. A parameter is not
+   *  recorded: the plan's page for parameters (function-decl.md) does not say a parameter is
+   *  immutable, so this pass does not reject an assignment to one (see summary.md). A binding is
+   *  never removed: shadowing gives the inner name a symbol of its own. */
+  private readonly immutable = new Map<SymbolId, string>();
   private readonly supply: VarSupply;
 
   constructor(
@@ -267,6 +279,21 @@ class Checker {
   private bindSymbolAt(span: Span, type: SType): void {
     const binding = bindingAt(this.resolution, span);
     if (binding !== null) this.symbolTypes.set(binding.symbol, type);
+  }
+
+  /** Record that the symbol declared at `span` is an immutable binding; `detail` is the sentence
+   *  an assignment to it reports as the E4026 detail. */
+  private markImmutable(span: Span, detail: string): void {
+    const binding = bindingAt(this.resolution, span);
+    if (binding !== null) this.immutable.set(binding.symbol, detail);
+  }
+
+  /** `markImmutable` for a name the resolution declares at the tail of `span` (the convention
+   *  `bindName` follows for a name inside a node). */
+  private markImmutableName(name: string, span: Span, detail: string): void {
+    const tail: Span = { start: span.end - name.length, end: span.end };
+    const binding = bindingAt(this.resolution, span) ?? bindingAt(this.resolution, tail);
+    if (binding !== null) this.immutable.set(binding.symbol, detail);
   }
 
   /** Bind a name that the resolution declares at `span` or, when the node's span covers more
@@ -507,6 +534,12 @@ class Checker {
     }
     this.bindSymbolAt(stmt.span, binding);
     this.record(stmt, binding);
+    if (!stmt.mutable) {
+      this.markImmutable(
+        stmt.span,
+        `\`${stmt.name}\` is declared with \`let\` and no \`mut\`.`,
+      );
+    }
   }
 
   /** An `if` or `while` condition must be `bool` (E4013). A `never` condition is accepted: the
@@ -546,9 +579,18 @@ class Checker {
         return;
       case "identPat":
         this.bindSymbolAt(pattern.span, type);
+        this.markImmutable(
+          pattern.span,
+          `\`${pattern.name}\` is bound by a pattern, which is immutable.`,
+        );
         return;
       case "atPat":
         this.bindName(pattern.name, pattern.span, type);
+        this.markImmutableName(
+          pattern.name,
+          pattern.span,
+          `\`${pattern.name}\` is bound by a pattern, which is immutable.`,
+        );
         this.bindPattern(pattern.pattern, type, ctx);
         return;
       case "orPat":
@@ -577,8 +619,14 @@ class Checker {
         const info = this.env.structs.get(pattern.structName);
         for (const field of pattern.fields) {
           const fieldType = info?.fields.get(field.name) ?? NEVER;
-          if (field.pattern === null) this.bindSymbolAt(field.span, fieldType);
-          else this.bindPattern(field.pattern, fieldType, ctx);
+          if (field.pattern === null) {
+            this.bindSymbolAt(field.span, fieldType);
+            this.markImmutableName(
+              field.name,
+              field.span,
+              `\`${field.name}\` is bound by a pattern, which is immutable.`,
+            );
+          } else this.bindPattern(field.pattern, fieldType, ctx);
         }
         return;
       }
@@ -1084,8 +1132,16 @@ class Checker {
 
   /** `target = value` (E4002 when the value does not match the target) and the compound forms
    *  `+=` and `-=`, which also need the operator to exist for the operand types (E4016). An
-   *  assignment is a statement-like expression and has type `unit`. */
+   *  assignment is a statement-like expression and has type `unit`. A target that names an
+   *  immutable binding is E4026: `let` introduces an immutable binding and rebinding it is a
+   *  compile error (LANG-031), and only `let mut` allows reassignment (LANG-032). The target is
+   *  still typed and the value still checked, so the program gets every other diagnostic too. */
   private assignType(expr: Assign, ctx: Ctx): SType {
+    if (expr.target.kind === "ident") {
+      const binding = bindingAt(this.resolution, expr.target.span);
+      const detail = binding === null ? undefined : this.immutable.get(binding.symbol);
+      if (detail !== undefined) this.report("E4026", expr.target.span, detail);
+    }
     const target = this.typeOf(expr.target, ctx);
     const value = this.typeOf(expr.value, ctx);
     if (target.kind === "never" || value.kind === "never") return UNIT;
