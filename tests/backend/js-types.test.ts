@@ -161,7 +161,6 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
   ],
   "05-unsupported.setu": [
     "// trait 'Show' is not emitted by the JS backend yet.",
-    "// impl 'Show' is not emitted by the JS backend yet.",
     'const Point = __setu.structType("Point", ["x", "y"]);',
     "// field '__type' of struct 'Weird' is a name the emitted JavaScript reserves.",
     'const Weird = __setu.structType("Weird", ["__type", "ok"]);',
@@ -169,6 +168,9 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     'const Shape = __setu.enumType("Shape", { Circle: 1, Empty: 0 });',
     // GAP-8 emits `match`: the match in `area` is an if-chain over the runtime's enum tag.
     "return (() => { const __setuMatch = s;",
+    // An impl is emitted as methods on its target struct's prototype, after the declarations.
+    "// impl Show for Point",
+    '__setu.method(Point, "show", function (self) {',
   ],
 };
 
@@ -497,8 +499,10 @@ test("js backend: the runtime option covers the type helpers too", () => {
 test("js backend: what the types package does not emit is reported, never dropped silently", () => {
   const result = emitFixture("05-unsupported.setu");
   const codes = result.diagnostics.map((diagnostic) => diagnostic.code).sort();
-  // GAP-8 emits `match`, so the E8902 the match in `area` used to report is gone.
-  assert.deepEqual(codes, ["E8901", "E8901", "E8907", "E8908"]);
+  // GAP-8 emits `match`, so the E8902 the match in `area` used to report is gone; the impl
+  // block is emitted as prototype methods, so the E8901 it used to report is gone too. The
+  // trait declaration still has no JavaScript form.
+  assert.deepEqual(codes, ["E8901", "E8907", "E8908"]);
   for (const diagnostic of result.diagnostics) {
     assert.equal(diagnostic.severity, "error");
     assert.ok(diagnostic.title.length > 0);
@@ -685,6 +689,7 @@ test("js backend: the runtime namespace is one frozen object with the helpers na
   );
   const expected = [
     "NONE",
+    "agent",
     "enumType",
     "eq",
     "err",
@@ -697,6 +702,7 @@ test("js backend: the runtime namespace is one frozen object with the helpers na
     "isSome",
     "len",
     "list",
+    "method",
     "none",
     "ok",
     "show",

@@ -1,0 +1,20 @@
+// P1 fixture: a lambda whose body is a block with statements. Python has no lambda with a
+// statement body, so the body becomes a `def` hoisted before the statement that needs it.
+let inc = fn(x) { return x + 1 }
+print(inc(1))
+
+// The hoisted `def` is nested in the enclosing function, so it closes over `base`.
+fn add_to(base: int) -> int {
+  let step = fn(n: int) {
+    return base + n
+  }
+  return step(10)
+}
+print(add_to(5))
+
+// A `let` inside the body binds a local of the hoisted helper.
+let double = fn(n: int) {
+  let twice = n * 2
+  return twice
+}
+print(double(21))

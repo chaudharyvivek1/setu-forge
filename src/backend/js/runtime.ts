@@ -31,7 +31,9 @@
  *
  *   -- types (WP-027) --
  *   __setu.structType(name, fields)     the factory of one struct type
+ *   __setu.method(factory, name, fn)    install one impl method on a struct type
  *   __setu.enumType(name, arities)      the namespace of one enum type
+ *   __setu.agent(name, spec)            the descriptor of one agent block
  *   __setu.eq(a, b)                     structural equality (what Setu `==` lowers to)
  *
  *   -- sequences and output (WP-026) --
@@ -55,6 +57,17 @@
  * by calling its factory — `Point(1, 2)` in Setu emits `Point(1, 2)` in JavaScript, where
  * `Point` is the `const Point = __setu.structType("Point", ["x", "y"])` the emitter wrote above
  * it. Field order is the layout contract (`struct-type.md`), so the factory is positional.
+ *
+ * Every record of one struct type shares a prototype, so an `impl` method is a property of that
+ * prototype: `__setu.method(Point, "len", fn)` installs `len`, and `p.len()` in Setu emits
+ * `p.len()` in JavaScript with the receiver as `this`. The prototype's own properties are
+ * non-enumerable, so they never appear in `Object.keys`, in equality or in printing. A method
+ * without a `self` receiver is an associated function and is emitted on the factory itself
+ * (`Point.new = function ...`), because the emitter has no receiver to bind.
+ *
+ * An `agent` block is a descriptor: `__setu.agent("Reviewer", spec)` freezes `{ name, tools,
+ * budget, tasks, fns }`. The tools are the names the agent declared, the budget is its numeric
+ * caps, and the tasks and functions are the emitted functions themselves.
  *
  * An enum value is `{ tag, payload }` with a non-enumerable `enum` holding the enum's name; a
  * unit variant is a frozen singleton with an empty frozen payload. `Shape.Circle(2.5)` in Setu
@@ -111,14 +124,22 @@ export const JS_RUNTIME_SOURCE: string = [
   `    return record;`,
   `  };`,
   `  const structType = (name, fields) => {`,
+  `    const proto = {};`,
   `    const make = (...values) => {`,
-  `      const record = tag({}, "__type", name);`,
+  `      const record = Object.create(proto);`,
+  `      tag(record, "__type", name);`,
   `      for (let i = 0; i < fields.length; i += 1) record[fields[i]] = values[i];`,
   `      return record;`,
   `    };`,
   `    Object.defineProperty(make, "name", { value: name });`,
+  `    Object.defineProperty(make, "__methods", { value: proto });`,
   `    return make;`,
   `  };`,
+  `  const method = (factory, name, fn) => {`,
+  `    factory.__methods[name] = function (...args) { return fn(this, ...args); };`,
+  `    return factory;`,
+  `  };`,
+  `  const agent = (name, spec) => Object.freeze(Object.assign({ name }, spec));`,
   `  const variant = (name, tagName, payload) => tag({ tag: tagName, payload }, "enum", name);`,
   `  const enumType = (name, arities) => {`,
   `    const type = {};`,
@@ -198,7 +219,7 @@ export const JS_RUNTIME_SOURCE: string = [
   `    if (value !== null && typeof value === "object" && typeof value.length === "number") return value.length;`,
   `    throw new TypeError("len of " + typeof value);`,
   `  };`,
-  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, enumType, eq, show, index, indexSet, list, len });`,
+  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, method, enumType, agent, eq, show, index, indexSet, list, len });`,
   `})();`,
   `const print = (value) => console.log(__setu.show(value, false));`,
 ].join("\n");

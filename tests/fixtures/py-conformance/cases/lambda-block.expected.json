@@ -1,0 +1,8 @@
+{
+  "id": "lambda-block",
+  "kind": "run",
+  "targets": ["js", "py"],
+  "expectStdout": "2\n15\n42",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

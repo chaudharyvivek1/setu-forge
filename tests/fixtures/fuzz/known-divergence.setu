@@ -1,10 +1,16 @@
 // WP-100 fixture: a program the two backends genuinely disagree on.
 //
-// `%` on a negative int: JavaScript takes the sign of the dividend, Python the sign of the
-// divisor. The generator in src/fuzz/generator.ts never writes `%` for exactly this reason
-// (EXCLUDED_CONSTRUCTS), so a divergence the fuzzer reports is not a restatement of this one.
+// An int past 2^53: JavaScript has one numeric type, a double, so 9007199254740993 is not
+// representable there and the module prints 9007199254740992; Python's int is arbitrary
+// precision and prints the value as written. The generator in src/fuzz/generator.ts never
+// writes such a literal (EXCLUDED_CONSTRUCTS), so a divergence the fuzzer reports is not a
+// restatement of this one.
+//
+// The program used to be `print(-7 % 3)`, the sign of `%` on a negative int: the Python backend
+// now lowers `%` to the truncated remainder the JavaScript backend computes, so the two agree on
+// that program and this fixture moved to a divergence that is still real.
 //
 // Both backends compile this program with no diagnostic and both run it. The JavaScript module
-// prints `-1` then `2`; the Python module prints `2` then `2`.
-print(-7 % 3)
+// prints `9007199254740992` then `2`; the Python module prints `9007199254740993` then `2`.
+print(9007199254740993)
 print(2 % 5)

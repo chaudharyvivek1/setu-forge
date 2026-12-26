@@ -53,7 +53,17 @@
  *     `if not (cond):`, a nested block as its statements (Python has no block scope), `try` as
  *     `try`/`except Exception as name`, `throw` as `raise __setu.SetuError(value)`;
  *   - a lambda as a Python `lambda`, when its body is an expression or a block with no
- *     statements; an `if` expression as the conditional expression `a if cond else b`;
+ *     statements; an `if` expression as the conditional expression `a if cond else b` (with a
+ *     `then` branch that is itself a conditional expression parenthesised, because Python reads
+ *     the bare form right-associatively);
+ *   - a lambda whose body is a block with statements, and an `if`-expression branch that holds
+ *     statements (which is what `src/hir/lower` makes of a nested `if` expression), as a `def`
+ *     hoisted immediately before the statement whose expression needs it — nested in the
+ *     enclosing function, so it closes over that function's locals — with the expression
+ *     replaced by the helper's name or by a call to it. Python has no expression that runs
+ *     statements, so this is its form of the JavaScript backend's arrow IIFE;
+ *   - `%` as `__setu.mod(a, b)`, the remainder truncated toward zero: Setu's `%` is JavaScript's,
+ *     and Python's `%` floors (`-7 % 3` is -1 in Setu and 2 in Python);
  *   - a pipe `left |> right` as `right(left)` (or `right(left, args...)` when the right side is
  *     a call), the direct form of the plan's desugaring;
  *   - `true`/`false` as `True`/`False`; `none` and a bare `None` as `__setu.NONE`; an int or
@@ -62,7 +72,8 @@
  *     triple-quoted string; a raw string as the string its raw escapes decode to; a byte literal
  *     as its numeric value;
  *   - `==`/`!=` as `__setu.eq(a, b)` / `not __setu.eq(a, b)`, because Setu equality is
- *     structural; `and`/`or` as `and`/`or`; `!` as `not`; the arithmetic operators as written;
+ *     structural; `and`/`or` as `and`/`or`; `!` as `not`; the arithmetic operators as written,
+ *     `%` excepted (below);
  *     `a ?? b` as `__setu.unwrap_or(a, b)`;
  *   - `x[i]` as the bounds-checked `__setu.index(x, i)`, and `x[i] = v` as
  *     `__setu.index_set(x, i, v)` (an assignment to a name or an attribute is a Python
@@ -92,9 +103,11 @@
  *          whose name the emitted module cannot bind because a call to that name lowers to the
  *          runtime shim (`Some`, `Ok`, `Err`, `None`)
  *   E8972  an expression or statement this package does not emit (`match`, `defer`, a for-loop
- *          pattern other than a name or `_`, an assignment used as an expression, a block with
- *          statements used as an expression, a lambda whose body has statements, a pipe whose
- *          right side is not callable, a positional argument after a named one)
+ *          pattern other than a name or `_`, an assignment used as an expression, a pipe whose
+ *          right side is not callable, a positional argument after a named one, and a block in
+ *          expression position that cannot be hoisted into a `def` without changing what it
+ *          means — a `break` or `continue` that leaves a loop outside the block, a `return`
+ *          that is not a lambda's own, an assignment to a name the block does not bind)
  *   E8973  an operator with no Python mapping
  *   E8974  a second and later `catch` clause of one `try` (one Python `except` clause catches
  *          every Setu clause at once; only the first clause is emitted)
@@ -142,10 +155,14 @@
  *   - an index assignment writes into a mutable container: `__setu.index_set` assigns into a
  *     Python list, and a `str` is immutable, so assigning into a string raises TypeError;
  *   - an `if` expression written as the last statement of a block is lowered by `src/hir/lower`
- *     to an `ifStmt` with no value, so a block in expression position that holds one is E8972
- *     ("block with statements used as an expression"). The JavaScript backend emits an arrow
- *     IIFE for the same HIR, which returns `undefined`; the diagnostic is the honest form of
- *     the same limitation;
+ *     to an `ifStmt` with no value, so a block in expression position that holds one holds a
+ *     statement and no value: the branch is hoisted into a `def` (see above) that returns
+ *     nothing, so the value is Python's `None`, which `__setu.show` writes as `undefined`. The
+ *     JavaScript backend emits an arrow IIFE for the same HIR, which returns `undefined` too, so
+ *     the two targets print the same thing;
+ *   - a hoisted `def` is named `_setu_fn_N` (a lambda body) or `_setu_block_N` (a branch), with
+ *     one counter per module. A Setu name that starts with the shim's `_setu_` prefix is emitted
+ *     with a trailing underscore, so no Setu name can collide with a helper's;
  *   - `int` division is Python's: `/` on two ints is true division and yields a float, which
  *     `__setu.show` writes without a fractional part (`5.0` prints as `5`);
  *   - types, generics and effects are erased: no `typing` annotation is emitted yet. A struct
@@ -174,6 +191,7 @@ import type {
   HirLiteral,
   HirMember,
   HirModule,
+  HirNode,
   HirPattern,
   HirPipe,
   HirStmt,
@@ -182,6 +200,7 @@ import type {
   HirType,
   HirUnary,
 } from "../../hir/hir.js";
+import { hirChildren } from "../../hir/hir.js";
 import { RUNTIME_NAME, runtimeLines } from "./runtime.js"
 import { canonicalIntLiteral } from "../literals.js";
 
@@ -267,8 +286,9 @@ interface BinaryOp {
   readonly prec: number;
 }
 
-/** Setu binary operators (GRAM-012) mapped to Python. `==`, `!=` and `??` are handled by
- *  `binary` itself: they lower to the runtime shim's structural equality and Option default. */
+/** Setu binary operators (GRAM-012) mapped to Python. `==`, `!=`, `??` and `%` are handled by
+ *  `binary` itself: they lower to the runtime shim's structural equality, Option default and
+ *  truncated remainder. */
 const BINARY_OPS: Readonly<Record<string, BinaryOp>> = {
   or: { py: "or", prec: PREC.or },
   and: { py: "and", prec: PREC.and },
@@ -280,7 +300,6 @@ const BINARY_OPS: Readonly<Record<string, BinaryOp>> = {
   "-": { py: "-", prec: PREC.add },
   "*": { py: "*", prec: PREC.mul },
   "/": { py: "/", prec: PREC.mul },
-  "%": { py: "%", prec: PREC.mul },
 };
 
 /** The unary operators Setu writes, mapped to their Python spelling. */
@@ -394,6 +413,13 @@ class PyEmitter {
   readonly diagnostics: Diagnostic[] = [];
 
   private lines: string[] = [];
+
+  /** The `def`s hoisted out of expression position, queued until `line` writes them before the
+   *  statement that needs them. Each entry is one line at depth 0 relative to that statement. */
+  private hoists: string[] = [];
+
+  /** How many helpers have been hoisted so far, so every one gets its own name. */
+  private hoistCount = 0;
 
   constructor(private readonly inlineRuntime: boolean) {}
 
@@ -907,6 +933,14 @@ class PyEmitter {
         ? { text: call, prec: PREC.postfix }
         : { text: `not ${call}`, prec: PREC.unary };
     }
+    // Setu `%` is the remainder truncated toward zero — JavaScript's `%` — and Python's `%` is
+    // not: it floors, so `-7 % 3` is -1 in Setu and 2 in Python. The shim's helper computes the
+    // Setu remainder for both ints and floats (E8972 does not apply: the operator is emitted).
+    if (node.op === "%") {
+      const left = this.expr(node.left, 0);
+      const right = this.expr(node.right, 0);
+      return { text: `${RUNTIME_NAME}.mod(${left}, ${right})`, prec: PREC.postfix };
+    }
     const op = BINARY_OPS[node.op];
     if (op === undefined) {
       this.report("E8973", node.span, `operator '${node.op}'`);
@@ -932,14 +966,19 @@ class PyEmitter {
 
   /** An `if` expression as Python's conditional expression: `then if cond else otherwise`. The
    *  condition and the `then` branch are parenthesised when they are conditional expressions
-   *  themselves, because Python reads the bare form right-associatively. */
+   *  themselves, because Python reads the bare form right-associatively; the `else` branch needs
+   *  no parentheses, because the same right-associativity is the reading Setu gives it. */
   private ifExpr(node: HirIfExpr): Rendered {
     const condition = this.expr(node.condition, PREC.conditional + 1);
-    const thenText = this.blockAsExpr(node.then);
+    const thenBranch = this.blockAsExpr(node.then);
+    // Python admits an `or_test` before `if`, so a conditional expression or a lambda in the
+    // `then` position must be parenthesised or it reads as the `else` branch's neighbour.
+    const thenText =
+      thenBranch.prec <= PREC.conditional ? `(${thenBranch.text})` : thenBranch.text;
     const elseText =
       node.else.kind === "ifExpr"
         ? this.expr(node.else, PREC.conditional)
-        : this.blockAsExpr(node.else);
+        : this.blockAsExpr(node.else).text;
     return { text: `${thenText} if ${condition} else ${elseText}`, prec: PREC.conditional };
   }
 
@@ -953,9 +992,16 @@ class PyEmitter {
       const value = body.value === null ? "None" : this.expr(body.value, PREC.lambda);
       return { text: `lambda ${params}: ${value}`, prec: PREC.lambda };
     }
-    // A Python lambda takes one expression, so a body with statements has no Python form.
-    this.report("E8972", body.span, "lambda body with statements");
-    return { text: "None", prec: PREC.primary };
+    // A Python lambda takes one expression, so a body with statements becomes a `def` hoisted
+    // before the statement the lambda is part of, and the lambda is that function's name. A
+    // `return` inside the body returns from the lambda, which the helper keeps: it is the
+    // lambda's own function.
+    const blocked = this.hoistBlocker(body, true, node.params.map((param) => param.name));
+    if (blocked !== null) {
+      this.report("E8972", body.span, blocked);
+      return { text: "None", prec: PREC.primary };
+    }
+    return { text: this.hoistBlock("fn", params, body), prec: PREC.primary };
   }
 
   /** `left |> right`: `right(left)`, or `right(left, args...)` when the right side is a call.
@@ -976,19 +1022,138 @@ class PyEmitter {
     return { text: "None", prec: PREC.primary };
   }
 
-  /** A block in expression position: its value when it has no statements. Python has no
-   *  expression that runs statements, so a branch with statements is reported (E8972). */
-  private blockAsExpr(block: HirBlock): string {
+  /** A block in expression position: its value when it has no statements; a `def` hoisted before
+   *  the statement the block is part of, called in its place, when it has statements. Python has
+   *  no expression that runs statements, so the block becomes a function of its own. */
+  private blockAsExpr(block: HirBlock): Rendered {
     if (block.statements.length === 0) {
-      return block.value === null ? "None" : this.expr(block.value, 0);
+      return block.value === null
+        ? { text: "None", prec: PREC.primary }
+        : this.exprPrec(block.value);
     }
-    this.report("E8972", block.span, "block with statements used as an expression");
-    return "None";
+    // `src/hir/lower` lowers an `if` expression written as the last statement of a block to an
+    // `ifStmt` with no value, so a nested `if` expression arrives here as a block with a
+    // statement. The JavaScript backend emits an arrow IIFE for the same HIR; this is its Python
+    // form, a `def` that returns the block's value.
+    const blocked = this.hoistBlocker(block, false, []);
+    if (blocked !== null) {
+      this.report("E8972", block.span, blocked);
+      return { text: "None", prec: PREC.primary };
+    }
+    return { text: `${this.hoistBlock("block", "", block)}()`, prec: PREC.postfix };
+  }
+
+  // ---- blocks hoisted out of expression position ---------------------------------------------
+
+  /** Hoist `block` into a `def` that returns its value and return the helper's name. `params` is
+   *  the helper's parameter list as text (empty for an `if`-expression branch); `prefix` names the
+   *  kind of helper, `fn` for a lambda body and `block` for a branch.
+   *
+   *  The `def` is not written here: it is queued and `line` writes it immediately before the
+   *  statement whose expression needs it, at that statement's indentation. A block inside a
+   *  function is therefore a nested `def`, which closes over the function's locals, and a block
+   *  at module level is a module-level `def`. The name starts with the shim's `_setu_` prefix,
+   *  which `pyIdent` never gives a Setu name, so it cannot collide with one. */
+  private hoistBlock(prefix: string, params: string, block: HirBlock): string {
+    const name = `_setu_${prefix}_${this.hoistCount}`;
+    this.hoistCount += 1;
+    const body = this.renderBlockLines(block);
+    this.hoists.push(
+      `def ${name}(${params}):`,
+      ...body.map((text) => (text.length === 0 ? "" : `${INDENT}${text}`)),
+    );
+    return name;
+  }
+
+  /** The body lines of a hoisted block, rendered at depth 0 in a scratch buffer so the `def` can
+   *  be written wherever the statement that needs it sits. A helper hoisted while the block's own
+   *  value was rendered is written first, inside the same body, so it closes over the same names.
+   */
+  private renderBlockLines(block: HirBlock): string[] {
+    const savedLines = this.lines;
+    const savedHoists = this.hoists;
+    this.lines = [];
+    this.hoists = [];
+    this.emitBlockBody(block, 0, "return");
+    const body = this.lines;
+    const inner = this.hoists;
+    this.lines = savedLines;
+    this.hoists = savedHoists;
+    return [...inner, ...body];
+  }
+
+  /** The reason `block` cannot be hoisted into a `def` in expression position, or `null` when it
+   *  can. Hoisting moves the block into a function body of its own, so three things would change
+   *  meaning there: a `break` or `continue` that leaves a loop outside the block (Python rejects
+   *  it outside a loop), a `return` that would return from the helper instead of the enclosing
+   *  function, and an assignment to a name the block does not bind itself (it would write the
+   *  helper's own local and leave the outer name unchanged). Each is reported (E8972) rather
+   *  than emitted with a different meaning. `allowReturn` is true for a lambda body, whose
+   *  `return` is the lambda's own, and `params` are the names the helper's parameters bind. */
+  private hoistBlocker(
+    block: HirBlock,
+    allowReturn: boolean,
+    params: readonly string[],
+  ): string | null {
+    const bound = new Set<string>(params);
+    const collectBound = (node: HirNode): void => {
+      if (node.kind === "letStmt") bound.add(node.name);
+      // A lambda body is a scope of its own, whose bindings the block's statements cannot see.
+      if (node.kind === "lambda") return;
+      for (const child of hirChildren(node)) collectBound(child);
+    };
+    for (const statement of block.statements) collectBound(statement);
+
+    const check = (node: HirNode, inLoop: boolean): string | null => {
+      switch (node.kind) {
+        case "breakStmt":
+        case "continueStmt":
+          return inLoop ? null : "a break or continue inside a block used as an expression";
+        case "returnStmt":
+          return allowReturn ? null : "a return inside a block used as an expression";
+        case "assign":
+          if (node.target.kind === "ident" && !bound.has(node.target.name)) {
+            return "an assignment to a name bound outside a block used as an expression";
+          }
+          break;
+        // A loop of its own owns the `break` and `continue` inside it.
+        case "forStmt":
+        case "whileStmt": {
+          for (const child of hirChildren(node)) {
+            const reason = check(child, true);
+            if (reason !== null) return reason;
+          }
+          return null;
+        }
+        default:
+          break;
+      }
+      for (const child of hirChildren(node)) {
+        const reason = check(child, inLoop);
+        if (reason !== null) return reason;
+      }
+      return null;
+    };
+    for (const statement of block.statements) {
+      const reason = check(statement, false);
+      if (reason !== null) return reason;
+    }
+    if (block.value !== null) return check(block.value, false);
+    return null;
   }
 
   // ---- output -------------------------------------------------------------------------------
 
   private line(text: string, depth = 0): void {
+    // A helper hoisted out of the expression this line carries is written immediately before the
+    // line, at its indentation: a `def` nested in the enclosing function (which closes over the
+    // function's locals) or one at module level. A hoisted block always follows the expression
+    // that asked for it, so the queue is empty again by the time the line is written.
+    if (this.hoists.length > 0) {
+      for (const hoisted of this.hoists.splice(0)) {
+        this.lines.push(hoisted.length === 0 ? "" : `${INDENT.repeat(depth)}${hoisted}`);
+      }
+    }
     this.lines.push(text.length === 0 ? "" : `${INDENT.repeat(depth)}${text}`);
   }
 

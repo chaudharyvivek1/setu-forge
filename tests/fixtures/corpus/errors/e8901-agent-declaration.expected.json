@@ -1,6 +1,0 @@
-{
-  "id": "e8901-agent-declaration",
-  "kind": "reject",
-  "targets": ["js"],
-  "expectDiagnostics": ["E8901"]
-}

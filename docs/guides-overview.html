@@ -187,9 +187,8 @@ verified against the original — and it exposed four compiler gaps that are now
 <li><strong>Works today:</strong> the JS backend is the one the conformance corpus runs; the core language above
 compiles and runs.</li>
 <li><strong>Specified but not implemented yet:</strong> the standard library (63 modules — no <code>fs</code>, <code>http</code>, JSON);
-12 of 17 backends are structural-check-only; <code>impl</code> methods and <code>agent</code> blocks parse and
-type-check but the JS backend reports <code>E8901</code> and does not emit them (an <code>agent Reviewer { … }</code>
-block gives 0 diagnostics on <code>check</code>, then <code>run</code> refuses it).</li>
+12 of 17 backends are structural-check-only. <code>impl</code> methods and <code>agent</code> blocks now emit on the
+JavaScript target (a method on the struct prototype; an agent as a module-level descriptor).</li>
 <li><strong>Token benchmark:</strong> the module summary saves <strong>43.6%</strong> (4,442 → 2,506 tokens on 3 tasks)
 against the plan&#39;s 55% claim; the claim is for a full 40-turn task using five mechanisms, and
 only the summary is measured in v1. See <a href="benchmark-token-benchmark-v1.html">the benchmark report</a>.</li>

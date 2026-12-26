@@ -1212,6 +1212,20 @@ class Checker {
     return this.env.enums.get(symbol.name) ?? null;
   }
 
+  /** The struct a `Struct.associated` member expression names, or `null` when the object of the
+   *  `.` is not a struct declaration. An associated function is a method of an impl block with no
+   *  `self` receiver (LANG-035: `Point.new(3)`): the object is the type's name, so the checker
+   *  looks the name up in the resolution (symbol kind `struct`) and then reads the struct's shape
+   *  from the declaration environment. */
+  private structNamespace(expr: Member): StructInfo | null {
+    if (expr.object.kind !== "ident") return null;
+    const binding = bindingAt(this.resolution, expr.object.span);
+    if (binding === null) return null;
+    const symbol = this.resolution.symbols.symbol(binding.symbol);
+    if (symbol.kind !== "struct") return null;
+    return this.env.structs.get(symbol.name) ?? null;
+  }
+
   /** `Enum.Variant` in a value position (LANG-018): a unit variant is a value of the enum, a
    *  variant with a payload is a function from its payload to the enum, so `C.Circle(2.5)` type
    *  checks as a call of that function. A name the enum does not have a variant for is E4007.
@@ -1242,6 +1256,12 @@ class Checker {
     // `Enum.Variant` builds a variant value: the object is a type name, not a struct value.
     const variantOf = this.enumNamespace(expr);
     if (variantOf !== null) return this.variantType(expr, variantOf);
+    // `Point.new` reads an associated function: the object is a type name, not a value.
+    const associatedOf = this.structNamespace(expr);
+    if (associatedOf !== null) {
+      const associated = associatedOf.associated.get(expr.name);
+      if (associated !== undefined) return associated;
+    }
     if (object.kind === "named") {
       const info: StructInfo | undefined = this.env.structs.get(object.name);
       if (info !== undefined) {

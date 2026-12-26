@@ -1,7 +1,0 @@
-// Conformance case e8901-agent-declaration: an agent declaration, which the JavaScript backend does not emit
-// kind: reject - the compile reports E8901 and no module is run.
-agent A {
-  fn f() -> int {
-    return 1
-  }
-}

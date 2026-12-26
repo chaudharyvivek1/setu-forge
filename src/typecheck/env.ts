@@ -53,6 +53,10 @@ export interface StructInfo {
   /** Method name → the method type with its receiver (`self`) parameter dropped, so that
    *  `p.sum` has the type of the remaining parameters and `p.sum(a)` checks like a call. */
   readonly methods: ReadonlyMap<string, FunctionType>;
+  /** Associated function name → its whole signature: a method of an impl block with no `self`
+   *  receiver is called on the type, not on a value (`Point.new(3)`, LANG-035), so there is no
+   *  receiver to drop and the member access is read through the struct's name. */
+  readonly associated: ReadonlyMap<string, FunctionType>;
 }
 
 /** One enum's shape: its variants, each with the types of its payload in declaration order, and
@@ -301,6 +305,7 @@ interface MutableStruct {
   name: string;
   fields: Map<string, SType>;
   methods: Map<string, FunctionType>;
+  associated: Map<string, FunctionType>;
 }
 
 /** Collect the declaration facts of a file: struct fields, impl methods, type aliases, function
@@ -339,7 +344,7 @@ export function buildDeclEnv(ast: SourceFile, supply: VarSupply): DeclEnv {
       const decl: FieldDecl = field;
       fields.set(decl.name, typeFromAst(decl.type, env));
     }
-    structs.set(item.name, { name: item.name, fields, methods: new Map() });
+    structs.set(item.name, { name: item.name, fields, methods: new Map(), associated: new Map() });
   }
 
   // Enum variants: a variant's payload types, with the enum's generic parameters kept as rigid
@@ -368,7 +373,11 @@ export function buildDeclEnv(ast: SourceFile, supply: VarSupply): DeclEnv {
     if (info === undefined) continue;
     for (const method of item.methods) {
       const fn = fnTypeOf(method, env);
-      info.methods.set(method.name, methodType(fn, method.params.map((one) => one.name)));
+      const paramNames = method.params.map((one) => one.name);
+      info.methods.set(method.name, methodType(fn, paramNames));
+      // A method without a `self` receiver is an associated function: it is reached through the
+      // struct's name (`Point.new(3)`), so its signature keeps every parameter.
+      if (paramNames[0] !== "self") info.associated.set(method.name, fn);
     }
   }
 

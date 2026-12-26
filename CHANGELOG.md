@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- audit P2: the JS backend emits `impl` methods and `agent` blocks (E8901 gone for them)
+- audit P1: Python conformance 200/200 — truncated `%`, lambda block body, nested if-expression
 - fix/setu-port-findings (RagForge port): struct constructors type-check; `.len()` on list and string
 - fix/setu-port-findings: bitwise operators `& | ^ << >> >>>` and the `std.math` prelude on the JS target
 - docs: README rewritten (badges, status, what works, known gaps), docs index refreshed, docs site rebuilt to 330 pages

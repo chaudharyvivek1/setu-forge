@@ -19,8 +19,9 @@
  *      seed, the program and both outputs, and the seed reproduces the program; a target that
  *      cannot compile against one that ran is a divergence too;
  *   5. the known divergence: `tests/fixtures/fuzz/known-divergence.setu` is a program the two
- *      real backends disagree on (`%` of a negative int) — the comparison finds it and records
- *      both outputs, so the fuzzer is known not to be vacuous;
+ *      real backends disagree on (an int past 2^53, which JavaScript's double cannot hold) —
+ *      the comparison finds it and records both outputs, so the fuzzer is known not to be
+ *      vacuous;
  *   6. the budget: 10,000 programs a week split over seven days adds back up to 10,000;
  *   7. the command line: the options, the weekly budget mode, and the report as text and JSON.
  */

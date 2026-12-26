@@ -1,0 +1,9 @@
+// P1 fixture: `%` on ints is the truncated remainder — the sign follows the dividend, as the
+// JavaScript target computes it. Python's own `%` floors, so every line here would differ.
+print(-7 % 3)
+print(7 % -3)
+print(-7 % -3)
+print(17 % 5)
+print(0 % 5)
+print(-1 % 2)
+print(-7 % 3 == -1)
