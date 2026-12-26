@@ -7,6 +7,5 @@
   "language": "TypeScript",
   "license": "MIT",
   "maxDepth": 2,
-  "maxPages": 220
+  "maxPages": 600
 }
-

@@ -6,8 +6,9 @@
  * fact that the construct was emitted. The test pins that:
  *
  *   1. the page exists, is generated (it says so) and explains what a cell means;
- *   2. the matrix table covers the five backends — js, py, ts, java, go — as columns, and has a
- *      row for every feature this package tracks;
+ *   2. the matrix table covers the seventeen backends — js, py, ts, java, go, rust, cs, cpp,
+ *      swift, kotlin, wasm, sql, php, ruby, lua, dart, zig — as columns, and has a row for every
+ *      feature this package tracks;
  *   3. every row has one cell per backend, and every cell is one of the forms the page defines
  *      (`emits`, `emits, …`, a diagnostic code, or `not known from code`);
  *   4. every diagnostic code a cell names is a record of that backend's own record table, and
@@ -24,11 +25,23 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { CS_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/cs/diagnostics.js";
+import { CPP_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/cpp/emit.js";
+import { DART_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/dart/emit.js";
 import { GO_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/go/emit.js";
 import { JAVA_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/java/emit.js";
 import { JS_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/js/emit.js";
+import { KOTLIN_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/kotlin/emit.js";
+import { LUA_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/lua/emit.js";
+import { PHP_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/php/emit.js";
 import { PY_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/py/emit.js";
+import { RUBY_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/ruby/emit.js";
+import { RUST_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/rust/emit.js";
+import { SQL_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/sql/emit.js";
+import { SWIFT_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/swift/emit.js";
 import { TS_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/ts/emit.js";
+import { WASM_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/wasm/emit.js";
+import { ZIG_BACKEND_DIAGNOSTIC_RECORDS } from "../../src/backend/zig/emit.js";
 import { BUILD_TARGETS } from "../../src/build/targets.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -37,7 +50,25 @@ const PAGE = join(ROOT, "docs", "backends", "feature-matrix.md");
 const GENERATOR = join(ROOT, "tools", "gen-backend-matrix.mjs");
 
 /** The backends the matrix must have a column for, in the order the columns appear. */
-const BACKENDS = ["js", "py", "ts", "java", "go"] as const;
+const BACKENDS = [
+  "js",
+  "py",
+  "ts",
+  "java",
+  "go",
+  "rust",
+  "cs",
+  "cpp",
+  "swift",
+  "kotlin",
+  "wasm",
+  "sql",
+  "php",
+  "ruby",
+  "lua",
+  "dart",
+  "zig",
+] as const;
 
 /** The features the matrix must have a row for, in the order the rows appear. */
 const FEATURES = [
@@ -68,6 +99,18 @@ const RECORDS: Readonly<Record<(typeof BACKENDS)[number], Records>> = {
   ts: TS_BACKEND_DIAGNOSTIC_RECORDS as Records,
   java: JAVA_BACKEND_DIAGNOSTIC_RECORDS as Records,
   go: GO_BACKEND_DIAGNOSTIC_RECORDS as Records,
+  rust: RUST_BACKEND_DIAGNOSTIC_RECORDS as Records,
+  cs: CS_BACKEND_DIAGNOSTIC_RECORDS as Records,
+  cpp: CPP_BACKEND_DIAGNOSTIC_RECORDS as Records,
+  swift: SWIFT_BACKEND_DIAGNOSTIC_RECORDS as Records,
+  kotlin: KOTLIN_BACKEND_DIAGNOSTIC_RECORDS as Records,
+  wasm: WASM_BACKEND_DIAGNOSTIC_RECORDS as Records,
+  sql: SQL_BACKEND_DIAGNOSTIC_RECORDS as Records,
+  php: PHP_BACKEND_DIAGNOSTIC_RECORDS as Records,
+  ruby: RUBY_BACKEND_DIAGNOSTIC_RECORDS as Records,
+  lua: LUA_BACKEND_DIAGNOSTIC_RECORDS as Records,
+  dart: DART_BACKEND_DIAGNOSTIC_RECORDS as Records,
+  zig: ZIG_BACKEND_DIAGNOSTIC_RECORDS as Records,
 };
 
 /** The page text, read once. */
@@ -154,12 +197,12 @@ test("docs: backend feature matrix", async (t) => {
     assert.ok(text.includes("## Probe sources"), "the page has no Probe sources section");
   });
 
-  await t.test("the matrix covers the five backends", () => {
+  await t.test("the matrix covers the seventeen backends", () => {
     const { header } = matrix();
     assert.deepEqual(
       header,
       ["Feature", ...BACKENDS],
-      "the matrix columns are not the five backends, in order",
+      "the matrix columns are not the seventeen backends, in order",
     );
   });
 

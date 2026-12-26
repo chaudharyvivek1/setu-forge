@@ -1,6 +1,6 @@
 # Setu Forge — the plan is complete
 
-**When:** 2026-12-26. **150 of 150 work packages merged. 2,041 tests. The gate is green.**
+**When:** 2026-12-26. **150 of 150 work packages merged, plus nine gap-closure packages. 2,169 tests. The gate is green.**
 
 ## By phase
 
@@ -23,6 +23,14 @@
 - the fleet tooling: registry from the plan documents, delegation tree, budgets, owner check
   (in the gate), duplicate-work detector, metrics page
 - an agent runtime: scheduler, handoff queue, trace sink, policy, memory store, replay
+
+## Gap closures (after the plan)
+
+Nine packages closed gaps the final audit recorded: HIR→SIR lowering and `setuc sir`, multi-target
+conformance, all 40 diagnostic record tables registered, catalogue pages for every family (310
+pages), Python structs and enums, list literals end to end, `match` and enum variants on the JS
+target, `defer`, `break`/`continue`, list patterns in the SIR, the immutable-`let` bug (E4026),
+and the pitfalls/teaching-set refresh. See `ops/runs/gap-closure-1.md` … `gap-closure-6.md`.
 
 ## Known gaps (recorded, not hidden)
 

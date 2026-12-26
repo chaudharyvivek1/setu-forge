@@ -37,12 +37,20 @@ const DIST = join(ROOT, "dist");
 /** The text of a cell whose probe could not settle the question. Never a guess. */
 const UNKNOWN = "not known from code";
 
-/** The five backends this page covers, in the order the columns appear.
+/** The banners that open the module's own text, for the backends that use the common ones. */
+const DEFAULT_BODY_START = ["---- declarations ----", "---- module initialiser ----"];
+
+/** The seventeen backends this page covers, in the order the columns appear.
  *
  * `module` is the compiled emitter under `dist/src/`, `emit` the exported emitter function and
  * `records` the exported diagnostic record table. `options` are the emitter options a probe runs
  * with (the backend's defaults — the matrix describes what a plain `emitXModule(hir)` does);
- * `variants` are the non-default option settings worth a row in the "option modes" table. */
+ * `variants` are the non-default option settings worth a row in the "option modes" table.
+ *
+ * `bodyStart`, when present, replaces `DEFAULT_BODY_START`: the line banners that mark where a
+ * backend's emitted text stops being the runtime shim and starts being the module itself. Most
+ * backends mark that with a `---- declarations ----` or `---- module initialiser ----` banner;
+ * the four that do not (`cpp`, `wasm`, `sql`, `zig`) name the boundary their own way. */
 const BACKENDS = [
   {
     id: "js",
@@ -100,6 +108,142 @@ const BACKENDS = [
       { option: "goroutines", value: '"go"', options: { goroutines: "go" } },
     ],
   },
+  {
+    id: "rust",
+    name: "Rust 1.80",
+    source: "src/backend/rust/emit.ts",
+    module: ["backend", "rust", "emit.js"],
+    emit: "emitRustModule",
+    records: "RUST_BACKEND_DIAGNOSTIC_RECORDS",
+    options: {},
+    variants: [],
+  },
+  {
+    id: "cs",
+    name: "C# 12 (.NET 8)",
+    source: "src/backend/cs/emit.ts",
+    module: ["backend", "cs", "emit.js"],
+    emit: "emitCsModule",
+    records: "CS_BACKEND_DIAGNOSTIC_RECORDS",
+    // The C# emitter imports its record table without re-exporting it, so the table is read
+    // from the backend's own `diagnostics.ts` module.
+    recordsModule: ["backend", "cs", "diagnostics.js"],
+    options: {},
+    variants: [
+      { option: "types", value: '"erased"', options: { types: "erased" } },
+    ],
+  },
+  {
+    id: "cpp",
+    name: "C++20",
+    source: "src/backend/cpp/emit.ts",
+    module: ["backend", "cpp", "emit.js"],
+    emit: "emitCppModule",
+    records: "CPP_BACKEND_DIAGNOSTIC_RECORDS",
+    options: {},
+    variants: [],
+    bodyStart: ["end of the Setu runtime shim"],
+  },
+  {
+    id: "swift",
+    name: "Swift 5.10",
+    source: "src/backend/swift/emit.ts",
+    module: ["backend", "swift", "emit.js"],
+    emit: "emitSwiftModule",
+    records: "SWIFT_BACKEND_DIAGNOSTIC_RECORDS",
+    options: {},
+    variants: [],
+  },
+  {
+    id: "kotlin",
+    name: "Kotlin 1.9",
+    source: "src/backend/kotlin/emit.ts",
+    module: ["backend", "kotlin", "emit.js"],
+    emit: "emitKotlinModule",
+    records: "KOTLIN_BACKEND_DIAGNOSTIC_RECORDS",
+    options: {},
+    variants: [
+      { option: "coroutines", value: '"erased"', options: { coroutines: "erased" } },
+    ],
+  },
+  {
+    id: "wasm",
+    name: "WebAssembly Text (.wat)",
+    source: "src/backend/wasm/emit.ts",
+    module: ["backend", "wasm", "emit.js"],
+    emit: "emitWasmModule",
+    records: "WASM_BACKEND_DIAGNOSTIC_RECORDS",
+    options: {},
+    variants: [],
+    bodyStart: [";; Setu functions", ";; declarations that emit no code"],
+  },
+  {
+    id: "sql",
+    name: "SQL (PostgreSQL 16 / SQLite 3.45)",
+    source: "src/backend/sql/emit.ts",
+    module: ["backend", "sql", "emit.js"],
+    emit: "emitSqlModule",
+    records: "SQL_BACKEND_DIAGNOSTIC_RECORDS",
+    options: {},
+    variants: [],
+    bodyStart: ["-- ---- query module ----", "-- ---- schema module ----", "-- ---- not emitted ----"],
+  },
+  {
+    id: "php",
+    name: "PHP 8.3",
+    source: "src/backend/php/emit.ts",
+    module: ["backend", "php", "emit.js"],
+    emit: "emitPhpModule",
+    records: "PHP_BACKEND_DIAGNOSTIC_RECORDS",
+    options: {},
+    variants: [],
+  },
+  {
+    id: "ruby",
+    name: "Ruby 3.3",
+    source: "src/backend/ruby/emit.ts",
+    module: ["backend", "ruby", "emit.js"],
+    emit: "emitRubyModule",
+    records: "RUBY_BACKEND_DIAGNOSTIC_RECORDS",
+    options: {},
+    variants: [],
+  },
+  {
+    id: "lua",
+    name: "Lua 5.4",
+    source: "src/backend/lua/emit.ts",
+    module: ["backend", "lua", "emit.js"],
+    emit: "emitLuaModule",
+    records: "LUA_BACKEND_DIAGNOSTIC_RECORDS",
+    options: {},
+    variants: [],
+  },
+  {
+    id: "dart",
+    name: "Dart 3",
+    source: "src/backend/dart/emit.ts",
+    module: ["backend", "dart", "emit.js"],
+    emit: "emitDartModule",
+    records: "DART_BACKEND_DIAGNOSTIC_RECORDS",
+    options: {},
+    variants: [],
+  },
+  {
+    id: "zig",
+    name: "Zig 0.13",
+    source: "src/backend/zig/emit.ts",
+    module: ["backend", "zig", "emit.js"],
+    emit: "emitZigModule",
+    records: "ZIG_BACKEND_DIAGNOSTIC_RECORDS",
+    options: {},
+    variants: [],
+    bodyStart: [
+      "---- declarations ----",
+      "---- lifted closures ----",
+      "---- module constants ----",
+      "pub fn main()",
+    ],
+  },
 ];
 
 /** The features the matrix has a column for, in the order the rows appear.
@@ -108,7 +252,11 @@ const BACKENDS = [
  * module body for the construct to count as emitted (`marker`), and optionally `assess`, which
  * reads the emitted body to say *how* the construct was emitted (a generic function whose type
  * parameter is erased is not the same cell as one that keeps it). `assess` only ever looks at the
- * emitted text; when it has nothing to add the cell is the plain word `emits`. */
+ * emitted text; when it has nothing to add the cell is the plain word `emits`.
+ *
+ * A marker names every spelling the backends give the construct, so a backend that emits it in
+ * its own form is not reported as a silent drop: the `match` marker accepts the `when` of Kotlin,
+ * the `case` of Ruby and the `SetuMatch` / `setuMatch` bindings the Zig and Lua emitters write. */
 const FEATURES = [
   {
     id: "literals",
@@ -222,7 +370,7 @@ print(Colour.Red)
 }
 print(pick(0))
 `,
-    marker: /\b(switch|match)\b/,
+    marker: /\b(switch|match|when|case)\b|SetuMatch|setuMatch/,
   },
   {
     id: "optionResult",
@@ -238,7 +386,7 @@ let m = Some(7)
 print(safe(1).unwrapOr(0))
 print(m.isSome())
 `,
-    marker: /unwrap_?or/i,
+    marker: /unwrap_?or|value_or/i,
   },
   {
     id: "generics",
@@ -277,6 +425,7 @@ print(1)
     marker: /\btotal\b/,
     assess: (body) => {
       if (/\basync\b/.test(body)) return "emits, async function";
+      if (/\bsuspend fun\b/.test(body)) return "emits, suspend function";
       if (/SetuRuntime\.spawn/.test(body)) return "emits, virtual thread (SetuRuntime.spawn)";
       if (/\bgo func\b/.test(body)) return "emits, goroutine (go func)";
       return "emits, async form dropped";
@@ -302,13 +451,15 @@ async function loadBackends() {
   for (const backend of BACKENDS) {
     const mod = await load(backend.module);
     const emit = mod[backend.emit];
-    const records = mod[backend.records];
+    const recordsMod = backend.recordsModule ? await load(backend.recordsModule) : mod;
+    const records = recordsMod[backend.records];
     if (typeof emit !== "function") {
       console.error(`${backend.module.join("/")} exports no ${backend.emit}`);
       process.exit(2);
     }
     if (records === undefined || records === null) {
-      console.error(`${backend.module.join("/")} exports no ${backend.records}`);
+      const where = (backend.recordsModule ?? backend.module).join("/");
+      console.error(`${where} exports no ${backend.records}`);
       process.exit(2);
     }
     out.push({ ...backend, emitFn: emit, recordTable: records });
@@ -318,19 +469,18 @@ async function loadBackends() {
 
 // ---- probing -----------------------------------------------------------------------------
 
-/** The emitted module body: everything after the backend's own first section banner, which is
+/** The emitted module body: everything from the backend's own first section banner, which is
  * `---- declarations ----` when the module has declarations and `---- module initialiser ----`
- * when it has none.
+ * when it has none, or whatever `bodyStart` names for the backends that mark the boundary
+ * differently (`cpp`, `wasm`, `sql`, `zig`).
  *
  * Every emitter writes a runtime shim first and the module's own text after that banner, and the
  * shim mentions names (unwrapOr, spawn, …) that a marker would otherwise find. A module with no
  * banner is `null`: the probe then cannot tell the module's own text from the shim. */
-function moduleBody(code) {
+function moduleBody(code, backend) {
+  const banners = backend.bodyStart ?? DEFAULT_BODY_START;
   const lines = code.split("\n");
-  const index = lines.findIndex(
-    (line) =>
-      line.includes("---- declarations ----") || line.includes("---- module initialiser ----"),
-  );
+  const index = lines.findIndex((line) => banners.some((banner) => line.includes(banner)));
   if (index === -1) return null;
   return lines.slice(index).join("\n");
 }
@@ -355,9 +505,9 @@ function probe(frontEnd, feature, backend, options) {
   }
   const codes = [...new Set(result.diagnostics.map((d) => d.code))].sort();
   if (codes.length > 0) return { kind: "diagnostic", codes };
-  const body = moduleBody(result.code);
+  const body = moduleBody(result.code, backend);
   if (body === null) {
-    return { kind: "unknown", reason: "the emitted module has no declarations banner to read" };
+    return { kind: "unknown", reason: "the emitted module has no section banner to read" };
   }
   if (!feature.marker.test(body)) {
     return {
@@ -379,7 +529,7 @@ function cellText(verdict) {
  *
  * `cells[featureId][backendId]` is a verdict, `gaps` lists the inconclusive ones, and `modes`
  * lists every option mode that changes a cell against the default. The front end runs once per
- * feature and is shared by all five backends and by the option variants: it is the same probe
+ * feature and is shared by all seventeen backends and by the option variants: it is the same probe
  * module, and only the emitter differs. */
 function runProbes(backends, runFrontEnd) {
   const cells = {};
@@ -441,7 +591,10 @@ function render({ backends, cells, gaps, modes, targets }) {
   );
   out.push("");
   out.push(
-    "What each backend emits today, feature by feature, against what it reports as a diagnostic. " +
+    `What each backend emits today, feature by feature, against what it reports as a diagnostic. ` +
+      `The matrix has one column per backend this compiler has an emitter for — the ` +
+      `${countWord(backends.length)} backends ${backends.map((b) => b.id).join(", ")} — and one ` +
+      "row per feature. " +
       "Every cell is derived from the compiler: the probe module of the feature is run through " +
       "the shared front end and then through the backend's own emitter, and the cell is what " +
       "came back. Nothing here is written by hand, and a cell the probe cannot settle says " +
@@ -466,8 +619,8 @@ function render({ backends, cells, gaps, modes, targets }) {
   out.push(
     "| `emits, …` | The construct was emitted, and the words after the comma say how, read " +
       "from the emitted text: a generic function whose type parameter is kept or erased, an " +
-      "effect clause kept or dropped, an `async fn` as a native async function, a virtual " +
-      "thread or a goroutine. |",
+      "effect clause kept or dropped, an `async fn` as a native async function, a Kotlin " +
+      "`suspend fun`, a virtual thread or a goroutine. |",
   );
   out.push(
     "| `" +
@@ -547,30 +700,23 @@ function render({ backends, cells, gaps, modes, targets }) {
   // Which backends a build can select.
   out.push("## Backends a build can select today");
   out.push("");
-  const notSelectable = backends.map((b) => b.id).filter((id) => !targets.includes(id));
-  const selectableNote = backends
-    .map((b) => b.id)
-    .filter((id) => targets.includes(id))
-    .map((id) => `the ${id} backend`)
-    .join(", ");
+  const selectable = backends.filter((b) => targets.includes(b.id));
+  const notSelectable = backends.filter((b) => !targets.includes(b.id));
+  const selectableNote = selectable.map((b) => `the ${b.id} backend`).join(", ");
+  const notSelectableNote = notSelectable.map((b) => `${b.id} (${b.source})`).join(", ");
   out.push(
     `\`BUILD_TARGETS\` in \`src/build/targets.ts\` lists **${targets.join(", ")}**: those are the ` +
       "targets `--target` accepts and the build driver emits, and the matrix has a column for " +
       `each of them (${selectableNote}). ` +
       (notSelectable.length === 0
         ? "Every backend above is a selectable target."
-        : notSelectable
-            .map(
-              (id) =>
-                `The ${id} emitter exists (${backendSource(backends, id)}) but is not a selectable ` +
-                "target.",
-            )
-            .join(" ")),
+        : `The other ${countWord(notSelectable.length)} backends have an emitter but are not ` +
+          `selectable targets today: ${notSelectableNote}.`),
   );
   out.push("");
   out.push(
     "The plan (`docs/setu-plan/04-backends/INDEX.md`) names eighteen targets; the matrix above " +
-      "covers the five this compiler has an emitter for.",
+      `covers the ${countWord(backends.length)} this compiler has an emitter for.`,
   );
   out.push("");
 
@@ -616,10 +762,32 @@ function render({ backends, cells, gaps, modes, targets }) {
   return out.join("\n");
 }
 
-/** The source path of a backend by id, for the prose. */
-function backendSource(backends, id) {
-  const found = backends.find((b) => b.id === id);
-  return found ? found.source : id;
+/** A small count in words, for the prose of the page (seventeen backends, fourteen targets). */
+const COUNT_WORDS = [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+];
+
+/** `n` in words when the table above has it, and as digits otherwise. */
+function countWord(n) {
+  return COUNT_WORDS[n] ?? String(n);
 }
 
 // ---- main --------------------------------------------------------------------------------
