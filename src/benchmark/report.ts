@@ -23,16 +23,45 @@
  * and `docs/benchmark/token-benchmark-v1.json` are generated from it by
  * `tools/gen-benchmark-report.mjs`.
  *
+ * ## Report v2 — the 40-turn agent task beside the module-summary number
+ *
+ * v1 measures one mechanism on three one-shot tasks. The audit (docs/audit/REPOSITORY_AUDIT.md,
+ * finding P2 "the token benchmark measures one mechanism of five") asked for the 40-turn agent
+ * task to be reported beside it. v2 does that and nothing more: it carries the v1 report, the
+ * report `agent-task.ts` (WP-085) builds from the scripted 40-turn run and its baseline, the
+ * coverage of the plan's five mechanisms, and a verdict that says in words what neither number
+ * settles. The second number is read out of the agent-task report — `measureAgentTaskBenchmark`
+ * makes the same run `tests/benchmark/agent-task.test.ts` makes — so it is a measurement, not a
+ * constant. `docs/benchmark/token-benchmark-v2.{md,json}` are generated from it by the same tool.
+ * v1's output is unchanged: v2 is an addition, not a rewrite.
+ *
  * API:
  *   - `buildBenchmarkReport(taskSet, options?)` — measure the task set and build the report;
  *   - `renderBenchmarkReportMarkdown(report)` — the report as the markdown page;
  *   - `renderBenchmarkReportJson(report)` — the report as JSON (two-space indent, newline);
  *   - `aggregateRows(rows)` — the totals of a list of rows;
  *   - `verdictFor(measuredPercent, claimPercent, ...)` — the claim check on its own;
- *   - `formatReportRow(row)` / `formatAggregate(aggregate)` — one-line renderings.
+ *   - `formatReportRow(row)` / `formatAggregate(aggregate)` — one-line renderings;
+ *   - `measureAgentTaskBenchmark(directory)` — run the 40-turn agent task and its baseline;
+ *   - `agentTaskMeasurement(agentTaskReport)` — the agent-task numbers v2 carries;
+ *   - `buildTokenBenchmarkV2(moduleSummaryReport, agentTaskReport, options?)` — report v2;
+ *   - `renderTokenBenchmarkV2Markdown(report)` / `renderTokenBenchmarkV2Json(report)`.
  */
 
 import { measureTaskSet, type TaskMeasurement } from "./run.js";
+import {
+  AGENT_BASELINE_AGENT_NAME,
+  AGENT_SETU_AGENT_NAME,
+  AGENT_TASK_FIXTURE_DIRECTORY,
+  buildAgentTaskReport,
+  createBaselineAgent,
+  createSetuAgent,
+  gradeAgentRun,
+  loadAgentTask,
+  runAgentTask,
+  type AgentTaskReport,
+  type AgentTokenTotals,
+} from "./agent-task.js";
 import {
   CHARS_PER_TOKEN,
   type BenchmarkTaskSet,
@@ -421,6 +450,425 @@ export function renderBenchmarkReportMarkdown(report: BenchmarkReport): string {
   lines.push("");
   lines.push(
     "`node tools/gen-benchmark-report.mjs --check` exits non-zero when this page or the JSON beside it is out of date. `docs/benchmark/token-benchmark-v1.json` is the same report as JSON. See `docs/benchmark/README.md`.",
+  );
+  lines.push("");
+  return lines.join("\n");
+}
+
+// ---------------------------------------------------------------------------------------------
+// Report v2 — the 40-turn agent task beside the module-summary number (audit finding P2)
+
+/** The v2 report's schema version. A change to the shape of `TokenBenchmarkV2` bumps this. */
+export const TOKEN_BENCHMARK_V2_VERSION = 2;
+
+/** The `kind` field the v2 JSON carries. */
+export const TOKEN_BENCHMARK_V2_KIND = "setu-token-benchmark-report-v2";
+
+/** Where the 40-turn agent task's fixture workspace lives, relative to the repository root. */
+export const TOKEN_BENCHMARK_V2_AGENT_FIXTURE_DIRECTORY = AGENT_TASK_FIXTURE_DIRECTORY;
+
+/** What the claim is about that neither measurement reproduces. Static text: it describes the
+ *  plan and the two benchmarks, not the numbers. */
+export const TOKEN_BENCHMARK_V2_SCOPE_NOTE =
+  "The claim is about a whole 40-turn task that writes three targets by hand and uses all five token-economy mechanisms. The v1 measurement covers one mechanism — the module summary — on three one-shot tasks. The 40-turn agent task is one scripted task in one workspace: its baseline rewrites whole files in the same single language rather than writing three targets, and the run does not use the module summary, the pack hash cache, the structured diagnostics or the compact grammar. Neither number is the claim's measurement, and neither is reported as meeting it.";
+
+/** How much of the plan's token-economy mechanism a measurement covers. */
+export type MechanismCoverage = "measured" | "partly-measured" | "not-measured";
+
+/** One of the plan's five token-economy mechanisms and how far the benchmark covers it. */
+export interface TokenBenchmarkV2Mechanism {
+  readonly id: string;
+  readonly name: string;
+  /** The plan's own estimate for the mechanism, quoted from `token-economy.md`. */
+  readonly planSaving: string;
+  readonly coverage: MechanismCoverage;
+  /** Which measurement covers it: `v1` (the module summary on the fixture tasks), `agent-task`
+   *  (the 40-turn task), or neither. */
+  readonly measuredBy: readonly string[];
+  /** What is covered and what is not, in plain words. */
+  readonly note: string;
+}
+
+/** The five mechanisms of OVR-009 / token-economy.md, in the order the plan lists them, with the
+ *  coverage the two measurements give them. The `planSaving` strings are the plan's own
+ *  estimates; the coverage is this report's reading of what the two benchmarks actually do. */
+export const TOKEN_BENCHMARK_V2_MECHANISMS: readonly TokenBenchmarkV2Mechanism[] = [
+  {
+    id: "module-summary",
+    name: "Module summary",
+    planSaving: "70-85% per read",
+    coverage: "measured",
+    measuredBy: ["v1"],
+    note: "Measured by v1 only: the task's full source tokens against the module summary the compiler emits from the typed AST, one summary read per task. The 40-turn agent task does not use the summary — its Setu agent reads the source files themselves.",
+  },
+  {
+    id: "pack-hash-cache",
+    name: "Pack hash cache",
+    planSaving: "30% of model calls in a 40-turn task",
+    coverage: "not-measured",
+    measuredBy: [],
+    note: "Not measured: nothing in the repository counts a context pack reused from the cache against one paid for again.",
+  },
+  {
+    id: "structured-diagnostics",
+    name: "Structured diagnostics",
+    planSaving: "45% fewer repair turns",
+    coverage: "not-measured",
+    measuredBy: [],
+    note: "Not measured. The 40-turn agent task's checks are text-level predicates that print one line each, and both of its runs run the same checks and are charged the same tokens for them, so no saving is attributed to diagnostics.",
+  },
+  {
+    id: "deterministic-diff",
+    name: "Deterministic diff",
+    planSaving: "60% on review turns",
+    coverage: "partly-measured",
+    measuredBy: ["agent-task"],
+    note: "The agent task's edit turns write a find/replace patch where the baseline rewrites the whole file — the shape of the mechanism, but not the compiler's AST diff, and the saving is not separated from the read turns. Its read turns also save by reading the file in hand instead of the whole workspace, which is not one of the five mechanisms.",
+  },
+  {
+    id: "compact-grammar",
+    name: "Compact grammar",
+    planSaving: "25% fewer source tokens for the same logic",
+    coverage: "not-measured",
+    measuredBy: [],
+    note: "Not measured: both runs of the 40-turn agent task work on the same Setu source, so the claim's \"writing 3 targets by hand\" (JavaScript, Python, Java) is modelled by neither measurement.",
+  },
+];
+
+/** One run of the 40-turn task, as the v2 report carries it. */
+export interface TokenBenchmarkV2Run {
+  readonly agent: string;
+  readonly turns: number;
+  readonly tokens: AgentTokenTotals;
+  readonly gradePassed: boolean;
+  readonly checks: { readonly total: number; readonly passed: number; readonly failed: number };
+}
+
+/** The 40-turn agent task (WP-085) as the v2 report carries it: both runs, and the saving. */
+export interface TokenBenchmarkV2AgentTask {
+  readonly taskId: string;
+  readonly title: string;
+  readonly prompt: string;
+  readonly turns: number;
+  readonly expectedTurns: number;
+  readonly fixtureDirectory: string;
+  readonly setu: TokenBenchmarkV2Run;
+  readonly baseline: TokenBenchmarkV2Run;
+  readonly setuTokens: number;
+  readonly baselineTokens: number;
+  /** `baselineTokens - setuTokens`, the figure `agent-task.ts` reports. */
+  readonly savedTokens: number;
+  /** The saving as a percentage of the baseline's tokens, one decimal place. */
+  readonly savedPercent: number;
+}
+
+/** The v2 verdict: two measured numbers against one claim, neither of them the claim's own. */
+export interface TokenBenchmarkV2Verdict {
+  readonly claimPercent: number;
+  readonly claimText: string;
+  readonly claimSource: string;
+  readonly moduleSummaryPercent: number;
+  readonly moduleSummaryStatus: ClaimStatus;
+  readonly agentTaskPercent: number;
+  readonly agentTaskStatus: ClaimStatus;
+  /** The mechanisms no measurement covers, by name. */
+  readonly unmeasured: readonly string[];
+  /** The mechanisms a measurement covers in part, by name. */
+  readonly partlyMeasured: readonly string[];
+  readonly statement: string;
+  readonly scopeNote: string;
+}
+
+/** Report v2: the v1 module-summary measurement and the 40-turn agent task side by side, the
+ *  coverage of the plan's five mechanisms, and a verdict that says what neither number settles. */
+export interface TokenBenchmarkV2 {
+  readonly schemaVersion: number;
+  readonly kind: string;
+  readonly claim: {
+    readonly percent: number;
+    readonly text: string;
+    readonly source: string;
+  };
+  /** The v1 report, exactly as `buildBenchmarkReport` builds it. */
+  readonly moduleSummary: BenchmarkReport;
+  readonly agentTask: TokenBenchmarkV2AgentTask;
+  readonly mechanisms: readonly TokenBenchmarkV2Mechanism[];
+  readonly verdict: TokenBenchmarkV2Verdict;
+}
+
+/** One run of an `AgentTaskReport` as the v2 report carries it. */
+function v2Run(
+  agent: string,
+  turns: number,
+  tokens: AgentTokenTotals,
+  gradePassed: boolean,
+  checks: { readonly total: number; readonly passed: number; readonly failed: number },
+): TokenBenchmarkV2Run {
+  return { agent, turns, tokens, gradePassed, checks };
+}
+
+/** The 40-turn agent task's measurement, read out of the report `agent-task.ts` builds. Throws
+ *  when the report carries no baseline: the saving is the baseline's, and without one there is
+ *  no second number to report. */
+export function agentTaskMeasurement(report: AgentTaskReport): TokenBenchmarkV2AgentTask {
+  const baseline = report.baseline;
+  if (baseline === null) {
+    throw new Error("the agent task report carries no baseline, so there is no saving to report");
+  }
+  return {
+    taskId: report.taskId,
+    title: report.title,
+    prompt: report.prompt,
+    turns: report.turns,
+    expectedTurns: report.expectedTurns,
+    fixtureDirectory: TOKEN_BENCHMARK_V2_AGENT_FIXTURE_DIRECTORY,
+    setu: v2Run(
+      AGENT_SETU_AGENT_NAME,
+      report.turns,
+      report.tokens,
+      report.grade.passed,
+      report.checks,
+    ),
+    baseline: v2Run(
+      baseline.agent === "" ? AGENT_BASELINE_AGENT_NAME : baseline.agent,
+      baseline.turns,
+      baseline.tokens,
+      baseline.grade.passed,
+      baseline.checks,
+    ),
+    setuTokens: report.tokens.total,
+    baselineTokens: baseline.tokens.total,
+    savedTokens: baseline.savedTokens,
+    savedPercent: baseline.savedPercent,
+  };
+}
+
+/** Run the 40-turn agent task from its fixture directory: the Setu agent, the baseline agent,
+ *  both graded by the same grader, and the report `buildAgentTaskReport` builds from the two
+ *  runs. This is the measurement the v2 report's second number comes from — the same run
+ *  `tests/benchmark/agent-task.test.ts` makes. */
+export function measureAgentTaskBenchmark(directory: string): AgentTaskReport {
+  const task = loadAgentTask(directory);
+  const run = runAgentTask(task, createSetuAgent(), AGENT_SETU_AGENT_NAME);
+  const grade = gradeAgentRun(task, run);
+  const baselineRun = runAgentTask(task, createBaselineAgent(), AGENT_BASELINE_AGENT_NAME);
+  const baselineGrade = gradeAgentRun(task, baselineRun);
+  return buildAgentTaskReport(task, run, grade, { run: baselineRun, grade: baselineGrade });
+}
+
+/** A measured percentage described against the claim, in words. */
+function claimPhrase(status: ClaimStatus): string {
+  if (status === "above-claim") return "above the claim";
+  if (status === "meets-claim") return "meets the claim";
+  return "below the claim";
+}
+
+/** Build report v2 from the two measurements: the v1 report (module summary on the fixture task
+ *  set) and the 40-turn agent task's report. Pure: every number comes from the two arguments. */
+export function buildTokenBenchmarkV2(
+  moduleSummary: BenchmarkReport,
+  agentTask: AgentTaskReport,
+  options: BenchmarkReportOptions = {},
+): TokenBenchmarkV2 {
+  const claimPercent = roundToTenth(options.claimPercent ?? BENCHMARK_REPORT_CLAIM_PERCENT);
+  const claimText = options.claimText ?? BENCHMARK_REPORT_CLAIM_TEXT;
+  const claimSource = options.claimSource ?? BENCHMARK_REPORT_CLAIM_SOURCE;
+
+  const measured = agentTaskMeasurement(agentTask);
+  const modulePercent = roundToTenth(moduleSummary.aggregate.savedPercent);
+  const agentPercent = roundToTenth(measured.savedPercent);
+  const moduleStatus = moduleSummary.verdict.status;
+  const agentStatus = verdictFor(agentPercent, claimPercent, claimText, claimSource).status;
+
+  const mechanisms = TOKEN_BENCHMARK_V2_MECHANISMS;
+  const unmeasured: string[] = [];
+  const partlyMeasured: string[] = [];
+  for (const mechanism of mechanisms) {
+    if (mechanism.coverage === "not-measured") unmeasured.push(mechanism.name);
+    else if (mechanism.coverage === "partly-measured") partlyMeasured.push(mechanism.name);
+  }
+
+  const statement =
+    `Module summary on the ${moduleSummary.aggregate.tasks} one-shot tasks: ${formatPercent(modulePercent)} fewer tokens, ${claimPhrase(moduleStatus)} of ${claimPercent}%. ` +
+    `The 40-turn agent task: ${formatPercent(agentPercent)} fewer tokens than its baseline (${measured.baselineTokens} -> ${measured.setuTokens}), ${claimPhrase(agentStatus)} of ${claimPercent}% — but on a baseline that rewrites whole files and writes one target, not three. ` +
+    `${unmeasured.length} of the ${mechanisms.length} mechanisms are not measured at all. Neither figure settles the claim.`;
+
+  return {
+    schemaVersion: TOKEN_BENCHMARK_V2_VERSION,
+    kind: TOKEN_BENCHMARK_V2_KIND,
+    claim: { percent: claimPercent, text: claimText, source: claimSource },
+    moduleSummary,
+    agentTask: measured,
+    mechanisms,
+    verdict: {
+      claimPercent,
+      claimText,
+      claimSource,
+      moduleSummaryPercent: modulePercent,
+      moduleSummaryStatus: moduleStatus,
+      agentTaskPercent: agentPercent,
+      agentTaskStatus: agentStatus,
+      unmeasured,
+      partlyMeasured,
+      statement,
+      scopeNote: TOKEN_BENCHMARK_V2_SCOPE_NOTE,
+    },
+  };
+}
+
+/** Report v2 as JSON: two-space indent, a trailing newline, no timestamp, no absolute path. */
+export function renderTokenBenchmarkV2Json(report: TokenBenchmarkV2): string {
+  return `${JSON.stringify(report, null, 2)}\n`;
+}
+
+/** One mechanism's row of the coverage table. */
+export function formatMechanismRow(mechanism: TokenBenchmarkV2Mechanism): string {
+  const by = mechanism.measuredBy.length === 0 ? "—" : mechanism.measuredBy.join(", ");
+  return `${mechanism.name}: ${mechanism.coverage} (${by})`;
+}
+
+/** Report v2 as the markdown page `docs/benchmark/token-benchmark-v2.md`. Deterministic: the
+ *  same report renders to the same text on every run. */
+export function renderTokenBenchmarkV2Markdown(report: TokenBenchmarkV2): string {
+  const lines: string[] = [];
+  const summary = report.moduleSummary;
+  const aggregate = summary.aggregate;
+  const agent = report.agentTask;
+  const verdict = report.verdict;
+
+  lines.push("# Token benchmark report v2");
+  lines.push("");
+  lines.push(
+    "<!-- Generated by tools/gen-benchmark-report.mjs from src/benchmark/report.ts (WP-043, audit finding P2). Do not edit by hand:",
+  );
+  lines.push("     run `npm run build && node tools/gen-benchmark-report.mjs` to regenerate. -->");
+  lines.push("");
+  lines.push(
+    "Two measurements of the same plan claim, side by side, and an account of what each of them covers. The claim:",
+  );
+  lines.push("");
+  lines.push(`> "${verdict.claimText}" — \`${verdict.claimSource}\`.`);
+  lines.push("");
+  lines.push(
+    "| Measurement | What it compares | Measured saving |",
+  );
+  lines.push("|---|---|---:|");
+  lines.push(
+    `| (a) Module summary, v1 task set | full source tokens against the module summary the compiler emits, ${aggregate.tasks} one-shot tasks | ${formatPercent(verdict.moduleSummaryPercent)} |`,
+  );
+  lines.push(
+    `| (b) 40-turn agent task | the scripted Setu agent's ${agent.turns} turns against the baseline agent's ${agent.baseline.turns} turns on the same task | ${formatPercent(verdict.agentTaskPercent)} |`,
+  );
+  lines.push("");
+  lines.push(
+    "Both numbers are measured on the benchmark's own counter, `estimateTokens` (`ceil(codePoints / 4)`), by the code that renders this page. Neither is typed by hand and neither is the other one restated.",
+  );
+  lines.push("");
+
+  lines.push("## (a) Module summary on the v1 task set");
+  lines.push("");
+  lines.push(
+    `The v1 report — [token-benchmark-v1.md](token-benchmark-v1.md), generated from the same run — measures the module-summary mechanism on the ${aggregate.tasks} fixture tasks in \`${summary.method.fixtureDirectory}\`.`,
+  );
+  lines.push("");
+  lines.push("| Task | Kind | Full source tokens | Summary tokens | Saved tokens | Saved % |");
+  lines.push("|---|---|---:|---:|---:|---:|");
+  for (const row of summary.tasks) {
+    lines.push(
+      `| \`${row.taskId}\` | ${row.kind} | ${row.fullSourceTokens} | ${row.summaryTokens} | ${row.savedTokens} | ${formatPercent(row.savedPercent)} |`,
+    );
+  }
+  lines.push("");
+  lines.push(
+    `**Aggregate: ${formatPercent(aggregate.savedPercent)}** — ${aggregate.fullSourceTokens} tokens full source -> ${aggregate.summaryTokens} tokens summary, ${aggregate.savedTokens} tokens saved over ${aggregate.tasks} tasks.`,
+  );
+  lines.push("");
+
+  lines.push("## (b) The 40-turn agent task");
+  lines.push("");
+  lines.push(
+    `Task \`${agent.taskId}\` — ${agent.title}. Workspace: \`${agent.fixtureDirectory}\`. Both runs play the same ${agent.turns} turns of the same task and are graded by the same grader on the final state.`,
+  );
+  lines.push("");
+  lines.push("| Metric | Setu agent | Baseline agent |");
+  lines.push("|---|---:|---:|");
+  lines.push(`| Agent | ${agent.setu.agent} | ${agent.baseline.agent} |`);
+  lines.push(`| Turns | ${agent.setu.turns} | ${agent.baseline.turns} |`);
+  lines.push(`| Read tokens | ${agent.setu.tokens.read} | ${agent.baseline.tokens.read} |`);
+  lines.push(`| Edit tokens | ${agent.setu.tokens.edit} | ${agent.baseline.tokens.edit} |`);
+  lines.push(`| Check tokens | ${agent.setu.tokens.check} | ${agent.baseline.tokens.check} |`);
+  lines.push(`| Ask tokens | ${agent.setu.tokens.ask} | ${agent.baseline.tokens.ask} |`);
+  lines.push(`| Total tokens | ${agent.setuTokens} | ${agent.baselineTokens} |`);
+  lines.push(
+    `| Checks passed | ${agent.setu.checks.passed} of ${agent.setu.checks.total} | ${agent.baseline.checks.passed} of ${agent.baseline.checks.total} |`,
+  );
+  lines.push(
+    `| Grade | ${agent.setu.gradePassed ? "passed" : "failed"} | ${agent.baseline.gradePassed ? "passed" : "failed"} |`,
+  );
+  lines.push("");
+  lines.push(
+    `**Saving: ${formatPercent(agent.savedPercent)}** — ${agent.baselineTokens} tokens baseline -> ${agent.setuTokens} tokens Setu, ${agent.savedTokens} tokens saved. The baseline plays the same ${agent.baseline.turns} turns the same way but re-reads every file of the workspace on each read turn and rewrites the whole file on each edit turn.`,
+  );
+  lines.push("");
+  lines.push(
+    "This is the figure `src/benchmark/agent-task.ts` (WP-085) computes; it is read out of that report, not recomputed here.",
+  );
+  lines.push("");
+
+  lines.push("## (c) The plan's five mechanisms: what is measured and what is not");
+  lines.push("");
+  lines.push("| Mechanism | Plan's estimate | Measured by | Coverage |");
+  lines.push("|---|---|---|---|");
+  for (const mechanism of report.mechanisms) {
+    const by = mechanism.measuredBy.length === 0 ? "—" : mechanism.measuredBy.join(", ");
+    lines.push(
+      `| ${mechanism.name} | ${mechanism.planSaving} | ${by} | ${mechanism.coverage} |`,
+    );
+  }
+  lines.push("");
+  for (const mechanism of report.mechanisms) {
+    lines.push(`- **${mechanism.name}** — ${mechanism.note}`);
+  }
+  lines.push("");
+  lines.push(
+    `**Not measured at all (${verdict.unmeasured.length} of ${report.mechanisms.length}):** ${verdict.unmeasured.length === 0 ? "none" : verdict.unmeasured.join(", ")}.`,
+  );
+  lines.push("");
+  lines.push(
+    `**Partly measured:** ${verdict.partlyMeasured.length === 0 ? "none" : verdict.partlyMeasured.join(", ")}.`,
+  );
+  lines.push("");
+
+  lines.push("## Verdict against the plan's claim");
+  lines.push("");
+  lines.push(`**Claim.** "${verdict.claimText}" — \`${verdict.claimSource}\`.`);
+  lines.push("");
+  lines.push(
+    `**Measured, module summary (v1):** ${formatPercent(verdict.moduleSummaryPercent)} — ${verdict.moduleSummaryStatus}.`,
+  );
+  lines.push("");
+  lines.push(
+    `**Measured, 40-turn agent task:** ${formatPercent(verdict.agentTaskPercent)} — ${verdict.agentTaskStatus}, on a baseline that rewrites whole files in one language rather than writing three targets by hand.`,
+  );
+  lines.push("");
+  lines.push(verdict.statement);
+  lines.push("");
+  lines.push(verdict.scopeNote);
+  lines.push("");
+  lines.push(
+    "This report states both measured numbers as they are. The claim is not marked met on the strength of either, and neither figure is rounded towards it.",
+  );
+  lines.push("");
+
+  lines.push("## Regenerating this page");
+  lines.push("");
+  lines.push("```sh");
+  lines.push("npm run build");
+  lines.push("node tools/gen-benchmark-report.mjs");
+  lines.push("```");
+  lines.push("");
+  lines.push(
+    "`node tools/gen-benchmark-report.mjs --check` exits non-zero when this page or the JSON beside it is out of date. `docs/benchmark/token-benchmark-v2.json` is the same report as JSON. See `docs/benchmark/README.md`.",
   );
   lines.push("");
   return lines.join("\n");

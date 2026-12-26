@@ -1,0 +1,19 @@
+// A plain `self: Counter` receiver is an immutable binding, but a member assignment
+// (`self.n = ...`) is not an assignment to the binding, so it stays legal.
+struct Counter {
+  n: int
+}
+
+impl Counter {
+  fn bump(self: Counter) -> int {
+    self.n = self.n + 1
+    return self.n
+  }
+}
+
+fn main() -> int {
+  let c = Counter(7)
+  return c.bump()
+}
+
+print(main())

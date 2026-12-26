@@ -683,7 +683,17 @@ class Lowerer {
   private param(node: CstNode): Param | null {
     const name = firstIdent(node);
     if (name === undefined) return this.missing(node, "the parameter name");
-    return { kind: "param", span: node.span, name, type: this.typeChild(node) };
+    // `mut` is a keyword token inside the `param` node; a type annotation never holds one, so a
+    // `mut` token in the node is the modifier on the parameter. The field is recorded only when
+    // the modifier is there: a plain parameter is the unchanged node it has always been.
+    const mutable = tokens(node).some((t) => t.kind === "keyword" && t.text === "mut");
+    return {
+      kind: "param",
+      span: node.span,
+      name,
+      type: this.typeChild(node),
+      ...(mutable ? { mutable: true } : {}),
+    };
   }
 
   private effectsOf(node: CstNode): string[] {

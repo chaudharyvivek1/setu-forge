@@ -1,0 +1,19 @@
+// A plain `self` receiver is an immutable binding too: `self = other` is E4026. A `mut self`
+// receiver, as in 02-mut-self-method.setu, is the assignable form.
+struct P {
+  n: int
+}
+
+impl P {
+  fn replace(self: P, other: P) -> int {
+    self = other
+    return self.n
+  }
+}
+
+fn main() -> int {
+  let p = P(1)
+  return p.replace(P(2))
+}
+
+print(main())

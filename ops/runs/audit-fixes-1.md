@@ -28,3 +28,18 @@
 - 12 of 17 backends structural-check-only in CI
 - token benchmark 43.6 % vs the 55 % claim
 - parameters assignable; `mut self` does not parse
+
+# Audit fixes — batch 3
+
+**When:** 2026-12-26. **Gate:** 2,227 tests (2,221 pass, 6 skipped), VERIFY PASSED.
+
+| Finding | Fix |
+|---|---|
+| P2 — token benchmark measured one mechanism of five | a generated **v2 report** (`docs/benchmark/token-benchmark-v2.md`) beside v1: 43.6 % for the module summary on the three v1 tasks and **78.6 %** for the 40-turn agent task (17,382 → 3,719 tokens); a five-mechanism coverage table says plainly that three mechanisms (pack hash cache, structured diagnostics, compact grammar) are not measured |
+| P3 — a function parameter is assignable | `mut` parameters parse (`mut self: P`, `mut x: int`); a plain parameter is immutable and assigning to it is **E4026**; `mut self` still binds the receiver and mutates it. The plan is silent on `mut` parameters, so this is the smallest honest form and the grammar file is not updated |
+
+## Still open (from the audit)
+
+- 12 of 17 backends structural-check-only in CI
+- 3 of the plan's 5 token mechanisms unmeasured; the 55 % claim is not marked met
+- grammar file (grammar/setu.ebnf) does not yet show `mut` parameters or loop labels

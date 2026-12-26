@@ -129,7 +129,7 @@ python3 tools/ledger.py status   # where the project is
 | [`docs/guides/`](docs/guides/README.md) | **what Setu Forge is**, pitfalls by construct, stdlib effects, the migration guide, the recovery runbook |
 | [`docs/teaching/`](docs/teaching/README.md) | 200 runnable examples for model prompts |
 | [`docs/backends/`](docs/backends/feature-matrix.md) | the generated backend feature matrix |
-| [`docs/benchmark/`](docs/benchmark/README.md) | the token benchmark report (v1) |
+| [`docs/benchmark/`](docs/benchmark/README.md) | the token benchmark reports (v1: the module summary; v2: the 40-turn agent task beside it) |
 | [`docs/fleet/`](docs/fleet/README.md) | fleet agent metrics from a recorded trace |
 | [`docs/README.md`](docs/README.md) | the index of all of the above, and what each check verifies |
 
@@ -157,8 +157,13 @@ Recorded in [`ops/runs/final-report.md`](ops/runs/final-report.md) and the gap-c
 - a function parameter is assignable — the plan does not say a parameter is immutable.
 - 185 plan codes have no catalogue page yet (E41xx, E70xx, E80xx, parts of other families).
 - the standard library is specified in the plan (63 modules) and not implemented.
-- the token benchmark measures 43.6 % against the plan's 55 % claim; the 200-step long-task
-  benchmark and the 40-turn agent task are in `src/benchmark/`.
+- the token benchmark measures two numbers against the plan's 55 % claim: **43.6 %** for the
+  module summary on 3 one-shot tasks and **78.6 %** for the 40-turn agent task (17,382 → 3,719
+  tokens, its baseline rewriting whole files). Three of the plan's five mechanisms — pack hash
+  cache, structured diagnostics, compact grammar — are not measured at all, and the claim is
+  about a 40-turn task that writes three targets by hand, which neither measurement reproduces.
+  See [`docs/benchmark/`](docs/benchmark/README.md). The 200-step long-task benchmark is in
+  `src/benchmark/`.
 
 ## How the project moves
 

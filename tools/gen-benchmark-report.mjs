@@ -1,17 +1,25 @@
 #!/usr/bin/env node
-/** Generate the token benchmark report v1 (WP-043) into docs/benchmark/.
+/** Generate the token benchmark reports (v1 and v2, WP-043) into docs/benchmark/.
  *
- * The report itself is built by src/benchmark/report.ts: it measures the fixture task set
- * (tests/fixtures/benchmark, WP-042) and renders it to markdown and JSON. This script is the
- * thin wrapper that writes the two files, so the committed page is always the generated one.
- * It reads the build output (`dist/`), so run `npm run build` first.
+ * The reports themselves are built by src/benchmark/report.ts: v1 measures the fixture task set
+ * (tests/fixtures/benchmark, WP-042) and renders it to markdown and JSON; v2 puts the 40-turn
+ * agent task (src/benchmark/agent-task.ts, WP-085) beside that number, with the coverage of the
+ * plan's five mechanisms. This script is the thin wrapper that writes the four files, so the
+ * committed pages are always the generated ones. It reads the build output (`dist/`), so run
+ * `npm run build` first.
  *
- *   node tools/gen-benchmark-report.mjs            # write docs/benchmark/token-benchmark-v1.{md,json}
- *   node tools/gen-benchmark-report.mjs --check    # exit 1 if either file is out of date
+ *   node tools/gen-benchmark-report.mjs            # write docs/benchmark/token-benchmark-v{1,2}.{md,json}
+ *   node tools/gen-benchmark-report.mjs --check    # exit 1 if any of the four files is out of date
+ *
+ * Every number in the four files comes from a run made here: v1 from `buildBenchmarkReport` over
+ * the fixture task set, v2's second number from `measureAgentTaskBenchmark`, which plays the 40
+ * turns of the agent task and its baseline and grades both. Nothing is typed in by hand.
  *
  * The plan is read, never written: docs/setu-plan/** is not touched by this tool.
  *
  * Plan: OVR-009 / token-economy.md, SUCCESS-METRICS ("token counter on the benchmark task set").
+ * Audit: docs/audit/REPOSITORY_AUDIT.md, finding P2 ("the token benchmark measures one mechanism
+ * of five") — the 40-turn agent task is reported beside the v1 number.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -21,9 +29,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist", "src", "benchmark");
 const FIXTURES = join(ROOT, "tests", "fixtures", "benchmark");
+const AGENT_FIXTURES = join(ROOT, "tests", "fixtures", "benchmark-agent-task");
 const OUT_DIR = join(ROOT, "docs", "benchmark");
 const MD_FILE = join(OUT_DIR, "token-benchmark-v1.md");
 const JSON_FILE = join(OUT_DIR, "token-benchmark-v1.json");
+const V2_MD_FILE = join(OUT_DIR, "token-benchmark-v2.md");
+const V2_JSON_FILE = join(OUT_DIR, "token-benchmark-v2.json");
 
 /** Load a compiled module from dist/, with the same message whether it is missing or broken. */
 async function loadModule(name) {
@@ -45,9 +56,15 @@ const report = reportModule.buildBenchmarkReport(taskSet);
 const markdown = reportModule.renderBenchmarkReportMarkdown(report);
 const json = reportModule.renderBenchmarkReportJson(report);
 
+// v2: the same v1 report, the 40-turn agent task measured here, and the mechanism coverage.
+const agentTaskReport = reportModule.measureAgentTaskBenchmark(AGENT_FIXTURES);
+const reportV2 = reportModule.buildTokenBenchmarkV2(report, agentTaskReport);
+
 const outputs = [
   { path: MD_FILE, text: markdown },
   { path: JSON_FILE, text: json },
+  { path: V2_MD_FILE, text: reportModule.renderTokenBenchmarkV2Markdown(reportV2) },
+  { path: V2_JSON_FILE, text: reportModule.renderTokenBenchmarkV2Json(reportV2) },
 ];
 
 if (check) {
@@ -75,3 +92,11 @@ console.log(
     `${aggregate.savedTokens} saved (${aggregate.savedPercent.toFixed(1)}%)`,
 );
 console.log(`verdict: ${report.verdict.status} (${report.verdict.statement})`);
+
+const agentTask = reportV2.agentTask;
+console.log(
+  `v2: 40-turn agent task ${agentTask.taskId}: ${agentTask.baselineTokens} -> ${agentTask.setuTokens} tokens, ` +
+    `${agentTask.savedTokens} saved (${agentTask.savedPercent.toFixed(1)}%); ` +
+    `unmeasured: ${reportV2.verdict.unmeasured.join(", ")}`,
+);
+console.log(`v2 verdict: ${reportV2.verdict.statement}`);
