@@ -327,7 +327,7 @@ failure_reason() {
   for log in build.log run.log; do
     if [ -s "$dir/$log" ]; then
       # A Go build opens with a `# package` header; the error is the line after it.
-      line="$(grep -v '^[[:space:]]*$' "$dir/$log" | grep -v '^#' | head -1 | cut -c1-160)"
+      line="$(grep -v '^[[:space:]]*$' "$dir/$log" | grep -v '^#' | head -3 | tr '\n' ' ' | cut -c1-300)"
       if [ -n "$line" ]; then echo "$line"; return; fi
     fi
   done
