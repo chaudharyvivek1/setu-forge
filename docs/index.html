@@ -93,7 +93,7 @@ source, <strong>17 targets</strong>, and no silent mistakes.</p>
 </tr>
 <tr>
 <td>Tests</td>
-<td><strong>2,242</strong> (2,236 pass, 6 skipped — the JDK-only Java runtime cases)</td>
+<td><strong>2,244</strong> (2,238 pass, 6 skipped — the JDK-only Java runtime cases)</td>
 </tr>
 <tr>
 <td>Gate</td>
@@ -267,7 +267,7 @@ python3 tools/ledger.py status   # where the project is
 </tr>
 <tr>
 <td><a href="benchmark.html"><code>docs/benchmark/</code></a></td>
-<td>the token benchmark reports (v1: the module summary; v2: the 40-turn agent task and the structured diagnostics beside it)</td>
+<td>the token benchmark reports (v1: the module summary; v2: the 40-turn agent task, the structured diagnostics, the pack hash cache and the compact grammar beside it)</td>
 </tr>
 <tr>
 <td><a href="fleet.html"><code>docs/fleet/</code></a></td>
@@ -332,15 +332,17 @@ carry and stay structural-check-only. The conformance corpus runs on JavaScript 
 (both 200/200); TypeScript is compile-only.</li>
 <li>the standard library is specified in the plan (63 modules) and not implemented.</li>
 <li>every plan code has a catalogue page now, but 185 of them are marked <strong>not implemented</strong>.</li>
-<li>the token benchmark measures three numbers against the plan&#39;s 55 % claim: <strong>43.6 %</strong> for the
-module summary on 3 one-shot tasks, <strong>78.6 %</strong> for the 40-turn agent task (17,382 → 3,719
-tokens, its baseline rewriting whole files), and a negative one for the structured diagnostics
-— on the 204 failing programs of the error corpus that report a diagnostic, the
-<code>setuc check --format json</code> document costs <strong>96.6 %</strong> more tokens than the text render. Two of
-the plan&#39;s five mechanisms — pack hash cache and compact grammar — are still not measured at
-all, and the claim is about a 40-turn task that writes three targets by hand, which none of
-the three measurements reproduces. See <a href="benchmark.html"><code>docs/benchmark/</code></a>. The
-200-step long-task benchmark is in <code>src/benchmark/</code>.</li>
+<li>the token benchmark measures five numbers against the plan&#39;s 55 % claim, one for each of the
+plan&#39;s five token-economy mechanisms: <strong>43.6 %</strong> for the module summary on 3 one-shot tasks,
+<strong>78.6 %</strong> for the 40-turn agent task (17,382 → 3,719 tokens, its baseline rewriting whole
+files), a negative one for the structured diagnostics — on the 204 failing programs of the
+error corpus that report a diagnostic, the <code>setuc check --format json</code> document costs
+<strong>96.6 %</strong> more tokens than the text render — <strong>10.0 %</strong> of the 40 model calls of that task
+repeating a context pack hash (4 of 40, saving 19.2 % of the pack tokens: 714 of 3,719) for
+the pack hash cache, and <strong>52.5 %</strong> for the compact grammar (2,479 → 1,178 tokens). The claim
+is about a 40-turn task that writes three targets by hand, which none of the five measurements
+reproduces. See <a href="benchmark.html"><code>docs/benchmark/</code></a>. The 200-step long-task benchmark
+is in <code>src/benchmark/</code>.</li>
 </ul>
 <h2>How the project moves</h2>
 <ul>

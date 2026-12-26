@@ -4,8 +4,8 @@
 **Method:** every finding below was reproduced in a checkout of `main` with `npm run build`,
 `npm test`, `bash tools/verify.sh` and the CLI. Nothing here is inferred from documentation.
 
-**Verdict:** the gate is green (2,169 tests at the audit; **2,242** after the six fix batches —
-2,236 pass, 6 skipped, 0 fail; `VERIFY PASSED`), and
+**Verdict:** the gate is green (2,169 tests at the audit; **2,244** after the seven fix batches —
+2,238 pass, 6 skipped, 0 fail; `VERIFY PASSED`), and
 the repository is in good shape: 150/150 plan work packages plus nine gap-closure packages, 17
 backend emitters, a verified SIR, and a documentation set that is checked against the code by
 four generators. There is **no P0 finding**. What is left is honesty about what is not built and
@@ -49,7 +49,7 @@ three concrete Python conformance failures.
 
 | Capability | Status | Evidence |
 |---|---|---|
-| lexer → parser → CST → AST → names → types → effects → HIR | shipped, tested | `npm test`; 2,242 tests |
+| lexer → parser → CST → AST → names → types → effects → HIR | shipped, tested | `npm test`; 2,244 tests |
 | HIR → SIR lowering, SIR verifier, 8 SIR passes | shipped, tested | `setuc sir examples/hello.setu --passes const-fold,cse,dce` verifies |
 | JavaScript backend | shipped — 200/200 core conformance | `src/conformance/multi-target.ts` run on `tests/fixtures/corpus/core` |
 | Python backend | partial — 197/200 | §4.1 |
@@ -123,7 +123,7 @@ the checker records it so that call type-checks. An `agent` block becomes a froz
 descriptor `__setu.agent(name, { tools, budget, tasks, fns })`. Two agent error-corpus cases are
 retired (226 → 224); `E8901` stays for what still cannot be expressed.
 
-### P2 — the token benchmark measures one mechanism of five  — **PARTLY FIXED** (v2 report)
+### P2 — the token benchmark measures one mechanism of five  — **FIXED** (five of five measured)
 
 **Evidence.** `docs/benchmark/token-benchmark-v1.md`: 4,442 → 2,506 tokens on three tasks
 (43.6 %) against the plan's 55 % whole-task claim. The report states the caveat itself.
@@ -137,8 +137,14 @@ v1 tasks and **78.6 %** for the 40-turn agent task (17,382 → 3,719 tokens). It
 plan's five mechanisms and says plainly which are measured. A third measurement was added: the
 **structured diagnostics** mechanism is a *negative* result — `setuc check --format json` is
 96.6 % **more** tokens than the text render over the 204 failing corpus programs (28,946 →
-56,922), because the document repeats the field names and spans on every diagnostic. Two
-mechanisms remain unmeasured: the pack hash cache and the compact grammar.
+56,922), because the document repeats the field names and spans on every diagnostic.
+
+The last two are measured too, so the table reads "Not measured at all (0 of 5)": the **pack hash
+cache** — 4 of the 40 model calls of the 40-turn task repeat a pack hash (10.0 %, the plan says
+30 %), saving 714 of 3,719 pack tokens (19.2 %) under the rule that a repeated hash costs
+nothing — and the **compact grammar** — 2,479 tokens of `grammar/setu.ebnf` against 1,178 tokens
+of a compact summary derived from it (52.5 % fewer). The cache measurement assumes a reused
+answer is correct; no real cache exists yet.
 
 ### P2 — 185 plan codes have no catalogue page  — **FIXED**
 
@@ -204,7 +210,7 @@ language gap); add toolchain CI jobs for the backends whose runners already have
 | Command | Result |
 |---|---|
 | `npm run build` | clean |
-| `npm test` | 2,242 tests — 2,236 pass, 6 skipped, 0 fail |
+| `npm test` | 2,244 tests — 2,238 pass, 6 skipped, 0 fail |
 | `bash tools/verify.sh` | VERIFY PASSED (typecheck, build, tests, docs, determinism) |
 | multi-target over `tests/fixtures/corpus/core` | js 200/200, py 197/200, ts compile-only |
 | `node dist/src/cli.js build tests/fixtures/agents/ok-agent.setu --target js` | E8901 (agent not emitted) |

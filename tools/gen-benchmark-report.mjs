@@ -13,9 +13,12 @@
  *
  * Every number in the four files comes from a run made here: v1 from `buildBenchmarkReport` over
  * the fixture task set, v2's second number from `measureAgentTaskBenchmark`, which plays the 40
- * turns of the agent task and its baseline and grades both, and v2's third number from
+ * turns of the agent task and its baseline and grades both, v2's third from
  * `measureStructuredDiagnostics`, which runs `setuc check` and `setuc check --format json` over
- * the error corpus and counts both documents with the same estimator. Nothing is typed in by
+ * the error corpus and counts both documents with the same estimator, v2's fourth from
+ * `measurePackHashCache`, which builds the context pack of each of the 40 model calls of the
+ * agent task and counts the hashes, and v2's fifth from `measureCompactGrammar`, which counts
+ * `grammar/setu.ebnf` against a compact grammar summary derived from it. Nothing is typed in by
  * hand.
  *
  * The plan is read, never written: docs/setu-plan/** is not touched by this tool.
@@ -34,6 +37,10 @@ const DIST = join(ROOT, "dist", "src", "benchmark");
 const FIXTURES = join(ROOT, "tests", "fixtures", "benchmark");
 const AGENT_FIXTURES = join(ROOT, "tests", "fixtures", "benchmark-agent-task");
 const DIAGNOSTICS_CORPUS = join(ROOT, "tests", "fixtures", "corpus", "errors");
+/** The grammar reference the compact-grammar measurement reads, and the plan's grammar pages it
+ *  counts beside it (read-only: docs/setu-plan/** is never written). */
+const GRAMMAR_FILE = join(ROOT, "grammar", "setu.ebnf");
+const GRAMMAR_PAGES = join(ROOT, "docs", "setu-plan", "01-language", "grammar");
 const OUT_DIR = join(ROOT, "docs", "benchmark");
 const MD_FILE = join(OUT_DIR, "token-benchmark-v1.md");
 const JSON_FILE = join(OUT_DIR, "token-benchmark-v1.json");
@@ -61,10 +68,19 @@ const markdown = reportModule.renderBenchmarkReportMarkdown(report);
 const json = reportModule.renderBenchmarkReportJson(report);
 
 // v2: the same v1 report, the 40-turn agent task measured here, the structured-diagnostics
-// measurement over the error corpus, and the mechanism coverage.
+// measurement over the error corpus, the pack hash cache of that task's 40 model calls, the
+// compact grammar, and the mechanism coverage.
 const agentTaskReport = reportModule.measureAgentTaskBenchmark(AGENT_FIXTURES);
 const structuredDiagnostics = reportModule.measureStructuredDiagnostics(DIAGNOSTICS_CORPUS);
-const reportV2 = reportModule.buildTokenBenchmarkV2(report, agentTaskReport, structuredDiagnostics);
+const packCache = reportModule.measurePackHashCache(AGENT_FIXTURES);
+const compactGrammar = reportModule.measureCompactGrammar(GRAMMAR_FILE, GRAMMAR_PAGES);
+const reportV2 = reportModule.buildTokenBenchmarkV2(
+  report,
+  agentTaskReport,
+  structuredDiagnostics,
+  packCache,
+  compactGrammar,
+);
 
 const outputs = [
   { path: MD_FILE, text: markdown },
@@ -110,5 +126,18 @@ console.log(
   `v2: structured diagnostics on ${diagnostics.filesWithDiagnostics} of ${diagnostics.files} corpus files: ` +
     `${diagnostics.textTokens} text -> ${diagnostics.jsonTokens} JSON tokens ` +
     `(${diagnostics.savedPercent.toFixed(1)}%)`,
+);
+const cache = reportV2.packCache;
+console.log(
+  `v2: pack hash cache over the ${cache.packs} model calls of the 40-turn task: ` +
+    `${cache.distinctHashes} distinct hashes, ${cache.repeatedPacks} repeats ` +
+    `(${cache.repeatPercent.toFixed(1)}%), ${cache.savedTokens} of ${cache.tokens} tokens saved ` +
+    `(${cache.savedPercent.toFixed(1)}%)`,
+);
+const grammar = reportV2.compactGrammar;
+console.log(
+  `v2: compact grammar: ${grammar.fullTokens} tokens of ${grammar.grammarFile} -> ` +
+    `${grammar.compactTokens} tokens of the compact summary over ${grammar.productions} productions ` +
+    `(${grammar.savedPercent.toFixed(1)}%)`,
 );
 console.log(`v2 verdict: ${reportV2.verdict.statement}`);

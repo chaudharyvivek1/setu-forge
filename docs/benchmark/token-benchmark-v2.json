@@ -1796,6 +1796,840 @@
       }
     ]
   },
+  "packCache": {
+    "packs": 40,
+    "distinctHashes": 36,
+    "repeatedPacks": 4,
+    "repeatPercent": 10,
+    "tokens": 3719,
+    "savedTokens": 714,
+    "savedPercent": 19.2,
+    "taskId": "add-currency-field",
+    "agent": "setu",
+    "fixtureDirectory": "tests/fixtures/benchmark-agent-task",
+    "model": "setu-benchmark-model",
+    "turns": 40,
+    "rows": [
+      {
+        "turn": 1,
+        "kind": "read",
+        "packHash": "sha256:e96af01d19fbbb42524f5c2c205f75179d4c96f313ee69ecfebf6e9d5cc5b04c",
+        "items": 1,
+        "tokens": 253,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 2,
+        "kind": "read",
+        "packHash": "sha256:08423ccc89eb65223e9b5382bbea28515fdb4acaf3dce3a456bd631e799d5080",
+        "items": 1,
+        "tokens": 141,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 3,
+        "kind": "read",
+        "packHash": "sha256:5efa2dd4a3d6dcac1b5ca187322eea5a314e85f41a3176f5cc56e16820a13e12",
+        "items": 1,
+        "tokens": 177,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 4,
+        "kind": "read",
+        "packHash": "sha256:6248cd035fdc77838882c212c727db480c592cbac149f6a073c8ccb2908e3fad",
+        "items": 1,
+        "tokens": 135,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 5,
+        "kind": "read",
+        "packHash": "sha256:a97f46e8675562df569452c2d9fb132a75beb75c7bc305e460b43820c661a68d",
+        "items": 1,
+        "tokens": 125,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 6,
+        "kind": "read",
+        "packHash": "sha256:e28418af8756522a739621eccfd5f93d1b75383f398ccd035ab677f11fa059ac",
+        "items": 1,
+        "tokens": 102,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 7,
+        "kind": "check",
+        "packHash": "sha256:510220ff2d64f3ea8b2989209d9e5aed9381c1f30344c750bad9fec7e3ace7f7",
+        "items": 1,
+        "tokens": 5,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 8,
+        "kind": "ask",
+        "packHash": "sha256:bf85bea7e5c6e9a2f2261a7ac4a7437f59b3d37034f01a1dce9033c3b66a7627",
+        "items": 2,
+        "tokens": 31,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 9,
+        "kind": "edit",
+        "packHash": "sha256:17e26214e9f1970fa67e9ffb0e9fb75d1cc06ac551939f3dd8159670caf4530b",
+        "items": 2,
+        "tokens": 42,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 10,
+        "kind": "read",
+        "packHash": "sha256:f2aabd3623fedb64a60c6e5f849d4da6b133a4098340b87e93463fd06a3bd2bd",
+        "items": 1,
+        "tokens": 257,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 11,
+        "kind": "check",
+        "packHash": "sha256:aa19e98b3c13f082d619cab7d55d2ce9c96ab4cd907fea8658d26d86de468bb9",
+        "items": 1,
+        "tokens": 10,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 12,
+        "kind": "edit",
+        "packHash": "sha256:75b5856257fd5838879e29e0692928b3079b5d774fb2f899d326bcb483132185",
+        "items": 2,
+        "tokens": 24,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 13,
+        "kind": "edit",
+        "packHash": "sha256:bce6769318f956f5880322f50a18b909b0f09177fa6a42538bd498725b0acd0e",
+        "items": 2,
+        "tokens": 43,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 14,
+        "kind": "read",
+        "packHash": "sha256:37d3972ef957bc5c18585ecc70035dacacc4c9c31be646586d249e35fb14fa45",
+        "items": 1,
+        "tokens": 272,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 15,
+        "kind": "check",
+        "packHash": "sha256:8bb981b277ca0ecad02a2aa1c3e1100209432b46b71a38bfb76a54d9d7a08c4c",
+        "items": 1,
+        "tokens": 13,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 16,
+        "kind": "edit",
+        "packHash": "sha256:4b4f406d3a88ceb58d7150ac3d9f1b446c8b32ecf132f039544e1e685e039132",
+        "items": 2,
+        "tokens": 31,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 17,
+        "kind": "read",
+        "packHash": "sha256:1877db0b7104035254a4077852efc075ed5ebb47f04872068f43ced489d92a83",
+        "items": 1,
+        "tokens": 144,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 18,
+        "kind": "check",
+        "packHash": "sha256:74c99b743cf9157ebdd0d13b58e0811cbca64bd61d75289c07536c4ed757fdc4",
+        "items": 1,
+        "tokens": 12,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 19,
+        "kind": "edit",
+        "packHash": "sha256:d9c6efb0dc5a01a45c6fc85d0421520e6ff1ae91e6d802ff50e9cc2c2cf8d037",
+        "items": 2,
+        "tokens": 38,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 20,
+        "kind": "read",
+        "packHash": "sha256:aa98412206b2b283aa5783354db93554a91d8c32b0a9ed256c2f25b5fed25de2",
+        "items": 1,
+        "tokens": 181,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 21,
+        "kind": "check",
+        "packHash": "sha256:d65dca4f7d12a8c3b75d0ea40b01f25bd06db1eb78bd0aabbc632c6071ad0a3d",
+        "items": 1,
+        "tokens": 13,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 22,
+        "kind": "edit",
+        "packHash": "sha256:1e863e4457a137a1868feef4ca5d3c97380514d32d2e29cb0f443ffc09e8181c",
+        "items": 2,
+        "tokens": 36,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 23,
+        "kind": "read",
+        "packHash": "sha256:73c73eeb4541ca8820569a137c45fad6adb792269d60e54c0dc24cdf0c19c57e",
+        "items": 1,
+        "tokens": 139,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 24,
+        "kind": "check",
+        "packHash": "sha256:5b164f98ebb715a07a679e4c2452061c739969fa8f2d0abcd4b5c3c574592ef9",
+        "items": 1,
+        "tokens": 12,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 25,
+        "kind": "check",
+        "packHash": "sha256:65528e8c530a2b6ba1115c30f9cdbde73a47087b8b2f0bda0ae0f97998e2dd3c",
+        "items": 1,
+        "tokens": 11,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 26,
+        "kind": "ask",
+        "packHash": "sha256:6246563e6afb5df1b34ede4a0d9c418acf786a6db2b8dfc64321af6f5d81abc5",
+        "items": 2,
+        "tokens": 45,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 27,
+        "kind": "edit",
+        "packHash": "sha256:910ff450bbf2afcaa4d4eb772f024bdfdfbed37cc4dc8612a8dc37aa0f7af06e",
+        "items": 2,
+        "tokens": 105,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 28,
+        "kind": "read",
+        "packHash": "sha256:d26b6273f7b2e93927d1b0dc77bd6c1927b40ffca24b5d09df748526394e86f6",
+        "items": 1,
+        "tokens": 160,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 29,
+        "kind": "check",
+        "packHash": "sha256:266813d82bce94ee62fbd43e10994bef7b1decf705f32bf6adbe83491fc7ff94",
+        "items": 1,
+        "tokens": 10,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 30,
+        "kind": "check",
+        "packHash": "sha256:d2f128c68b1d9f4e8cadc43547c144ca3a5c2a1739d0902f200f17f6ea783519",
+        "items": 1,
+        "tokens": 16,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 31,
+        "kind": "read",
+        "packHash": "sha256:37d3972ef957bc5c18585ecc70035dacacc4c9c31be646586d249e35fb14fa45",
+        "items": 1,
+        "tokens": 272,
+        "repeatOf": 14,
+        "savedTokens": 272
+      },
+      {
+        "turn": 32,
+        "kind": "edit",
+        "packHash": "sha256:b1a32d2d8521471de94f813b41151ec0927ece0c17bd59882361cde7af5add03",
+        "items": 2,
+        "tokens": 73,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 33,
+        "kind": "read",
+        "packHash": "sha256:4b74df255aa7f153a5df051797a423b1141e8bd2b9be0fde1f61927c37967245",
+        "items": 1,
+        "tokens": 298,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 34,
+        "kind": "check",
+        "packHash": "sha256:787df9fef4afb85c38bda374a13404365cbd0f80b4ef79531a6ac9533d6802ba",
+        "items": 1,
+        "tokens": 4,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 35,
+        "kind": "check",
+        "packHash": "sha256:ffb84e4f34870bce46ee8255ef918cedf2667c63b28e41efb80ee3839ed32737",
+        "items": 1,
+        "tokens": 6,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 36,
+        "kind": "check",
+        "packHash": "sha256:510220ff2d64f3ea8b2989209d9e5aed9381c1f30344c750bad9fec7e3ace7f7",
+        "items": 1,
+        "tokens": 5,
+        "repeatOf": 7,
+        "savedTokens": 5
+      },
+      {
+        "turn": 37,
+        "kind": "read",
+        "packHash": "sha256:4b74df255aa7f153a5df051797a423b1141e8bd2b9be0fde1f61927c37967245",
+        "items": 1,
+        "tokens": 298,
+        "repeatOf": 33,
+        "savedTokens": 298
+      },
+      {
+        "turn": 38,
+        "kind": "read",
+        "packHash": "sha256:73c73eeb4541ca8820569a137c45fad6adb792269d60e54c0dc24cdf0c19c57e",
+        "items": 1,
+        "tokens": 139,
+        "repeatOf": 23,
+        "savedTokens": 139
+      },
+      {
+        "turn": 39,
+        "kind": "check",
+        "packHash": "sha256:8d5f0ce7118317eb296373953035d3bfa0e20204274fda76086be830312508be",
+        "items": 1,
+        "tokens": 18,
+        "repeatOf": null,
+        "savedTokens": 0
+      },
+      {
+        "turn": 40,
+        "kind": "ask",
+        "packHash": "sha256:2f1b6c64919640248de7183970ce0acfca4a778ca706c0b53408416408c58cf6",
+        "items": 2,
+        "tokens": 23,
+        "repeatOf": null,
+        "savedTokens": 0
+      }
+    ],
+    "baseline": {
+      "packs": 40,
+      "distinctHashes": 31,
+      "repeatedPacks": 9,
+      "repeatPercent": 22.5,
+      "tokens": 17382,
+      "savedTokens": 7716,
+      "savedPercent": 44.4
+    },
+    "assumption": "The plan's rule (OVR-009) is that a context pack with the same hash reuses the previous answer. A repeated hash is therefore counted at 0 tokens — the model call is not made — and a hash seen for the first time costs the pack's own token count. Two things are assumed rather than measured: that the reused answer would have been the correct one, and that the pack of a turn is the pack the runtime would have built for it. The measurement builds the packs itself from the content each turn of the scripted run is charged for (`agent-task.ts` builds none), with `createContextPack` from `src/contextpack/pack.ts` and the benchmark's own `estimateTokens`, so the repeat rate is the repeat rate of those packs."
+  },
+  "compactGrammar": {
+    "grammarFile": "grammar/setu.ebnf",
+    "fullTokens": 2479,
+    "fullLines": 229,
+    "compactTokens": 1178,
+    "compactLines": 107,
+    "compactText": "ident = (letter | '_') { letter | digit | '_' }\nint = digit { digit | '_' } | '0x' hex+ | '0b' bin+ | '0o' oct+\nstring = '\"' { char | escape | '{' expr '}' } '\"'\ncomment = '//' ... newline | '/*' ... '*/'\ntype = name [ '[' type { ',' type } ']' ] | type '?' | type '|' type\nfnType = 'fn' '(' [type {',' type}] ')' '->' type\nunion = type { '|' type }\nexpr = literal | ident | call | binary | unary | ifExpr | matchExpr | lambda | pipe | member | index | tryExpr | assign\ncall = expr '(' [arg {',' arg}] ')'\narg = [ident ':'] expr\npipe = expr '|>' expr\nmember = expr '.' ident\nindex = expr '[' expr ']'\ntryExpr = expr '?'\nassign = expr ( '=' | '+=' | '-=' ) expr\nstmt = letStmt | exprStmt | ifStmt | forStmt | whileStmt | returnStmt | tryStmt | throwStmt | deferStmt | guardStmt | block | breakStmt | continueStmt\nblock = '{' { stmt } [expr] '}'\nbreakStmt = 'break' [ label ]\ncontinueStmt = 'continue' [ label ]\nlabel = ident\nforStmt = [ label ':' ] 'for' pat 'in' expr block\nwhileStmt = [ label ':' ] 'while' expr block\ndecl = moduleDecl | importDecl | fnDecl | structDecl | enumDecl | traitDecl | implDecl | typeAlias | constDecl | agentDecl | macroDecl\nfnDecl = ['pub'] ['async'] 'fn' ident [generic] '(' params ')' ['->' type] [effects] block\nparams = [ param { ',' param } ]\nparam = [ 'mut' ] ident [ ':' type ]\npat = '_' | ident | literal | enumPat | structPat | tuplePat | listPat | pat '|' pat | ident '@' pat | pat 'if' expr\ngeneric = '[' ident { ':' bound } { ',' ident { ':' bound } } ']'\neffects = 'effect' '[' effectName { ',' effectName } ']'\neffectDecl = 'effect' ident '{' { fnSig } '}'\nhandle = 'handle' effectName 'with' expr block\nagentDecl = 'agent' ident '{' { agentItem } '}'\nagentItem = 'tools' ':' list | 'budget' ':' record | fnDecl | taskDecl\ntaskDecl = 'task' ident '(' params ')' '->' type block\nmacroDecl = 'macro' ident '(' macroParams ')' block\nquote = 'quote' block\nexpand = '$' ident | '$' '(' expr ')'\nliteral = int | float | string | bool | 'none' | list | map | set | tuple | range\nattribute = '@' ident [ '(' attrArgs ')' ]\nlineComment = '//' text\ndocComment = '///' text\nblockComment = '/*' text '*/'\nmanifest = { key '=' value newline }\nkey = ident { '.' ident }\nvalue = string | int | bool | list | inlineTable\nspawnExpr = 'spawn' block\nselectExpr = 'select' '{' { arm } '}'\narm = pat 'from' expr '=>' expr | 'after' duration '=>' expr | 'default' '=>' expr\ntryStmt = 'try' block { catchClause }\ncatchClause = 'catch' [ '(' ] [ ident ] [ ')' ] block\nthrowStmt = 'throw' expr\nname = ident\nfnSig = 'fn' ident '(' params ')' [ '->' type ] [ effects ]\nattrArgs = expr { ',' expr }\nbound = ident\neffectName = ident\nduration = int [ unit ]\nunit = ? a duration unit: ms, s, m, h, d ?\nletter = ? ASCII letter a-z or A-Z ?\ndigit = ? ASCII digit 0-9 ?\nhex = ? ASCII hex digit 0-9 a-f A-F ?\nbin = ? the digit 0 or 1 ?\noct = ? ASCII octal digit 0-7 ?\nchar = ? any character except a double quote or a backslash ?\nescape = ? a backslash escape sequence ?\ntext = ? any character except newline ?\nnewline = ? end of line ?\nbool = 'true' | 'false'\nfloat = digit { digit | '_' } '.' digit { digit | '_' }\nlist = '[' [ literal { ',' literal } ] ']'\nmap = '{' [ mapEntry { ',' mapEntry } ] '}'\nrecord = '{' [ key ':' value { ',' key ':' value } ] '}'\nmapEntry = expr ':' expr\nset = '{' [ expr { ',' expr } ] '}'\ntuple = '(' [ expr { ',' expr } ] ')'\nrange = expr '..' expr\noperator = ? an operator terminal from the precedence table, GRAM-012 ?\nbinary = expr operator expr\nunary = operator expr\nifExpr = 'if' expr block [ 'else' block ]\nifLetExpr = 'if' 'let' pat '=' expr block [ 'else' ( block | ifExpr | ifLetExpr ) ]\nmatchExpr = 'match' expr '{' { matchArm } '}'\nmatchArm = pat '=>' expr\nlambda = '|' params '|' expr\nmoduleDecl = 'module' ident\nimportDecl = 'import' string [ 'as' ident ]\nstructDecl = 'struct' ident [ generic ] '{' { fieldDecl } '}'\nfieldDecl = ident ':' type\nenumDecl = 'enum' ident [ generic ] '{' { variantDecl } '}'\nvariantDecl = ident [ '(' [ type { ',' type } ] ')' ]\ntraitDecl = 'trait' ident [ generic ] '{' { fnSig } '}'\nimplDecl = 'impl' ident [ 'for' type ] '{' { fnDecl } '}'\ntypeAlias = 'type' ident '=' type\nconstDecl = 'const' ident '=' expr\nletStmt = 'let' [ 'mut' ] ident [ ':' type ] [ '=' expr ]\nexprStmt = expr\nifStmt = 'if' expr block [ 'else' ( block | ifStmt ) ]\nreturnStmt = 'return' [ expr ]\ndeferStmt = 'defer' block\nguardStmt = 'guard' expr 'else' block\nenumPat = ident '.' ident\nstructPat = ident '{' [ patField { ',' patField } ] '}'\npatField = ident [ ':' pat ]\ntuplePat = '(' [ pat { ',' pat } ] ')'\nlistPat = '[' [ pat { ',' pat } ] ']'\ninlineTable = '{' [ key '=' value { ',' key '=' value } ] '}'\nmacroParams = [ ident { ',' ident } ]\n",
+    "productions": 107,
+    "savedTokens": 1301,
+    "savedPercent": 52.5,
+    "rows": [
+      {
+        "name": "ident",
+        "rule": "(letter | '_') { letter | digit | '_' }"
+      },
+      {
+        "name": "int",
+        "rule": "digit { digit | '_' } | '0x' hex+ | '0b' bin+ | '0o' oct+"
+      },
+      {
+        "name": "string",
+        "rule": "'\"' { char | escape | '{' expr '}' } '\"'"
+      },
+      {
+        "name": "comment",
+        "rule": "'//' ... newline | '/*' ... '*/'"
+      },
+      {
+        "name": "type",
+        "rule": "name [ '[' type { ',' type } ']' ] | type '?' | type '|' type"
+      },
+      {
+        "name": "fnType",
+        "rule": "'fn' '(' [type {',' type}] ')' '->' type"
+      },
+      {
+        "name": "union",
+        "rule": "type { '|' type }"
+      },
+      {
+        "name": "expr",
+        "rule": "literal | ident | call | binary | unary | ifExpr | matchExpr | lambda | pipe | member | index | tryExpr | assign"
+      },
+      {
+        "name": "call",
+        "rule": "expr '(' [arg {',' arg}] ')'"
+      },
+      {
+        "name": "arg",
+        "rule": "[ident ':'] expr"
+      },
+      {
+        "name": "pipe",
+        "rule": "expr '|>' expr"
+      },
+      {
+        "name": "member",
+        "rule": "expr '.' ident"
+      },
+      {
+        "name": "index",
+        "rule": "expr '[' expr ']'"
+      },
+      {
+        "name": "tryExpr",
+        "rule": "expr '?'"
+      },
+      {
+        "name": "assign",
+        "rule": "expr ( '=' | '+=' | '-=' ) expr"
+      },
+      {
+        "name": "stmt",
+        "rule": "letStmt | exprStmt | ifStmt | forStmt | whileStmt | returnStmt | tryStmt | throwStmt | deferStmt | guardStmt | block | breakStmt | continueStmt"
+      },
+      {
+        "name": "block",
+        "rule": "'{' { stmt } [expr] '}'"
+      },
+      {
+        "name": "breakStmt",
+        "rule": "'break' [ label ]"
+      },
+      {
+        "name": "continueStmt",
+        "rule": "'continue' [ label ]"
+      },
+      {
+        "name": "label",
+        "rule": "ident"
+      },
+      {
+        "name": "forStmt",
+        "rule": "[ label ':' ] 'for' pat 'in' expr block"
+      },
+      {
+        "name": "whileStmt",
+        "rule": "[ label ':' ] 'while' expr block"
+      },
+      {
+        "name": "decl",
+        "rule": "moduleDecl | importDecl | fnDecl | structDecl | enumDecl | traitDecl | implDecl | typeAlias | constDecl | agentDecl | macroDecl"
+      },
+      {
+        "name": "fnDecl",
+        "rule": "['pub'] ['async'] 'fn' ident [generic] '(' params ')' ['->' type] [effects] block"
+      },
+      {
+        "name": "params",
+        "rule": "[ param { ',' param } ]"
+      },
+      {
+        "name": "param",
+        "rule": "[ 'mut' ] ident [ ':' type ]"
+      },
+      {
+        "name": "pat",
+        "rule": "'_' | ident | literal | enumPat | structPat | tuplePat | listPat | pat '|' pat | ident '@' pat | pat 'if' expr"
+      },
+      {
+        "name": "generic",
+        "rule": "'[' ident { ':' bound } { ',' ident { ':' bound } } ']'"
+      },
+      {
+        "name": "effects",
+        "rule": "'effect' '[' effectName { ',' effectName } ']'"
+      },
+      {
+        "name": "effectDecl",
+        "rule": "'effect' ident '{' { fnSig } '}'"
+      },
+      {
+        "name": "handle",
+        "rule": "'handle' effectName 'with' expr block"
+      },
+      {
+        "name": "agentDecl",
+        "rule": "'agent' ident '{' { agentItem } '}'"
+      },
+      {
+        "name": "agentItem",
+        "rule": "'tools' ':' list | 'budget' ':' record | fnDecl | taskDecl"
+      },
+      {
+        "name": "taskDecl",
+        "rule": "'task' ident '(' params ')' '->' type block"
+      },
+      {
+        "name": "macroDecl",
+        "rule": "'macro' ident '(' macroParams ')' block"
+      },
+      {
+        "name": "quote",
+        "rule": "'quote' block"
+      },
+      {
+        "name": "expand",
+        "rule": "'$' ident | '$' '(' expr ')'"
+      },
+      {
+        "name": "literal",
+        "rule": "int | float | string | bool | 'none' | list | map | set | tuple | range"
+      },
+      {
+        "name": "attribute",
+        "rule": "'@' ident [ '(' attrArgs ')' ]"
+      },
+      {
+        "name": "lineComment",
+        "rule": "'//' text"
+      },
+      {
+        "name": "docComment",
+        "rule": "'///' text"
+      },
+      {
+        "name": "blockComment",
+        "rule": "'/*' text '*/'"
+      },
+      {
+        "name": "manifest",
+        "rule": "{ key '=' value newline }"
+      },
+      {
+        "name": "key",
+        "rule": "ident { '.' ident }"
+      },
+      {
+        "name": "value",
+        "rule": "string | int | bool | list | inlineTable"
+      },
+      {
+        "name": "spawnExpr",
+        "rule": "'spawn' block"
+      },
+      {
+        "name": "selectExpr",
+        "rule": "'select' '{' { arm } '}'"
+      },
+      {
+        "name": "arm",
+        "rule": "pat 'from' expr '=>' expr | 'after' duration '=>' expr | 'default' '=>' expr"
+      },
+      {
+        "name": "tryStmt",
+        "rule": "'try' block { catchClause }"
+      },
+      {
+        "name": "catchClause",
+        "rule": "'catch' [ '(' ] [ ident ] [ ')' ] block"
+      },
+      {
+        "name": "throwStmt",
+        "rule": "'throw' expr"
+      },
+      {
+        "name": "name",
+        "rule": "ident"
+      },
+      {
+        "name": "fnSig",
+        "rule": "'fn' ident '(' params ')' [ '->' type ] [ effects ]"
+      },
+      {
+        "name": "attrArgs",
+        "rule": "expr { ',' expr }"
+      },
+      {
+        "name": "bound",
+        "rule": "ident"
+      },
+      {
+        "name": "effectName",
+        "rule": "ident"
+      },
+      {
+        "name": "duration",
+        "rule": "int [ unit ]"
+      },
+      {
+        "name": "unit",
+        "rule": "? a duration unit: ms, s, m, h, d ?"
+      },
+      {
+        "name": "letter",
+        "rule": "? ASCII letter a-z or A-Z ?"
+      },
+      {
+        "name": "digit",
+        "rule": "? ASCII digit 0-9 ?"
+      },
+      {
+        "name": "hex",
+        "rule": "? ASCII hex digit 0-9 a-f A-F ?"
+      },
+      {
+        "name": "bin",
+        "rule": "? the digit 0 or 1 ?"
+      },
+      {
+        "name": "oct",
+        "rule": "? ASCII octal digit 0-7 ?"
+      },
+      {
+        "name": "char",
+        "rule": "? any character except a double quote or a backslash ?"
+      },
+      {
+        "name": "escape",
+        "rule": "? a backslash escape sequence ?"
+      },
+      {
+        "name": "text",
+        "rule": "? any character except newline ?"
+      },
+      {
+        "name": "newline",
+        "rule": "? end of line ?"
+      },
+      {
+        "name": "bool",
+        "rule": "'true' | 'false'"
+      },
+      {
+        "name": "float",
+        "rule": "digit { digit | '_' } '.' digit { digit | '_' }"
+      },
+      {
+        "name": "list",
+        "rule": "'[' [ literal { ',' literal } ] ']'"
+      },
+      {
+        "name": "map",
+        "rule": "'{' [ mapEntry { ',' mapEntry } ] '}'"
+      },
+      {
+        "name": "record",
+        "rule": "'{' [ key ':' value { ',' key ':' value } ] '}'"
+      },
+      {
+        "name": "mapEntry",
+        "rule": "expr ':' expr"
+      },
+      {
+        "name": "set",
+        "rule": "'{' [ expr { ',' expr } ] '}'"
+      },
+      {
+        "name": "tuple",
+        "rule": "'(' [ expr { ',' expr } ] ')'"
+      },
+      {
+        "name": "range",
+        "rule": "expr '..' expr"
+      },
+      {
+        "name": "operator",
+        "rule": "? an operator terminal from the precedence table, GRAM-012 ?"
+      },
+      {
+        "name": "binary",
+        "rule": "expr operator expr"
+      },
+      {
+        "name": "unary",
+        "rule": "operator expr"
+      },
+      {
+        "name": "ifExpr",
+        "rule": "'if' expr block [ 'else' block ]"
+      },
+      {
+        "name": "ifLetExpr",
+        "rule": "'if' 'let' pat '=' expr block [ 'else' ( block | ifExpr | ifLetExpr ) ]"
+      },
+      {
+        "name": "matchExpr",
+        "rule": "'match' expr '{' { matchArm } '}'"
+      },
+      {
+        "name": "matchArm",
+        "rule": "pat '=>' expr"
+      },
+      {
+        "name": "lambda",
+        "rule": "'|' params '|' expr"
+      },
+      {
+        "name": "moduleDecl",
+        "rule": "'module' ident"
+      },
+      {
+        "name": "importDecl",
+        "rule": "'import' string [ 'as' ident ]"
+      },
+      {
+        "name": "structDecl",
+        "rule": "'struct' ident [ generic ] '{' { fieldDecl } '}'"
+      },
+      {
+        "name": "fieldDecl",
+        "rule": "ident ':' type"
+      },
+      {
+        "name": "enumDecl",
+        "rule": "'enum' ident [ generic ] '{' { variantDecl } '}'"
+      },
+      {
+        "name": "variantDecl",
+        "rule": "ident [ '(' [ type { ',' type } ] ')' ]"
+      },
+      {
+        "name": "traitDecl",
+        "rule": "'trait' ident [ generic ] '{' { fnSig } '}'"
+      },
+      {
+        "name": "implDecl",
+        "rule": "'impl' ident [ 'for' type ] '{' { fnDecl } '}'"
+      },
+      {
+        "name": "typeAlias",
+        "rule": "'type' ident '=' type"
+      },
+      {
+        "name": "constDecl",
+        "rule": "'const' ident '=' expr"
+      },
+      {
+        "name": "letStmt",
+        "rule": "'let' [ 'mut' ] ident [ ':' type ] [ '=' expr ]"
+      },
+      {
+        "name": "exprStmt",
+        "rule": "expr"
+      },
+      {
+        "name": "ifStmt",
+        "rule": "'if' expr block [ 'else' ( block | ifStmt ) ]"
+      },
+      {
+        "name": "returnStmt",
+        "rule": "'return' [ expr ]"
+      },
+      {
+        "name": "deferStmt",
+        "rule": "'defer' block"
+      },
+      {
+        "name": "guardStmt",
+        "rule": "'guard' expr 'else' block"
+      },
+      {
+        "name": "enumPat",
+        "rule": "ident '.' ident"
+      },
+      {
+        "name": "structPat",
+        "rule": "ident '{' [ patField { ',' patField } ] '}'"
+      },
+      {
+        "name": "patField",
+        "rule": "ident [ ':' pat ]"
+      },
+      {
+        "name": "tuplePat",
+        "rule": "'(' [ pat { ',' pat } ] ')'"
+      },
+      {
+        "name": "listPat",
+        "rule": "'[' [ pat { ',' pat } ] ']'"
+      },
+      {
+        "name": "inlineTable",
+        "rule": "'{' [ key '=' value { ',' key '=' value } ] '}'"
+      },
+      {
+        "name": "macroParams",
+        "rule": "[ ident { ',' ident } ]"
+      }
+    ],
+    "planPages": {
+      "directory": "docs/setu-plan/01-language/grammar",
+      "files": 20,
+      "tokens": 6390,
+      "savedTokens": 5212,
+      "savedPercent": 81.6
+    }
+  },
   "mechanisms": [
     {
       "id": "module-summary",
@@ -1811,9 +2645,11 @@
       "id": "pack-hash-cache",
       "name": "Pack hash cache",
       "planSaving": "30% of model calls in a 40-turn task",
-      "coverage": "not-measured",
-      "measuredBy": [],
-      "note": "Not measured: nothing in the repository counts a context pack reused from the cache against one paid for again."
+      "coverage": "measured",
+      "measuredBy": [
+        "pack-cache"
+      ],
+      "note": "Measured by the v2 pack-cache measurement (section (d)): the context pack of each of the 40 model calls of the 40-turn agent task is built with `createContextPack`, its hash counted, and a repeated hash counted at 0 tokens against a new hash at the pack's own tokens. The packs are built by the measurement from the content each turn is charged for — the agent task builds none itself — and the plan's rule that a repeated hash reuses the previous answer is the measurement's assumption: that the reused answer would be correct is not measured, and no cache is kept."
     },
     {
       "id": "structured-diagnostics",
@@ -1839,9 +2675,11 @@
       "id": "compact-grammar",
       "name": "Compact grammar",
       "planSaving": "25% fewer source tokens for the same logic",
-      "coverage": "not-measured",
-      "measuredBy": [],
-      "note": "Not measured: both runs of the 40-turn agent task work on the same Setu source, so the claim's \"writing 3 targets by hand\" (JavaScript, Python, Java) is modelled by neither measurement."
+      "coverage": "measured",
+      "measuredBy": [
+        "grammar"
+      ],
+      "note": "Measured by the v2 grammar measurement (section (e)): the tokens of the grammar reference `grammar/setu.ebnf` against a compact grammar summary derived from it — one line per production, no comments, page labels, verbatim notes or precedence table — both counted with `estimateTokens`. That is the compact-grammar-instead-of-the-full-reference reading of the mechanism. The plan's own estimate for this row (\"A 40-line Setu function compiles to about 60 lines of Java\", \"25% fewer source tokens for the same logic\") is about compiled source size, which no measurement in this repository tests; the 40-turn agent task's baseline writes one target, not three."
     }
   ],
   "verdict": {
@@ -1854,14 +2692,14 @@
     "agentTaskStatus": "above-claim",
     "structuredDiagnosticsPercent": -96.6,
     "structuredDiagnosticsSaves": false,
-    "unmeasured": [
-      "Pack hash cache",
-      "Compact grammar"
-    ],
+    "packCacheRepeatPercent": 10,
+    "packCacheSavedPercent": 19.2,
+    "compactGrammarPercent": 52.5,
+    "unmeasured": [],
     "partlyMeasured": [
       "Deterministic diff"
     ],
-    "statement": "Module summary on the 3 one-shot tasks: 43.6% fewer tokens, below the claim of 55%. The 40-turn agent task: 78.6% fewer tokens than its baseline (17382 -> 3719), above the claim of 55% — but on a baseline that rewrites whole files and writes one target, not three. Structured diagnostics on the 204 failing programs that report a diagnostic: the JSON document is 96.6% more tokens than the text render (28946 -> 56922 tokens), so on this corpus the mechanism does not save tokens per check. 2 of the 5 mechanisms are not measured at all. None of the three figures settles the claim.",
-    "scopeNote": "The claim is about a whole 40-turn task that writes three targets by hand and uses all five token-economy mechanisms. The v1 measurement covers one mechanism — the module summary — on three one-shot tasks. The 40-turn agent task is one scripted task in one workspace: its baseline rewrites whole files in the same single language rather than writing three targets, and the run does not use the module summary, the pack hash cache, the structured diagnostics or the compact grammar. The third measurement covers the structured diagnostics: it counts the tokens of one `setuc check` on a failing program, not the turns a repair takes, and on the corpus it measures the JSON document to be larger than the text render rather than smaller. None of the three numbers is the claim's measurement, and none is reported as meeting it."
+    "statement": "Module summary on the 3 one-shot tasks: 43.6% fewer tokens, below the claim of 55%. The 40-turn agent task: 78.6% fewer tokens than its baseline (17382 -> 3719), above the claim of 55% — but on a baseline that rewrites whole files and writes one target, not three. Structured diagnostics on the 204 failing programs that report a diagnostic: the JSON document is 96.6% more tokens than the text render (28946 -> 56922 tokens), so on this corpus the mechanism does not save tokens per check. Pack hash cache on the 40 model calls of that task: 4 of the 40 model calls repeat a pack hash (10.0%), and the repeated hashes save 714 of the 3719 pack tokens (19.2%) under the plan's rule that a repeated hash costs nothing. Compact grammar: 2479 tokens of `grammar/setu.ebnf` against 1178 tokens of the compact summary derived from it, 52.5% fewer. 0 of the 5 mechanisms are not measured at all. None of the five figures settles the claim.",
+    "scopeNote": "The claim is about a whole 40-turn task that writes three targets by hand and uses all five token-economy mechanisms. Each of the five is now measured separately, on its own counter, and none of the five measurements is the claim's measurement. The v1 measurement covers the module summary on three one-shot tasks. The 40-turn agent task is one scripted task in one workspace: its baseline rewrites whole files in the same single language rather than writing three targets, and the run itself uses neither the module summary, the pack hash cache, the structured diagnostics nor the compact grammar — the pack-cache measurement builds the packs of that run's 40 calls beside it, from the same script, and counts the hashes. The diagnostics measurement counts the tokens of one `setuc check` on a failing program, not the turns a repair takes, and on the corpus it measures the JSON document to be larger than the text render rather than smaller. The compact-grammar measurement counts the grammar reference against a compact summary of it, not the source of a program against the source of its three targets. None of the five numbers is the claim's measurement, and none is reported as meeting it."
   }
 }

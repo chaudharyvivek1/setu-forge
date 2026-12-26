@@ -80,14 +80,14 @@
 </tr>
 <tr>
 <td><a href="benchmark-token-benchmark-v2.html"><code>token-benchmark-v2.md</code></a></td>
-<td>The three measurements side by side: the module-summary saving on the v1 task set, the 40-turn agent task&#39;s saving and the structured-diagnostics measurement over the error corpus, with the coverage of the plan&#39;s five mechanisms.</td>
+<td>The five measurements side by side: the module-summary saving on the v1 task set, the 40-turn agent task&#39;s saving, the structured-diagnostics measurement over the error corpus, the pack hash cache of the task&#39;s 40 model calls and the compact grammar, with the coverage of the plan&#39;s five mechanisms.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/benchmark/token-benchmark-v2.json"><code>token-benchmark-v2.json</code></a></td>
 <td>The same report as JSON.</td>
 </tr>
 </tbody></table></div>
-<h2>The three numbers</h2>
+<h2>The five numbers</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -111,16 +111,31 @@
 <td><code>setuc check</code> text against <code>setuc check --format json</code> on the 204 failing programs of the error corpus that report a diagnostic</td>
 <td align="right">-96.6%</td>
 </tr>
+<tr>
+<td>(d) v2</td>
+<td>the context pack of each of the 40 model calls of that task, and the calls whose pack hash has been seen before: 4 of 40 repeat (10.0%), saving 714 of 3,719 pack tokens</td>
+<td align="right">19.2%</td>
+</tr>
+<tr>
+<td>(e) v2</td>
+<td><code>grammar/setu.ebnf</code> against a compact grammar summary derived from it (107 productions, one line each, no comments)</td>
+<td align="right">52.5%</td>
+</tr>
 </tbody></table></div>
-<p>All three are measured on the same counter by the code that renders the pages; none is typed by
+<p>All five are measured on the same counter by the code that renders the pages; none is typed by
 hand. v2 carries the v1 report as it is, so the two pages cannot disagree about (a).</p>
 <p>Measurement (c) is a negative result and the report states it as one: the JSON document repeats
 the field names, the file path and the span offsets on every diagnostic, so on this corpus it
 costs 96.6% <strong>more</strong> tokens than the text render (28,946 → 56,922). What the plan claims for the
 mechanism is 45% fewer <em>repair turns</em>, which is not a smaller check and is not measured anywhere
 in this repository.</p>
+<p>Measurement (d) is below the plan&#39;s estimate for the mechanism: the plan&#39;s row is &quot;30% of model
+calls in a 40-turn task&quot;, and 10.0% of this task&#39;s 40 model calls repeat a pack hash. It rests on
+the plan&#39;s own rule that a repeated hash reuses the previous answer — a repeat is counted at 0
+tokens, and that the reused answer would have been correct is assumed, not measured. The baseline
+run&#39;s 40 packs repeat 9 times (22.5%) and would save 7,716 of 17,382 tokens (44.4%).</p>
 <h2>What is measured and what is not</h2>
-<p>The plan&#39;s five mechanisms (<code>token-economy.md</code>) and the coverage the two measurements give them:</p>
+<p>The plan&#39;s five mechanisms (<code>token-economy.md</code>) and the coverage the five measurements give them:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -134,7 +149,7 @@ in this repository.</p>
 </tr>
 <tr>
 <td>Pack hash cache</td>
-<td>not measured</td>
+<td>measured — by v2, on the 40 model calls of the agent task: 10.0% repeat a pack hash, 19.2% of the pack tokens saved, under the reuse assumption</td>
 </tr>
 <tr>
 <td>Structured diagnostics</td>
@@ -146,13 +161,13 @@ in this repository.</p>
 </tr>
 <tr>
 <td>Compact grammar</td>
-<td>not measured</td>
+<td>measured — by v2, <code>grammar/setu.ebnf</code> against a compact summary of it: 52.5% fewer tokens</td>
 </tr>
 </tbody></table></div>
 <p>The claim is about a 40-turn task that writes three targets by hand and uses all five mechanisms.
-None of the three measurements reproduces that baseline — the agent task&#39;s baseline writes one
+None of the five measurements reproduces that baseline — the agent task&#39;s baseline writes one
 target, in the same language — so no number is reported as meeting the claim. v2 says so in its
-verdict and its scope note, and lists the unmeasured mechanisms by name.</p>
+verdict and its scope note, and lists the mechanisms measured in part by name.</p>
 <p>The reports are built by <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/benchmark/report.ts"><code>src/benchmark/report.ts</code></a> on top of the
 benchmark runner from WP-042 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/benchmark/run.ts"><code>src/benchmark/run.ts</code></a>). v1 measures
 the fixture task set in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/tests/fixtures/benchmark"><code>tests/fixtures/benchmark</code></a>; v2 adds the
@@ -191,8 +206,8 @@ full source, together with the lowest and highest task saving.</p>
 carries the 40-turn agent task — the scripted Setu agent&#39;s 40 turns against the baseline agent&#39;s
 40 turns on the same task, both graded by the same grader on the final state, measured by
 <code>measureAgentTaskBenchmark</code> in <code>src/benchmark/report.ts</code> — the structured-diagnostics measurement
-(see below), and the table of the plan&#39;s five mechanisms with the coverage each measurement
-gives them.</p>
+(see below), the pack hash cache of that task&#39;s 40 model calls, the compact grammar, and the
+table of the plan&#39;s five mechanisms with the coverage each measurement gives them.</p>
 <h3>The structured-diagnostics measurement</h3>
 <p><code>measureStructuredDiagnostics</code> in <code>src/benchmark/report.ts</code> runs the CLI itself over the error
 corpus in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/tests/fixtures/corpus/errors"><code>tests/fixtures/corpus/errors</code></a> (224 failing
@@ -208,6 +223,25 @@ and excluded. The result: 28,946 text tokens against 56,922 JSON tokens over 204
 diagnostics, <strong>-96.6%</strong> — the structured document is the larger of the two, and only 3 of the 204
 files save tokens with it (the ones with several diagnostics, where the text render repeats the
 source line and caret for each).</p>
+<h3>The pack hash cache measurement</h3>
+<p><code>measurePackHashCache</code> builds the context pack of each of the 40 model calls of the agent task —
+one call per turn — with the compiler&#39;s own <code>createContextPack</code> from
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/contextpack/pack.ts"><code>src/contextpack/pack.ts</code></a>, and counts the hashes. A pack&#39;s items
+are the content the turn is charged for in <code>agent-task.ts</code>: a <code>read</code> turn&#39;s files as the
+workspace holds them at that turn, an <code>edit</code> turn&#39;s <code>find</code> and <code>replace</code> text (or the rewritten
+file), a <code>check</code> turn&#39;s output, an <code>ask</code> turn&#39;s question and answer. The packs therefore hold
+exactly the 3,719 tokens the run is charged. A hash seen before is counted at 0 tokens — the
+plan&#39;s rule that a repeated hash reuses the previous answer — and a new hash at its pack&#39;s
+tokens. The result: 40 packs, 36 distinct hashes, 4 repeats (<strong>10.0%</strong> of the model calls) and 714
+of 3,719 tokens saved (<strong>19.2%</strong>). The baseline run&#39;s 40 packs repeat 9 times (22.5%) and save
+7,716 of 17,382 tokens (44.4%).</p>
+<h3>The compact-grammar measurement</h3>
+<p><code>measureCompactGrammar</code> counts two documents with the same estimator: the grammar reference
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/grammar/setu.ebnf"><code>grammar/setu.ebnf</code></a> (229 lines, 2,479 tokens) and a compact summary
+derived from it in the same run — one line per production, no comments, page labels, verbatim
+notes or precedence table (107 productions, 1,178 tokens, <strong>52.5%</strong> fewer). The plan&#39;s grammar
+folder <code>docs/setu-plan/01-language/grammar</code> (20 Markdown files, 6,390 tokens) is counted beside it
+for scale, read-only.</p>
 <h2>The verdict, and what it is worth</h2>
 <p>The report ends with a verdict against the plan&#39;s claim in <code>success-metrics.md</code>: <em>&quot;Token saving on
 a 40-turn task: 55% fewer tokens than writing 3 targets by hand&quot;</em>.</p>
@@ -221,9 +255,11 @@ measurement either: its baseline rewrites whole files in the same single languag
 uses neither the module summary, the pack hash cache, the structured diagnostics nor the compact
 grammar. The third measurement covers the structured diagnostics, and it measures them to cost
 tokens rather than save them: one <code>setuc check</code> on a failing program, not the turns a repair
-takes. So two of the five mechanisms are measured outright, one in part, and two not at all;
-the verdict says so and marks the claim met on the strength of none of the three numbers. When
-the remaining mechanisms are measured, the verdict moves only on what they measure.</p>
+takes. The fourth and fifth measure the last two mechanisms separately — the pack hash cache on
+the packs of that task&#39;s 40 model calls (under the plan&#39;s reuse rule, with the reuse assumption
+stated) and the compact grammar against the grammar reference — so all five mechanisms of OVR-009
+are now measured, four outright and the deterministic diff in part. The verdict says so and marks
+the claim met on the strength of none of the five numbers.</p>
 <h2>Changing the benchmark</h2>
 <p>To add or change a task, edit the manifest and modules under <code>tests/fixtures/benchmark/</code> (that is
 WP-042&#39;s fixture set; WP-043 does not own it), then rebuild and regenerate:</p>
@@ -236,13 +272,17 @@ needs no hand edit. <code>docs/setu-plan/**</code> is read for the claim, never 
 <li><code>src/benchmark/report.ts</code> — <code>buildBenchmarkReport</code>, <code>renderBenchmarkReportMarkdown</code>,
 <code>renderBenchmarkReportJson</code>, <code>aggregateRows</code>, <code>verdictFor</code>; and for v2
 <code>measureAgentTaskBenchmark</code>, <code>agentTaskMeasurement</code>, <code>measureStructuredDiagnostics</code>,
-<code>diagnosticsDirection</code>, <code>buildTokenBenchmarkV2</code>, <code>renderTokenBenchmarkV2Markdown</code>,
+<code>diagnosticsDirection</code>, <code>measurePackHashCache</code>, <code>packCacheTotals</code>, <code>shortPackHash</code>,
+<code>measureCompactGrammar</code>, <code>compactGrammarProductions</code>, <code>renderCompactGrammar</code>,
+<code>buildTokenBenchmarkV2</code>, <code>renderTokenBenchmarkV2Markdown</code>,
 <code>renderTokenBenchmarkV2Json</code>, <code>TOKEN_BENCHMARK_V2_MECHANISMS</code>.</li>
 <li><code>tools/gen-benchmark-report.mjs</code> — writes the four files above, with <code>--check</code>.</li>
 <li><code>tests/benchmark/report.test.ts</code> — the v1 acceptance test.</li>
 <li><code>tests/benchmark/token-claims.test.ts</code> — the v2 acceptance test,
-<code>benchmark: the token claims are measured</code>, and the structured-diagnostics acceptance test,
-<code>benchmark: the structured-diagnostics measurement is real</code>.</li>
+<code>benchmark: the token claims are measured</code>; the structured-diagnostics acceptance test,
+<code>benchmark: the structured-diagnostics measurement is real</code>; and the pack-cache and
+compact-grammar acceptance test,
+<code>benchmark: the pack hash cache and compact grammar measurements are real</code>.</li>
 </ul>
 </article>
     <footer class="foot">
