@@ -1,0 +1,52 @@
+fn numbers() -> int {
+  entry:
+      const %0 = 1 : int
+      const %1 = 2 : int
+      const %2 = 3 : int
+      list_new %3 = list[int]()
+      list_push %3, %0
+      list_push %3, %1
+      list_push %3, %2
+      list_new %4 = list[int]()
+      const %5 = 1 : int
+      list_new %6 = list[int]()
+      list_push %6, %5
+      const %7 = 2 : int
+      list_new %8 = list[int]()
+      list_push %8, %7
+      list_new %9 = list[list[int]]()
+      list_push %9, %6
+      list_push %9, %8
+      const %10 = 0 : int
+      copy %total = %10 : int
+      const %11 = 4 : int
+      const %12 = 5 : int
+      list_new %13 = list[int]()
+      list_push %13, %11
+      list_push %13, %12
+      list_iter %it = %13
+      jump for.head
+  for.head:
+      iter_next %14 = %it
+      enum_tag %15 = %14 : int
+      const %16 = 0 : int
+      eq %17 = %15 == %16 : bool
+      branch %17 ? for.body : for.exit
+  for.body:
+      enum_payload %18 = %14.0
+      add %19 = %total + %18 : int
+      copy %total = %19 : int
+      jump for.head
+  for.exit:
+      return %total
+}
+fn words() -> int {
+  entry:
+      const %0 = "a" : string
+      const %1 = "bb" : string
+      list_new %2 = list[string]()
+      list_push %2, %0
+      list_push %2, %1
+      const %3 = 0 : int
+      return %3
+}

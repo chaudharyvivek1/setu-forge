@@ -1,0 +1,16 @@
+// sir-lower-list 01 — list literals: the elements, an empty list, a nested list and a for loop.
+fn numbers() -> int {
+  let xs = [1, 2, 3]
+  let empty: list[int] = []
+  let nested = [[1], [2]]
+  let mut total = 0
+  for x in [4, 5] {
+    total += x
+  }
+  return total
+}
+
+fn words() -> int {
+  let names = ["a", "bb"]
+  return 0
+}
