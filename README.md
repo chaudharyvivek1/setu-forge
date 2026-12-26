@@ -143,6 +143,7 @@ python3 tools/ledger.py status   # where the project is
 | [`bootstrap/`](bootstrap/README.md) | a lexer written in Setu — the first self-hosted stage |
 | [`agents/`](agents/README.md) | the fleet registry (1,017 sub-agents, generated from the plan) and the 7 cycle roles |
 | [`ops/`](ops/) | the work-package ledger, targets, cycle runbook, per-round and gap-closure reports |
+| [`audit/`](audit/README.md) | the repository audit from the AI-first upgrade pack (P01): repository map, capability matrix, claims ledger, test inventory, architecture findings, risk register, priority backlog |
 | [`tools/`](tools/) | registry generator, ledger, doc checks, the verification gate, catalogue generators |
 | [`grammar/`](grammar/setu.ebnf) | the grammar file the parser and formatter are generated from |
 | [`.github/`](.github/) | CI, release and Pages workflows, issue and pull-request templates |

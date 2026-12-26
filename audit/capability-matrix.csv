@@ -1,0 +1,40 @@
+feature,status,proof,js,py,ts,java,go,rust,cs,cpp,swift,lua,wasm,sql,php,ruby,kotlin,dart,zig
+"lexer / parser / CST / AST","implemented, tested","tests/frontend/* (15 files); src/frontend/*",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
+"name resolution","implemented, tested","src/frontend/name-resolution.ts; tests/frontend",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
+"type checking (E40xx)","implemented, tested","src/typecheck/check.ts; tests/typecheck (4 files)",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
+"effect checking","implemented, tested","src/effects/check.ts; tests/effects (2 files)",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
+"exhaustiveness check (E4031)","library, NOT called by setuc check","src/exhaustiveness/check.ts; reachable only via passes/match-lower.ts",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"ownership / borrow check","library only","src/ownership/check.ts; tests/ownership",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"concurrency check","library only","src/concurrency/check.ts; tests/concurrency",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"trait resolution","library only","src/traits/resolve.ts; tests/traits",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"contracts","library only","src/contracts/*; tests/contracts",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"duplicate helper check","library only","src/duplicates/*; tests/duplicates",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"HIR lowering","implemented, tested","src/hir/lower.ts; tests/hir",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
+"SIR (84 opcodes, text, verifier)","implemented, tested","src/sir/*; setuc sir; tests/sir (6 files)",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
+"SIR optimisation passes (8)","implemented, tested","src/passes/*; setuc sir --passes; tests/passes (7 files)",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
+"monomorphisation","library only","src/mono/*; tests/mono",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"closure conversion","library only","src/closures/*; tests/closures",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"JS backend","implemented, conformance 200/200","src/backend/js; tests/backend (33 files); conformance corpus",yes,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"Python backend","implemented, conformance 200/200","src/backend/py; conformance corpus",no,yes,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"TypeScript backend","compile-only on Node 20","src/backend/ts; conformance skips 200 (node < 22.6)",no,no,yes,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"java / go / rust / cs / php / ruby / cpp / swift / lua / wasm / sql backends","emitter + compiled and run in CI (one probe)","tools/check-backends.sh; .github/workflows/backends.yml",no,no,no,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,no,no,no,no
+"kotlin / dart / zig backends","emitter, structural-only","docs/backends/feature-matrix.md",no,no,no,no,no,no,no,no,no,no,no,no,no,no,yes,yes,yes
+"impl methods + agent blocks on JS","implemented, tested","tests/backend/js-impl-agent.test.ts",yes,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"defer / break / continue / labelled loops","implemented, tested","tests/backend/js-defer.test.ts; tests/frontend/{break-continue,labelled-loop}.test.ts",yes,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"list literals, indexing, .len()","implemented, tested","tests/sir/lower-list.test.ts; conformance corpus",yes,yes,yes,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"bitwise / shift operators, std.math prelude","implemented (JS + py)","tests/backend/js-*; tests/frontend",yes,yes,yes,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"formatter (setuc fmt)","implemented, tested","src/frontend/formatter.ts; tests/cli/contracts.test.ts",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
+"JSON / SARIF diagnostics","implemented, tested","src/diagnostics/{json,sarif}.ts; tests/cli/contracts.test.ts",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
+"module summary (setuc explain)","implemented, tested","src/summary/*; tests/summary (4 files)",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
+"LSP server","library only (no CLI path)","src/lsp/server.ts; tests/lsp (3 files)",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"source maps","library only","src/sourcemap/sourcemap.ts",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"incremental build","library only","src/incremental/*; tests/incremental (3 files)",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"agent language (blocks, tools, budgets)","parses and type-checks; JS emits a descriptor","src/agents/*; tests/agents (4 files)",yes,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"agent runtime (scheduler, trace, replay, policy)","library only","src/runtime/*; src/replay/*; src/contextpack/*",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"context pack + budget","library only","src/contextpack/*; tests/contextpack (2 files)",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"long-task tooling (ledger, checkpoint, gates)","ledger in CLI; rest library only","setuc ledger; src/{ledger,checkpoint,gates,assumptions,constraints,atomic,budget,handoff,selfcheck}",partly,partly,partly,partly,partly,partly,partly,partly,partly,partly,partly,partly,partly,partly,partly,partly,partly,partly,partly
+"standard library (63 modules)","planned, not implemented","docs/setu-plan/03-stdlib; docs/guides/stdlib-effects.md",no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"differential fuzzer","implemented, tested","src/fuzz/*; tests/fuzz (2 files)",yes,yes,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no,no
+"benchmarks (token, perf, long-task, agent)","implemented, measured","src/benchmark/*; docs/benchmark/*",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
+"npm package (setuc)","packaged, installable","package.json files; npm pack --dry-run",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
+"documentation set (2,210 plan pages + catalogue + guides)","generated and checked","tools/check_docs*.py; docs/site/build.mjs",yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes
