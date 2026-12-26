@@ -1,0 +1,23 @@
+// P1 fixture: an `if` expression whose branch is itself an `if` expression. The inner one is
+// lowered to an `ifStmt`, so the branch is a block with statements and becomes a `def` that is
+// called in its place.
+let x = if true { if false { 1 } else { 2 } } else { 3 }
+print(x)
+
+let y = if false { if true { 4 } else { 5 } } else { 6 }
+print(y)
+
+// An `if` expression that is an operand is a conditional expression, not a block: it nests as
+// Python's conditional expression does.
+let z = if true { 1 + (if false { 2 } else { 3 }) } else { 9 }
+print(z)
+
+// A conditional expression in the `then` position is parenthesised, because Python reads the
+// bare form right-associatively.
+let w = if true { (if false { 1 } else { 2 }) } else { 3 }
+print(w)
+
+fn pick(n: int) -> int {
+  return if n > 0 { if n > 10 { 100 } else { 10 } } else { 0 }
+}
+print(pick(-1))

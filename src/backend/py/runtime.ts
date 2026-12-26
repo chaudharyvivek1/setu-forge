@@ -2,8 +2,9 @@
  *
  * The emitted Python calls a handful of helpers the target does not have natively: the Option
  * and Result constructors and their accessors, the combinators that transform a Result or an
- * Option without unwrapping it, structural equality, the bounds-checked index read and write,
- * the value a `throw` carries through a Python exception, the base class of an emitted struct
+ * Option without unwrapping it, structural equality, the truncated remainder, the bounds-checked
+ * index read and write, the value a `throw` carries through a Python exception, the base class of
+ * an emitted struct
  * and the namespace of an emitted enum, and the printable form of a value.
  * This module is those helpers, as one self-contained piece of Python 3 source that the emitter
  * places at the top of a module (option `runtime: "inline"`, the default), so the emitted file
@@ -34,7 +35,8 @@
  * `Err(e)` is `_setu_Tag("err", e)`, and `None` is the singleton `_setu_NONE`, a
  * `_setu_Tag("none")`. Python's own `None` is never a Setu value: it is what an uninitialised
  * `let` is bound to and what an expression the emitter could not render becomes — a placeholder,
- * not an Option.
+ * not an Option. `show` writes it as `undefined`, which is the form the JavaScript target gives
+ * the same placeholder, so a value the two targets print alike stays alike.
  *
  * ## The API
  *
@@ -76,11 +78,21 @@
  *
  *   -- sequences, equality and output --
  *   __setu.eq(a, b)               structural equality (what Setu `==` lowers to)
+ *   __setu.mod(a, b)              the remainder truncated toward zero (what Setu `%` lowers to)
  *   __setu.index(target, i)       bounds-checked read; IndexError out of bounds, KeyError on a
  *                                 dict key that is absent, SetuError for a non-integer index
  *   __setu.index_set(target, i, value)  bounds-checked write
  *   __setu.show(value, nested)    the printable form of a value (what `print` writes)
  *   print(value)                  a provisional stand-in for the stdlib print
+ *
+ * ## The remainder
+ *
+ * Setu `%` is the remainder truncated toward zero, which is what JavaScript's `%` computes and
+ * what Python's does not: Python's `%` floors, so `-7 % 3` is 2 in Python and -1 in Setu. The
+ * magnitude of either is `abs(a) % abs(b)`, so `__setu.mod` takes that and restores the sign of
+ * the dividend (`7 % -3` is 1, `-7 % -3` is -1). A zero divisor raises ZeroDivisionError, as it
+ * does for Python's `%` and as the Dart and Lua backends report it; the magnitude is computed
+ * without `math`, so the shim still imports nothing but `json` and `sys`.
  *
  * ## Equality
  *
@@ -429,7 +441,11 @@ def _setu_show(value, nested=False, depth=0):
     if isinstance(value, bool):
         return "true" if value else "false"
     if value is None:
-        return "None"
+        # Python's None is the placeholder the emitter binds an uninitialised let and a block
+        # with no value to; Setu's own None is the Option, __setu.NONE, which prints as "None".
+        # The JavaScript target writes "undefined" for the same placeholder, and a value the two
+        # targets print differently is a conformance failure, so it is that here.
+        return "undefined"
     if isinstance(value, str):
         return _json.dumps(value, ensure_ascii=False) if nested else value
     if isinstance(value, (int, float)):
@@ -497,6 +513,21 @@ def _setu_index_set(target, i, value):
     return value
 
 
+def _setu_mod(a, b):
+    """Setu's percent operator: the remainder truncated toward zero, sign of the dividend.
+
+    JavaScript's remainder is this operation and Python's is not: Python floors, so -7 % 3 is
+    2 there and -1 in Setu. abs(a) % abs(b) is the magnitude of either, and the dividend's sign
+    is the only thing left to restore. A zero divisor raises ZeroDivisionError.
+    """
+    if isinstance(a, str) or isinstance(b, str) or a is None or b is None:
+        raise _setu_SetuError(
+            "cannot take the remainder of " + _setu_show(a, True) + " and " + _setu_show(b, True)
+        )
+    remainder = abs(a) % abs(b)
+    return -remainder if a < 0 else remainder
+
+
 class _setu_Runtime:
     """The namespace the emitted module reaches through: __setu.some, __setu.eq, ..."""
 
@@ -529,6 +560,7 @@ __setu.eq = _setu_eq
 __setu.show = _setu_show
 __setu.index = _setu_index
 __setu.index_set = _setu_index_set
+__setu.mod = _setu_mod
 __setu.SetuError = _setu_SetuError
 __setu.Struct = _setu_Struct
 __setu.enum_type = _setu_enum_type

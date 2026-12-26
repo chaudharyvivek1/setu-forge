@@ -1,0 +1,8 @@
+{
+  "id": "mod-signs",
+  "kind": "run",
+  "targets": ["js", "py"],
+  "expectStdout": "-1\n1\n-1\n2\n0\n-1\ntrue",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

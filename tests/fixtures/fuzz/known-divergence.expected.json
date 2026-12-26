@@ -1,8 +1,8 @@
 {
-  "note": "The recorded stdout of the two backends on known-divergence.setu. This is a real divergence between the JavaScript and the Python backend (the sign of `%` on a negative int), kept as a fixture so the differential comparison is known to be able to find one. If a backend change makes the two agree, this expectation moves with it.",
+  "note": "The recorded stdout of the two backends on known-divergence.setu. This is a real divergence between the JavaScript and the Python backend (an int past 2^53: JavaScript's double cannot hold it, Python's int can), kept as a fixture so the differential comparison is known to be able to find one. If a backend change makes the two agree, this expectation moves with it.",
   "source": "known-divergence.setu",
   "stdout": {
-    "js": "-1\n2\n",
-    "py": "2\n2\n"
+    "js": "9007199254740992\n2\n",
+    "py": "9007199254740993\n2\n"
   }
 }
