@@ -6,11 +6,11 @@ This folder holds documentation that is **generated from the compiler**, not wri
 
 | Page | Generator | What it shows |
 |---|---|---|
-| [feature-matrix.md](feature-matrix.md) | `tools/gen-backend-matrix.mjs` (WP-142) | The five backends (js, py, ts, java, go) against twelve language features: what each backend emits today and what it reports as a diagnostic. |
+| [feature-matrix.md](feature-matrix.md) | `tools/gen-backend-matrix.mjs` (WP-142) | The seventeen backends (js, py, ts, java, go, rust, cs, cpp, swift, kotlin, wasm, sql, php, ruby, lua, dart, zig) against twelve language features: what each backend emits today and what it reports as a diagnostic. |
 
 ## Regenerating
 
-Both pages read the build (`dist/`), so build first:
+The page reads the build (`dist/`), so build first:
 
 ```sh
 npm run build
@@ -24,8 +24,10 @@ node tools/gen-backend-matrix.mjs --check    # exit 1 when the page is out of da
 
 Each feature has a small Setu probe module inside the generator. The probe goes through the shared
 front end (`runFrontEnd` in `src/build/pipeline.ts`) and then through each backend's own emitter
-(`emitJsModule`, `emitPyModule`, `emitTsModule`, `emitJavaModule`, `emitGoModule`) with that
-backend's default options. The cell is what came back:
+(`emitJsModule`, `emitPyModule`, `emitTsModule`, `emitJavaModule`, `emitGoModule`, `emitRustModule`,
+`emitCsModule`, `emitCppModule`, `emitSwiftModule`, `emitKotlinModule`, `emitWasmModule`,
+`emitSqlModule`, `emitPhpModule`, `emitRubyModule`, `emitLuaModule`, `emitDartModule`,
+`emitZigModule`) with that backend's default options. The cell is what came back:
 
 - a diagnostic code the backend reported for the construct, taken from the code the emitter
   returns (and titled from the backend's `<ID>_BACKEND_DIAGNOSTIC_RECORDS` table), or
@@ -36,7 +38,9 @@ backend's default options. The cell is what came back:
 
 No cell is filled in by hand, and nothing is inferred from the plan pages. The plan's
 [backends index](../setu-plan/04-backends/INDEX.md) names eighteen targets; this matrix covers the
-five the compiler has an emitter for today.
+seventeen the compiler has an emitter for today. Only `js`, `py` and `ts` are selectable build
+targets (`BUILD_TARGETS` in `src/build/targets.ts`); the matrix says so in its "Backends a build
+can select today" section.
 
 ## Related
 
