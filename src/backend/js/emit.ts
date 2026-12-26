@@ -1039,6 +1039,12 @@ class JsEmitter {
           prec: PREC.postfix,
         };
       }
+      // `.len()` on a list or a string (LANG-030, the Len trait): the shim reads `.length` on
+      // the JS target, and still calls a struct's own `len` method when it has one.
+      if (node.callee.name === "len" && node.args.length === 0) {
+        const receiver = this.expr(node.callee.object, 0);
+        return { text: `${RUNTIME_NAME}.len(${receiver})`, prec: PREC.postfix };
+      }
     }
     const callee = this.expr(node.callee, PREC.postfix);
     return { text: `${callee}(${args.join(", ")})`, prec: PREC.postfix };
