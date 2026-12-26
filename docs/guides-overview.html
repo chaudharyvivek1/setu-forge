@@ -183,7 +183,7 @@ verified against the original — and it exposed four compiler gaps that are now
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/runs/fix-setu-port-findings.md"><code>ops/runs/fix-setu-port-findings.md</code></a>).</p>
 <h2>Honest status — what is real today</h2>
 <ul>
-<li><strong>Tests:</strong> 2,242 (2,236 pass, 6 skipped); the gate is <code>bash tools/verify.sh</code>.</li>
+<li><strong>Tests:</strong> 2,244 (2,238 pass, 6 skipped); the gate is <code>bash tools/verify.sh</code>.</li>
 <li><strong>Works today:</strong> the conformance corpus runs on the JavaScript and Python targets (both
 200/200; TypeScript is compile-only on Node 20); the core language above compiles and runs.
 Eleven backends — java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql — are compiled and
@@ -191,17 +191,23 @@ run by CI on every push.</li>
 <li><strong>Specified but not implemented yet:</strong> the standard library (63 modules — no <code>fs</code>, <code>http</code>, JSON);
 the other 3 backends (kotlin, dart, zig) are structural-check-only. <code>impl</code> methods and <code>agent</code> blocks emit on the
 JavaScript target (a method on the struct prototype; an agent as a module-level descriptor).</li>
-<li><strong>Token benchmark:</strong> three measured numbers against the plan&#39;s 55% claim. The module summary
-saves <strong>43.6%</strong> (4,442 → 2,506 tokens on 3 one-shot tasks) and the 40-turn agent task saves
-<strong>78.6%</strong> (17,382 → 3,719 tokens, against a baseline that rewrites whole files). The third
-measurement is a negative one: over the 204 failing programs of the error corpus that report a
-diagnostic, the <code>setuc check --format json</code> document costs <strong>96.6%</strong> more tokens than the text
-render. Of the plan&#39;s five mechanisms, two are measured outright, one in part, and two — pack
-hash cache, compact grammar — are not measured at all. See
+<li><strong>Token benchmark:</strong> five measured numbers against the plan&#39;s 55% claim, one for each of its five
+token-economy mechanisms. The module summary saves <strong>43.6%</strong> (4,442 → 2,506 tokens on 3 one-shot
+tasks) and the 40-turn agent task saves <strong>78.6%</strong> (17,382 → 3,719 tokens, against a baseline
+that rewrites whole files). The structured diagnostics are a negative measurement: over the 204
+failing programs of the error corpus that report a diagnostic, the <code>setuc check --format json</code>
+document costs <strong>96.6%</strong> more tokens than the text render. The pack hash cache is measured on
+the 40 model calls of that task: 4 of them repeat a context pack hash (<strong>10.0%</strong>, against the
+plan&#39;s 30%) and the repeats save 19.2% of the pack tokens — 714 of 3,719 — under the plan&#39;s
+rule that a repeated hash costs nothing. The compact grammar is measured against the grammar
+reference: the compact summary of <code>grammar/setu.ebnf</code> is <strong>52.5%</strong> fewer tokens (2,479 → 1,178).
+Four of the five mechanisms are measured outright and the deterministic diff in part; none of
+the five numbers is the claim&#39;s own measurement. See
 <a href="benchmark-token-benchmark-v2.html">the v2 report</a> and <a href="benchmark-token-benchmark-v1.html">v1</a>.</li>
 <li><strong>Known gaps</strong> listed in the <a href="index.html">README</a>: 3 backends structural-only, 185 plan
-codes with a page marked not implemented, the standard library missing, two of the five token
-mechanisms unmeasured.</li>
+codes with a page marked not implemented, the standard library missing, and the token
+benchmark&#39;s five mechanisms measured separately rather than as the one 40-turn task of the
+plan&#39;s claim.</li>
 </ul>
 <h2>Why someone would download / use it</h2>
 <ul>

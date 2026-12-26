@@ -10,23 +10,26 @@
  * puts the 40-turn agent task (src/benchmark/agent-task.ts, WP-085) beside that number and says
  * which of the five mechanisms each measurement covers and what is still unmeasured.
  *
- * This test is what makes the three numbers a measurement rather than a sentence:
+ * This test is what makes the numbers a measurement rather than a sentence:
  *
  *   1. "benchmark: the token claims are measured" — the acceptance test: the numbers the
  *      committed page states are the numbers the benchmarks compute, in both directions (a
  *      number typed by hand, or a benchmark that moved, fails it), and the page states what is
  *      not measured;
- *   2. the three measurements: (a) the module-summary saving on the three v1 tasks, (b) the
- *      40-turn agent-task saving, (c) the structured-diagnostics saving on the error corpus,
- *      each equal to what the benchmark it comes from computes;
+ *   2. the measurements: (a) the module-summary saving on the three v1 tasks, (b) the 40-turn
+ *      agent-task saving, (c) the structured-diagnostics saving on the error corpus, (d) the
+ *      pack hash cache of the task's 40 model calls, (e) the compact grammar against the
+ *      grammar reference, each equal to what the benchmark it comes from computes;
  *   3. the mechanism account: the plan's five mechanisms, which measurement covers each, and the
  *      ones no measurement covers;
- *   4. the verdict: the two measured numbers against the one claim, neither reported as meeting it;
- *   5. determinism: the same two measurements render the same bytes, with no timestamp and no
+ *   4. the verdict: the measured numbers against the one claim, none reported as meeting it;
+ *   5. determinism: the same measurements render the same bytes, with no timestamp and no
  *      absolute path;
  *   6. the prose that quotes the benchmark: the token-benchmark sentences of
  *      docs/guides/overview.md and README.md state the measured numbers, so neither can go stale
- *      behind the report.
+ *      behind the report;
+ *   7. "benchmark: the pack hash cache and compact grammar measurements are real" — the last two
+ *      mechanisms, recomputed from the benchmark and asserted against the report and the page.
  *
  * The test fails when the behaviour differs from the spec; a failing case is kept as a
  * regression case.
@@ -52,21 +55,33 @@ import {
   agentTaskMeasurement,
   buildBenchmarkReport,
   buildTokenBenchmarkV2,
+  compactGrammarProductions,
   diagnosticsDirection,
   formatPercent,
+  measureCompactGrammar,
+  measurePackHashCache,
   measureStructuredDiagnostics,
+  packCacheTotals,
+  renderCompactGrammar,
   renderTokenBenchmarkV2Json,
   renderTokenBenchmarkV2Markdown,
+  shortPackHash,
   TOKEN_BENCHMARK_V2_AGENT_FIXTURE_DIRECTORY,
   TOKEN_BENCHMARK_V2_DIAGNOSTICS_DIRECTORY,
+  TOKEN_BENCHMARK_V2_GRAMMAR_FILE,
+  TOKEN_BENCHMARK_V2_GRAMMAR_PAGES_DIRECTORY,
   TOKEN_BENCHMARK_V2_KIND,
   TOKEN_BENCHMARK_V2_MECHANISMS,
+  TOKEN_BENCHMARK_V2_PACK_CACHE_MODEL,
   TOKEN_BENCHMARK_V2_VERSION,
   type TokenBenchmarkV2,
   type TokenBenchmarkV2Diagnostics,
+  type TokenBenchmarkV2Grammar,
   type TokenBenchmarkV2Mechanism,
+  type TokenBenchmarkV2PackCache,
 } from "../../src/benchmark/report.js";
-import { loadTaskSet } from "../../src/benchmark/taskset.js";
+import { estimateTokens, loadTaskSet } from "../../src/benchmark/taskset.js";
+import { createContextPack } from "../../src/contextpack/pack.js";
 
 /** The compiled test runs from dist/tests/benchmark, so the repository root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -75,6 +90,10 @@ const FIXTURES = join(ROOT, "tests", "fixtures", "benchmark");
 const AGENT_FIXTURES = join(ROOT, "tests", "fixtures", "benchmark-agent-task");
 /** The error corpus the structured-diagnostics measurement reads: 224 failing programs. */
 const DIAGNOSTICS_CORPUS = join(ROOT, "tests", "fixtures", "corpus", "errors");
+/** The grammar reference the compact-grammar measurement reads, and the plan's grammar pages it
+ *  counts beside it. */
+const GRAMMAR_FILE = join(ROOT, "grammar", "setu.ebnf");
+const GRAMMAR_PAGES = join(ROOT, "docs", "setu-plan", "01-language", "grammar");
 
 /** The committed v1 report and the committed v2 report, and the v1 JSON beside it. */
 const DOC_V1_MD = join(ROOT, "docs", "benchmark", "token-benchmark-v1.md");
@@ -88,16 +107,24 @@ const v1Report = buildBenchmarkReport(loadTaskSet(FIXTURES));
 /** (b) The 40-turn agent task, run here the way the generator runs it. */
 const agentTaskReport: AgentTaskReport = measureAgentTask();
 
-/** Report v2 over the three measurements. */
+/** Report v2 over the five measurements. */
 const v2: TokenBenchmarkV2 = buildTokenBenchmarkV2(
   v1Report,
   agentTaskReport,
   measureStructuredDiagnostics(DIAGNOSTICS_CORPUS),
+  measurePackHashCache(AGENT_FIXTURES),
+  measureCompactGrammar(GRAMMAR_FILE, GRAMMAR_PAGES),
 );
 
 /** (c) The structured-diagnostics measurement: `setuc check` text against `--format json`, over
  *  the error corpus, measured here the way the generator measures it. */
 const diagnosticsReport: TokenBenchmarkV2Diagnostics = measureStructuredDiagnostics(DIAGNOSTICS_CORPUS);
+
+/** (d) The pack hash cache: the context pack of each of the 40 model calls of the agent task. */
+const packCacheReport: TokenBenchmarkV2PackCache = measurePackHashCache(AGENT_FIXTURES);
+
+/** (e) The compact grammar: `grammar/setu.ebnf` against a compact summary derived from it. */
+const grammarReport: TokenBenchmarkV2Grammar = measureCompactGrammar(GRAMMAR_FILE, GRAMMAR_PAGES);
 
 /** The 40-turn agent task, run here from the fixture directory — the same run the generator
  *  makes, through `src/benchmark/agent-task.ts`'s own API. */
@@ -191,28 +218,26 @@ test("benchmark: the token claims are measured", () => {
   assert.equal(committed.verdict.moduleSummaryPercent, v1Report.aggregate.savedPercent);
   assert.equal(committed.agentTask.savedPercent, agentTaskReport.baseline?.savedPercent);
 
-  // The page states what is unmeasured, in the page and in the JSON.
+  // The page states what is unmeasured, in the page and in the JSON. Nothing is: all five of
+  // the plan's mechanisms are now measured.
   assert.equal(v2.mechanisms.length, 5, "the plan has five token-economy mechanisms");
   assert.deepEqual(
     v2.verdict.unmeasured,
-    ["Pack hash cache", "Compact grammar"],
-    "the report names the mechanisms no measurement covers",
+    [],
+    "no mechanism of the plan's five is left unmeasured",
   );
   assert.deepEqual(v2.verdict.partlyMeasured, ["Deterministic diff"]);
   assert.ok(
-    v2Markdown.includes("Not measured at all (2 of 5):"),
-    "the page carries the list of what is not measured",
+    v2Markdown.includes("**Not measured at all (0 of 5):** none"),
+    "the page carries the list of what is not measured, and it is empty",
   );
-  for (const name of v2.verdict.unmeasured) {
-    assert.ok(v2Markdown.includes(name), `the page names the unmeasured mechanism ${name}`);
-  }
   assert.ok(
-    v2Markdown.includes("## (d) The plan's five mechanisms: what is measured and what is not"),
+    v2Markdown.includes("## (f) The plan's five mechanisms: what is measured and what is not"),
     "the page has the mechanism-coverage section",
   );
   assert.ok(
-    v2Markdown.includes("None of the three figures settles the claim"),
-    "the page says the claim is not settled by any of the three numbers",
+    v2Markdown.includes("None of the five figures settles the claim"),
+    "the page says the claim is not settled by any of the five numbers",
   );
 });
 
@@ -299,11 +324,22 @@ test("benchmark: the report says which of the five mechanisms each measurement c
   assert.equal(diff.coverage, "partly-measured");
   assert.deepEqual(diff.measuredBy, ["agent-task"]);
 
+  // The two mechanisms the v2 report used to leave unmeasured are measured now: the pack hash
+  // cache by the packs of the 40-turn task's 40 model calls, the compact grammar by the grammar
+  // reference against a compact summary of it.
+  const packCache = mechanismOf("pack-hash-cache");
+  assert.equal(packCache.coverage, "measured", "the pack hash cache is now measured");
+  assert.deepEqual(packCache.measuredBy, ["pack-cache"]);
+  assert.ok(packCache.note.includes("assumption"), "the cache's note states its assumption");
+
+  const grammar = mechanismOf("compact-grammar");
+  assert.equal(grammar.coverage, "measured", "the compact grammar is now measured");
+  assert.deepEqual(grammar.measuredBy, ["grammar"]);
+  assert.ok(grammar.note.includes("grammar/setu.ebnf"), "the grammar's note names the reference");
+
   for (const id of ["pack-hash-cache", "compact-grammar"]) {
     const mechanism = mechanismOf(id);
-    assert.equal(mechanism.coverage, "not-measured", `${id} is not measured`);
-    assert.deepEqual(mechanism.measuredBy, [], `${id} names no measurement`);
-    assert.ok(mechanism.note.length > 0, `${id} says so in words`);
+    assert.ok(mechanism.note.length > 0, `${id} says what is measured in words`);
   }
 
   // Every mechanism is either measured by one of the two measurements or reported unmeasured:
@@ -316,12 +352,12 @@ test("benchmark: the report says which of the five mechanisms each measurement c
       assert.ok(mechanism.measuredBy.length > 0, `${mechanism.name} names its measurement`);
     }
   }
-  assert.equal(v2.verdict.unmeasured.length, 2, "two of the five mechanisms are not measured");
+  assert.equal(v2.verdict.unmeasured.length, 0, "no mechanism of the five is unmeasured");
   assert.equal(v2.verdict.partlyMeasured.length, 1, "one is measured in part");
   assert.equal(
     v2.verdict.unmeasured.length + v2.verdict.partlyMeasured.length,
-    3,
-    "the module summary and the structured diagnostics are the two mechanisms measured outright",
+    1,
+    "four mechanisms are measured outright and one in part",
   );
 
   // The page carries the table and the notes, not only the JSON.
@@ -330,6 +366,7 @@ test("benchmark: the report says which of the five mechanisms each measurement c
     v2Markdown.includes("| Structured diagnostics | 45% fewer repair turns | diagnostics | measured |"),
   );
   assert.ok(v2Markdown.includes("| Deterministic diff | 60% on review turns | agent-task | partly-measured |"));
+  assert.ok(v2Markdown.includes("| Pack hash cache | 30% of model calls in a 40-turn task | pack-cache | measured |"));
   assert.ok(v2Markdown.includes("| Compact grammar |"));
   assert.ok(v2Markdown.includes("**Partly measured:** Deterministic diff."));
 });
@@ -346,12 +383,14 @@ test("benchmark: neither measured number is reported as meeting the claim", () =
   assert.equal(verdict.moduleSummaryStatus, "below-claim");
   assert.equal(verdict.agentTaskStatus, "above-claim");
 
-  // The statement carries all three numbers and the unmeasured count, all from the measurements.
+  // The statement carries all five numbers and the unmeasured count, all from the measurements.
   assert.ok(verdict.statement.includes(formatPercent(verdict.moduleSummaryPercent)));
   assert.ok(verdict.statement.includes(formatPercent(verdict.agentTaskPercent)));
   assert.ok(verdict.statement.includes(formatPercent(Math.abs(verdict.structuredDiagnosticsPercent))));
+  assert.ok(verdict.statement.includes(formatPercent(verdict.packCacheRepeatPercent)));
+  assert.ok(verdict.statement.includes(formatPercent(verdict.compactGrammarPercent)));
   assert.ok(verdict.statement.includes(`${verdict.unmeasured.length} of the ${v2.mechanisms.length} mechanisms`));
-  assert.ok(verdict.statement.includes("None of the three figures settles the claim"));
+  assert.ok(verdict.statement.includes("None of the five figures settles the claim"));
 
   // The scope note says what the claim is about that neither measurement reproduces.
   assert.ok(verdict.scopeNote.includes("five token-economy mechanisms"));
@@ -372,6 +411,8 @@ test("benchmark: the v2 report renders the same bytes and carries no clock or pa
     buildBenchmarkReport(loadTaskSet(FIXTURES)),
     measureAgentTask(),
     measureStructuredDiagnostics(DIAGNOSTICS_CORPUS),
+    measurePackHashCache(AGENT_FIXTURES),
+    measureCompactGrammar(GRAMMAR_FILE, GRAMMAR_PAGES),
   );
   assert.equal(renderTokenBenchmarkV2Markdown(second), v2Markdown, "the markdown is deterministic");
   assert.equal(renderTokenBenchmarkV2Json(second), v2Json, "the JSON is deterministic");
@@ -445,13 +486,31 @@ test("benchmark: the docs quote the measured numbers, not a stale one", () => {
   // overview.md points at both reports, so a reader of the summary reaches the measurement.
   assert.ok(overview.includes("benchmark/token-benchmark-v2.md"), "overview links the v2 report");
   assert.ok(overview.includes("benchmark/token-benchmark-v1.md"), "overview links the v1 report");
-  // The README's known-gaps bullet names the mechanisms that are still unmeasured. The bullet is
-  // wrapped across lines, so the text is compared with its runs of whitespace collapsed.
+  // The two mechanisms that were unmeasured are now measured, and both pages say so: the pack
+  // cache by the repeat rate of the 40-turn task's model calls, the compact grammar by the
+  // saving of the compact summary against the grammar reference. The bullet is wrapped across
+  // lines, so the text is compared with its runs of whitespace collapsed.
   const readmeFlat = readme.replace(/\s+/g, " ");
-  for (const name of v2.verdict.unmeasured) {
+  const overviewFlat = overview.replace(/\s+/g, " ");
+  for (const [name, flat] of [
+    ["docs/guides/overview.md", overviewFlat],
+    ["README.md", readmeFlat],
+  ] as const) {
     assert.ok(
-      readmeFlat.includes(name.toLowerCase()),
-      `README names the unmeasured mechanism ${name.toLowerCase()}`,
+      percentForms(v2.verdict.packCacheRepeatPercent).some((form) => flat.includes(form)),
+      `${name} states the pack-cache repeat rate ${formatPercent(v2.verdict.packCacheRepeatPercent)}`,
+    );
+    assert.ok(
+      percentForms(v2.verdict.compactGrammarPercent).some((form) => flat.includes(form)),
+      `${name} states the compact-grammar saving ${formatPercent(v2.verdict.compactGrammarPercent)}`,
+    );
+    assert.ok(
+      flat.toLowerCase().includes("pack hash cache") && flat.toLowerCase().includes("compact grammar"),
+      `${name} names the two mechanisms it now reports as measured`,
+    );
+    assert.ok(
+      !/pack hash cache and compact grammar[^.]*not measured/i.test(flat),
+      `${name} no longer calls the two mechanisms unmeasured`,
     );
   }
 });
@@ -553,4 +612,220 @@ test("benchmark: the structured-diagnostics measurement is real", () => {
   // count of what was read follows the directory it was given.
   const one = measureStructuredDiagnostics(DIAGNOSTICS_CORPUS);
   assert.deepEqual(one, measured, "the same corpus measures the same numbers");
+});
+
+// ---------------------------------------------------------------------------------------------
+// 8. Measurements (d) and (e): the pack hash cache and the compact grammar are real
+// ---------------------------------------------------------------------------------------------
+
+test("benchmark: the pack hash cache and compact grammar measurements are real", () => {
+  // ---- (d) the pack hash cache -------------------------------------------------------------
+
+  // It is a run over the 40-turn agent task, not a constant: the measurement is made again here
+  // and the report carries exactly what the run produced.
+  assert.deepEqual(packCacheReport, v2.packCache, "the report carries the pack measurement as it ran");
+  assert.equal(packCacheReport.taskId, v2.agentTask.taskId);
+  assert.equal(packCacheReport.agent, AGENT_SETU_AGENT_NAME);
+  assert.equal(packCacheReport.fixtureDirectory, TOKEN_BENCHMARK_V2_AGENT_FIXTURE_DIRECTORY);
+  assert.equal(packCacheReport.model, TOKEN_BENCHMARK_V2_PACK_CACHE_MODEL);
+  assert.equal(packCacheReport.turns, 40, "the task is the 40-turn task");
+  assert.equal(packCacheReport.packs, 40, "one model call per turn");
+  assert.equal(packCacheReport.rows.length, packCacheReport.packs);
+
+  // Every row is one turn's context pack: a hash of the pack's own shape, the pack's tokens and
+  // the tokens a repeat saves. The packs' tokens are exactly what agent-task.ts charges the Setu
+  // run, which is what ties the packs to the benchmark's own counter.
+  let tokens = 0;
+  let saved = 0;
+  let repeats = 0;
+  const hashOf = new Map<string, number>();
+  for (const row of packCacheReport.rows) {
+    assert.match(row.packHash, /^sha256:[0-9a-f]{64}$/, `turn ${row.turn} has a pack hash`);
+    assert.ok(row.items >= 1, `turn ${row.turn} sends at least one item`);
+    assert.ok(row.tokens > 0, `turn ${row.turn} sends tokens`);
+    assert.equal(row.savedTokens, row.repeatOf === null ? 0 : row.tokens);
+    if (row.repeatOf === null) {
+      assert.ok(!hashOf.has(row.packHash), `turn ${row.turn}'s hash is new`);
+      hashOf.set(row.packHash, row.turn);
+    } else {
+      assert.equal(
+        hashOf.get(row.packHash),
+        row.repeatOf,
+        `turn ${row.turn} repeats the first turn with this hash`,
+      );
+      repeats += 1;
+      saved += row.savedTokens;
+    }
+    tokens += row.tokens;
+  }
+  assert.equal(packCacheReport.tokens, tokens, "the pack tokens are the sum of the rows");
+  assert.equal(packCacheReport.savedTokens, saved, "the saving is the sum of the repeats");
+  assert.equal(packCacheReport.repeatedPacks, repeats);
+  assert.equal(packCacheReport.distinctHashes, hashOf.size);
+  assert.equal(packCacheReport.distinctHashes + packCacheReport.repeatedPacks, packCacheReport.packs);
+  assert.equal(packCacheReport.tokens, agentTaskReport.tokens.total, "the packs hold the run's tokens");
+  assert.equal(packCacheReport.tokens, 3719);
+  assert.equal(packCacheReport.repeatPercent, 10, "4 of the 40 model calls repeat a hash");
+  assert.equal(packCacheReport.repeatPercent, Math.round((repeats / packCacheReport.packs) * 1000) / 10);
+  assert.equal(packCacheReport.savedPercent, 19.2);
+  assert.equal(
+    packCacheReport.savedPercent,
+    Math.round((packCacheReport.savedTokens / packCacheReport.tokens) * 1000) / 10,
+  );
+  assert.deepEqual(packCacheTotals(packCacheReport.rows), {
+    packs: packCacheReport.packs,
+    distinctHashes: packCacheReport.distinctHashes,
+    repeatedPacks: packCacheReport.repeatedPacks,
+    repeatPercent: packCacheReport.repeatPercent,
+    tokens: packCacheReport.tokens,
+    savedTokens: packCacheReport.savedTokens,
+    savedPercent: packCacheReport.savedPercent,
+  });
+
+  // One row, rebuilt here from the fixture and the pack builder: turn 1 reads types/invoice.setu
+  // as the workspace holds it, so the pack of that call is that one source item.
+  const invoice = readFileSync(join(AGENT_FIXTURES, "types", "invoice.setu"), "utf8");
+  const turn1 = createContextPack({
+    name: "turn-1",
+    model: TOKEN_BENCHMARK_V2_PACK_CACHE_MODEL,
+    items: [{ id: "types/invoice.setu", kind: "source", label: "types/invoice.setu", text: invoice }],
+  });
+  const first = packCacheReport.rows[0];
+  assert.ok(first !== undefined, "the run has a first call");
+  assert.equal(first.turn, 1);
+  assert.equal(first.kind, "read");
+  assert.equal(first.packHash, turn1.hash, "the hash is createContextPack's hash of the turn's pack");
+  assert.equal(first.tokens, turn1.tokens);
+  assert.equal(first.repeatOf, null);
+
+  // The repeats are re-reads of a file unchanged since an earlier read and one repeated check:
+  // the run really does send the same content twice.
+  const repeated = packCacheReport.rows.filter((row) => row.repeatOf !== null);
+  assert.deepEqual(
+    repeated.map((row) => [row.turn, row.repeatOf]),
+    [[31, 14], [36, 7], [37, 33], [38, 23]],
+  );
+
+  // The plan's rule that a repeated hash costs nothing is an assumption, and the report states
+  // it rather than hiding it.
+  assert.ok(packCacheReport.assumption.includes("reuses the previous answer"));
+  assert.ok(packCacheReport.assumption.includes("assumed rather than measured"));
+
+  // The baseline run is measured the same way and reported beside it.
+  assert.equal(packCacheReport.baseline.packs, 40);
+  assert.equal(
+    packCacheReport.baseline.distinctHashes + packCacheReport.baseline.repeatedPacks,
+    packCacheReport.baseline.packs,
+  );
+  assert.equal(packCacheReport.baseline.tokens, v2.agentTask.baselineTokens);
+  assert.ok(packCacheReport.baseline.tokens > packCacheReport.tokens);
+
+  // The verdict carries the figures, and the page and the JSON state them.
+  assert.equal(v2.verdict.packCacheRepeatPercent, packCacheReport.repeatPercent);
+  assert.equal(v2.verdict.packCacheSavedPercent, packCacheReport.savedPercent);
+  const committed = JSON.parse(readFileSync(DOC_V2_JSON, "utf8")) as TokenBenchmarkV2;
+  assert.deepEqual(committed.packCache, packCacheReport, "the committed JSON carries the run");
+  assert.ok(v2Markdown.includes("## (d) Pack hash cache: the context packs of the 40-turn task's model calls"));
+  assert.ok(
+    v2Markdown.includes(
+      `| ${first.turn} | ${first.kind} | \`${shortPackHash(first.packHash)}\` | ${first.items} | ${first.tokens} | — | 0 |`,
+    ),
+    "the page carries the per-call row the run produced",
+  );
+  assert.ok(
+    v2Markdown.includes(
+      `**Aggregate: ${formatPercent(packCacheReport.repeatPercent)} of the model calls repeat a pack hash** — ${packCacheReport.packs} packs built, ${packCacheReport.distinctHashes} distinct hashes, ${packCacheReport.repeatedPacks} repeated calls; ${packCacheReport.tokens} tokens of packs, ${packCacheReport.savedTokens} saved (${formatPercent(packCacheReport.savedPercent)}).`,
+    ),
+    "the page carries the pack-cache aggregate the run produced",
+  );
+  assert.ok(
+    v2Markdown.includes(
+      `| (d) Pack hash cache | the context pack of each of the ${packCacheReport.packs} model calls of the 40-turn task, and the calls whose pack hash has been seen before | ${formatPercent(packCacheReport.savedPercent)} of the pack tokens |`,
+    ),
+    "the page's summary table carries the fourth measurement",
+  );
+
+  // The measurement is a run, not a constant: the same task measures the same numbers.
+  assert.deepEqual(measurePackHashCache(AGENT_FIXTURES), packCacheReport);
+
+  // ---- (e) the compact grammar --------------------------------------------------------------
+
+  assert.deepEqual(grammarReport, v2.compactGrammar, "the report carries the grammar measurement as it ran");
+  assert.equal(grammarReport.grammarFile, TOKEN_BENCHMARK_V2_GRAMMAR_FILE);
+  assert.equal(grammarReport.planPages.directory, TOKEN_BENCHMARK_V2_GRAMMAR_PAGES_DIRECTORY);
+
+  // The full reference is the grammar file as it stands, counted by the benchmark's estimator.
+  const fullGrammar = readFileSync(GRAMMAR_FILE, "utf8");
+  assert.equal(grammarReport.fullTokens, estimateTokens(fullGrammar), "the full side is the file's tokens");
+  assert.equal(grammarReport.fullTokens, 2479);
+
+  // The compact side is derived from it in the same run: one line per production, no comments,
+  // and the tokens of that text.
+  const productions = compactGrammarProductions(fullGrammar);
+  assert.equal(grammarReport.productions, productions.length);
+  assert.equal(grammarReport.productions, 107);
+  assert.equal(grammarReport.compactText, renderCompactGrammar(productions));
+  assert.equal(grammarReport.compactTokens, estimateTokens(grammarReport.compactText));
+  assert.equal(grammarReport.compactTokens, 1178);
+  assert.equal(grammarReport.compactLines, productions.length, "one line per production");
+  assert.equal(grammarReport.compactText.split("\n").length - 1, productions.length);
+  assert.ok(!grammarReport.compactText.includes("(*"), "the compact grammar carries no comment");
+  assert.ok(!grammarReport.compactText.includes("@page"), "the compact grammar carries no page label");
+  const names = new Set(productions.map((row) => row.name));
+  assert.equal(names.size, productions.length, "every production appears once");
+  for (const row of productions) {
+    assert.match(row.name, /^[a-z][A-Za-z0-9_]*$/, `${row.name} is a production name`);
+    assert.ok(row.rule.length > 0, `${row.name} has a rule`);
+    assert.ok(!row.rule.includes("\n"), `${row.name}'s rule is one line`);
+  }
+  assert.ok(names.has("fnDecl") && names.has("letStmt") && names.has("matchExpr"), "the productions are the grammar's");
+
+  // The saving is the difference of the two counts, and the plan's grammar folder is counted too.
+  assert.equal(grammarReport.savedTokens, grammarReport.fullTokens - grammarReport.compactTokens);
+  assert.equal(grammarReport.savedPercent, 52.5);
+  assert.equal(
+    grammarReport.savedPercent,
+    Math.round((grammarReport.savedTokens / grammarReport.fullTokens) * 1000) / 10,
+  );
+  assert.equal(grammarReport.planPages.files, 20, "the plan's grammar folder holds its 19 pages and the index");
+  assert.ok(grammarReport.planPages.tokens > grammarReport.fullTokens);
+  assert.equal(grammarReport.planPages.savedTokens, grammarReport.planPages.tokens - grammarReport.compactTokens);
+  assert.equal(
+    grammarReport.planPages.savedPercent,
+    Math.round((grammarReport.planPages.savedTokens / grammarReport.planPages.tokens) * 1000) / 10,
+  );
+
+  // The verdict carries the figure, and the page and the JSON state it — both sides, the saving
+  // and the compact grammar itself.
+  assert.equal(v2.verdict.compactGrammarPercent, grammarReport.savedPercent);
+  assert.deepEqual(committed.compactGrammar, grammarReport, "the committed JSON carries the run");
+  assert.ok(
+    v2Markdown.includes("## (e) Compact grammar: `grammar/setu.ebnf` against a compact grammar summary of it"),
+  );
+  assert.ok(
+    v2Markdown.includes(
+      `| Full grammar reference (\`${grammarReport.grammarFile}\`) | ${grammarReport.fullLines} | ${grammarReport.fullTokens} |`,
+    ),
+    "the page states the full grammar's tokens",
+  );
+  assert.ok(
+    v2Markdown.includes(
+      `| Compact grammar summary (${grammarReport.productions} productions, one line each, no comments) | ${grammarReport.compactLines} | ${grammarReport.compactTokens} |`,
+    ),
+    "the page states the compact grammar's tokens",
+  );
+  assert.ok(
+    v2Markdown.includes(
+      `**Aggregate: ${formatPercent(grammarReport.savedPercent)}** — ${grammarReport.fullTokens} tokens of full grammar -> ${grammarReport.compactTokens} tokens of compact summary`,
+    ),
+    "the page carries the grammar aggregate the run produced",
+  );
+  assert.ok(v2Markdown.includes("### The compact grammar summary this measured"), "the page prints the compact grammar");
+  assert.ok(
+    v2Markdown.includes("fnDecl = ['pub'] ['async'] 'fn' ident [generic] '(' params ')' ['->' type] [effects] block"),
+    "the compact grammar on the page is the one the run produced",
+  );
+
+  // The same grammar measures the same numbers.
+  assert.deepEqual(measureCompactGrammar(GRAMMAR_FILE, GRAMMAR_PAGES), grammarReport);
 });

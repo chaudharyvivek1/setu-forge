@@ -146,3 +146,23 @@ cpp and swift is the runner.
 
 Result on the runner: **java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql all `ok`** — 11 of
 the 17 backends compile, run and print what the JavaScript backend prints on every push.
+
+# Audit fixes — batch 8: the last two token mechanisms
+
+**When:** 2026-12-26. **Gate:** 2,244 tests (2,238 pass, 6 skipped), VERIFY PASSED.
+
+The v2 report now measures all five of the plan's token-economy mechanisms — the coverage table
+reads **"Not measured at all (0 of 5): none"**.
+
+| Mechanism | Measurement |
+|---|---|
+| Module summary (v1, 3 one-shot tasks) | 4,442 → 2,506 tokens = **43.6 %** |
+| 40-turn agent task | 17,382 → 3,719 tokens = **78.6 %** |
+| Structured diagnostics | 28,946 → 56,922 = **−96.6 %** (the JSON is larger — a negative result) |
+| **Pack hash cache** | 4 of the 40 model calls repeat a pack hash (**10.0 %**, the plan says 30 %), saving 714 of 3,719 pack tokens (**19.2 %**) under the rule that a repeated hash costs nothing |
+| **Compact grammar** | `grammar/setu.ebnf` 2,479 tokens vs a compact summary derived from it 1,178 tokens = **52.5 %** fewer |
+
+Assumptions stated in the report: the cache measurement models a reused answer as free (no real
+cache exists yet and its correctness is untested); the compact-grammar comparison is the full
+`.ebnf` against a one-line-per-production summary, not the plan's compiled-source claim. None of
+the five reproduces the claim's "40-turn task writing three targets by hand".

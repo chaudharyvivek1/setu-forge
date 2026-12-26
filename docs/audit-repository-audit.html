@@ -63,8 +63,8 @@
 <p><strong>When:</strong> 2026-12-26. <strong>Commit audited:</strong> <code>34f1d0c</code> (main, clean working tree).
 <strong>Method:</strong> every finding below was reproduced in a checkout of <code>main</code> with <code>npm run build</code>,
 <code>npm test</code>, <code>bash tools/verify.sh</code> and the CLI. Nothing here is inferred from documentation.</p>
-<p><strong>Verdict:</strong> the gate is green (2,169 tests at the audit; <strong>2,242</strong> after the six fix batches —
-2,236 pass, 6 skipped, 0 fail; <code>VERIFY PASSED</code>), and
+<p><strong>Verdict:</strong> the gate is green (2,169 tests at the audit; <strong>2,244</strong> after the seven fix batches —
+2,238 pass, 6 skipped, 0 fail; <code>VERIFY PASSED</code>), and
 the repository is in good shape: 150/150 plan work packages plus nine gap-closure packages, 17
 backend emitters, a verified SIR, and a documentation set that is checked against the code by
 four generators. There is <strong>no P0 finding</strong>. What is left is honesty about what is not built and
@@ -158,7 +158,7 @@ so itself (§4.3).</li>
 <tbody><tr>
 <td>lexer → parser → CST → AST → names → types → effects → HIR</td>
 <td>shipped, tested</td>
-<td><code>npm test</code>; 2,242 tests</td>
+<td><code>npm test</code>; 2,244 tests</td>
 </tr>
 <tr>
 <td>HIR → SIR lowering, SIR verifier, 8 SIR passes</td>
@@ -287,7 +287,7 @@ prototype; a <code>self</code>-less method is an associated function on the fact
 the checker records it so that call type-checks. An <code>agent</code> block becomes a frozen module-level
 descriptor <code>__setu.agent(name, { tools, budget, tasks, fns })</code>. Two agent error-corpus cases are
 retired (226 → 224); <code>E8901</code> stays for what still cannot be expressed.</p>
-<h3>P2 — the token benchmark measures one mechanism of five  — <strong>PARTLY FIXED</strong> (v2 report)</h3>
+<h3>P2 — the token benchmark measures one mechanism of five  — <strong>FIXED</strong> (five of five measured)</h3>
 <p><strong>Evidence.</strong> <code>docs/benchmark/token-benchmark-v1.md</code>: 4,442 → 2,506 tokens on three tasks
 (43.6 %) against the plan&#39;s 55 % whole-task claim. The report states the caveat itself.</p>
 <p><strong>Suggested fix.</strong> None needed for honesty; extend the benchmark to the full 40-turn task
@@ -298,8 +298,13 @@ v1 tasks and <strong>78.6 %</strong> for the 40-turn agent task (17,382 → 3,71
 plan&#39;s five mechanisms and says plainly which are measured. A third measurement was added: the
 <strong>structured diagnostics</strong> mechanism is a <em>negative</em> result — <code>setuc check --format json</code> is
 96.6 % <strong>more</strong> tokens than the text render over the 204 failing corpus programs (28,946 →
-56,922), because the document repeats the field names and spans on every diagnostic. Two
-mechanisms remain unmeasured: the pack hash cache and the compact grammar.</p>
+56,922), because the document repeats the field names and spans on every diagnostic.</p>
+<p>The last two are measured too, so the table reads &quot;Not measured at all (0 of 5)&quot;: the <strong>pack hash
+cache</strong> — 4 of the 40 model calls of the 40-turn task repeat a pack hash (10.0 %, the plan says
+30 %), saving 714 of 3,719 pack tokens (19.2 %) under the rule that a repeated hash costs
+nothing — and the <strong>compact grammar</strong> — 2,479 tokens of <code>grammar/setu.ebnf</code> against 1,178 tokens
+of a compact summary derived from it (52.5 % fewer). The cache measurement assumes a reused
+answer is correct; no real cache exists yet.</p>
 <h3>P2 — 185 plan codes have no catalogue page  — <strong>FIXED</strong></h3>
 <p><strong>Evidence.</strong> <code>docs/diagnostics</code> holds 310 generated pages; the plan defines 320 codes, and 185
 of those have no page (mostly E41xx, E70xx, E80xx and parts of other families). The catalogue
@@ -362,7 +367,7 @@ conformance covers more than JavaScript.</li>
 </tr>
 <tr>
 <td><code>npm test</code></td>
-<td>2,242 tests — 2,236 pass, 6 skipped, 0 fail</td>
+<td>2,244 tests — 2,238 pass, 6 skipped, 0 fail</td>
 </tr>
 <tr>
 <td><code>bash tools/verify.sh</code></td>

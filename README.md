@@ -19,7 +19,7 @@ source, **17 targets**, and no silent mistakes.
 | | |
 |---|---|
 | Work packages | **150 / 150 merged** — phases 0–5 complete, plus nine gap-closure packages |
-| Tests | **2,242** (2,236 pass, 6 skipped — the JDK-only Java runtime cases) |
+| Tests | **2,244** (2,238 pass, 6 skipped — the JDK-only Java runtime cases) |
 | Gate | `bash tools/verify.sh` — typecheck, build, tests, docs, determinism — **green on `main`** |
 | Compiler | ~126k lines of TypeScript, Node 20, no runtime dependency |
 | Backends | **17** emitters under `src/backend/` |
@@ -129,7 +129,7 @@ python3 tools/ledger.py status   # where the project is
 | [`docs/guides/`](docs/guides/README.md) | **what Setu Forge is**, pitfalls by construct, stdlib effects, the migration guide, the recovery runbook |
 | [`docs/teaching/`](docs/teaching/README.md) | 200 runnable examples for model prompts |
 | [`docs/backends/`](docs/backends/feature-matrix.md) | the generated backend feature matrix |
-| [`docs/benchmark/`](docs/benchmark/README.md) | the token benchmark reports (v1: the module summary; v2: the 40-turn agent task and the structured diagnostics beside it) |
+| [`docs/benchmark/`](docs/benchmark/README.md) | the token benchmark reports (v1: the module summary; v2: the 40-turn agent task, the structured diagnostics, the pack hash cache and the compact grammar beside it) |
 | [`docs/fleet/`](docs/fleet/README.md) | fleet agent metrics from a recorded trace |
 | [`docs/README.md`](docs/README.md) | the index of all of the above, and what each check verifies |
 
@@ -157,15 +157,17 @@ Recorded in [`ops/runs/final-report.md`](ops/runs/final-report.md) and the gap-c
   (both 200/200); TypeScript is compile-only.
 - the standard library is specified in the plan (63 modules) and not implemented.
 - every plan code has a catalogue page now, but 185 of them are marked **not implemented**.
-- the token benchmark measures three numbers against the plan's 55 % claim: **43.6 %** for the
-  module summary on 3 one-shot tasks, **78.6 %** for the 40-turn agent task (17,382 → 3,719
-  tokens, its baseline rewriting whole files), and a negative one for the structured diagnostics
-  — on the 204 failing programs of the error corpus that report a diagnostic, the
-  `setuc check --format json` document costs **96.6 %** more tokens than the text render. Two of
-  the plan's five mechanisms — pack hash cache and compact grammar — are still not measured at
-  all, and the claim is about a 40-turn task that writes three targets by hand, which none of
-  the three measurements reproduces. See [`docs/benchmark/`](docs/benchmark/README.md). The
-  200-step long-task benchmark is in `src/benchmark/`.
+- the token benchmark measures five numbers against the plan's 55 % claim, one for each of the
+  plan's five token-economy mechanisms: **43.6 %** for the module summary on 3 one-shot tasks,
+  **78.6 %** for the 40-turn agent task (17,382 → 3,719 tokens, its baseline rewriting whole
+  files), a negative one for the structured diagnostics — on the 204 failing programs of the
+  error corpus that report a diagnostic, the `setuc check --format json` document costs
+  **96.6 %** more tokens than the text render — **10.0 %** of the 40 model calls of that task
+  repeating a context pack hash (4 of 40, saving 19.2 % of the pack tokens: 714 of 3,719) for
+  the pack hash cache, and **52.5 %** for the compact grammar (2,479 → 1,178 tokens). The claim
+  is about a 40-turn task that writes three targets by hand, which none of the five measurements
+  reproduces. See [`docs/benchmark/`](docs/benchmark/README.md). The 200-step long-task benchmark
+  is in `src/benchmark/`.
 
 ## How the project moves
 
