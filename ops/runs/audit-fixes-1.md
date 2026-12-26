@@ -136,3 +136,13 @@ Every page was checked against the compiler as it stands at 2,242 tests:
 
 The toolchain check still skips cleanly here (11 `skip` lines, exit 0); the first real compile of
 cpp and swift is the runner.
+
+## What the extended toolchain CI found on its first run
+
+- **swift**: the probe linked with `undefined reference to symbol 'round'` — the emitted shim calls
+  libm (`round`/`floor`/`ceil`) and Linux does not pull libm in by itself. The check now links
+  `-lm`. (A check-script bug, not an emitter bug.)
+- cpp (g++), lua (lua5.4), wasm (wat2wasm + a node host) and sql (sqlite3) passed on the first run.
+
+Result on the runner: **java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql all `ok`** — 11 of
+the 17 backends compile, run and print what the JavaScript backend prints on every push.
