@@ -288,7 +288,12 @@ const TWO_CHAR_OPERATORS: ReadonlySet<string> = new Set([
   "+=",
   "-=",
   "->",
+  "<<",
+  ">>",
 ]);
+
+/** Three-character operators, longest match first. */
+const THREE_CHAR_OPERATORS: ReadonlySet<string> = new Set([">>>"]);
 
 /** One-character operators and punctuation. */
 const SINGLE_CHAR_OPERATORS: ReadonlySet<string> = new Set([
@@ -314,6 +319,8 @@ const SINGLE_CHAR_OPERATORS: ReadonlySet<string> = new Set([
   "@",
   ";",
   "|",
+  "&",
+  "^",
 ]);
 
 /** The largest value a signed 64-bit integer holds (LANG-001). */
@@ -875,6 +882,14 @@ export function lex(text: string): LexResult {
     if (c === "\\" && (charAt(i + 1) === "\n" || charAt(i + 1) === "\r")) {
       addDiag("E1022", i, i + 1);
       i++;
+      continue;
+    }
+
+    // ---- three-character operators ----
+    const three = text.slice(i, i + 3);
+    if (THREE_CHAR_OPERATORS.has(three)) {
+      i += 3;
+      tokens.push({ kind: three as TokenKind, text: three, span: spanOf(start, i), trivia });
       continue;
     }
 

@@ -12,15 +12,25 @@ sym 10 map preludeItem public prelude
 sym 11 print preludeItem public prelude
 sym 12 panic preludeItem public prelude
 sym 13 assert preludeItem public prelude
-sym 14 invoice import private module
-sym 15 total fn public block
-sym 16 secret fn private block
-sym 17 shared fn crate block
-sym 18 main fn private module
+sym 14 abs preludeItem public prelude
+sym 15 min preludeItem public prelude
+sym 16 max preludeItem public prelude
+sym 17 floor preludeItem public prelude
+sym 18 ceil preludeItem public prelude
+sym 19 round preludeItem public prelude
+sym 20 sqrt preludeItem public prelude
+sym 21 ln preludeItem public prelude
+sym 22 cos preludeItem public prelude
+sym 23 sin preludeItem public prelude
+sym 24 invoice import private module
+sym 25 total fn public block
+sym 26 secret fn private block
+sym 27 shared fn crate block
+sym 28 main fn private module
 # bindings: span name -> symbol role scope
-bind 64-99 invoice -> 14 declaration 1
-bind 101-147 main -> 18 declaration 1
+bind 64-99 invoice -> 24 declaration 1
+bind 101-147 main -> 28 declaration 1
 bind 114-117 int -> 1 use 3
-bind 129-136 invoice -> 14 use 4
+bind 129-136 invoice -> 24 use 4
 # diagnostics: code span detail
 diag E3001 137-143 `secret` is private to its module; mark it pub to use it here

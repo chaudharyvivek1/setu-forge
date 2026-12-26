@@ -360,8 +360,12 @@ const PREC = {
   unary: 80,
   mul: 70,
   add: 60,
+  shift: 55,
   rel: 50,
   eq: 40,
+  bit_and: 36,
+  bit_xor: 34,
+  bit_or: 32,
   and: 30,
   or: 20,
   nullish: 15,
@@ -389,6 +393,12 @@ const BINARY_OPS: Readonly<Record<string, BinaryOp>> = {
   "*": { js: "*", prec: PREC.mul },
   "/": { js: "/", prec: PREC.mul },
   "%": { js: "%", prec: PREC.mul },
+  "<<": { js: "<<", prec: PREC.shift },
+  ">>": { js: ">>", prec: PREC.shift },
+  ">>>": { js: ">>>", prec: PREC.shift },
+  "&": { js: "&", prec: PREC.bit_and },
+  "^": { js: "^", prec: PREC.bit_xor },
+  "|": { js: "|", prec: PREC.bit_or },
 };
 
 /** The unary operators, which keep their spelling in JavaScript. */
@@ -398,6 +408,21 @@ const UNARY_OPS: ReadonlySet<string> = new Set(["-", "+", "!"]);
 const ASSIGN_OPS: ReadonlySet<string> = new Set(["=", "+=", "-="]);
 
 /** The Option/Result constructors that map to the runtime shim. */
+/** std.math (STD-005) prelude functions lowered to their JavaScript `Math` function. `ln` is
+ *  `Math.log` (JavaScript has no `ln`); the rest keep their name. */
+const MATH_BUILTINS: Readonly<Record<string, string>> = {
+  abs: "Math.abs",
+  min: "Math.min",
+  max: "Math.max",
+  floor: "Math.floor",
+  ceil: "Math.ceil",
+  round: "Math.round",
+  sqrt: "Math.sqrt",
+  ln: "Math.log",
+  cos: "Math.cos",
+  sin: "Math.sin",
+};
+
 const OPTION_CTORS: Readonly<Record<string, string>> = {
   Some: "some",
   Ok: "ok",
@@ -1023,6 +1048,10 @@ class JsEmitter {
       }
       if (node.callee.name === "None") {
         return { text: `${RUNTIME_NAME}.none`, prec: PREC.postfix };
+      }
+      const mathFn = MATH_BUILTINS[node.callee.name];
+      if (mathFn !== undefined) {
+        return { text: `${mathFn}(${args.join(", ")})`, prec: PREC.postfix };
       }
     }
     if (node.callee.kind === "member") {

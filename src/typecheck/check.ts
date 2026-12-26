@@ -166,6 +166,7 @@ function inDeferredBody(ctx: Ctx): Ctx {
 }
 
 const ARITHMETIC_OPS: ReadonlySet<string> = new Set(["+", "-", "*", "/", "%"]);
+const BITWISE_OPS: ReadonlySet<string> = new Set(["&", "|", "^", "<<", ">>", ">>>"]);
 const ORDER_OPS: ReadonlySet<string> = new Set(["<", ">", "<=", ">="]);
 const EQUALITY_OPS: ReadonlySet<string> = new Set(["==", "!="]);
 const LOGIC_OPS: ReadonlySet<string> = new Set(["and", "or", "&&", "||"]);
@@ -176,6 +177,11 @@ const SIGN_OPS: ReadonlySet<string> = new Set(["-", "+"]);
  *  conversion, so `int` and `float` do not mix). */
 function isNumeric(type: SType): boolean {
   return type.kind === "prim" && (type.name === "int" || type.name === "float");
+}
+
+/** True when a type is `int` — the operand type the bitwise operators take. */
+function isInt(type: SType): boolean {
+  return type.kind === "prim" && type.name === "int";
 }
 
 /** True when both types are the same numeric primitive. */
@@ -941,6 +947,12 @@ class Checker {
     if (ORDER_OPS.has(op)) {
       if (sameNumeric(left, right) || (isString(left) && isString(right))) return BOOL;
       if (this.inferredOperand(left, right, isNumericOrString) !== null) return BOOL;
+      return this.operatorError(expr.span, op, left, right);
+    }
+    if (BITWISE_OPS.has(op)) {
+      if (isInt(left) && isInt(right)) return INT;
+      const inferred = this.inferredOperand(left, right, isInt);
+      if (inferred !== null) return inferred;
       return this.operatorError(expr.span, op, left, right);
     }
     if (ARITHMETIC_OPS.has(op)) {

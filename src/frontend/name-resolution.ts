@@ -117,7 +117,26 @@ export const PRIMITIVE_TYPES: readonly string[] = ["int", "float", "string", "bo
 
 /** The prelude items (LANG-102: "auto-imported: Option, Result, list, map, print, panic,
  *  assert"), declared in the prelude scope so a module may still shadow one. */
-export const PRELUDE_ITEMS: readonly string[] = ["Option", "Result", "list", "map", "print", "panic", "assert"];
+export const PRELUDE_ITEMS: readonly string[] = [
+  "Option",
+  "Result",
+  "list",
+  "map",
+  "print",
+  "panic",
+  "assert",
+  // std.math (STD-005): the numeric functions the JS backend lowers to Math.*
+  "abs",
+  "min",
+  "max",
+  "floor",
+  "ceil",
+  "round",
+  "sqrt",
+  "ln",
+  "cos",
+  "sin",
+];
 
 /** One item an imported module exports, as the import resolver (PASS-005) records it. */
 export interface ImportedItem {

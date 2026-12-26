@@ -28,6 +28,7 @@ import type {
   TypeRef,
 } from "../frontend/ast.js";
 import {
+  FLOAT,
   NEVER,
   fnOf,
   freshVar,
@@ -129,10 +130,36 @@ export function builtinFns(): ReadonlyMap<string, BuiltinFn> {
     minArgs: 1,
     maxArgs: 2,
   };
+  // std.math (STD-005): unary float functions and the two-argument min / max. The JS backend
+  // lowers each to its Math.* function (see MATH_BUILTINS in src/backend/js/emit.ts).
+  const unary = (name: string): BuiltinFn => ({
+    name,
+    params: [FLOAT],
+    type: fnOf([FLOAT], FLOAT),
+    minArgs: 1,
+    maxArgs: 1,
+  });
+  const binary = (name: string): BuiltinFn => ({
+    name,
+    params: [FLOAT, FLOAT],
+    type: fnOf([FLOAT, FLOAT], FLOAT),
+    minArgs: 2,
+    maxArgs: 2,
+  });
   return new Map<string, BuiltinFn>([
     ["print", print],
     ["panic", panic],
     ["assert", assert],
+    ["abs", unary("abs")],
+    ["floor", unary("floor")],
+    ["ceil", unary("ceil")],
+    ["round", unary("round")],
+    ["sqrt", unary("sqrt")],
+    ["ln", unary("ln")],
+    ["cos", unary("cos")],
+    ["sin", unary("sin")],
+    ["min", binary("min")],
+    ["max", binary("max")],
   ]);
 }
 
