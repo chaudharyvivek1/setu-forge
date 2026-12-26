@@ -150,10 +150,56 @@ record = '{' [ key ':' value { ',' key ':' value } ] '}'
 mapEntry = expr ':' expr
 set = '{' [ expr { ',' expr } ] '}'
 tuple = '(' [ expr { ',' expr } ] ')'
+(* `range` — GRAM-011 (literals.md) lists it in `literal`, but this parser does not accept it:
+   the lexer has no `..` operator, so `1..2` fails to lex and to parse.  The rule stays only
+   because `literal` (a verbatim page block) references it; see the note at the end of this
+   section. *)
 range = expr '..' expr
 operator = ? an operator terminal from the precedence table, GRAM-012 ?
 binary = expr operator expr
 unary = operator expr
+(* operator precedence addendum — AUDIT-P3.  GRAM-012 (operators.md) is a plan page block and
+   is copied verbatim above: 10 levels, no bitwise operator, no shift operator, and relational
+   and equality sharing one level.  The parser implements a table of its own
+   (src/frontend/parser.ts, BINARY_LEVELS): shift binds tighter than relational, relational
+   tighter than equality, and `&`, `^`, `|` sit between equality and `and` —
+   `and` > `|` > `^` > `&` > `==` `!=` > `<` `<=` `>` `>=` > `<<` `>>` `>>>` > `+` `-` > `*` `/` `%`;
+   and `|>` binds looser than every binary operator, `??` included, where GRAM-012 puts `??`
+   below `|>` (src/frontend/parser.ts, parsePipe / parseBinary).
+   This second @prec block is that table, tightest first, in the numbering convention of
+   GRAM-012 (level 1 is tightest, the last level loosest).  It is generated as
+   SUPPORT_PRECEDENCE beside PRECEDENCE, and it supersedes GRAM-012 wherever the two differ. *)
+(* @prec *)
+prec 1  . ? ! (postfix)
+prec 2  - ! + (unary)
+prec 3  * / %
+prec 4  + -
+prec 5  << >> >>>
+prec 6  < <= > >=
+prec 7  == !=
+prec 8  &
+prec 9  ^
+prec 10 |
+prec 11 and
+prec 12 or
+prec 13 ??
+prec 14 |>
+prec 15 = += -= (right associative)
+(* @end *)
+(* postfix and assignment forms — GRAM-003 (expressions.md) lists `call` and `pipe` and no
+   other expression production.  The parser also reads member access, index, the `?` propagation
+   postfix and assignment, each a CST node of that name (src/frontend/parser.ts, parsePostfix /
+   parseAssignment).  They bind tighter than any binary operator and chain left to right with a
+   call, so `read(p)?.len` is `(read(p)?).len`; a `?` after a *type* is `typeOptional`
+   (GRAM-002), a different production.  `assign` is the loosest level, right-associative. *)
+member = expr '.' ident
+index = expr '[' expr ']'
+tryExpr = expr '?'
+assign = expr ( '=' | '+=' | '-=' ) expr
+(* the operator terminals the parser's table has and GRAM-012 does not, quoted so the generated
+   token table carries them (src/frontend/grammar.ts, OPERATORS) *)
+bitwiseOp = '&' | '^' | '|'
+shiftOp = '<<' | '>>' | '>>>'
 ifExpr = 'if' expr block [ 'else' block ]
 (* `if let` — LANG-020, LANG-068: an expression that also serves as a statement; its `else`
    branch is optional (src/frontend/parser.ts, parseIfLet). *)
@@ -181,6 +227,10 @@ ifStmt = 'if' expr block [ 'else' ( block | ifStmt ) ]
    GRAM-004's page block predates them and does not list them in `stmt`. *)
 breakStmt = 'break' [ label ]
 continueStmt = 'continue' [ label ]
+(* the parser's statement dispatch (src/frontend/parser.ts, parseStatement) reads all of these:
+   the GRAM-004 list plus `break` and `continue`, which that page block does not carry. *)
+stmtSupport = letStmt | exprStmt | ifStmt | forStmt | whileStmt | returnStmt
+            | tryStmt | throwStmt | deferStmt | guardStmt | block | breakStmt | continueStmt
 (* loop labels — LANG-049 (reference/labelled-break.md), AUDIT-P2: `outer: for …`,
    `outer: while …`, `break outer`, `continue outer`.  A label goes on a loop and on nothing
    else; the parser keeps the `ident` and `:` leaves inside the loop's own node. *)
@@ -190,6 +240,11 @@ whileStmt = [ label ':' ] 'while' expr block
 returnStmt = 'return' [ expr ]
 deferStmt = 'defer' block
 guardStmt = 'guard' expr 'else' block
+(* catchClause — GRAM-017 (error-handling.md) says `catchClause = 'catch' ident ':' type block`.
+   The parser rejects the typed form (`catch e: Error` reports E2012 and E2001) and accepts three
+   others: `catch`, `catch e` and `catch (e)` (src/frontend/parser.ts, parseTryStmt).
+   GRAM-017's block is a plan page block and stays verbatim; this is what the parser reads. *)
+catchClauseSupported = 'catch' [ '(' ] [ ident ] [ ')' ] block
 enumPat = ident '.' ident
 structPat = ident '{' [ patField { ',' patField } ] '}'
 patField = ident [ ':' pat ]
@@ -197,3 +252,12 @@ tuplePat = '(' [ pat { ',' pat } ] ')'
 listPat = '[' [ pat { ',' pat } ] ']'
 inlineTable = '{' [ key '=' value { ',' key '=' value } ] '}'
 macroParams = [ ident { ',' ident } ]
+(* not accepted by this parser — AUDIT-P3.  Three productions the plan pages describe are not
+   forms the Setu compiler reads today (src/frontend/parser.ts):
+     range      GRAM-011 (literals.md) lists `range` in `literal`; the lexer has no `..`
+                operator and the parser no range production, so `1..2` does not lex.
+     spawnExpr  GRAM-016 (concurrency.md): `spawn` is a lexer keyword, but the parser's statement
+                dispatch has no `spawn` branch — `spawn { … }` reports E2001.
+     handle     GRAM-008 (effects.md): `handle` is not a lexer keyword, and
+                `handle e with x { … }` reports E2001.
+   None of the three is deleted: a page block is copied verbatim and is never edited here. *)

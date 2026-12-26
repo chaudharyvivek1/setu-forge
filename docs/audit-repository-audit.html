@@ -315,6 +315,11 @@ the templates are present.</li>
 (the ledger and the registry). Fine if intentional; trim if the package should be only the
 compiler.</li>
 <li>14 <code>TODO</code> strings in <code>src/</code> are benchmark check names, not unfinished work.</li>
+<li><del><code>grammar/setu.ebnf</code> was stale</del> — <strong>FIXED</strong>: <code>mut</code> parameters, loop labels and
+<code>break</code>/<code>continue</code> are in the grammar; <code>src/frontend/grammar.ts</code> regenerated (103 rules).</li>
+<li><strong>Formatter bugs found in the audit sweep and fixed</strong>: <code>print(- -8)</code> became <code>print(--8)</code> and
+<code>print(f(1)? ?)</code> became <code>print(f(1)??)</code> (a different token, so the file stopped parsing);
+<code>setuc fmt --check</code> exited 1 with an empty diff when only a final newline was missing.</li>
 </ul>
 <h2>5. Roadmap</h2>
 <p><strong>30 days</strong> — fix the three Python conformance cases; add the truncated-mod helper and the two

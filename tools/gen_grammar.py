@@ -9,6 +9,10 @@ generator for the tables that are committed to the repository:
     src/frontend/grammar.ts
         - the GRAM-012 operator precedence table (10 levels, associativity where the
           plan states it)
+        - the support precedence table: a second `(* @prec *)` block, which the @support
+          section carries for the operators the parser implements but GRAM-012 does not
+          name (the bitwise and shift operators, AUDIT-P3).  The first @prec block stays
+          the plan's GRAM-012 block, verbatim, so PRECEDENCE is untouched by it.
         - the lexical token table (keywords / operators / punctuation)
         - the rule-name index (every production, its page and its Doc ID)
         - the syntax-highlighting groups
@@ -205,6 +209,7 @@ class Grammar:
         self.rules: dict[str, Rule] = {}
         self.pages: list[tuple[str, str]] = []
         self.precedence: list[dict] = []
+        self.precedence_support: list[dict] = []
         self.terminals: set[str] = set()
 
 
@@ -219,6 +224,9 @@ def load(path: Path) -> Grammar:
     mode = "top"
     current: Rule | None = None
     in_comment = False
+    # rows of the @prec block being read: the first block is the plan's GRAM-012 table,
+    # every later one (they live in the @support section) is the parser's own table
+    prec_rows: list[dict] = grammar.precedence
 
     for lineno, line in enumerate(raw.splitlines(), 1):
         stripped = line.strip()
@@ -242,7 +250,7 @@ def load(path: Path) -> Grammar:
             operators = rest.split()
             if not operators:
                 raise GrammarError(f"{where}: precedence level {level} has no operators")
-            grammar.precedence.append({
+            prec_rows.append({
                 "level": level,
                 "operators": operators,
                 "note": note,
@@ -273,6 +281,7 @@ def load(path: Path) -> Grammar:
         if RE_PREC.match(stripped):
             page, doc_id = page or "", doc_id
             mode = "prec"
+            prec_rows = grammar.precedence if not grammar.precedence else grammar.precedence_support
             current = None
             continue
         if RE_TEXT.match(stripped):
@@ -347,6 +356,15 @@ def validate(grammar: Grammar) -> None:
             f"error: precedence levels must be 1..{len(levels)} in order, got {levels}"
         )
 
+    # the support table (a second @prec block, in the @support section) numbers its own
+    # levels from 1, tightest first, the same way the GRAM-012 block does
+    support_levels = [row["level"] for row in grammar.precedence_support]
+    if support_levels != list(range(1, len(support_levels) + 1)):
+        raise GrammarError(
+            "error: support precedence levels must be 1..%d in order, got %s"
+            % (len(support_levels), support_levels)
+        )
+
 
 # -------------------------------------------------------------------------- render
 
@@ -382,9 +400,11 @@ HIGHLIGHT_RULE_GROUPS = [
 
 def render(grammar: Grammar) -> str:
     # the token table covers every terminal the grammar mentions, including the
-    # operators that appear only in the GRAM-012 precedence table
+    # operators that appear only in the precedence tables (GRAM-012 and its support addendum)
     every = set(grammar.terminals)
     for row in grammar.precedence:
+        every.update(row["operators"])
+    for row in grammar.precedence_support:
         every.update(row["operators"])
     terminals = sorted(every)
     keywords = [t for t in terminals if classify(t) == "keyword"]
@@ -413,6 +433,18 @@ def render(grammar: Grammar) -> str:
     out.append("")
     out.append("export const PRECEDENCE: readonly PrecedenceLevel[] = [")
     for row in grammar.precedence:
+        out.append(
+            "  { level: %d, operators: %s, associativity: %s, note: %s },"
+            % (row["level"], ts_list(row["operators"], ""), ts_string(row["associativity"]), ts_string(row["note"]))
+        )
+    out.append("];")
+    out.append("")
+    out.append("/** The parser's operator precedence table, tightest first: the @prec block the @support")
+    out.append(" *  section carries beside the GRAM-012 table. It names the operators the parser implements")
+    out.append(" *  but GRAM-012 does not (the bitwise and shift operators, AUDIT-P3), and it supersedes")
+    out.append(" *  PRECEDENCE where the two differ. PRECEDENCE itself stays the plan's 10-level table. */")
+    out.append("export const SUPPORT_PRECEDENCE: readonly PrecedenceLevel[] = [")
+    for row in grammar.precedence_support:
         out.append(
             "  { level: %d, operators: %s, associativity: %s, note: %s },"
             % (row["level"], ts_list(row["operators"], ""), ts_string(row["associativity"]), ts_string(row["note"]))
@@ -510,7 +542,8 @@ def main(argv: list[str] | None = None) -> int:
 
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
-    print(f"wrote {out} ({len(grammar.rules)} rules, {len(grammar.precedence)} precedence levels)")
+    print(f"wrote {out} ({len(grammar.rules)} rules, {len(grammar.precedence)} precedence levels, "
+          f"{len(grammar.precedence_support)} support levels)")
     return 0
 
 

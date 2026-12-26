@@ -67,3 +67,15 @@ Checked and fine over the 484-file corpus: fmt idempotence (295/295 clean files)
   no productions for member access, index and `?` postfix; no assignment production; `catchClause`
   in GRAM-017 says a typed catch the parser rejects; `range`, `spawnExpr`, `handle` are described
   but rejected
+
+# Audit fixes — batch 5
+
+**When:** 2026-12-26. **Gate:** 2,240 tests (2,234 pass, 6 skipped), VERIFY PASSED.
+
+| Finding | Fix |
+|---|---|
+| P3 — grammar `@prec` table lacked the bitwise/shift operators; no member/index/`?`/assignment productions; `catchClause` disagreed with the parser; `range`/`spawnExpr`/`handle` described but rejected | a second `@prec` block in the support section carries the parser's real precedence (`<< >> >>>` and `& ^ |` added), support productions for member access, index, `?` postfix and assignment, a `catchClause` that matches the parser, and a note that the three unimplemented forms are not accepted; `grammar.ts` regenerated, `tools/gen_grammar.py` learned the second table |
+| P3 — differential fuzz sweep | ~7,000 generated programs compared on js and py: **no backend bug**; the stale `%` exclusion is gone (the generator writes `%` again and both targets truncate the same way), the `ints past 2^53` exclusion is kept — a computed int can pass 2^53 about once in 15,000 programs |
+
+The fuzz sweep also found one legitimate divergence class worth knowing: `ints past 2^53` is
+reachable from the shipped generator through nested function calls (seed 68890).
