@@ -166,3 +166,34 @@ Assumptions stated in the report: the cache measurement models a reused answer a
 cache exists yet and its correctness is untested); the compact-grammar comparison is the full
 `.ebnf` against a one-line-per-production summary, not the plan's compiled-source claim. None of
 the five reproduces the claim's "40-turn task writing three targets by hand".
+
+# Closing status after batch 8
+
+Every finding the audit recorded is now closed or honestly recorded as a limit:
+
+| Audit finding | Status |
+|---|---|
+| P1 Python conformance 197/200 | fixed — 200/200 (batch 1) |
+| P1 12 of 17 backends structural-only | fixed for 9 more — 11 of 17 compile and run in CI (batches 6, 7) |
+| P2 `impl` / `agent` not emitted | fixed (batch 1) |
+| P2 token benchmark measured one mechanism | fixed — 5 of 5 measured (batches 3, 6, 8) |
+| P2 185 plan codes had no catalogue page | fixed — 495 pages, every plan code covered (batch 2) |
+| P2 no labelled `break`/`continue` | fixed (batch 2) |
+| P3 grammar stale | fixed — plan pages updated, grammar regenerated (batches 4, 5, 7) |
+| P3 formatter bugs | three fixed (batch 4) |
+| P3 `mut` parameters | fixed (batch 3) |
+| P3 `const` not immutable | fixed (batch 7) |
+| P3 C# CS0266, Swift `-lm` | fixed (batches 6, 7) |
+
+## What is open now (all recorded, none blocking)
+
+- **3 of 17 backends** (kotlin, dart, zig) stay structural-only — the runner image carries no
+  toolchain for them and the check adds no download.
+- **the standard library** (63 modules) is specified and not implemented; `std.math` exists only
+  as builtin functions.
+- **185 plan codes** have a catalogue page marked *not implemented*.
+- **`range`, `spawnExpr`, `handle`** are in the plan's grammar and rejected by the parser.
+- **the 55 % claim** is not settled by the five measured figures (each measures one mechanism, and
+  none reproduces "40 turns writing three targets by hand").
+- **the plan's compiled-source claim** for the compact grammar is not the figure measured.
+- **`mut self` in a trait signature** is untested.
