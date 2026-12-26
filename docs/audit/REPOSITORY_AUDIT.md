@@ -4,7 +4,8 @@
 **Method:** every finding below was reproduced in a checkout of `main` with `npm run build`,
 `npm test`, `bash tools/verify.sh` and the CLI. Nothing here is inferred from documentation.
 
-**Verdict:** the gate is green (2,169 tests, 2,163 pass, 6 skipped, 0 fail; `VERIFY PASSED`), and
+**Verdict:** the gate is green (2,169 tests at the audit; 2,195 after the two fixes below;
+2,189 pass, 6 skipped, 0 fail; `VERIFY PASSED`), and
 the repository is in good shape: 150/150 plan work packages plus nine gap-closure packages, 17
 backend emitters, a verified SIR, and a documentation set that is checked against the code by
 four generators. There is **no P0 finding**. What is left is honesty about what is not built and
@@ -64,7 +65,7 @@ three concrete Python conformance failures.
 
 ## 4. Findings
 
-### P1 — Python conformance: 3 of 200 core cases fail
+### P1 — Python conformance: 3 of 200 core cases fail  — **FIXED** (commit `ff91171`)
 
 **Evidence.** Running the multi-target runner over `tests/fixtures/corpus/core` gives
 `js 200/200`, `py 197/200`, `ts` compile-only. The three Python failures:
@@ -81,6 +82,10 @@ three concrete Python conformance failures.
 **Suggested fix.** Lower `%` in the Python backend to a truncated-remainder helper (or
 `math.fmod` for floats); emit a lambda with a block body and a nested if-expression.
 
+**Fixed.** `%` on ints lowers to a `__setu.mod` helper that truncates like JavaScript; a lambda
+with a block body and a nested if-expression are hoisted to helper `def`s. The core corpus is now
+**js 200/200, py 200/200**, ts compile-only.
+
 ### P1 — 12 of 17 backends are structural-check-only
 
 **Evidence.** Only `js`, `py` and `ts` are `BUILD_TARGETS` (`src/build/targets.ts:40`); the
@@ -93,7 +98,7 @@ matrix and the README say so, but the claim is easy to over-read.
 **Suggested fix.** Add per-toolchain CI jobs where a runner image has the toolchain (the Rust
 compile subtest already runs on GitHub's runner); otherwise keep the wording "emitters".
 
-### P2 — `impl` methods and `agent` blocks are not emitted by the JavaScript backend
+### P2 — `impl` methods and `agent` blocks are not emitted by the JavaScript backend  — **FIXED** (commit `6c49a03`)
 
 **Evidence.** `node dist/src/cli.js build tests/fixtures/agents/ok-agent.setu --target js` →
 `E8901 Declaration not emitted by the JavaScript backend yet` at the `agent` block; the same for
@@ -101,6 +106,12 @@ compile subtest already runs on GitHub's runner); otherwise keep the wording "em
 
 **Suggested fix.** Emit `impl` as methods on the struct object; emit an `agent` block as a
 module-level descriptor object plus its `task` functions.
+
+**Fixed.** A method becomes `__setu.method(P, "get", function (self) { … })` on the struct
+prototype; a `self`-less method is an associated function on the factory (`Point.origin()`), and
+the checker records it so that call type-checks. An `agent` block becomes a frozen module-level
+descriptor `__setu.agent(name, { tools, budget, tasks, fns })`. Two agent error-corpus cases are
+retired (226 → 224); `E8901` stays for what still cannot be expressed.
 
 ### P2 — the token benchmark measures one mechanism of five
 

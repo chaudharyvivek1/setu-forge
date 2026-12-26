@@ -152,7 +152,7 @@ python3 tools/ledger.py status   # where the project is
 Recorded in [`ops/runs/final-report.md`](ops/runs/final-report.md) and the gap-closure reports:
 
 - 12 of the 17 backends are structural-check-only in CI (their toolchains are not installed);
-  the JavaScript target is the one the conformance corpus runs.
+  the conformance corpus runs on JavaScript and Python (both 200/200), TypeScript is compile-only.
 - labelled `break outer` and loop labels do not parse; the grammar has no label production.
 - a function parameter is assignable — the plan does not say a parameter is immutable.
 - 185 plan codes have no catalogue page yet (E41xx, E70xx, E80xx, parts of other families).

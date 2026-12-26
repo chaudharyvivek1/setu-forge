@@ -63,7 +63,8 @@
 <p><strong>When:</strong> 2026-12-26. <strong>Commit audited:</strong> <code>34f1d0c</code> (main, clean working tree).
 <strong>Method:</strong> every finding below was reproduced in a checkout of <code>main</code> with <code>npm run build</code>,
 <code>npm test</code>, <code>bash tools/verify.sh</code> and the CLI. Nothing here is inferred from documentation.</p>
-<p><strong>Verdict:</strong> the gate is green (2,169 tests, 2,163 pass, 6 skipped, 0 fail; <code>VERIFY PASSED</code>), and
+<p><strong>Verdict:</strong> the gate is green (2,169 tests at the audit; 2,195 after the two fixes below;
+2,189 pass, 6 skipped, 0 fail; <code>VERIFY PASSED</code>), and
 the repository is in good shape: 150/150 plan work packages plus nine gap-closure packages, 17
 backend emitters, a verified SIR, and a documentation set that is checked against the code by
 four generators. There is <strong>no P0 finding</strong>. What is left is honesty about what is not built and
@@ -229,7 +230,7 @@ so itself (§4.3).</li>
 </tr>
 </tbody></table></div>
 <h2>4. Findings</h2>
-<h3>P1 — Python conformance: 3 of 200 core cases fail</h3>
+<h3>P1 — Python conformance: 3 of 200 core cases fail  — <strong>FIXED</strong> (commit <code>ff91171</code>)</h3>
 <p><strong>Evidence.</strong> Running the multi-target runner over <code>tests/fixtures/corpus/core</code> gives
 <code>js 200/200</code>, <code>py 197/200</code>, <code>ts</code> compile-only. The three Python failures:</p>
 <div class="table-wrap"><table>
@@ -255,6 +256,9 @@ so itself (§4.3).</li>
 <p><strong>Reproduce.</strong> <code>node --input-type=module -e &quot;import {runMultiTargetDirectory} from &#39;./dist/src/conformance/multi-target.js&#39;; console.log(runMultiTargetDirectory(&#39;tests/fixtures/corpus/core&#39;).results.filter(r=&gt;r.status===&#39;fail&#39;).map(r=&gt;r.id))&quot;</code></p>
 <p><strong>Suggested fix.</strong> Lower <code>%</code> in the Python backend to a truncated-remainder helper (or
 <code>math.fmod</code> for floats); emit a lambda with a block body and a nested if-expression.</p>
+<p><strong>Fixed.</strong> <code>%</code> on ints lowers to a <code>__setu.mod</code> helper that truncates like JavaScript; a lambda
+with a block body and a nested if-expression are hoisted to helper <code>def</code>s. The core corpus is now
+<strong>js 200/200, py 200/200</strong>, ts compile-only.</p>
 <h3>P1 — 12 of 17 backends are structural-check-only</h3>
 <p><strong>Evidence.</strong> Only <code>js</code>, <code>py</code> and <code>ts</code> are <code>BUILD_TARGETS</code> (<code>src/build/targets.ts:40</code>); the
 multi-target runner can execute only js and py here (no JDK, no Go, no Rust toolchain in CI).
@@ -263,12 +267,17 @@ The feature matrix cells are probes of the emitters&#39; text, not runs.</p>
 matrix and the README say so, but the claim is easy to over-read.</p>
 <p><strong>Suggested fix.</strong> Add per-toolchain CI jobs where a runner image has the toolchain (the Rust
 compile subtest already runs on GitHub&#39;s runner); otherwise keep the wording &quot;emitters&quot;.</p>
-<h3>P2 — <code>impl</code> methods and <code>agent</code> blocks are not emitted by the JavaScript backend</h3>
+<h3>P2 — <code>impl</code> methods and <code>agent</code> blocks are not emitted by the JavaScript backend  — <strong>FIXED</strong> (commit <code>6c49a03</code>)</h3>
 <p><strong>Evidence.</strong> <code>node dist/src/cli.js build tests/fixtures/agents/ok-agent.setu --target js</code> →
 <code>E8901 Declaration not emitted by the JavaScript backend yet</code> at the <code>agent</code> block; the same for
 <code>impl</code> and <code>trait</code>.</p>
 <p><strong>Suggested fix.</strong> Emit <code>impl</code> as methods on the struct object; emit an <code>agent</code> block as a
 module-level descriptor object plus its <code>task</code> functions.</p>
+<p><strong>Fixed.</strong> A method becomes <code>__setu.method(P, &quot;get&quot;, function (self) { … })</code> on the struct
+prototype; a <code>self</code>-less method is an associated function on the factory (<code>Point.origin()</code>), and
+the checker records it so that call type-checks. An <code>agent</code> block becomes a frozen module-level
+descriptor <code>__setu.agent(name, { tools, budget, tasks, fns })</code>. Two agent error-corpus cases are
+retired (226 → 224); <code>E8901</code> stays for what still cannot be expressed.</p>
 <h3>P2 — the token benchmark measures one mechanism of five</h3>
 <p><strong>Evidence.</strong> <code>docs/benchmark/token-benchmark-v1.md</code>: 4,442 → 2,506 tokens on three tasks
 (43.6 %) against the plan&#39;s 55 % whole-task claim. The report states the caveat itself.</p>
