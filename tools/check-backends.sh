@@ -287,7 +287,9 @@ run_swift() {
   swiftc="$(resolve_tool swiftc)"
   # `-parse-as-library`: the emitted module has no top-level code — its entry point is an `@main`
   # type — so the file is compiled as a module, not as a script.
-  "$swiftc" -parse-as-library -o "$dir/probe" "$file" >"$dir/build.log" 2>&1 || return 1
+  # `-lm`: the emitted shim calls libm (round/floor/ceil), and on Linux the linker does not pull
+  # libm in by itself — without it the link fails with "undefined reference to symbol 'round'".
+  "$swiftc" -parse-as-library -o "$dir/probe" "$file" -lm >"$dir/build.log" 2>&1 || return 1
   "$dir/probe" >"$dir/stdout.txt" 2>"$dir/run.log" || return 1
 }
 
