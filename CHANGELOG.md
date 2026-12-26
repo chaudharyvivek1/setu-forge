@@ -4,6 +4,7 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- backlog A-06: the ownership (E60xx) and concurrency (E61xx) checkers are wired into setuc check
 - backlog A-02: one front-end driver — analyzeSource and emitSource call runFrontEnd (the drift A-01 exposed)
 - backlog A-03: setuc --version reads the version from package.json (was a stale constant 0.0.1)
 - backlog A-01: the exhaustiveness checker is wired into `setuc check` — a non-exhaustive match is E4031, an unreachable arm W1006

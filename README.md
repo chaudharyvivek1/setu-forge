@@ -65,7 +65,9 @@ The front end and the JavaScript backend cover the core language: `let` / `let m
 constructors), `enum`, `match`, list literals, indexing and `.len()`, the bitwise operators
 `&` `|` `^` `<<` `>>` `>>>`, the `std.math` prelude (`abs`, `min`, `max`, `floor`, `ceil`,
 `round`, `sqrt`, `ln`, `cos`, `sin`), `Option` / `Result`, `try` / `throw` / `defer`, closures,
-pipes, `effect` declarations, `task` and `agent` blocks. Diagnostics carry a code, a cause and a fix;
+pipes, `effect` declarations, `task` and `agent` blocks. `setuc check` also runs the
+**exhaustiveness** (E4031), **ownership** (E60xx) and **concurrency** (E61xx) checkers.
+Diagnostics carry a code, a cause and a fix;
 `E4026` for instance rejects an assignment to an immutable `let` at compile time instead of
 letting it crash at run time.
 

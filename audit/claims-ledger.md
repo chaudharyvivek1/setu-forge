@@ -10,7 +10,7 @@ checkout, the verdict, the correction. Reproduced with the commands named.
 | C-3 | "five backends" (the pack's baseline) | 17 emitters | **Stale, corrected** | README names 17 |
 | C-4 | "`match` (exhaustiveness checked)" (README, docs/guides/overview) | **fixed in A-01**: `setuc check` now reports E4031 for a non-exhaustive match and W1006 for an unreachable arm | **True since A-01** | — |
 | C-5 | "effect check" in the pipeline | `src/effects/check.ts` is called by `analyzeSource` (`src/cli.ts:344`) | **True** | — |
-| C-6 | "ownership / concurrency checks" (README module map) | `src/ownership/`, `src/concurrency/` are library-only (import walk) | **Misleading** — checks exist, no CLI path | say "libraries, not yet wired" |
+| C-6 | "ownership / concurrency checks" (README module map) | **fixed in A-06**: both run in `setuc check` (E6004 double move, E6010 lock order cycle) | **True since A-06** | — |
 | C-7 | "`setuc --version`" / package version | **fixed in A-03**: the version is read from `package.json`; both say 0.0.2 | **True since A-03** | — |
 | C-8 | "the JavaScript target is the one the conformance corpus runs" | conformance runner: js 200/200, py 200/200, ts compile-only (Node 20) | **Stale, corrected** | README says js and py both 200/200 |
 | C-9 | "310 generated catalogue pages" / "185 plan codes without a page" | 495 pages: 310 from 40 record tables + 185 plan-only pages marked not implemented | **Stale, corrected** | README says 495 |

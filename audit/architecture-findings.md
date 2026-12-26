@@ -18,7 +18,7 @@ tests do. A fix to one (e.g. wiring a new check) silently misses the other.
 `runFrontEnd` (`src/build/pipeline.ts`), which now also runs the exhaustiveness checker; a test
 compares the two entry points over five sources.
 
-## A-3 — the checks exist but the CLI never calls them (P0 for "no silent mistakes")  — **exhaustiveness FIXED (A-01)**
+## A-3 — the checks exist but the CLI never calls them (P0 for "no silent mistakes")  — **exhaustiveness FIXED (A-01); ownership + concurrency FIXED (A-06)**
 
 A transitive import walk from `src/cli.ts`: **38 of 52 modules are library-only**. Reproduced:
 
@@ -34,8 +34,9 @@ through `setuc sir --passes match-lower`. Same for `src/ownership/check.ts`,
 `src/mono/*`, `src/closures/*`. The README's "exhaustiveness checked" was not true of the CLI.
 **Fixed for exhaustiveness (A-01):** `analyzeSource` (`src/cli.ts`) now runs
 `checkExhaustiveness(resolution.ast, expressions.types)`; a non-exhaustive match is **E4031** from
-`setuc check`, an unreachable arm **W1006**. Ownership, concurrency, traits and contracts remain
-library-only (A-06).
+`setuc check`, an unreachable arm **W1006**. **A-06** wired the ownership checker (E60xx, e.g.
+E6004 double move) and the concurrency checker (E61xx, e.g. E6010 lock order cycle) into
+`runFrontEnd` as well. Traits and contracts remain library-only.
 
 ## A-4 — the npm tarball ships the ledger and the fleet registry (P2)
 
