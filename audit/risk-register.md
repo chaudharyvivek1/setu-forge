@@ -6,8 +6,8 @@
 | # | Risk | Severity | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|---|
 | R-1 | **A silent mistake passes `setuc check`** — the exhaustiveness check is wired now (A-01); ownership, concurrency, trait and contract checks are still libraries the CLI never calls (A-3) | High | Reduced | a wrong program compiles and runs; the product's core promise ("no silent mistakes") does not hold for these checks | wire the exhaustiveness checker first (A-01), then the rest one per package; a corpus case per check |
-| R-2 | **Two pipelines drift** (`src/cli.ts` inline vs `src/build/pipeline.ts`, A-2) | Medium | High | a check added to one is missing from the other; tests pass while the CLI behaves differently | one driver, imported by both (A-02) |
-| R-3 | **Version drift** — `setuc --version` 0.0.1 vs package 0.0.2 (A-1) | Low | Certain | a user cannot tell which build they run; a bug report is misleading | one source of truth + a test |
+| R-2 | **Two pipelines drift** — fixed by A-02 (one driver, `runFrontEnd`) | Low | Low | a check added to one is missing from the other; tests pass while the CLI behaves differently | one driver, imported by both (A-02) |
+| R-3 | **Version drift** — fixed by A-03 (the version is read from `package.json`) | Low | Low | a user cannot tell which build they run; a bug report is misleading | one source of truth + a test |
 | R-4 | **The benchmark claim is not met** — 55 % against five measured figures (43.6 %, 78.6 %, −96.6 %, 19.2 %, 52.5 %) | Medium | Certain | an unmet public claim; the report states it honestly | keep the claim labelled as the target; a real-port benchmark (A-07) |
 | R-5 | **12 backends emit code that is only probed as text** — 3 (kotlin, dart, zig) never compiled; the other 11 get one probe each | Medium | Medium | an emitter bug ships; only one program per backend is compiled in CI | grow the probe set (corpus per backend) |
 | R-6 | **The npm tarball ships the ledger and the fleet registry** (A-4) | Low | Certain | 10.2 MB unpacked, internal artefacts exposed to users | trim `files` (A-04) |

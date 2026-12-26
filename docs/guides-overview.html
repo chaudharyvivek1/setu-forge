@@ -196,7 +196,7 @@ token-economy mechanisms. The module summary saves <strong>43.6%</strong> (4,442
 tasks) and the 40-turn agent task saves <strong>78.6%</strong> (17,382 → 3,719 tokens, against a baseline
 that rewrites whole files). The structured diagnostics are a negative measurement: over the 204
 failing programs of the error corpus that report a diagnostic, the <code>setuc check --format json</code>
-document costs <strong>96.6%</strong> more tokens than the text render. The pack hash cache is measured on
+document costs <strong>96.2%</strong> more tokens than the text render. The pack hash cache is measured on
 the 40 model calls of that task: 4 of them repeat a context pack hash (<strong>10.0%</strong>, against the
 plan&#39;s 30%) and the repeats save 19.2% of the pack tokens — 714 of 3,719 — under the plan&#39;s
 rule that a repeated hash costs nothing. The compact grammar is measured against the grammar

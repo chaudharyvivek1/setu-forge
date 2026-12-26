@@ -11,7 +11,7 @@ Five measurements of the same plan claim, side by side, and an account of what e
 |---|---|---:|
 | (a) Module summary, v1 task set | full source tokens against the module summary the compiler emits, 3 one-shot tasks | 43.6% |
 | (b) 40-turn agent task | the scripted Setu agent's 40 turns against the baseline agent's 40 turns on the same task | 78.6% |
-| (c) Structured diagnostics | the tokens `setuc check` prints as text against the tokens `setuc check --format json` prints for the same file, 204 failing programs | -96.6% |
+| (c) Structured diagnostics | the tokens `setuc check` prints as text against the tokens `setuc check --format json` prints for the same file, 204 failing programs | -96.2% |
 | (d) Pack hash cache | the context pack of each of the 40 model calls of the 40-turn task, and the calls whose pack hash has been seen before | 19.2% of the pack tokens |
 | (e) Compact grammar | the tokens of `grammar/setu.ebnf` against a compact grammar summary derived from it, 107 productions one line each | 52.5% |
 
@@ -53,7 +53,7 @@ This is the figure `src/benchmark/agent-task.ts` (WP-085) computes; it is read o
 
 For every failing program in the error corpus `tests/fixtures/corpus/errors` the two documents an agent could read are rendered by the CLI itself — `setuc check <file>` (the text render: the message with its source line, caret, cause and fix) and `setuc check <file> --format json` (the structured document: `schemaVersion`, `diagnostics[]`, `summary`) — and counted with the same estimator.
 
-Corpus: 224 `.setu` files, 204 of which report at least one diagnostic (388 diagnostics in all). The other 20 are accepted by `check` with no diagnostic and have nothing to compare, so they are counted here and excluded from the table.
+Corpus: 224 `.setu` files, 204 of which report at least one diagnostic (391 diagnostics in all). The other 20 are accepted by `check` with no diagnostic and have nothing to compare, so they are counted here and excluded from the table.
 
 | File | Diagnostics | Text tokens | JSON tokens | Saved tokens | Saved % |
 |---|---:|---:|---:|---:|---:|
@@ -233,8 +233,8 @@ Corpus: 224 `.setu` files, 204 of which report at least one diagnostic (388 diag
 | `e2902-missing-let-name.setu` | 2 | 141 | 297 | -156 | -110.6% |
 | `e2902-missing-module-name.setu` | 2 | 144 | 299 | -155 | -107.6% |
 | `e2902-missing-struct-field-name.setu` | 2 | 143 | 299 | -156 | -109.1% |
-| `e2903-macro-declaration.setu` | 1 | 60 | 160 | -100 | -166.7% |
-| `e2903-two-macro-declarations.setu` | 2 | 121 | 274 | -153 | -126.4% |
+| `e2903-macro-declaration.setu` | 2 | 148 | 300 | -152 | -102.7% |
+| `e2903-two-macro-declarations.setu` | 4 | 302 | 556 | -254 | -84.1% |
 | `e3001-unknown-name-in-binding.setu` | 1 | 66 | 162 | -96 | -145.5% |
 | `e3003-duplicate-let-in-one-block.setu` | 1 | 57 | 155 | -98 | -171.9% |
 | `e3008-type-name-not-in-scope.setu` | 2 | 130 | 271 | -141 | -108.5% |
@@ -262,7 +262,7 @@ Corpus: 224 `.setu` files, 204 of which report at least one diagnostic (388 diag
 | `e8902-pipe-into-non-callable.setu` | 1 | 69 | 167 | -98 | -142.0% |
 | `e8902-pipe-into-paren-expression.setu` | 1 | 73 | 168 | -95 | -130.1% |
 
-**Aggregate: -96.6%** — 29018 tokens of text render -> 57042 tokens of JSON document, -28024 tokens saved over 204 files. The structured document is 96.6% more tokens than the text render: it is the larger of the two, and 3 of the 204 files save tokens.
+**Aggregate: -96.2%** — 29287 tokens of text render -> 57464 tokens of JSON document, -28177 tokens saved over 204 files. The structured document is 96.2% more tokens than the text render: it is the larger of the two, and 3 of the 204 files save tokens.
 
 **This is a negative result, and the report states it as one.** On this corpus the structured diagnostics mechanism does not save tokens per check: the JSON document repeats the field names, the file path and the span offsets on every diagnostic, while the text render writes each diagnostic as prose. What the plan claims for the mechanism is 45% fewer *repair turns*, not a smaller check — the number of turns an agent needs to fix a program is not measured here, and no measurement in this repository counts it.
 
@@ -486,13 +486,13 @@ macroParams = [ ident { ',' ident } ]
 
 **Measured, 40-turn agent task:** 78.6% — above-claim, on a baseline that rewrites whole files in one language rather than writing three targets by hand.
 
-**Measured, structured diagnostics:** -96.6% — the JSON document against the text render over 204 failing programs; the document is the larger one, so the mechanism costs tokens per check here.
+**Measured, structured diagnostics:** -96.2% — the JSON document against the text render over 204 failing programs; the document is the larger one, so the mechanism costs tokens per check here.
 
 **Measured, pack hash cache:** 10.0% of the 40 model calls repeat a pack hash — 4 of them, saving 714 of the 3719 pack tokens (19.2%); the plan's estimate is 30% of model calls in a 40-turn task, and the repeat rate is measured below it. The reuse of the previous answer is the plan's rule and the measurement's assumption.
 
 **Measured, compact grammar:** 52.5% fewer tokens — 2479 tokens of `grammar/setu.ebnf` against 1178 tokens of the compact summary derived from it.
 
-Module summary on the 3 one-shot tasks: 43.6% fewer tokens, below the claim of 55%. The 40-turn agent task: 78.6% fewer tokens than its baseline (17382 -> 3719), above the claim of 55% — but on a baseline that rewrites whole files and writes one target, not three. Structured diagnostics on the 204 failing programs that report a diagnostic: the JSON document is 96.6% more tokens than the text render (29018 -> 57042 tokens), so on this corpus the mechanism does not save tokens per check. Pack hash cache on the 40 model calls of that task: 4 of the 40 model calls repeat a pack hash (10.0%), and the repeated hashes save 714 of the 3719 pack tokens (19.2%) under the plan's rule that a repeated hash costs nothing. Compact grammar: 2479 tokens of `grammar/setu.ebnf` against 1178 tokens of the compact summary derived from it, 52.5% fewer. 0 of the 5 mechanisms are not measured at all. None of the five figures settles the claim.
+Module summary on the 3 one-shot tasks: 43.6% fewer tokens, below the claim of 55%. The 40-turn agent task: 78.6% fewer tokens than its baseline (17382 -> 3719), above the claim of 55% — but on a baseline that rewrites whole files and writes one target, not three. Structured diagnostics on the 204 failing programs that report a diagnostic: the JSON document is 96.2% more tokens than the text render (29287 -> 57464 tokens), so on this corpus the mechanism does not save tokens per check. Pack hash cache on the 40 model calls of that task: 4 of the 40 model calls repeat a pack hash (10.0%), and the repeated hashes save 714 of the 3719 pack tokens (19.2%) under the plan's rule that a repeated hash costs nothing. Compact grammar: 2479 tokens of `grammar/setu.ebnf` against 1178 tokens of the compact summary derived from it, 52.5% fewer. 0 of the 5 mechanisms are not measured at all. None of the five figures settles the claim.
 
 The claim is about a whole 40-turn task that writes three targets by hand and uses all five token-economy mechanisms. Each of the five is now measured separately, on its own counter, and none of the five measurements is the claim's measurement. The v1 measurement covers the module summary on three one-shot tasks. The 40-turn agent task is one scripted task in one workspace: its baseline rewrites whole files in the same single language rather than writing three targets, and the run itself uses neither the module summary, the pack hash cache, the structured diagnostics nor the compact grammar — the pack-cache measurement builds the packs of that run's 40 calls beside it, from the same script, and counts the hashes. The diagnostics measurement counts the tokens of one `setuc check` on a failing program, not the turns a repair takes, and on the corpus it measures the JSON document to be larger than the text render rather than smaller. The compact-grammar measurement counts the grammar reference against a compact summary of it, not the source of a program against the source of its three targets. None of the five numbers is the claim's measurement, and none is reported as meeting it.
 

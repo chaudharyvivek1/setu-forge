@@ -110,7 +110,7 @@ verified against the original — and it exposed four compiler gaps that are now
   tasks) and the 40-turn agent task saves **78.6%** (17,382 → 3,719 tokens, against a baseline
   that rewrites whole files). The structured diagnostics are a negative measurement: over the 204
   failing programs of the error corpus that report a diagnostic, the `setuc check --format json`
-  document costs **96.6%** more tokens than the text render. The pack hash cache is measured on
+  document costs **96.2%** more tokens than the text render. The pack hash cache is measured on
   the 40 model calls of that task: 4 of them repeat a context pack hash (**10.0%**, against the
   plan's 30%) and the repeats save 19.2% of the pack tokens — 714 of 3,719 — under the plan's
   rule that a repeated hash costs nothing. The compact grammar is measured against the grammar

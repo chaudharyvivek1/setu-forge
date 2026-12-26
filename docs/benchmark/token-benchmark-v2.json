@@ -152,11 +152,11 @@
     "files": 224,
     "filesWithDiagnostics": 204,
     "filesWithoutDiagnostics": 20,
-    "diagnostics": 388,
-    "textTokens": 29018,
-    "jsonTokens": 57042,
-    "savedTokens": -28024,
-    "savedPercent": -96.6,
+    "diagnostics": 391,
+    "textTokens": 29287,
+    "jsonTokens": 57464,
+    "savedTokens": -28177,
+    "savedPercent": -96.2,
     "savesTokens": false,
     "filesSavingTokens": 3,
     "lowestSavedPercent": -208.2,
@@ -1572,19 +1572,19 @@
       },
       {
         "file": "e2903-macro-declaration.setu",
-        "diagnostics": 1,
-        "textTokens": 60,
-        "jsonTokens": 160,
-        "savedTokens": -100,
-        "savedPercent": -166.7
+        "diagnostics": 2,
+        "textTokens": 148,
+        "jsonTokens": 300,
+        "savedTokens": -152,
+        "savedPercent": -102.7
       },
       {
         "file": "e2903-two-macro-declarations.setu",
-        "diagnostics": 2,
-        "textTokens": 121,
-        "jsonTokens": 274,
-        "savedTokens": -153,
-        "savedPercent": -126.4
+        "diagnostics": 4,
+        "textTokens": 302,
+        "jsonTokens": 556,
+        "savedTokens": -254,
+        "savedPercent": -84.1
       },
       {
         "file": "e3001-unknown-name-in-binding.setu",
@@ -2690,7 +2690,7 @@
     "moduleSummaryStatus": "below-claim",
     "agentTaskPercent": 78.6,
     "agentTaskStatus": "above-claim",
-    "structuredDiagnosticsPercent": -96.6,
+    "structuredDiagnosticsPercent": -96.2,
     "structuredDiagnosticsSaves": false,
     "packCacheRepeatPercent": 10,
     "packCacheSavedPercent": 19.2,
@@ -2699,7 +2699,7 @@
     "partlyMeasured": [
       "Deterministic diff"
     ],
-    "statement": "Module summary on the 3 one-shot tasks: 43.6% fewer tokens, below the claim of 55%. The 40-turn agent task: 78.6% fewer tokens than its baseline (17382 -> 3719), above the claim of 55% — but on a baseline that rewrites whole files and writes one target, not three. Structured diagnostics on the 204 failing programs that report a diagnostic: the JSON document is 96.6% more tokens than the text render (29018 -> 57042 tokens), so on this corpus the mechanism does not save tokens per check. Pack hash cache on the 40 model calls of that task: 4 of the 40 model calls repeat a pack hash (10.0%), and the repeated hashes save 714 of the 3719 pack tokens (19.2%) under the plan's rule that a repeated hash costs nothing. Compact grammar: 2479 tokens of `grammar/setu.ebnf` against 1178 tokens of the compact summary derived from it, 52.5% fewer. 0 of the 5 mechanisms are not measured at all. None of the five figures settles the claim.",
+    "statement": "Module summary on the 3 one-shot tasks: 43.6% fewer tokens, below the claim of 55%. The 40-turn agent task: 78.6% fewer tokens than its baseline (17382 -> 3719), above the claim of 55% — but on a baseline that rewrites whole files and writes one target, not three. Structured diagnostics on the 204 failing programs that report a diagnostic: the JSON document is 96.2% more tokens than the text render (29287 -> 57464 tokens), so on this corpus the mechanism does not save tokens per check. Pack hash cache on the 40 model calls of that task: 4 of the 40 model calls repeat a pack hash (10.0%), and the repeated hashes save 714 of the 3719 pack tokens (19.2%) under the plan's rule that a repeated hash costs nothing. Compact grammar: 2479 tokens of `grammar/setu.ebnf` against 1178 tokens of the compact summary derived from it, 52.5% fewer. 0 of the 5 mechanisms are not measured at all. None of the five figures settles the claim.",
     "scopeNote": "The claim is about a whole 40-turn task that writes three targets by hand and uses all five token-economy mechanisms. Each of the five is now measured separately, on its own counter, and none of the five measurements is the claim's measurement. The v1 measurement covers the module summary on three one-shot tasks. The 40-turn agent task is one scripted task in one workspace: its baseline rewrites whole files in the same single language rather than writing three targets, and the run itself uses neither the module summary, the pack hash cache, the structured diagnostics nor the compact grammar — the pack-cache measurement builds the packs of that run's 40 calls beside it, from the same script, and counts the hashes. The diagnostics measurement counts the tokens of one `setuc check` on a failing program, not the turns a repair takes, and on the corpus it measures the JSON document to be larger than the text render rather than smaller. The compact-grammar measurement counts the grammar reference against a compact summary of it, not the source of a program against the source of its three targets. None of the five numbers is the claim's measurement, and none is reported as meeting it."
   }
 }

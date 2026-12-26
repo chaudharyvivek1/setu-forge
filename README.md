@@ -163,7 +163,7 @@ Recorded in [`ops/runs/final-report.md`](ops/runs/final-report.md) and the gap-c
   **78.6 %** for the 40-turn agent task (17,382 → 3,719 tokens, its baseline rewriting whole
   files), a negative one for the structured diagnostics — on the 204 failing programs of the
   error corpus that report a diagnostic, the `setuc check --format json` document costs
-  **96.6 %** more tokens than the text render — **10.0 %** of the 40 model calls of that task
+  **96.2 %** more tokens than the text render — **10.0 %** of the 40 model calls of that task
   repeating a context pack hash (4 of 40, saving 19.2 % of the pack tokens: 714 of 3,719) for
   the pack hash cache, and **52.5 %** for the compact grammar (2,479 → 1,178 tokens). The claim
   is about a 40-turn task that writes three targets by hand, which none of the five measurements
