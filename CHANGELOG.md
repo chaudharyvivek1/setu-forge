@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- audit P3: grammar precedence table and expression productions synced with the parser (bitwise/shift, member, index, ? postfix, assignment)
+- audit P3: differential fuzz sweep — no backend bug in ~7,000 programs; `%` exclusion dropped, generator writes `%` again
 - audit P3: grammar/setu.ebnf synced (mut params, loop labels, break/continue); grammar.ts regenerated
 - audit P3: formatter keeps `- -8` and `x? ?` apart (was `--8` and `??`, the second no longer parsed); fmt --check diff for a missing final newline
 - audit P3: `mut` parameters parse; a plain parameter is immutable (E4026)

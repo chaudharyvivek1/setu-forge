@@ -29,11 +29,33 @@ export const PRECEDENCE: readonly PrecedenceLevel[] = [
   { level: 10, operators: ["=", "+=", "-="], associativity: "right", note: "right associative" },
 ];
 
+/** The parser's operator precedence table, tightest first: the @prec block the @support
+ *  section carries beside the GRAM-012 table. It names the operators the parser implements
+ *  but GRAM-012 does not (the bitwise and shift operators, AUDIT-P3), and it supersedes
+ *  PRECEDENCE where the two differ. PRECEDENCE itself stays the plan's 10-level table. */
+export const SUPPORT_PRECEDENCE: readonly PrecedenceLevel[] = [
+  { level: 1, operators: [".", "?", "!"], associativity: "left", note: "postfix" },
+  { level: 2, operators: ["-", "!", "+"], associativity: "left", note: "unary" },
+  { level: 3, operators: ["*", "/", "%"], associativity: "left", note: "" },
+  { level: 4, operators: ["+", "-"], associativity: "left", note: "" },
+  { level: 5, operators: ["<<", ">>", ">>>"], associativity: "left", note: "" },
+  { level: 6, operators: ["<", "<=", ">", ">="], associativity: "left", note: "" },
+  { level: 7, operators: ["==", "!="], associativity: "left", note: "" },
+  { level: 8, operators: ["&"], associativity: "left", note: "" },
+  { level: 9, operators: ["^"], associativity: "left", note: "" },
+  { level: 10, operators: ["|"], associativity: "left", note: "" },
+  { level: 11, operators: ["and"], associativity: "left", note: "" },
+  { level: 12, operators: ["or"], associativity: "left", note: "" },
+  { level: 13, operators: ["??"], associativity: "left", note: "" },
+  { level: 14, operators: ["|>"], associativity: "left", note: "" },
+  { level: 15, operators: ["=", "+=", "-="], associativity: "right", note: "right associative" },
+];
+
 /** Lexical token table: terminals that are lowercase words. */
 export const KEYWORDS: readonly string[] = ["after", "agent", "and", "as", "async", "break", "budget", "catch", "const", "continue", "default", "defer", "effect", "else", "enum", "false", "fn", "for", "from", "guard", "handle", "if", "impl", "import", "in", "let", "macro", "match", "module", "mut", "none", "or", "pub", "quote", "return", "select", "spawn", "struct", "task", "throw", "tools", "trait", "true", "try", "type", "while", "with"];
 
 /** Lexical token table: terminals made only of operator characters. */
-export const OPERATORS: readonly string[] = ["!", "!=", "%", "*", "*/", "+", "+=", "-", "-=", "->", ".", "..", "...", "/", "/*", "//", "///", "<", "<=", "=", "==", "=>", ">", ">=", "?", "??", "|", "|>"];
+export const OPERATORS: readonly string[] = ["!", "!=", "%", "&", "*", "*/", "+", "+=", "-", "-=", "->", ".", "..", "...", "/", "/*", "//", "///", "<", "<<", "<=", "=", "==", "=>", ">", ">=", ">>", ">>>", "?", "??", "^", "|", "|>"];
 
 /** Lexical token table: every other terminal (brackets, separators, sigils). */
 export const PUNCTUATION: readonly string[] = ["\"", "$", "(", ")", ",", "0b", "0o", "0x", ":", "@", "[", "]", "_", "{", "}"];
@@ -60,10 +82,12 @@ export const RULES: readonly RuleEntry[] = [
   { name: "agentItem", page: "agents.md", docId: "GRAM-009" },
   { name: "arg", page: "expressions.md", docId: "GRAM-003" },
   { name: "arm", page: "concurrency.md", docId: "GRAM-016" },
+  { name: "assign", page: "supporting", docId: "" },
   { name: "attrArgs", page: "supporting", docId: "" },
   { name: "attribute", page: "attributes.md", docId: "GRAM-013" },
   { name: "bin", page: "supporting", docId: "" },
   { name: "binary", page: "supporting", docId: "" },
+  { name: "bitwiseOp", page: "supporting", docId: "" },
   { name: "block", page: "statements.md", docId: "GRAM-004" },
   { name: "blockComment", page: "comments.md", docId: "GRAM-014" },
   { name: "bool", page: "supporting", docId: "" },
@@ -71,6 +95,7 @@ export const RULES: readonly RuleEntry[] = [
   { name: "breakStmt", page: "supporting", docId: "" },
   { name: "call", page: "expressions.md", docId: "GRAM-003" },
   { name: "catchClause", page: "error-handling.md", docId: "GRAM-017" },
+  { name: "catchClauseSupported", page: "supporting", docId: "" },
   { name: "char", page: "supporting", docId: "" },
   { name: "comment", page: "lexical.md", docId: "GRAM-001" },
   { name: "constDecl", page: "supporting", docId: "" },
@@ -105,6 +130,7 @@ export const RULES: readonly RuleEntry[] = [
   { name: "ifStmt", page: "supporting", docId: "" },
   { name: "implDecl", page: "supporting", docId: "" },
   { name: "importDecl", page: "supporting", docId: "" },
+  { name: "index", page: "supporting", docId: "" },
   { name: "inlineTable", page: "supporting", docId: "" },
   { name: "int", page: "lexical.md", docId: "GRAM-001" },
   { name: "key", page: "packages.md", docId: "GRAM-015" },
@@ -123,6 +149,7 @@ export const RULES: readonly RuleEntry[] = [
   { name: "mapEntry", page: "supporting", docId: "" },
   { name: "matchArm", page: "supporting", docId: "" },
   { name: "matchExpr", page: "supporting", docId: "" },
+  { name: "member", page: "supporting", docId: "" },
   { name: "moduleDecl", page: "supporting", docId: "" },
   { name: "name", page: "supporting", docId: "" },
   { name: "newline", page: "supporting", docId: "" },
@@ -139,8 +166,10 @@ export const RULES: readonly RuleEntry[] = [
   { name: "returnStmt", page: "supporting", docId: "" },
   { name: "selectExpr", page: "concurrency.md", docId: "GRAM-016" },
   { name: "set", page: "supporting", docId: "" },
+  { name: "shiftOp", page: "supporting", docId: "" },
   { name: "spawnExpr", page: "concurrency.md", docId: "GRAM-016" },
   { name: "stmt", page: "statements.md", docId: "GRAM-004" },
+  { name: "stmtSupport", page: "supporting", docId: "" },
   { name: "string", page: "lexical.md", docId: "GRAM-001" },
   { name: "structDecl", page: "supporting", docId: "" },
   { name: "structPat", page: "supporting", docId: "" },
@@ -148,6 +177,7 @@ export const RULES: readonly RuleEntry[] = [
   { name: "text", page: "supporting", docId: "" },
   { name: "throwStmt", page: "error-handling.md", docId: "GRAM-017" },
   { name: "traitDecl", page: "supporting", docId: "" },
+  { name: "tryExpr", page: "supporting", docId: "" },
   { name: "tryStmt", page: "error-handling.md", docId: "GRAM-017" },
   { name: "tuple", page: "supporting", docId: "" },
   { name: "tuplePat", page: "supporting", docId: "" },
@@ -170,7 +200,7 @@ export interface HighlightGroup {
 
 export const HIGHLIGHT_GROUPS: readonly HighlightGroup[] = [
   { name: "keyword", terminals: ["after", "agent", "and", "as", "async", "break", "budget", "catch", "const", "continue", "default", "defer", "effect", "else", "enum", "false", "fn", "for", "from", "guard", "handle", "if", "impl", "import", "in", "let", "macro", "match", "module", "mut", "none", "or", "pub", "quote", "return", "select", "spawn", "struct", "task", "throw", "tools", "trait", "true", "try", "type", "while", "with"], rules: [] },
-  { name: "operator", terminals: ["!", "!=", "%", "*", "*/", "+", "+=", "-", "-=", "->", ".", "..", "...", "/", "/*", "//", "///", "<", "<=", "=", "==", "=>", ">", ">=", "?", "??", "|", "|>"], rules: [] },
+  { name: "operator", terminals: ["!", "!=", "%", "&", "*", "*/", "+", "+=", "-", "-=", "->", ".", "..", "...", "/", "/*", "//", "///", "<", "<<", "<=", "=", "==", "=>", ">", ">=", ">>", ">>>", "?", "??", "^", "|", "|>"], rules: [] },
   { name: "punctuation", terminals: ["\"", "$", "(", ")", ",", "0b", "0o", "0x", ":", "@", "[", "]", "_", "{", "}"], rules: [] },
   { name: "comment", terminals: [], rules: ["blockComment", "comment", "docComment", "lineComment"] },
   { name: "string", terminals: [], rules: ["string"] },

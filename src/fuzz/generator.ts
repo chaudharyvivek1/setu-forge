@@ -10,8 +10,9 @@
  * that a generated program has something to compare:
  *
  *   - values: `int`, `float`, `Text` (string) and `bool` literals and variables;
- *   - expressions: `+ - *` on ints, `+ - * /` on floats, string concatenation, comparisons of two
- *     ints or two floats, `and`, `or`, `!`;
+ *   - expressions: `+ - *` on ints, `%` on an int with a non-zero literal divisor (the remainder
+ *     truncated toward zero, which both backends compute — see below), `+ - * /` on floats, string
+ *     concatenation, comparisons of two ints or two floats, `and`, `or`, `!`;
  *   - statements: `let`, `let mut`, assignment (`=`, `+=`), `if`/`else`, `print(...)`;
  *   - `while` — always with a step cap: a fresh counter is set to 0, the condition is
  *     `counter < cap` with `cap` a small literal, and the body ends with `counter += 1`. A loop
@@ -25,8 +26,6 @@
  * part of the language where the two backends must agree, and leaves out the places where a
  * difference is a known, documented fact rather than a bug:
  *
- *   - `%` on a negative int — JavaScript takes the sign of the dividend and Python the sign of
- *     the divisor, so `-7 % 3` is `-1` in one and `2` in the other;
  *   - integers past 2^53 — JavaScript numbers are doubles, Python ints are arbitrary precision;
  *   - floats whose magnitude is below 1e-3 or above 1e16 — the two runtimes print a float with
  *     the language's own shortest round-trip form, and Python switches to exponent notation
@@ -58,7 +57,6 @@ export interface GeneratedProgram {
 /** What the generator does not write, and why. Kept beside the generator so a divergence report
  *  can say what the fuzzer is blind to. */
 export const EXCLUDED_CONSTRUCTS: readonly string[] = Object.freeze([
-  "`%` on a negative int (JavaScript and Python disagree on the sign)",
   "ints past 2^53 (JavaScript doubles vs Python arbitrary-precision ints)",
   "floats below 1e-3 or above 1e16 (the two runtimes print exponent notation differently)",
   "division by a non-literal (1 / 0 is Infinity in JavaScript, ZeroDivisionError in Python)",
@@ -114,7 +112,8 @@ const STRING_LITERALS: readonly string[] = Object.freeze([
  *  equality in both backends, so the two agree on them too. */
 const COMPARISONS: readonly string[] = Object.freeze(["<", "<=", ">", ">=", "==", "!="]);
 
-/** The int operators: no `%`, see the module comment. */
+/** The int operators that take two int expressions. `%` is written separately, with a literal
+ *  divisor, so a generated remainder can never divide by a zero the program computed. */
 const INT_OPERATORS: readonly string[] = Object.freeze(["+", "-", "*"]);
 
 /** The float operators. `/` is added separately, with a literal divisor. */
@@ -314,11 +313,15 @@ class ProgramGenerator {
     return this.boolExpression(depth);
   }
 
-  /** An int expression: a literal or a variable, or `+ - *` over two of them. */
+  /** An int expression: a literal or a variable, `+ - *` over two of them, `-(...)`, or the
+   *  remainder `%` with a non-zero literal divisor. The dividend is any int expression, so a
+   *  negative remainder is generated as often as a positive one: `-7 % 3` is `-1` in both
+   *  backends now that the Python backend truncates like the JavaScript one. */
   private intExpression(depth: number): string {
     if (depth <= 0 || this.rng.int(100) < 45) return this.intAtom();
     const roll = this.rng.int(100);
     if (roll < 10) return `-(${this.intExpression(depth - 1)})`;
+    if (roll < 25) return `(${this.intExpression(depth - 1)} % ${this.rng.pick(INT_DIVISORS)})`;
     const operator = this.rng.pick(INT_OPERATORS);
     return `(${this.intExpression(depth - 1)} ${operator} ${this.intExpression(depth - 1)})`;
   }

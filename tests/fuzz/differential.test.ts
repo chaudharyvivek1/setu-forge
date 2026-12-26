@@ -268,9 +268,10 @@ test("fuzz: the generator is deterministic and writes the core language", async 
     assert.ok(sources.some((source) => source.includes('"')), "the generator must write strings");
     assert.ok(sources.some((source) => source.includes("true") || source.includes("false")));
     assert.ok(sources.some((source) => source.includes(" and ") || source.includes(" or ")));
-    // `%` is left out on purpose: the two backends disagree on its sign for a negative int.
-    assert.ok(!all.includes(" % "), "the generator must not write %, see EXCLUDED_CONSTRUCTS");
-    assert.ok(EXCLUDED_CONSTRUCTS.some((text) => text.includes("`%`")));
+    // `%` is written now: the Python backend truncates like JavaScript (audit P1), so the two
+    // agree on the sign of a negative remainder and `%` is no longer an exclusion.
+    assert.ok(all.includes(" % "), "the generator must write % now that both targets agree on it");
+    assert.ok(!EXCLUDED_CONSTRUCTS.some((text) => text.includes("`%`")));
   });
 
   await t.test("both backends print what the pinned programs record", () => {

@@ -13,8 +13,8 @@
     },
     {
       "seed": 47,
-      "source": "// setu-fuzz program, seed 47\nfn f0(a: int, b: int) -> int {\n  return ((4 - -3) - 4)\n}\n\nif ((f0(6, 8) - f0(2, -5)) >= -1) {\n  print(\"gamma\")\n}\nelse {\n  print(\"yz\")\n  print(3.75)\n  print((0.25 <= ((12 / 3) + ((5 - 1) / 10))))\n}\nlet mut v0 = (12 + 2)\nlet v1 = (\"x\" + \" \" + \"beta\")\nif (true and (v0 <= v0)) {\n  v0 = 0\n}\n",
-      "stdout": "gamma\n"
+      "source": "// setu-fuzz program, seed 47\nfn f0(a: int, b: int) -> int {\n  return ((4 - -3) - 4)\n}\n\nif ((9 % 7) >= (f0(-5, -3) + 1)) {\n  print((-1 - (1 * f0(3, 4))))\n  print((0.25 <= ((12 / 3) + ((5 - 1) / 10))))\n}\nelse {\n  print(f0(3, 2))\n  print((-(-3) == 7))\n  print(-1)\n}\nif ((0 + f0(f0(8, 6), f0(3, f0(0, 5)))) == (6 * 1)) {\n  print(((4 * f0(6, 0)) >= (0 + 1)))\n}\nelse {\n  print(((4.5 - (f0(f0(1, 5), 9) / 2)) / 1.5))\n  print(((0.25 + ((f0(4, 1) - 9) / 2)) - 2.25))\n  print(7)\n}\nprint((\"x\" + \" \" + \"x\"))\nlet v0 = 5\n",
+      "stdout": "3\nfalse\n-1\n2\n-5\n7\nx x\n"
     }
   ]
 }
