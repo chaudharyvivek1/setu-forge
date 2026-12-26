@@ -25,6 +25,8 @@
 
 import { checkEffects } from "../effects/check.js";
 import { checkExhaustiveness } from "../exhaustiveness/check.js";
+import { checkOwnership } from "../ownership/check.js";
+import { checkConcurrency, modelFromSource } from "../concurrency/check.js";
 import type { SourceFile } from "../frontend/ast.js";
 import { lower as lowerCstToAst } from "../frontend/cst-to-ast.js";
 import { lex } from "../frontend/lexer.js";
@@ -72,6 +74,8 @@ export function runFrontEnd(source: string): FrontEndResult {
   );
   const effects = checkEffects(resolution.ast, { resolution });
   const exhaustiveness = checkExhaustiveness(resolution.ast, expressions.types);
+  const ownership = checkOwnership(resolution.ast, { resolution });
+  const concurrency = checkConcurrency(modelFromSource(source, { ast: resolution.ast }));
 
   const hir = lowerAst(lowered.ast);
 
@@ -85,6 +89,8 @@ export function runFrontEnd(source: string): FrontEndResult {
     ...resolution.diagnostics,
     ...typeCheck,
     ...exhaustiveness.diagnostics,
+    ...ownership.diagnostics,
+    ...concurrency.diagnostics,
     ...effects.diagnostics,
   ];
   const diagnostics: Diagnostic[] = [...emissionDiagnostics, ...analysisDiagnostics];

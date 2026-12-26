@@ -10,7 +10,7 @@ one regression test. Ordered by the risk it retires (see `risk-register.md`).
 | A-03 | **DONE** — version from one place — `setuc --version` reads the `package.json` version | R-3, cheap | a test that `SETUC_VERSION` equals `package.json` `version` |
 | A-04 | **Trim the npm tarball** — `files` drops `ops/` and `agents/` (or moves them to `docs/`) | R-6 | `npm pack --dry-run` in a test: no `ops/` entry; the CLI still runs from the tarball |
 | A-05 | **Expose the emitters the toolchain check covers** — `setuc build --target java|go|rust|…` for the 11 backends CI compiles | A-5, a user-facing gap | a test that `build --target java` emits and exits 0; unknown target still exits 2 |
-| A-06 | **Wire the ownership + concurrency checks** into `analyzeSource` (one package each) | R-1 | a fixture that reports the plan's code from `setuc check` |
+| A-06 | **DONE** — wire the ownership + concurrency checks into `analyzeSource` (one package each) | R-1 | a fixture that reports the plan's code from `setuc check` |
 | A-07 | **A multi-module corpus** — 5 cases with `import "path" as name`, run on js and py | R-7 | `tests/conformance/multi-module.test.ts`: all 5 pass on both targets |
 | A-08 | **A per-backend probe set** — 3 programs per backend (arithmetic, struct, match) in `tools/check-backends.sh` | R-5 | the script compiles 3 probes per backend; skips cleanly here |
 | A-09 | **`setuc agent` or an honest label** — a CLI path for the agent runtime, or the README says "library" | R-8 | a test that the README's agent paragraph names what is shipped |

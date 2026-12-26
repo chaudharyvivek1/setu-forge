@@ -614,6 +614,9 @@ export const HANDLE_TYPE_NAMES: readonly string[] = Object.freeze([
 export interface SourceCheckOptions {
   /** Extra type names to treat as non-transferable handles, beside `HANDLE_TYPE_NAMES`. */
   readonly handleTypes?: readonly string[];
+  /** The AST the caller has already parsed and lowered. When given, the model is built from it
+   *  instead of lexing and parsing the source again (the compiler's front end passes its own). */
+  readonly ast?: SourceFile;
 }
 
 type BindingKind = "mutex" | "channel" | "handle" | "other";
@@ -677,10 +680,15 @@ function exprText(expr: Expr): string {
  *  and are not read — see the module comment. */
 export function modelFromSource(source: string, options: SourceCheckOptions = {}): ConcurrencyModel {
   const handleTypes = new Set<string>([...HANDLE_TYPE_NAMES, ...(options.handleTypes ?? [])]);
-  const lexed = lex(source);
-  const parsed = parse(lexed.tokens);
-  const lowered = lower(parsed.tree);
-  const ast: SourceFile = lowered.ast;
+  let ast: SourceFile;
+  if (options.ast !== undefined) {
+    ast = options.ast;
+  } else {
+    const lexed = lex(source);
+    const parsed = parse(lexed.tokens);
+    const lowered = lower(parsed.tree);
+    ast = lowered.ast;
+  }
 
   const collect: Collect = { paths: [], sends: [] };
   const bindings = new Map<string, Binding>();
