@@ -13,6 +13,7 @@ in this repository today.
 | [`benchmark/`](benchmark/README.md) | The generated token benchmark report, as a page and as JSON. | [Benchmark report](benchmark/README.md) |
 | [`fleet/`](fleet/README.md) | The generated fleet agent metrics page: spans, tool calls, LLM calls, handoffs and error rate per agent, from a recorded trace. | [Fleet metrics](fleet/README.md) |
 | [`teaching/`](teaching/README.md) | The teaching set: 200 small runnable examples, one JSONL record each. | [Teaching set](teaching/README.md) |
+| [`audit/`](audit/REPOSITORY_AUDIT.md) | The repository audit: the capability matrix, findings by priority, the roadmap. | [Repository audit](audit/REPOSITORY_AUDIT.md) |
 
 ## What is checked, and where
 
