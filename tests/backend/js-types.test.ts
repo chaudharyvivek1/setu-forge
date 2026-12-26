@@ -167,7 +167,8 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     'const Weird = __setu.structType("Weird", ["__type", "ok"]);',
     "// struct 'class' cannot be emitted: 'class' is reserved in the emitted JavaScript.",
     'const Shape = __setu.enumType("Shape", { Circle: 1, Empty: 0 });',
-    "return undefined;",
+    // GAP-8 emits `match`: the match in `area` is an if-chain over the runtime's enum tag.
+    "return (() => { const __setuMatch = s;",
   ],
 };
 
@@ -496,7 +497,8 @@ test("js backend: the runtime option covers the type helpers too", () => {
 test("js backend: what the types package does not emit is reported, never dropped silently", () => {
   const result = emitFixture("05-unsupported.setu");
   const codes = result.diagnostics.map((diagnostic) => diagnostic.code).sort();
-  assert.deepEqual(codes, ["E8901", "E8901", "E8902", "E8907", "E8908"]);
+  // GAP-8 emits `match`, so the E8902 the match in `area` used to report is gone.
+  assert.deepEqual(codes, ["E8901", "E8901", "E8907", "E8908"]);
   for (const diagnostic of result.diagnostics) {
     assert.equal(diagnostic.severity, "error");
     assert.ok(diagnostic.title.length > 0);

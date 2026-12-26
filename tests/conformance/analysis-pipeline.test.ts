@@ -65,7 +65,8 @@ test("conformance: the pipeline reports the earliest failing pass first", () => 
   assert.deepEqual(mistyped.diagnosticCodes, ["E4001"], "the type checker reports E4001");
   assert.deepEqual(mistyped.analysisDiagnosticCodes, ["E4001"]);
 
-  const unemitted = compileToJs("fn f() -> int {\n  match 1 { _ => 2 }\n}\n");
+  // A `defer` statement is what the JavaScript backend still refuses (a match is emitted now).
+  const unemitted = compileToJs("let x = 1\ndefer print(x)\n");
   assert.equal(unemitted.diagnosticCodes[0], "E8902", "the backend reports last");
   assert.deepEqual(unemitted.analysisDiagnosticCodes, [], "the analysis is clean on that source");
 });

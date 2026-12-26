@@ -34,7 +34,7 @@ const CORPUS = join(here, "..", "..", "..", "tests", "fixtures", "corpus", "erro
 
 /** How many cases the corpus holds: the WP-032 corpus, plus the E30xx/E40xx cases the runner's
  *  pipeline change made reachable. */
-const CASE_COUNT = 229;
+const CASE_COUNT = 228;
 
 /** The WP-032 target the corpus must meet. */
 const TARGET_COUNT = 200;

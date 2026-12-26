@@ -66,6 +66,7 @@
  * | `guard c else { b }` | `branch c ? join : guard.else`, and the body jumps back |
  * | `member` | `field_get` (the field index when the struct is declared) |
  * | `index` | `index_get` |
+ * | `[a, b, c]` | `list_new %l = list[T]()`, then `list_push %l, %v` per element in source order |
  * | `pipe` | a call, or a method call when the right side is `obj.m` |
  * | `lambda` | not lowered: `SIR-LOWER-UNSUPPORTED` |
  *
@@ -76,6 +77,21 @@
  * of this pass: `lambda` (there is no closure body to splice), `*`, `%` and unary `-` on
  * `float` (the SIR has `fadd` and `fdiv` only), a list pattern, and a `|>` whose right side is
  * not a call.
+ *
+ * ## Lists
+ *
+ * A list literal is built from the two list instructions the SIR has: `list_new` (IR-039)
+ * makes the empty list and `list_push` (IR-040) appends each element, so `[1, 2, 3]` becomes
+ * `list_new %0 = list[int]()`, `list_push %0, %1`, `list_push %0, %2`, `list_push %0, %3`
+ * and the literal's value is `%0`. The elements are lowered before the `list_new`, in source
+ * order, so a nested literal (`[[1], [2]]`) builds the inner lists first.
+ *
+ * The HIR list literal carries no type annotation, so the `T` of `list[T]()` is inferred from
+ * the elements' SIR types: the shared type when every element has the same known one (`int`,
+ * `float`, `string`, `bool`, a declared struct or enum, or another `list[...]`), and the
+ * signature's own `T` when the list is empty or the elements disagree. The type is a label on
+ * the allocation only - `list_new` has result type `unit` on its page and the verifier
+ * compares no destination type against it, so the destination carries no `: type`.
  *
  * ## Conventions this lowering fixes
  *
@@ -272,6 +288,12 @@ function sirTypeOf(type: HirType | null): string | null {
   if (type.kind !== "typeRef") return null;
   if (type.args.length > 0) return null;
   return SIMPLE_TYPE_RE.test(type.name) ? type.name : null;
+}
+
+/** True for a type name that can stand as the `T` of `list[T]()`: one bare name, or another
+ *  `list[...]` - the two shapes the list pages write. */
+function isListElementType(type: string): boolean {
+  return SIMPLE_TYPE_RE.test(type) || /^list\[[^\[\]]+\]$/.test(type);
 }
 
 /** The type annotation to write on a destination, or `null` for none.
@@ -691,7 +713,7 @@ class FunctionLower {
   /** `let name = e`: an immutable binding is the value's own temporary; a mutable one (or one
    *  that is assigned to) is a named register written with `copy`. */
   private lowerLet(stmt: Extract<HirStmt, { kind: "letStmt" }>): void {
-    const value = stmt.initializer === null ? null : this.lowerExpr(stmt.initializer);
+    const value = stmt.initializer === null ? null : this.lowerInitializer(stmt.initializer, stmt.type);
     if (this.cur === null) return;
     const declared = sirTypeOf(stmt.type);
     const valueType = value === null ? null : this.typeOf(value);
@@ -715,6 +737,26 @@ class FunctionLower {
       return;
     }
     this.bind(stmt.name, value, type);
+  }
+
+  /** Lower a `let` initialiser, handing a `list[T]` annotation to a list literal so an empty
+   *  `[]` takes its element type from the annotation the source wrote. */
+  private lowerInitializer(expr: HirExpr, type: HirType | null): string | null {
+    if (expr.kind === "listLiteral") {
+      const hint = this.listElementHint(type);
+      if (hint !== null) return this.lowerListLiteral(expr, hint);
+    }
+    return this.lowerExpr(expr);
+  }
+
+  /** The `T` of a `list[T]` annotation, or `null` when the annotation is not a list of one
+   *  nameable element type. */
+  private listElementHint(type: HirType | null): string | null {
+    if (type === null || type.kind !== "typeRef" || type.name !== "list") return null;
+    const arg = type.args[0];
+    if (arg === undefined || type.args.length !== 1) return null;
+    const element = sirTypeOf(arg);
+    return element !== null && isListElementType(element) ? element : null;
   }
 
   private lowerReturn(valueExpr: HirExpr | null): void {
@@ -899,8 +941,7 @@ class FunctionLower {
     if (this.cur === null) return null;
     switch (expr.kind) {
       case "listLiteral":
-        this.report("SIR-LOWER-UNSUPPORTED", "a list literal is not lowered to SIR", expr.span);
-        return null;
+        return this.lowerListLiteral(expr);
       case "literal":
         return this.lowerLiteral(expr.literalKind, expr.text);
       case "ident": {
@@ -936,6 +977,46 @@ class FunctionLower {
       case "index":
         return this.lowerIndex(expr);
     }
+  }
+
+  /** `[a, b, c]`: `list_new %l = list[T]()` and one `list_push %l, %v` per element.
+   *
+   * The elements are lowered first, in source order, so an element that is itself a list
+   * literal is built before the list that holds it. `T` is the elements' shared SIR type when
+   * they all have the same one, and the signature's `T` otherwise (an empty list, or elements
+   * of different types), and the annotation of a `let` (`let xs: list[int] = []`) when the
+   * elements give none. The list's type is kept in the type map so a `phi` or a `copy` that
+   * carries the list knows what it carries; the instruction itself carries no `: type`,
+   * because the page gives `list_new` the result type `unit`. */
+  private lowerListLiteral(
+    expr: Extract<HirExpr, { kind: "listLiteral" }>,
+    hint: string | null = null,
+  ): string | null {
+    const elements: string[] = [];
+    for (const element of expr.elements) {
+      const value = this.lowerExpr(element);
+      if (value === null || this.cur === null) return null;
+      elements.push(value);
+    }
+    const elementType = this.elementTypeOf(elements) ?? hint ?? "T";
+    const list = this.newTemp();
+    this.emit("list_new", list, [`list[${elementType}]()`], null);
+    this.types.set(list, `list[${elementType}]`);
+    for (const value of elements) this.emit("list_push", null, [`${list},`, value], null);
+    return list;
+  }
+
+  /** The `T` of `list[T]()` for a lowered list's element registers: their shared SIR type
+   *  when they all have the same one that a list can name, else `null`. */
+  private elementTypeOf(elements: readonly string[]): string | null {
+    const first = elements[0];
+    if (first === undefined) return null;
+    const type = this.typeOf(first);
+    if (type === null || !isListElementType(type)) return null;
+    for (const element of elements) {
+      if (this.typeOf(element) !== type) return null;
+    }
+    return type;
   }
 
   private lowerLiteral(kind: LiteralKind, text: string): string | null {

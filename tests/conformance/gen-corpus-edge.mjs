@@ -147,9 +147,9 @@ export const EDGE_CASES = [
 
   // ---- match -----------------------------------------------------------------------------------
 
-  { id: "mch01-match-statement", about: "a match used as a statement, which the JavaScript backend does not emit", kind: "reject", source: "fn f(n: int) -> int {\n  match n {\n    1 => 10\n    _ => 20\n  }\n}\nprint(f(1))\n" },
-  { id: "mch02-nested-match", about: "a match nested inside the arm of another match", kind: "reject", source: "fn f(n: int) -> int {\n  match n {\n    1 => match n {\n      _ => 10\n    }\n    _ => 20\n  }\n}\nprint(f(1))\n" },
-  { id: "mch03-match-inline-nested", about: "a match nested inline in an arm, arms separated by a semicolon", kind: "reject", source: "fn f() -> int {\n  match 1 { _ => match 2 { _ => 3 } }\n}\nprint(f())\n" },
+  { id: "mch01-match-statement", about: "a match used as a statement", kind: "run", source: "fn f(n: int) -> int {\n  match n {\n    1 => 10\n    _ => 20\n  }\n}\nprint(f(1))\n", expectStdout: "10\n" },
+  { id: "mch02-nested-match", about: "a match nested inside the arm of another match", kind: "run", source: "fn f(n: int) -> int {\n  match n {\n    1 => match n {\n      _ => 10\n    }\n    _ => 20\n  }\n}\nprint(f(1))\n", expectStdout: "10\n" },
+  { id: "mch03-match-inline-nested", about: "a match nested inline in an arm, arms separated by a semicolon", kind: "run", source: "fn f() -> int {\n  match 1 { _ => match 2 { _ => 3 } }\n}\nprint(f())\n", expectStdout: "3\n" },
   { id: "mch04-empty-match", about: "a match with no arm at all", kind: "reject", source: "fn f(n: int) -> int {\n  match n {\n  }\n}\nprint(f(1))\n" },
   { id: "mch05-arm-without-arrow", about: "a match arm with a pattern and a body but no =>", kind: "reject", source: "fn f(n: int) -> int {\n  match n {\n    _ 2\n  }\n}\nprint(f(1))\n" },
 

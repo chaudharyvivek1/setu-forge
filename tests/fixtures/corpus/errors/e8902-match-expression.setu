@@ -1,5 +1,0 @@
-// Conformance case e8902-match-expression: a match expression, which the JavaScript backend does not emit
-// kind: reject - the compile reports E8902 and no module is run.
-fn f() -> int {
-  match 1 { _ => 2 }
-}

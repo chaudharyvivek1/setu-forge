@@ -1208,12 +1208,6 @@ export const ERROR_CASES: readonly ErrorCase[] = [
       'trait Show {\n  fn show(self: Self) -> Text\n}\nimpl Show for Point {\n  fn show(self: Point) -> Text {\n    return "point"\n  }\n}\n',
   },
   {
-    id: "e8902-match-expression",
-    expect: ["E8902"],
-    note: "a match expression, which the JavaScript backend does not emit",
-    source: "fn f() -> int {\n  match 1 { _ => 2 }\n}\n",
-  },
-  {
     id: "e8902-defer-statement",
     expect: ["E8902"],
     note: "a defer statement, which the JavaScript backend does not emit",

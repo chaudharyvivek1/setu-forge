@@ -1,0 +1,33 @@
+// GAP-8 fixture: literal, wildcard, binding, or-pattern, guard and nested match arms.
+fn word(n: int) -> string {
+  return match n {
+    0 => "zero"
+    1 | 2 => "small"
+    other if other < 0 => "negative"
+    _ => "many"
+  }
+}
+
+fn nested(n: int) -> int {
+  return match n {
+    0 => match 1 { _ => 10 }
+    _ => 20
+  }
+}
+
+fn label(s: string) -> int {
+  return match s {
+    "red" => 1
+    "green" => 2
+    _ => 0
+  }
+}
+
+print(word(0))
+print(word(2))
+print(word(-5))
+print(word(9))
+print(nested(0))
+print(nested(3))
+print(label("red"))
+print(label("blue"))

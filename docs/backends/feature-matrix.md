@@ -28,7 +28,7 @@ The probes run the emitters with their default options, which is what `emit<Name
 | Loops | emits | emits | emits | emits | emits |
 | Structs | emits | emits | emits | E8981 | E8991, E8994 |
 | Enums | emits | emits | emits | E8981 | E8991 |
-| match | E8902 | E8972 | E8952 | E8982 | E8992 |
+| match | emits | E8972 | E8952 | E8982 | E8992 |
 | Option / Result | emits | emits | emits | emits | emits |
 | Generics | emits, type parameter erased | emits, type parameter erased | emits, type parameter kept | emits, type parameter erased | emits, type parameter erased |
 | Effects | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped |

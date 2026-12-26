@@ -1,0 +1,29 @@
+// GAP-8 fixture: a payload variant built in a value position, and matched by its tag.
+enum Shape {
+  Circle(float)
+  Rect(float, float)
+  Empty
+}
+
+fn kind(s: Shape) -> string {
+  return match s {
+    Shape.Circle => "circle"
+    Shape.Rect => "rect"
+    Shape.Empty => "empty"
+  }
+}
+
+fn area(s: Shape) -> float {
+  return match s {
+    Shape.Circle => 3.5
+    Shape.Rect => 4.5
+    Shape.Empty => 0.0
+  }
+}
+
+print(kind(Shape.Circle(2.5)))
+print(kind(Shape.Rect(1.5, 2.5)))
+print(kind(Shape.Empty))
+print(area(Shape.Circle(2.5)))
+print(Shape.Circle(2.5))
+print(Shape.Empty)

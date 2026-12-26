@@ -975,7 +975,9 @@ class CstParser {
     return this.finish(this.here());
   }
 
-  /** `matchExpr = 'match' expr '{' { matchArm } '}'`, `matchArm = pat '=>' expr`. */
+  /** `matchExpr = 'match' expr '{' { matchArm } '}'`, `matchArm = pat '=>' expr`.
+   *  GRAM-006 writes the arms with no separator (a newline or `;` between them); a `,` after an
+   *  arm is accepted as a separator too, so `match c { C.Red => 1, C.Blue => 2 }` parses. */
   private parseMatch(): CstNode {
     this.start("matchExpr");
     this.bump(); // 'match'
@@ -995,6 +997,12 @@ class CstParser {
       if (this.isAtEnd() || this.at("}")) break;
       this.push(this.parseMatchArm());
       arms += 1;
+      // A `,` after an arm separates it from the next one, so `match c { C.Red => 1, C.Blue => 2 }`
+      // parses; GRAM-006 writes the arms with no separator, and the newline form stays canonical.
+      if (this.at(",")) {
+        this.bump();
+        continue;
+      }
       const tok = this.peek();
       if (tok !== undefined && tok.kind !== "newline" && tok.kind !== ";" && tok.kind !== "}") {
         this.report("E2001", tok.span, `Found '${tok.text}' after a match arm.`);
