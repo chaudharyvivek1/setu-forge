@@ -160,6 +160,8 @@ letting it crash at run time.</p>
     SIR/HIR → backends: JavaScript · Python · TypeScript · Java · Go · Rust · C# · C++ ·
                         Swift · Kotlin · WASM · SQL · PHP · Ruby · Lua · Dart · Zig
 </code></pre>
+<p>Modules marked <strong>library</strong> are tested and real, but no <code>setuc</code> command calls them yet — they
+are a library you import, not part of the compiler pipeline.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -173,15 +175,15 @@ letting it crash at run time.</p>
 </tr>
 <tr>
 <td>types</td>
-<td><code>src/types/</code>, <code>src/typecheck/</code>, <code>src/exhaustiveness/</code>, <code>src/traits/</code>, <code>src/option-result/</code></td>
+<td><code>src/types/</code>, <code>src/typecheck/</code>, <code>src/exhaustiveness/</code>, <code>src/traits/</code> <strong>library</strong>, <code>src/option-result/</code> <strong>library</strong></td>
 </tr>
 <tr>
 <td>effects, contracts</td>
-<td><code>src/effects/</code>, <code>src/contracts/</code></td>
+<td><code>src/effects/</code>, <code>src/contracts/</code> <strong>library</strong></td>
 </tr>
 <tr>
 <td>middle end</td>
-<td><code>src/hir/</code>, <code>src/sir/</code> (incl. <code>lower.ts</code> — HIR to SIR), <code>src/mono/</code>, <code>src/closures/</code>, <code>src/passes/</code></td>
+<td><code>src/hir/</code>, <code>src/sir/</code> (incl. <code>lower.ts</code> — HIR to SIR), <code>src/mono/</code> <strong>library</strong>, <code>src/closures/</code> <strong>library</strong>, <code>src/passes/</code></td>
 </tr>
 <tr>
 <td>backends</td>
@@ -189,31 +191,31 @@ letting it crash at run time.</p>
 </tr>
 <tr>
 <td>checks</td>
-<td><code>src/ownership/</code> (borrow), <code>src/concurrency/</code> (lock order, send rules), <code>src/duplicates/</code></td>
+<td><code>src/ownership/</code> (borrow), <code>src/concurrency/</code> (lock order, send rules), <code>src/duplicates/</code> <strong>library</strong></td>
 </tr>
 <tr>
 <td>agent language</td>
-<td><code>src/agents/</code> (blocks, tools, prompts, LLM calls), <code>src/tasks/</code>, <code>src/async/</code>, <code>src/handlers/</code></td>
+<td><code>src/agents/</code> (blocks, tools, prompts, LLM calls — the JS backend emits an <code>agent</code> block as a descriptor), <code>src/tasks/</code> <strong>library</strong>, <code>src/async/</code> <strong>library</strong>, <code>src/handlers/</code> <strong>library</strong></td>
 </tr>
 <tr>
 <td>agent runtime</td>
-<td><code>src/runtime/</code> (scheduler, handoff queue, trace, policy, memory store), <code>src/contextpack/</code>, <code>src/replay/</code>, <code>src/postmortem/</code></td>
+<td><code>src/runtime/</code> (scheduler, handoff queue, trace, policy, memory store), <code>src/contextpack/</code>, <code>src/replay/</code>, <code>src/postmortem/</code> — all <strong>library</strong>: no CLI command runs an agent, and nothing executes a tool from a model response</td>
 </tr>
 <tr>
 <td>long-task tooling</td>
-<td><code>src/ledger/</code>, <code>src/checkpoint/</code>, <code>src/gates/</code>, <code>src/assumptions/</code>, <code>src/constraints/</code>, <code>src/atomic/</code>, <code>src/budget/</code>, <code>src/handoff/</code>, <code>src/selfcheck/</code></td>
+<td><code>src/ledger/</code> (the <code>setuc ledger</code> command), <code>src/checkpoint/</code> <strong>library</strong>, <code>src/gates/</code> <strong>library</strong>, <code>src/assumptions/</code> <strong>library</strong>, <code>src/constraints/</code> <strong>library</strong>, <code>src/atomic/</code> <strong>library</strong>, <code>src/budget/</code> <strong>library</strong>, <code>src/handoff/</code> <strong>library</strong>, <code>src/selfcheck/</code> <strong>library</strong></td>
 </tr>
 <tr>
 <td>fleet</td>
-<td><code>src/fleet/</code> — registry from the plan documents, delegation tree, budgets, owner check, handoff validation, duplicate-work detector</td>
+<td><code>src/fleet/</code> — registry from the plan documents, delegation tree, budgets, owner check, handoff validation, duplicate-work detector <strong>library</strong></td>
 </tr>
 <tr>
 <td>verification</td>
-<td><code>src/conformance/</code>, <code>src/fuzz/</code> (differential), <code>src/mutation/</code>, <code>src/proofs/</code>, <code>src/modelcheck/</code>, <code>src/costmodel/</code>, <code>src/benchmark/</code></td>
+<td><code>src/conformance/</code>, <code>src/fuzz/</code> (differential), <code>src/mutation/</code>, <code>src/proofs/</code>, <code>src/modelcheck/</code>, <code>src/costmodel/</code>, <code>src/benchmark/</code> <strong>library</strong></td>
 </tr>
 <tr>
 <td>support</td>
-<td><code>src/diagnostics/</code>, <code>src/sourcemap/</code>, <code>src/summary/</code>, <code>src/incremental/</code>, <code>src/build/</code>, <code>src/lsp/</code>, <code>src/migrate/</code>, <code>src/release/</code></td>
+<td><code>src/diagnostics/</code>, <code>src/sourcemap/</code> <strong>library</strong>, <code>src/summary/</code> <strong>library</strong>, <code>src/incremental/</code> <strong>library</strong>, <code>src/build/</code> <strong>library</strong>, <code>src/lsp/</code> <strong>library</strong>, <code>src/migrate/</code> <strong>library</strong>, <code>src/release/</code> <strong>library</strong></td>
 </tr>
 <tr>
 <td>CLI</td>

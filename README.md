@@ -83,20 +83,23 @@ What is *not* there yet is written down, not hidden: see **Known gaps** below.
                         Swift · Kotlin · WASM · SQL · PHP · Ruby · Lua · Dart · Zig
 ```
 
+Modules marked **library** are tested and real, but no `setuc` command calls them yet — they
+are a library you import, not part of the compiler pipeline.
+
 | Area | Module |
 |---|---|
 | frontend | `src/frontend/` — lexer, parser, CST, AST, name resolution, import resolver, formatter |
-| types | `src/types/`, `src/typecheck/`, `src/exhaustiveness/`, `src/traits/`, `src/option-result/` |
-| effects, contracts | `src/effects/`, `src/contracts/` |
-| middle end | `src/hir/`, `src/sir/` (incl. `lower.ts` — HIR to SIR), `src/mono/`, `src/closures/`, `src/passes/` |
+| types | `src/types/`, `src/typecheck/`, `src/exhaustiveness/`, `src/traits/` **library**, `src/option-result/` **library** |
+| effects, contracts | `src/effects/`, `src/contracts/` **library** |
+| middle end | `src/hir/`, `src/sir/` (incl. `lower.ts` — HIR to SIR), `src/mono/` **library**, `src/closures/` **library**, `src/passes/` |
 | backends | `src/backend/` — 17 emitters, each with its own diagnostics and runtime shim |
-| checks | `src/ownership/` (borrow), `src/concurrency/` (lock order, send rules), `src/duplicates/` |
-| agent language | `src/agents/` (blocks, tools, prompts, LLM calls), `src/tasks/`, `src/async/`, `src/handlers/` |
-| agent runtime | `src/runtime/` (scheduler, handoff queue, trace, policy, memory store), `src/contextpack/`, `src/replay/`, `src/postmortem/` |
-| long-task tooling | `src/ledger/`, `src/checkpoint/`, `src/gates/`, `src/assumptions/`, `src/constraints/`, `src/atomic/`, `src/budget/`, `src/handoff/`, `src/selfcheck/` |
-| fleet | `src/fleet/` — registry from the plan documents, delegation tree, budgets, owner check, handoff validation, duplicate-work detector |
-| verification | `src/conformance/`, `src/fuzz/` (differential), `src/mutation/`, `src/proofs/`, `src/modelcheck/`, `src/costmodel/`, `src/benchmark/` |
-| support | `src/diagnostics/`, `src/sourcemap/`, `src/summary/`, `src/incremental/`, `src/build/`, `src/lsp/`, `src/migrate/`, `src/release/` |
+| checks | `src/ownership/` (borrow), `src/concurrency/` (lock order, send rules), `src/duplicates/` **library** |
+| agent language | `src/agents/` (blocks, tools, prompts, LLM calls — the JS backend emits an `agent` block as a descriptor), `src/tasks/` **library**, `src/async/` **library**, `src/handlers/` **library** |
+| agent runtime | `src/runtime/` (scheduler, handoff queue, trace, policy, memory store), `src/contextpack/`, `src/replay/`, `src/postmortem/` — all **library**: no CLI command runs an agent, and nothing executes a tool from a model response |
+| long-task tooling | `src/ledger/` (the `setuc ledger` command), `src/checkpoint/` **library**, `src/gates/` **library**, `src/assumptions/` **library**, `src/constraints/` **library**, `src/atomic/` **library**, `src/budget/` **library**, `src/handoff/` **library**, `src/selfcheck/` **library** |
+| fleet | `src/fleet/` — registry from the plan documents, delegation tree, budgets, owner check, handoff validation, duplicate-work detector **library** |
+| verification | `src/conformance/`, `src/fuzz/` (differential), `src/mutation/`, `src/proofs/`, `src/modelcheck/`, `src/costmodel/`, `src/benchmark/` **library** |
+| support | `src/diagnostics/`, `src/sourcemap/` **library**, `src/summary/` **library**, `src/incremental/` **library**, `src/build/` **library**, `src/lsp/` **library**, `src/migrate/` **library**, `src/release/` **library** |
 | CLI | `src/cli.ts` — `setuc check`, `build`, `run`, `explain`, `fmt`, `sir`, `ledger` |
 
 ## Install and run

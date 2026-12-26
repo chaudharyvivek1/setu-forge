@@ -74,7 +74,23 @@ on one workspace. No real-repository benchmark. **Fix:** a fourth measurement on
 `src/replay/`, `src/contextpack/`) has no CLI path. **Fix:** a `setuc agent` subcommand or an
 honest "library" label.
 
-## A-10 — no multi-module corpus (P2)
+## A-10 — no multi-module corpus (P2) — and `import` does not type-check (A-11)
 
 `import "path" as name` parses and the import resolver exists (`src/frontend/import-resolver.ts`),
-but the 200-case conformance corpus is single-file. **Fix:** a 5-case multi-module corpus.
+but the 200-case conformance corpus is single-file. **Fixed for the label** — see A-9. **Not fixed:** `import` does not type-check (A-11).
+
+## A-11 — `import "path" as name` does not type-check (P1, found while starting A-07)
+
+```setu
+// math.setu:  pub fn double(x: int) -> int { return x * 2 }
+// main.setu:  import "math" as m
+//             print(m.double(21))
+$ setuc check main.setu
+main.setu:3:7: error[E4019]: Field access on a non-struct
+```
+
+The parser and the import resolver (`src/frontend/import-resolver.ts`) exist, but the type
+checker never loads the imported module: `m.double` is treated as a field access on a non-struct.
+A-07 (a multi-module corpus) is therefore blocked until the import path works end to end —
+resolve the module's file, type-check its exports, bind them under the alias, and emit the
+module reference in the JavaScript and Python backends.
