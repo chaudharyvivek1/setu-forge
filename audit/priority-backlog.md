@@ -1,0 +1,24 @@
+# Priority backlog — the first ten bounded work packages
+
+Each is one branch, one gate (`bash tools/verify.sh` green on the branch and again on `main`),
+one regression test. Ordered by the risk it retires (see `risk-register.md`).
+
+| # | Work package | Why first | Acceptance test |
+|---|---|---|---|
+| A-01 | **Wire the exhaustiveness checker into `setuc check`** — call `src/exhaustiveness/check.ts` from `analyzeSource`, report **E4031** for a non-exhaustive `match`, keep the SIR `match-lower` pass working | R-1, the product's core promise; the check already exists and is tested | `tests/typecheck/exhaustiveness-wired.test.ts`: `match c { C.Red => 1 }` on `enum C { Red, Blue }` → E4031 from `setuc check`; an exhaustive match is clean; `setuc run` refuses the program |
+| A-02 | **One front-end driver** — `src/cli.ts:analyzeSource` calls `src/build/pipeline.ts:runFrontEnd` (or the reverse) | R-2, drift | a test that both entry points return the same diagnostics for the 200-case corpus |
+| A-03 | **Version from one place** — `setuc --version` reads the `package.json` version | R-3, cheap | a test that `SETUC_VERSION` equals `package.json` `version` |
+| A-04 | **Trim the npm tarball** — `files` drops `ops/` and `agents/` (or moves them to `docs/`) | R-6 | `npm pack --dry-run` in a test: no `ops/` entry; the CLI still runs from the tarball |
+| A-05 | **Expose the emitters the toolchain check covers** — `setuc build --target java|go|rust|…` for the 11 backends CI compiles | A-5, a user-facing gap | a test that `build --target java` emits and exits 0; unknown target still exits 2 |
+| A-06 | **Wire the ownership + concurrency checks** into `analyzeSource` (one package each) | R-1 | a fixture that reports the plan's code from `setuc check` |
+| A-07 | **A multi-module corpus** — 5 cases with `import "path" as name`, run on js and py | R-7 | `tests/conformance/multi-module.test.ts`: all 5 pass on both targets |
+| A-08 | **A per-backend probe set** — 3 programs per backend (arithmetic, struct, match) in `tools/check-backends.sh` | R-5 | the script compiles 3 probes per backend; skips cleanly here |
+| A-09 | **`setuc agent` or an honest label** — a CLI path for the agent runtime, or the README says "library" | R-8 | a test that the README's agent paragraph names what is shipped |
+| A-10 | **A real-repository benchmark** — one ported module measured for tokens and time, in the benchmark report | R-4 | the report gains a section with numbers from a run; `--check` green |
+
+## Not in the first ten (recorded, not forgotten)
+
+- the standard library (63 modules) — its own phase (P09 of the upgrade pack).
+- `range`, `spawnExpr`, `handle` — in the plan's grammar, rejected by the parser.
+- kotlin / dart / zig toolchains — need a download in CI.
+- the 185 plan-only catalogue pages stay marked not implemented.
