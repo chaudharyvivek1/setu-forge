@@ -93,7 +93,7 @@ source, <strong>17 targets</strong>, and no silent mistakes.</p>
 </tr>
 <tr>
 <td>Tests</td>
-<td><strong>2,169</strong> (2,163 pass, 6 skipped — JDK-only)</td>
+<td><strong>2,242</strong> (2,236 pass, 6 skipped — the JDK-only Java runtime cases)</td>
 </tr>
 <tr>
 <td>Gate</td>
@@ -326,12 +326,13 @@ python3 tools/ledger.py status   # where the project is
 <h2>Known gaps</h2>
 <p>Recorded in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/runs/final-report.md"><code>ops/runs/final-report.md</code></a> and the gap-closure reports:</p>
 <ul>
-<li>12 of the 17 backends are structural-check-only in CI (their toolchains are not installed);
-the conformance corpus runs on JavaScript and Python (both 200/200), TypeScript is compile-only.</li>
-<li>labelled <code>break outer</code> and loop labels do not parse; the grammar has no label production.</li>
-<li>a function parameter is assignable — the plan does not say a parameter is immutable.</li>
-<li>185 plan codes have no catalogue page yet (E41xx, E70xx, E80xx, parts of other families).</li>
+<li>6 of the 17 backends are compiled and run in CI (java, go, rust, cs, php, ruby); the other 8
+(cpp, swift, kotlin, wasm, sql, lua, dart, zig) are structural-check-only, probed as text. The
+conformance corpus runs on JavaScript and Python (both 200/200); TypeScript is compile-only.</li>
+<li>the grammar file is a support addendum: the plan&#39;s own GRAM pages still describe the older
+shapes (the precedence table has no bitwise operators, no assignment production).</li>
 <li>the standard library is specified in the plan (63 modules) and not implemented.</li>
+<li>every plan code has a catalogue page now, but 185 of them are marked <strong>not implemented</strong>.</li>
 <li>the token benchmark measures three numbers against the plan&#39;s 55 % claim: <strong>43.6 %</strong> for the
 module summary on 3 one-shot tasks, <strong>78.6 %</strong> for the 40-turn agent task (17,382 → 3,719
 tokens, its baseline rewriting whole files), and a negative one for the structured diagnostics

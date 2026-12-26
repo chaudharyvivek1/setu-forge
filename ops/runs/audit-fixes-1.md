@@ -104,3 +104,23 @@ The `backends` workflow compiled the probes with real toolchains for the first t
 
 After both: **java, go, rust, cs, php, ruby all compile, run and print what the JavaScript backend
 prints** — on every push and pull request.
+
+# Documentation sweep (after audit batch 6)
+
+Every page was checked against the compiler as it stands at 2,242 tests:
+
+- **README** and **docs/guides/overview.md**: the test count (2,242, 6 skipped — the JDK-only Java
+  runtime cases), the backend coverage (six compiled and run in CI: java, go, rust, cs, php, ruby;
+  eight structural-only: cpp, swift, kotlin, wasm, sql, lua, dart, zig), the conformance line
+  (js and py both 200/200), the catalogue line (every plan code has a page; 185 are marked not
+  implemented), the grammar caveat and the three token-benchmark numbers.
+- **docs/guides/pitfalls.md**: the `let`/`const` entry now describes **E4026** (it still described
+  the old silent check + run-time `TypeError`), the loops entry now describes labelled loops
+  (`outer: for …`, `break outer`, `E3020`/`E3021`) instead of calling them a gap, and the summary
+  table follows both.
+- **docs/audit/REPOSITORY_AUDIT.md** and **ops/runs/final-report.md**: the current test count and
+  the backend-coverage sentence.
+- **A bug found while checking the guide's own claim**: a module-level `const` binding was not
+  recorded as immutable, so `const x = 1` followed by `x = 2` passed `setuc check` and then failed
+  at run time with `TypeError: Assignment to constant variable`. `constDecl` now marks the binding
+  immutable → E4026, with an assertion in `tests/typecheck/immutable.test.ts`.

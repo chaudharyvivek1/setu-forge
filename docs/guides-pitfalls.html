@@ -104,22 +104,18 @@ it.</li>
 
 print(main())
 </code></pre>
-<p><strong>What happens.</strong> <code>setuc check</code> prints <code>ok (0 diagnostics)</code> and exits 0. The language reference
-says rebinding the name is a compile error, but the type checker of this build has no flow
-analysis and does not model immutability, so the rebinding is not reported. The mistake is not
-silent any more, though: the JavaScript the compiler emits binds a <code>let</code> with <code>const</code>, so
-<code>setuc run</code> fails at run time with</p>
-<pre><code>TypeError: Assignment to constant variable.
-</code></pre>
-<p>and exits 1 — <code>setuc build --target js</code> still emits the module. A <code>const</code> reassigned the same
-way, and a compound assignment to a <code>let</code> (<code>x += 1</code>), fail identically. <strong>Known gap</strong>: the
-rebinding is caught by the target language at run time, not by <code>setuc check</code> at compile time.</p>
+<p><strong>What happens.</strong> <code>setuc check</code> reports <strong><code>E4026</code> &quot;Cannot mutate an immutable binding&quot;</strong> at the
+target of the assignment and exits 1 — <code>let</code> introduces an immutable binding, and rebinding the
+name is a compile error (LANG-031). No module is emitted. The same code is reported for a <code>const</code>
+reassigned the same way, for a compound assignment to a <code>let</code> (<code>x += 1</code>), for a <code>for</code> loop
+variable and for a name a <code>match</code> arm binds. A parameter is immutable too unless it is declared
+<code>mut</code>: <code>fn f(x: int)</code> with <code>x = 2</code> is <code>E4026</code>, <code>fn f(mut x: int)</code> is assignable, and
+<code>fn bump(mut self: P)</code> mutates the receiver.</p>
 <p>What the checker does catch is the type of an assignment and of an annotated binding: a <code>let mut x: int = 0</code> followed by <code>x = &quot;text&quot;</code> is <code>E4002</code>, and <code>let x: string = 1</code> is <code>E4001</code>. Shadowing a
 name in an inner block is legal and is not reported either — the reference&#39;s lint is not
 implemented.</p>
 <p><strong>What to do instead.</strong> Write <code>let mut x = 1</code> when the value changes; the mutation is then
-intended, and a wrong-typed assignment is still <code>E4002</code>. Do not rely on <code>setuc check</code> to catch a
-rebinding of a <code>let</code> or a <code>const</code> — the only signal is the run-time <code>TypeError</code>.</p>
+intended, and a wrong-typed assignment is still <code>E4002</code>.</p>
 <h2><code>if</code> and <code>else</code></h2>
 <p><strong>Pitfall.</strong> Using <code>if</code> as a value with no <code>else</code>, or with two branches of different types.</p>
 <pre><code class="language-setu">fn pick(n: int) -&gt; int {
@@ -190,9 +186,10 @@ or a <code>while</code> condition that is not a <code>bool</code>.</p>
 </code></pre>
 <p><strong>What happens.</strong> <code>break</code> and <code>continue</code> parse, type-check and run: the snippet above is
 accepted, and <code>if x &lt; 0 { continue }</code> skips the iteration. A <code>break</code> or <code>continue</code> with no loop
-around it is <code>E2013</code> / <code>E2014</code>. A labelled form (<code>break outer</code>) and a loop label (<code>outer: for …</code>)
-still do not parse — <code>E2001</code> at the word, and a label is <code>E2001</code> plus <code>E3001</code>. <strong>Known gap</strong>: the
-grammar has no label production yet.</p>
+around it is <code>E2013</code> / <code>E2014</code>. Loops can be labelled too — <code>outer: for x in xs { … break outer }</code>
+and <code>outer: while cond { … continue outer }</code> — with <code>E3020</code> &quot;Label not found&quot; for a label no
+enclosing loop declares and <code>E3021</code> &quot;Duplicate label&quot; for a second loop with the same name. Labels
+go on <code>for</code> and <code>while</code>; <code>outer: { … }</code> and <code>outer: if …</code> are <code>E2001</code>.</p>
 <p>Everything else the loop body needs works now. A list literal parses, checks clean and runs:
 <code>let xs = [1, 2, 3]</code> followed by <code>print(xs)</code> prints <code>[1, 2, 3]</code>. <code>for x in xs</code> iterates it, and
 so does <code>for x in [1, 2, 3]</code> — a list literal written directly as the iterable. <code>xs[0]</code> reads an
@@ -407,7 +404,7 @@ than a plain value.</p>
 </thead>
 <tbody><tr>
 <td><code>let</code> / <code>const</code></td>
-<td><code>check</code> is silent; <code>run</code> fails with <code>TypeError: Assignment to constant variable</code></td>
+<td>rebinding a <code>let</code> is <code>E4026</code> at check time; <code>let mut</code> and <code>mut</code> parameters are assignable</td>
 <td>compile error</td>
 </tr>
 <tr>
@@ -422,7 +419,7 @@ than a plain value.</p>
 </tr>
 <tr>
 <td>loops</td>
-<td>labels (<code>outer: for …</code>, <code>break outer</code>) do not parse; <code>break</code>, <code>continue</code>, list literals and list indexing work</td>
+<td><code>break</code>, <code>continue</code>, labelled loops (<code>outer: for …</code>, <code>break outer</code>), list literals and list indexing work; a label on a bare block is <code>E2001</code></td>
 <td>loop control as in the reference</td>
 </tr>
 <tr>

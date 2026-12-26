@@ -183,11 +183,12 @@ verified against the original — and it exposed four compiler gaps that are now
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/runs/fix-setu-port-findings.md"><code>ops/runs/fix-setu-port-findings.md</code></a>).</p>
 <h2>Honest status — what is real today</h2>
 <ul>
-<li><strong>Tests:</strong> 2,169 (2,163 pass, 6 skipped); the gate is <code>bash tools/verify.sh</code>.</li>
-<li><strong>Works today:</strong> the JS backend is the one the conformance corpus runs; the core language above
-compiles and runs.</li>
+<li><strong>Tests:</strong> 2,242 (2,236 pass, 6 skipped); the gate is <code>bash tools/verify.sh</code>.</li>
+<li><strong>Works today:</strong> the conformance corpus runs on the JavaScript and Python targets (both
+200/200; TypeScript is compile-only on Node 20); the core language above compiles and runs.
+Six more backends — java, go, rust, cs, php, ruby — are compiled and run by CI on every push.</li>
 <li><strong>Specified but not implemented yet:</strong> the standard library (63 modules — no <code>fs</code>, <code>http</code>, JSON);
-12 of 17 backends are structural-check-only. <code>impl</code> methods and <code>agent</code> blocks now emit on the
+the other 8 backends are structural-check-only. <code>impl</code> methods and <code>agent</code> blocks emit on the
 JavaScript target (a method on the struct prototype; an agent as a module-level descriptor).</li>
 <li><strong>Token benchmark:</strong> three measured numbers against the plan&#39;s 55% claim. The module summary
 saves <strong>43.6%</strong> (4,442 → 2,506 tokens on 3 one-shot tasks) and the 40-turn agent task saves
@@ -197,8 +198,9 @@ diagnostic, the <code>setuc check --format json</code> document costs <strong>96
 render. Of the plan&#39;s five mechanisms, two are measured outright, one in part, and two — pack
 hash cache, compact grammar — are not measured at all. See
 <a href="benchmark-token-benchmark-v2.html">the v2 report</a> and <a href="benchmark-token-benchmark-v1.html">v1</a>.</li>
-<li><strong>Known gaps</strong> listed in the <a href="index.html">README</a>: labelled <code>break</code>, parameter
-immutability, 185 plan codes without a catalogue page, stdlib missing.</li>
+<li><strong>Known gaps</strong> listed in the <a href="index.html">README</a>: 8 backends structural-only, the plan&#39;s
+grammar pages older than the parser, 185 plan codes with a page marked not implemented, the
+standard library missing.</li>
 </ul>
 <h2>Why someone would download / use it</h2>
 <ul>

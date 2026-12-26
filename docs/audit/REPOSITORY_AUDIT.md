@@ -4,8 +4,8 @@
 **Method:** every finding below was reproduced in a checkout of `main` with `npm run build`,
 `npm test`, `bash tools/verify.sh` and the CLI. Nothing here is inferred from documentation.
 
-**Verdict:** the gate is green (2,169 tests at the audit; 2,195 after the two fixes below;
-2,189 pass, 6 skipped, 0 fail; `VERIFY PASSED`), and
+**Verdict:** the gate is green (2,169 tests at the audit; **2,242** after the six fix batches —
+2,236 pass, 6 skipped, 0 fail; `VERIFY PASSED`), and
 the repository is in good shape: 150/150 plan work packages plus nine gap-closure packages, 17
 backend emitters, a verified SIR, and a documentation set that is checked against the code by
 four generators. There is **no P0 finding**. What is left is honesty about what is not built and
@@ -17,7 +17,9 @@ three concrete Python conformance failures.
   `run`, `explain`, `fmt`, `sir`, `ledger` all run against the checkout.
 - The **JavaScript** backend is the one the conformance corpus runs: 200/200 core cases pass.
   Python passes 197/200 (3 real failures, §4.1). TypeScript is compile-only on Node 20.
-- 12 of the 17 emitters are structural-check-only: no toolchain in CI, so no output is executed.
+- 8 of the 17 emitters are structural-check-only: no toolchain in CI, so no output is executed.
+  (Six more — java, go, rust, cs, php, ruby — are compiled and run by `.github/workflows/backends.yml`
+  since audit batch 6.)
 - The standard library is specified (63 modules) and **not implemented** — documented as such in
   the README and in `docs/guides/stdlib-effects.md`.
 - `impl` methods and `agent` blocks parse and type-check, but the JavaScript backend reports
@@ -47,12 +49,12 @@ three concrete Python conformance failures.
 
 | Capability | Status | Evidence |
 |---|---|---|
-| lexer → parser → CST → AST → names → types → effects → HIR | shipped, tested | `npm test`; 2,169 tests |
+| lexer → parser → CST → AST → names → types → effects → HIR | shipped, tested | `npm test`; 2,242 tests |
 | HIR → SIR lowering, SIR verifier, 8 SIR passes | shipped, tested | `setuc sir examples/hello.setu --passes const-fold,cse,dce` verifies |
 | JavaScript backend | shipped — 200/200 core conformance | `src/conformance/multi-target.ts` run on `tests/fixtures/corpus/core` |
 | Python backend | partial — 197/200 | §4.1 |
 | TypeScript backend | compile-only on Node 20 (cannot execute TS) | multi-target report: 200 skipped, reason recorded |
-| 14 other emitters (java, go, rust, cs, cpp, swift, kotlin, wasm, sql, php, ruby, lua, dart, zig) | structural only | `docs/backends/feature-matrix.md`: 12 features × 17 backends, probed from code |
+| 14 other emitters (java, go, rust, cs, cpp, swift, kotlin, wasm, sql, php, ruby, lua, dart, zig) | six compiled and run in CI (java, go, rust, cs, php, ruby); eight structural only | `docs/backends/feature-matrix.md` (12 features × 17 backends) and `.github/workflows/backends.yml` |
 | `setuc check --format json\|sarif` | shipped | `src/diagnostics/json.ts`, `sari.ts` |
 | formatter (`fmt`), `explain`, `sir`, `ledger` | shipped | CLI help; tests |
 | LSP server | implemented (library) | `src/lsp/server.ts`: initialize, didOpen, hover, definition, references, codeActions |
@@ -200,7 +202,7 @@ language gap); add toolchain CI jobs for the backends whose runners already have
 | Command | Result |
 |---|---|
 | `npm run build` | clean |
-| `npm test` | 2,169 tests — 2,163 pass, 6 skipped, 0 fail |
+| `npm test` | 2,242 tests — 2,236 pass, 6 skipped, 0 fail |
 | `bash tools/verify.sh` | VERIFY PASSED (typecheck, build, tests, docs, determinism) |
 | multi-target over `tests/fixtures/corpus/core` | js 200/200, py 197/200, ts compile-only |
 | `node dist/src/cli.js build tests/fixtures/agents/ok-agent.setu --target js` | E8901 (agent not emitted) |

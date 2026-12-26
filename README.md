@@ -19,7 +19,7 @@ source, **17 targets**, and no silent mistakes.
 | | |
 |---|---|
 | Work packages | **150 / 150 merged** — phases 0–5 complete, plus nine gap-closure packages |
-| Tests | **2,169** (2,163 pass, 6 skipped — JDK-only) |
+| Tests | **2,242** (2,236 pass, 6 skipped — the JDK-only Java runtime cases) |
 | Gate | `bash tools/verify.sh` — typecheck, build, tests, docs, determinism — **green on `main`** |
 | Compiler | ~126k lines of TypeScript, Node 20, no runtime dependency |
 | Backends | **17** emitters under `src/backend/` |
@@ -151,12 +151,13 @@ python3 tools/ledger.py status   # where the project is
 
 Recorded in [`ops/runs/final-report.md`](ops/runs/final-report.md) and the gap-closure reports:
 
-- 12 of the 17 backends are structural-check-only in CI (their toolchains are not installed);
-  the conformance corpus runs on JavaScript and Python (both 200/200), TypeScript is compile-only.
-- labelled `break outer` and loop labels do not parse; the grammar has no label production.
-- a function parameter is assignable — the plan does not say a parameter is immutable.
-- 185 plan codes have no catalogue page yet (E41xx, E70xx, E80xx, parts of other families).
+- 6 of the 17 backends are compiled and run in CI (java, go, rust, cs, php, ruby); the other 8
+  (cpp, swift, kotlin, wasm, sql, lua, dart, zig) are structural-check-only, probed as text. The
+  conformance corpus runs on JavaScript and Python (both 200/200); TypeScript is compile-only.
+- the grammar file is a support addendum: the plan's own GRAM pages still describe the older
+  shapes (the precedence table has no bitwise operators, no assignment production).
 - the standard library is specified in the plan (63 modules) and not implemented.
+- every plan code has a catalogue page now, but 185 of them are marked **not implemented**.
 - the token benchmark measures three numbers against the plan's 55 % claim: **43.6 %** for the
   module summary on 3 one-shot tasks, **78.6 %** for the 40-turn agent task (17,382 → 3,719
   tokens, its baseline rewriting whole files), and a negative one for the structured diagnostics

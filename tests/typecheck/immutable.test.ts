@@ -255,6 +255,14 @@ test("typecheck: reading and shadowing are not E4026, and a plain parameter is",
     ["fn bump(mut a: int) -> int {", "  a = a + 1", "  return a", "}", ""].join("\n"),
   );
   assert.deepEqual(codes(mutParam), [], "an assignment to a `mut` parameter is not E4026");
+
+  // A module-level `const` is an immutable binding too: before this was recorded the check was
+  // silent and the emitted JavaScript failed at run time (TypeError: Assignment to constant
+  // variable).
+  const constBinding = checkSource(["const x = 1", "x = 2", "print(x)", ""].join("\n"));
+  assert.deepEqual(codes(constBinding), [CODE], "an assignment to a `const` is E4026");
+  const constRead = checkSource(["const x = 1", "print(x)", ""].join("\n"));
+  assert.deepEqual(codes(constRead), [], "reading a `const` is not an error");
 });
 
 // ---- 5. the diagnostic -------------------------------------------------------------------------

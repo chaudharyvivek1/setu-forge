@@ -1,6 +1,6 @@
 # Setu Forge — the plan is complete
 
-**When:** 2026-12-26. **150 of 150 work packages merged, plus nine gap-closure packages. 2,169 tests. The gate is green.**
+**When:** 2026-12-26. **150 of 150 work packages merged, plus nine gap-closure packages and six audit fix batches. 2,242 tests. The gate is green.**
 
 ## By phase
 
