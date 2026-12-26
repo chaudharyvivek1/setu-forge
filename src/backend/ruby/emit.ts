@@ -781,6 +781,9 @@ class RubyEmitter {
         const index = this.expr(node.index);
         return `${RUNTIME_NAME}.index(${object}, ${index})`;
       }
+      case "listLiteral":
+        this.report("E9802", node.span, "list literal");
+        return "nil";
       case "matchExpr":
         return this.matchExpr(node);
     }

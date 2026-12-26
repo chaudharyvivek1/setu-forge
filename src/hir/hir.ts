@@ -26,9 +26,9 @@
  *
  * Spans are UTF-8 byte offsets into the source text, 0-based and half-open `[start, end)`.
  * The HIR has no `group` node and no `macroDecl`: the lowering drops grouping (the tree already
- * carries it) and reports macros as unsupported (`src/hir/lower.ts`). The `listLiteral` and
- * `recordLiteral` nodes keep the source text of an agent's `tools`/`budget` item, because the
- * AST keeps them whole too.
+ * carries it) and reports macros as unsupported (`src/hir/lower.ts`). The `listLiteral` node keeps
+ * the source text of an agent's `tools` item, and the same kind is the expression list literal
+ * `[a, b]` (GAP-7). The `recordLiteral` node keeps the source text of an agent's `budget` item.
  */
 
 import type { LiteralKind } from "../frontend/ast.js";
@@ -284,10 +284,17 @@ export interface HirAgentItem extends HirNodeBase {
  *  source text too and a later pass parses the elements. */
 export type HirRawLiteral = HirListLiteral | HirRecordLiteral;
 
-/** The `[...]` of an agent's `tools` item: `raw` is its source text without trivia. */
+/** `list = '[' [ expr { ',' expr } ] ']'` (GRAM-011) — a list literal. `elements` are the element
+ *  expressions in source order and `raw` is the literal's source text without trivia.
+ *
+ *  Two places share the kind. As an expression it is the list literal (`[1, 2, 3]`, `[]`). As an
+ *  agent's `tools: [...]` item it is the raw list the agent checker reads: `raw` is the delimited
+ *  text and `elements` is empty, because element-level parsing of an agent item is not this
+ *  pass's job. */
 export interface HirListLiteral extends HirNodeBase {
   readonly kind: "listLiteral";
   readonly raw: string;
+  readonly elements: readonly HirExpr[];
 }
 
 /** The `{...}` of an agent's `budget` item: `raw` is its source text without trivia. */
@@ -656,7 +663,8 @@ export type HirExpr =
   | HirPipe
   | HirAssign
   | HirMember
-  | HirIndex;
+  | HirIndex
+  | HirListLiteral;
 
 /** Every HIR node. */
 export type HirNode =

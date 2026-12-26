@@ -1,0 +1,11 @@
+// A list literal passed to a function that takes `list[int]` and loops over it.
+fn total(xs: list[int]) -> int {
+  let mut sum = 0
+  for x in xs {
+    sum += x
+  }
+  return sum
+}
+
+print(total([1, 2, 3, 4]))
+print(total([]))

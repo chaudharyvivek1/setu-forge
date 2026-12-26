@@ -931,6 +931,9 @@ class FnChecker {
         this.walkExpr(expr.object, escaping);
         this.walkExpr(expr.index, escaping);
         return;
+      case "listLiteral":
+        for (const element of expr.elements) this.walkExpr(element, escaping);
+        return;
       default: {
         const never: never = expr;
         return never;

@@ -876,6 +876,9 @@ class CsEmitter {
         const index = this.expr(node.index);
         return { text: `${RUNTIME_NAME}.index(${object}, ${index})`, prec: PREC.primary };
       }
+      case "listLiteral":
+        this.report("E9202", node.span, "list literal");
+        return { text: `${RUNTIME_NAME}.NONE`, prec: PREC.primary };
       case "matchExpr":
         return this.matchExpr(node);
     }

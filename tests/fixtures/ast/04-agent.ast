@@ -1,7 +1,7 @@
 sourceFile
   agentDecl name="reviewer"
     agentItem name="tools"
-      listLiteral raw="[\"read\",\"grep\"]"
+      listLiteral elements=[] raw="[\"read\",\"grep\"]"
     agentItem name="budget"
       recordLiteral raw="{steps:10,time:60}"
     fnDecl async=false effects=[] exported=false generics=[] name="helper"

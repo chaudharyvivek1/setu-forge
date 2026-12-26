@@ -939,6 +939,9 @@ class ZigEmitter {
         return this.unary(node);
       case "ifExpr":
         return this.ifExpr(node);
+      case "listLiteral":
+        this.report("E8802", node.span, "list literal");
+        return "undefined";
       case "matchExpr":
         return this.matchExpr(node);
       case "lambda":

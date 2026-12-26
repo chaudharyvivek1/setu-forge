@@ -1,0 +1,5 @@
+// A list of lists: the element type is `list[int]`, and the index chain reads through both.
+let rows = [[1, 2], [3, 4]]
+print(rows[0][1])
+print(rows[1][0])
+print(rows)

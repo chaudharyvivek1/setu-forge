@@ -836,8 +836,13 @@ class Resolver {
 
       // ---- expressions ----
       case "literal":
-      case "listLiteral":
       case "recordLiteral":
+        return;
+      case "listLiteral":
+        // `[a, b, c]` (GAP-7): the elements are expressions, so the names in them are used here.
+        // An agent's `tools: [...]` item shares the kind but carries no elements (`elements` is
+        // empty), so nothing is visited for it.
+        for (const element of node.elements) this.visit(element, scope);
         return;
       case "ident":
         this.useIdent(node, scope);

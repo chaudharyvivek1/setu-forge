@@ -644,6 +644,9 @@ class LuaEmitter {
         return this.unary(node);
       case "ifExpr":
         return this.ifExpr(node);
+      case "listLiteral":
+        this.report("E9902", node.span, "list literal");
+        return "nil";
       case "matchExpr":
         return this.matchExpr(node);
       case "lambda":

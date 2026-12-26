@@ -807,6 +807,9 @@ class WasmEmitter {
       case "lambda":
         this.report("E8942", node.span, "'fn' lambda");
         return placeholder();
+      case "listLiteral":
+        this.report("E8942", node.span, "list literal");
+        return placeholder();
       case "matchExpr":
         this.report("E8942", node.span, "'match'");
         return placeholder();
@@ -1244,6 +1247,8 @@ class WasmEmitter {
    *  type checker. `unknown` when it cannot tell. */
   private inferType(node: HirExpr): WasmValueType {
     switch (node.kind) {
+      case "listLiteral":
+        return "unknown";
       case "literal":
         return literalType(node);
       case "ident": {

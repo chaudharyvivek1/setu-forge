@@ -219,7 +219,8 @@ test("conformance: edge-case corpus", async () => {
   assert.ok(source("col03-empty-struct").includes("struct S {"), "col03 declares no struct");
   assert.ok(source("col04-empty-list").includes("[]"), "col04 holds no empty list");
   assert.ok(source("col05-single-element-list").includes("[1]"), "col05 holds no one-element list");
-  assert.equal(byId.get("col05-single-element-list")?.kind, "reject");
+  // A list literal parses now (GAP-7): the case is a run case, not a reject case.
+  assert.equal(byId.get("col05-single-element-list")?.kind, "run");
 
   // nested match, and shadowing
   assert.ok(

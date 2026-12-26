@@ -1,0 +1,4 @@
+// A list literal of strings, read by index.
+let names = ["ada", "grace", "alan"]
+print(names[1])
+print(names)

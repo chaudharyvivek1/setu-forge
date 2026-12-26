@@ -662,11 +662,18 @@ export interface Index extends AstNodeBase {
   readonly index: Expr;
 }
 
-/** The `[...]` list of an agent's `tools` item (GRAM-011), kept whole: `raw` is its source text
- *  without trivia. Element-level parsing is out of this pass's scope. */
+/** `list = '[' [ expr { ',' expr } ] ']'` (GRAM-011) — a list literal: `[1, 2, 3]` or the empty
+ *  list `[]`. `elements` are the element expressions in source order (`[]` for the empty list),
+ *  and `raw` is the literal's source text without trivia.
+ *
+ *  One node kind serves two places. In an expression it is the list literal the grammar's
+ *  `literal` rule names. As an agent's `tools: [...]` item (GRAM-009) the parser keeps the
+ *  delimited text whole: `raw` is that text and `elements` is empty, because element-level
+ *  parsing of an agent item is the agent checker's job (`src/agents/check.ts` reads `raw`). */
 export interface ListLiteral extends AstNodeBase {
   readonly kind: "listLiteral";
   readonly raw: string;
+  readonly elements: readonly Expr[];
 }
 
 /** The `{...}` record of an agent's `budget` item (GRAM-011), kept whole: `raw` is its source
@@ -692,7 +699,8 @@ export type Expr =
   | Group
   | Assign
   | Member
-  | Index;
+  | Index
+  | ListLiteral;
 
 /** A node that is a piece of another node rather than a whole item, statement or expression. */
 export type Aux =

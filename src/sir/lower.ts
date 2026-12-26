@@ -898,6 +898,9 @@ class FunctionLower {
   private lowerExpr(expr: HirExpr): string | null {
     if (this.cur === null) return null;
     switch (expr.kind) {
+      case "listLiteral":
+        this.report("SIR-LOWER-UNSUPPORTED", "a list literal is not lowered to SIR", expr.span);
+        return null;
       case "literal":
         return this.lowerLiteral(expr.literalKind, expr.text);
       case "ident": {

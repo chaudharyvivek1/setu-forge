@@ -801,6 +801,10 @@ class JsEmitter {
         const index = this.expr(node.index, 0);
         return { text: `${RUNTIME_NAME}.index(${object}, ${index})`, prec: PREC.postfix };
       }
+      case "listLiteral": {
+        const items = node.elements.map((element) => this.expr(element, 0));
+        return { text: `${RUNTIME_NAME}.list(${items.join(", ")})`, prec: PREC.postfix };
+      }
       case "matchExpr":
         this.report("E8902", node.span, "'match'");
         return { text: "undefined", prec: PREC.primary };

@@ -762,6 +762,9 @@ class TsEmitter {
         const index = this.expr(node.index, 0);
         return { text: `${RUNTIME_NAME}.index(${object}, ${index})`, prec: PREC.postfix };
       }
+      case "listLiteral":
+        this.report("E8952", node.span, "list literal");
+        return { text: "undefined", prec: PREC.primary };
       case "matchExpr":
         this.report("E8952", node.span, "'match'");
         return { text: UNEMITTED_EXPRESSION, prec: PREC.primary };

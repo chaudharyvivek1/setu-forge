@@ -1,10 +1,10 @@
 {
   "id": "col05-single-element-list",
-  "kind": "reject",
+  "kind": "run",
   "targets": [
     "js"
   ],
-  "expectDiagnostics": [
-    "E2001"
-  ]
+  "expectStdout": "1\n",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
 }

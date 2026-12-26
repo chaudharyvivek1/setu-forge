@@ -724,6 +724,9 @@ class KotlinEmitter {
         const index = this.expr(node.index);
         return { text: `${RUNTIME_NAME}.index(${object}, ${index})`, prec: PREC.primary };
       }
+      case "listLiteral":
+        this.report("E9502", node.span, "list literal");
+        return { text: "null", prec: PREC.primary };
       case "matchExpr":
         return this.matchExpr(node);
     }

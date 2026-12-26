@@ -793,6 +793,9 @@ class PyEmitter {
         // Python has no assignment expression: an assignment is emitted as a statement only.
         this.report("E8972", node.span, "assignment used as an expression");
         return { text: "None", prec: PREC.primary };
+      case "listLiteral":
+        this.report("E8972", node.span, "list literal");
+        return { text: "None", prec: PREC.primary };
       case "matchExpr":
         this.report("E8972", node.span, "'match'");
         return { text: "None", prec: PREC.primary };
