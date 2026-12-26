@@ -166,6 +166,7 @@ function inDeferredBody(ctx: Ctx): Ctx {
 }
 
 const ARITHMETIC_OPS: ReadonlySet<string> = new Set(["+", "-", "*", "/", "%"]);
+const BITWISE_OPS: ReadonlySet<string> = new Set(["&", "|", "^", "<<", ">>", ">>>"]);
 const ORDER_OPS: ReadonlySet<string> = new Set(["<", ">", "<=", ">="]);
 const EQUALITY_OPS: ReadonlySet<string> = new Set(["==", "!="]);
 const LOGIC_OPS: ReadonlySet<string> = new Set(["and", "or", "&&", "||"]);
@@ -176,6 +177,11 @@ const SIGN_OPS: ReadonlySet<string> = new Set(["-", "+"]);
  *  conversion, so `int` and `float` do not mix). */
 function isNumeric(type: SType): boolean {
   return type.kind === "prim" && (type.name === "int" || type.name === "float");
+}
+
+/** True when a type is `int` — the operand type the bitwise operators take. */
+function isInt(type: SType): boolean {
+  return type.kind === "prim" && type.name === "int";
 }
 
 /** True when both types are the same numeric primitive. */
@@ -762,6 +768,14 @@ class Checker {
     const builtin = this.builtinFor(call.callee);
     if (builtin !== undefined) return this.builtinCallType(call, builtin, ctx);
 
+    // `Point(1, 2)` — a struct name in callee position is the struct's constructor (LANG-017):
+    // the fields, in declaration order, are the parameters, and the value has the struct's
+    // named type. Before this check a struct constructor was E4018 "cannot call a non-function".
+    if (call.callee.kind === "ident") {
+      const info = this.env.structs.get(call.callee.name);
+      if (info !== undefined) return this.structCtorType(call, info, ctx);
+    }
+
     const calleeType = this.typeOf(call.callee, ctx);
     if (calleeType.kind === "never") {
       for (const arg of call.args) this.typeOf(arg.value, ctx);
@@ -773,6 +787,28 @@ class Checker {
       return NEVER;
     }
     return this.userCallType(call, instantiate(calleeType, this.supply), ctx);
+  }
+
+  /** `Point(1, 2)`: a struct name called as its constructor. The fields, in declaration order,
+   *  are the parameters — a wrong count is E4005 and a wrong field type is E4004, the codes a
+   *  call to a function reports. */
+  private structCtorType(call: Call, info: StructInfo, ctx: Ctx): SType {
+    const fields = [...info.fields.values()];
+    if (call.args.length !== fields.length) {
+      this.report(
+        "E4005",
+        call.span,
+        `Expected ${fields.length} argument(s), found ${call.args.length}.`,
+      );
+    }
+    let substitution: Substitution = EMPTY_SUBSTITUTION;
+    call.args.forEach((arg, index) => {
+      const argType = this.typeOf(arg.value, ctx);
+      const fieldType = fields[index];
+      if (fieldType === undefined) return;
+      substitution = this.unifyArgument(argType, fieldType, arg.value.span, substitution);
+    });
+    return named(info.name, []);
   }
 
   /** A call to a function the program declares (or to a function value). */
@@ -911,6 +947,12 @@ class Checker {
     if (ORDER_OPS.has(op)) {
       if (sameNumeric(left, right) || (isString(left) && isString(right))) return BOOL;
       if (this.inferredOperand(left, right, isNumericOrString) !== null) return BOOL;
+      return this.operatorError(expr.span, op, left, right);
+    }
+    if (BITWISE_OPS.has(op)) {
+      if (isInt(left) && isInt(right)) return INT;
+      const inferred = this.inferredOperand(left, right, isInt);
+      if (inferred !== null) return inferred;
       return this.operatorError(expr.span, op, left, right);
     }
     if (ARITHMETIC_OPS.has(op)) {
@@ -1217,6 +1259,11 @@ class Checker {
       if (element !== undefined) return element;
       this.report("E4019", expr.span, `The tuple has no element \`${expr.name}\`.`);
       return NEVER;
+    }
+    // `.len()` on a list or a string (LANG-030, the Len trait): a method of no arguments that
+    // gives an `int`. The JS backend lowers the call to the runtime shim's `len` helper.
+    if ((object.kind === "list" || isString(object)) && expr.name === "len") {
+      return fnOf([], INT);
     }
     this.report(
       "E4019",

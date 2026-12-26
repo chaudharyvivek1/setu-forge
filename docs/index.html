@@ -139,9 +139,11 @@ print([1, 2, 3])                // [1, 2, 3]
 <p>That file is <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/examples/hello.setu"><code>examples/hello.setu</code></a> — run it with
 <code>node dist/src/cli.js run examples/hello.setu</code>.</p>
 <p>The front end and the JavaScript backend cover the core language: <code>let</code> / <code>let mut</code>, <code>if</code> /
-<code>else</code>, <code>while</code>, <code>for</code>, <code>break</code> / <code>continue</code>, functions, recursion, <code>struct</code>, <code>enum</code>, <code>match</code>,
-list literals and indexing, <code>Option</code> / <code>Result</code>, <code>try</code> / <code>throw</code> / <code>defer</code>, closures, pipes,
-<code>effect</code> declarations, <code>task</code> and <code>agent</code> blocks. Diagnostics carry a code, a cause and a fix;
+<code>else</code>, <code>while</code>, <code>for</code>, <code>break</code> / <code>continue</code>, functions, recursion, <code>struct</code> (with <code>Point(1, 2)</code>
+constructors), <code>enum</code>, <code>match</code>, list literals, indexing and <code>.len()</code>, the bitwise operators
+<code>&amp;</code> <code>|</code> <code>^</code> <code>&lt;&lt;</code> <code>&gt;&gt;</code> <code>&gt;&gt;&gt;</code>, the <code>std.math</code> prelude (<code>abs</code>, <code>min</code>, <code>max</code>, <code>floor</code>, <code>ceil</code>,
+<code>round</code>, <code>sqrt</code>, <code>ln</code>, <code>cos</code>, <code>sin</code>), <code>Option</code> / <code>Result</code>, <code>try</code> / <code>throw</code> / <code>defer</code>, closures,
+pipes, <code>effect</code> declarations, <code>task</code> and <code>agent</code> blocks. Diagnostics carry a code, a cause and a fix;
 <code>E4026</code> for instance rejects an assignment to an immutable <code>let</code> at compile time instead of
 letting it crash at run time.</p>
 <p>What is <em>not</em> there yet is written down, not hidden: see <strong>Known gaps</strong> below.</p>

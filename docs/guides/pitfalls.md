@@ -320,11 +320,10 @@ literal does not parse. The field name `x` inside the braces is `E3001`, and the
 `E4019` (the `let` it reads was never bound). Fields go one per line with a comma; the same goes
 for the cases of an enum.
 
-Then `Point(1, 2)` itself is reported by the type checker as `E4018` "Cannot call a non-function",
-because a struct constructor is not modelled as a call. That one is a false positive you can
-ignore: it is an analysis error, so `setuc build --target js` prints it, counts it, and still
-emits the module. A field the struct does not have is `E4007` — `fn f(p: Point) -> int { p.z }` —
-when the type of the value is known.
+`Point(1, 2)` — the positional constructor — checks clean: the type checker types a struct name
+in callee position as the struct's constructor, its fields in declaration order as the
+parameters (a wrong count is `E4005`, a wrong field type is `E4004`). A field the struct does not
+have is `E4007` — `fn f(p: Point) -> int { p.z }` — when the type of the value is known.
 
 Enum values work now. `let c = Colour.Red` checks clean, builds and prints `Red`; so does
 `Colour.Red == Colour.Red`, a payload case such as `Shape.Circle(2.5)`, and passing a case to a
@@ -456,7 +455,7 @@ than a plain value.
 | loops | labels (`outer: for …`, `break outer`) do not parse; `break`, `continue`, list literals and list indexing work | loop control as in the reference |
 | closures | mutating capture is not diagnosed; runs and prints `1` on JS | capture by value |
 | Option / Result | no `Some` / `Ok` / `Err`, no `.unwrap()`, `let x = none` untyped | constructors and methods from the prelude |
-| structs / enums | `Point(1, 2)` is `E4018`; the brace literal does not parse; `Colour.Red` works | positional and named construction |
+| structs / enums | the brace literal does not parse; `Point(1, 2)` and `Colour.Red` work | named construction |
 | effects | `effect Name { … }` does not parse; seven standard names only | a declared effect |
 | generics | bound checked at the annotation only; recursive generic silent | bound at the call; `E4024` |
 | `?` | `Result` not modelled; `?` in a non-Option function silent | `?` on `Result` and `Option` |

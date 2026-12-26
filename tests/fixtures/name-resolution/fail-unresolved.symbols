@@ -12,9 +12,19 @@ sym 10 map preludeItem public prelude
 sym 11 print preludeItem public prelude
 sym 12 panic preludeItem public prelude
 sym 13 assert preludeItem public prelude
-sym 14 main fn private module
+sym 14 abs preludeItem public prelude
+sym 15 min preludeItem public prelude
+sym 16 max preludeItem public prelude
+sym 17 floor preludeItem public prelude
+sym 18 ceil preludeItem public prelude
+sym 19 round preludeItem public prelude
+sym 20 sqrt preludeItem public prelude
+sym 21 ln preludeItem public prelude
+sym 22 cos preludeItem public prelude
+sym 23 sin preludeItem public prelude
+sym 24 main fn private module
 # bindings: span name -> symbol role scope
-bind 60-97 main -> 14 declaration 1
+bind 60-97 main -> 24 declaration 1
 bind 73-76 int -> 1 use 2
 # diagnostics: code span detail
 diag E3001 88-95 no declaration in scope has the name `missing`

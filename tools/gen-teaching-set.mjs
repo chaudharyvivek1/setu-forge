@@ -1847,7 +1847,7 @@ print(r.unwrap().unwrap())`,
   {
     id: "structs-01-declare-and-print",
     topic: "structs",
-    prompt: "Declare a struct Point with int fields x and y, build Point(1, 2) positionally and print the value. setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare a struct Point with int fields x and y, build Point(1, 2) positionally and print the value.",
     code: `struct Point {
   x: int,
   y: int
@@ -1856,12 +1856,12 @@ print(r.unwrap().unwrap())`,
 let p = Point(1, 2)
 print(p)`,
     expectedOutput: "Point { x: 1, y: 2 }\n",
-    diagnostics: ["E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-02-field-read",
     topic: "structs",
-    prompt: "Declare Point with x and y, build Point(3, 4) and print both fields. setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Point with x and y, build Point(3, 4) and print both fields.",
     code: `struct Point {
   x: int,
   y: int
@@ -1871,12 +1871,12 @@ let p = Point(3, 4)
 print(p.x)
 print(p.y)`,
     expectedOutput: "3\n4\n",
-    diagnostics: ["E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-03-field-write",
     topic: "structs",
-    prompt: "Declare a struct Counter with one int field n, build Counter(0), set its field to 1 and print it. setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare a struct Counter with one int field n, build Counter(0), set its field to 1 and print it.",
     code: `struct Counter {
   n: int
 }
@@ -1885,12 +1885,12 @@ let c = Counter(0)
 c.n = 1
 print(c.n)`,
     expectedOutput: "1\n",
-    diagnostics: ["E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-04-four-fields",
     topic: "structs",
-    prompt: "Declare a struct Person with an int, a string, a bool and a float field, build one positionally and print it and its name. setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare a struct Person with an int, a string, a bool and a float field, build one positionally and print it and its name.",
     code: `struct Person {
   age: int,
   name: string,
@@ -1902,12 +1902,12 @@ let p = Person(30, "setu", true, 1.5)
 print(p)
 print(p.name)`,
     expectedOutput: "Person { age: 30, name: \"setu\", active: true, score: 1.5 }\nsetu\n",
-    diagnostics: ["E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-05-equality",
     topic: "structs",
-    prompt: "Declare Point with two int fields, build two equal points and print whether they are equal. setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Point with two int fields, build two equal points and print whether they are equal.",
     code: `struct Point {
   x: int,
   y: int
@@ -1917,12 +1917,12 @@ let a = Point(1, 2)
 let b = Point(1, 2)
 print(a == b)`,
     expectedOutput: "true\n",
-    diagnostics: ["E4018", "E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-06-inequality",
     topic: "structs",
-    prompt: "Declare Point, build two points with different y, and print whether they are equal and not equal. setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Point, build two points with different y, and print whether they are equal and not equal.",
     code: `struct Point {
   x: int,
   y: int
@@ -1933,12 +1933,12 @@ let b = Point(1, 3)
 print(a == b)
 print(a != b)`,
     expectedOutput: "false\ntrue\n",
-    diagnostics: ["E4018", "E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-07-pass-to-function",
     topic: "structs",
-    prompt: "Declare Point, write sum(p) returning p.x + p.y, and print sum(Point(2, 3)). setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Point, write sum(p) returning p.x + p.y, and print sum(Point(2, 3)).",
     code: `struct Point {
   x: int,
   y: int
@@ -1950,12 +1950,12 @@ fn sum(p: Point) -> int {
 
 print(sum(Point(2, 3)))`,
     expectedOutput: "5\n",
-    diagnostics: ["E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-08-return-from-function",
     topic: "structs",
-    prompt: "Declare Point, write make(a) that returns Point(a, a * 2), and print the y field of make(4). setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Point, write make(a) that returns Point(a, a * 2), and print the y field of make(4).",
     code: `struct Point {
   x: int,
   y: int
@@ -1967,12 +1967,12 @@ fn make(a: int) -> Point {
 
 print(make(4).y)`,
     expectedOutput: "8\n",
-    diagnostics: ["E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-09-nested-struct",
     topic: "structs",
-    prompt: "Declare Point and a struct Line with two Point fields, build Line(Point(0, 0), Point(3, 4)) and print the end's y. setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Point and a struct Line with two Point fields, build Line(Point(0, 0), Point(3, 4)) and print the end's y.",
     code: `struct Point {
   x: int,
   y: int
@@ -1986,12 +1986,12 @@ struct Line {
 let l = Line(Point(0, 0), Point(3, 4))
 print(l.end.y)`,
     expectedOutput: "4\n",
-    diagnostics: ["E4018", "E4018", "E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-10-string-field",
     topic: "structs",
-    prompt: "Declare a struct Label with a string field text, build Label(\"setu\") and print its text. setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare a struct Label with a string field text, build Label(\"setu\") and print its text.",
     code: `struct Label {
   text: string
 }
@@ -1999,12 +1999,12 @@ print(l.end.y)`,
 let l = Label("setu")
 print(l.text)`,
     expectedOutput: "setu\n",
-    diagnostics: ["E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-11-float-field",
     topic: "structs",
-    prompt: "Declare a struct Circle with a float field radius, build Circle(2.5) and print the radius. setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare a struct Circle with a float field radius, build Circle(2.5) and print the radius.",
     code: `struct Circle {
   radius: float
 }
@@ -2012,12 +2012,12 @@ print(l.text)`,
 let c = Circle(2.5)
 print(c.radius)`,
     expectedOutput: "2.5\n",
-    diagnostics: ["E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-12-bool-field",
     topic: "structs",
-    prompt: "Declare a struct Flag with a bool field on, build Flag(true) and print the field. setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare a struct Flag with a bool field on, build Flag(true) and print the field.",
     code: `struct Flag {
   on: bool
 }
@@ -2025,12 +2025,12 @@ print(c.radius)`,
 let f = Flag(true)
 print(f.on)`,
     expectedOutput: "true\n",
-    diagnostics: ["E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-13-field-in-expression",
     topic: "structs",
-    prompt: "Declare Point, build Point(3, 4) and print the sum of its fields with a field read inside the expression. setuc check reports E4018 on this example in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare Point, build Point(3, 4) and print the sum of its fields with a field read inside the expression.",
     code: `struct Point {
   x: int,
   y: int
@@ -2039,12 +2039,12 @@ print(f.on)`,
 let p = Point(3, 4)
 print(p.x * p.x + p.y * p.y)`,
     expectedOutput: "25\n",
-    diagnostics: ["E4018"],
+    diagnostics: [],
   },
   {
     id: "structs-14-list-field",
     topic: "structs",
-    prompt: "Declare a struct Bag whose only field is a list[int], build Bag([1, 2, 3]) and print the field. A struct is built positionally in this build, so the named-field form does not parse; setuc check also reports E4018 on the positional Bag(...) constructor, and setuc build and setuc run still accept it.",
+    prompt: "Declare a struct Bag whose only field is a list[int], build Bag([1, 2, 3]) and print the field. A struct is built positionally in this build, so the named-field form does not parse.",
     code: `struct Bag {
   items: list[int]
 }
@@ -2052,7 +2052,7 @@ print(p.x * p.x + p.y * p.y)`,
 let b = Bag([1, 2, 3])
 print(b.items)`,
     expectedOutput: "[1, 2, 3]\n",
-    diagnostics: ["E4018"],
+    diagnostics: [],
   },
   // ---------------------------------------------------------------- enums
   {
@@ -2371,7 +2371,7 @@ show([1, 2, 3])`,
   {
     id: "lists-09-struct-field",
     topic: "lists",
-    prompt: "Declare a struct Bag with a list[string] field items and a function size(b) that counts the items with a for loop, build Bag([\"a\", \"b\", \"c\"]) and print its size. Earlier Setu builds rejected a list literal with E2001; this build parses, compiles and runs list literals. setuc check also reports E4018 on the positional Bag(...) constructor in this build; setuc build and setuc run still accept it.",
+    prompt: "Declare a struct Bag with a list[string] field items and a function size(b) that counts the items with a for loop, build Bag([\"a\", \"b\", \"c\"]) and print its size. Earlier Setu builds rejected a list literal with E2001; this build parses, compiles and runs list literals.",
     code: `struct Bag {
   items: list[string]
 }
@@ -2386,7 +2386,7 @@ fn size(b: Bag) -> int {
 
 print(size(Bag(["a", "b", "c"])))`,
     expectedOutput: "3\n",
-    diagnostics: ["E4018"],
+    diagnostics: [],
   },
   {
     id: "lists-10-total-in-effect",

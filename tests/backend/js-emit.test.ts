@@ -321,7 +321,7 @@ test("js backend: an operator with no JavaScript mapping is reported", () => {
   const module = structuredClone(hirOf("fn f(a: int, b: int) -> int {\n  a + b\n}\n"));
   const binary = hirNodes(module).find((node) => node.kind === "binary");
   assert.ok(binary, "the fixture must hold a binary expression");
-  (binary as unknown as { op: string }).op = "^";
+  (binary as unknown as { op: string }).op = "**"; // no JS mapping: `^` is a real operator now
   const result = emitJsModule(module);
   assert.deepEqual(
     result.diagnostics.map((diagnostic) => diagnostic.code),

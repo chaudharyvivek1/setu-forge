@@ -106,7 +106,7 @@ topic:
 
 | Diagnostic | Where it appears | What it is |
 |---|---|---|
-| `E4018` | `structs`, `lists`, `option`, `result`, `error-handling` | a positional struct constructor is reported as a call of a non-function |
+| `E4018` | `option`, `result`, `error-handling` | a prelude constructor (`Some`, `Ok`, `Err`) is reported as a call of a non-function |
 | `E4019` | `option`, `result`, `error-handling` | a method call on an Option or a Result value (`x.unwrap()`) is reported as field access on a non-struct |
 | `E3001` | `option`, `result`, `error-handling` | `Some`, `Ok` and `Err` are not in scope for the checker |
 
