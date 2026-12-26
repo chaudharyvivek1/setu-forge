@@ -1,0 +1,125 @@
+# What Setu Forge is
+
+**Type:** guide | **Owner:** [Vivek Chaudhary](../../ops/owner.json) | **Status:** overview of the compiler as it stands today
+
+> The plain answer: what Setu is, the problem it solves, what `setuc` provides, what the language
+> provides, the RagForge port that drove the latest fixes, and what is real today. Everything
+> below was checked by building and running the compiler in this repository.
+
+## What Setu Forge is
+
+**Setu** is a programming language designed for **AI agents writing code**, and **`setuc`** is its
+compiler — ~126k lines of TypeScript on Node 20, no runtime dependencies, MIT licensed. The
+one-line pitch: **"One source. Eighteen targets. No silent mistakes."**
+
+## The problem it solves
+
+An AI agent that writes code today has three problems:
+
+1. **It writes the same logic 3+ times** (JS, Python, Java…) and the copies drift.
+2. **Its mistakes are silent** — a wrong type or an impossible branch only fails at run time, and
+   the model never sees why.
+3. **Context is expensive** — reading a 600-line file costs tokens on every turn.
+
+Setu attacks all three: one typed source compiled to many targets, a compiler that refuses wrong
+programs with a *code, cause and fix* per diagnostic, and a compiler-generated **module summary**
+the model reads instead of the source.
+
+## What the compiler (`setuc`) provides
+
+| Feature | What it does | Evidence |
+|---|---|---|
+| **17 target backends** | one source → JavaScript, Python, TypeScript, Java, Go, Rust, C#, C++, Swift, Kotlin, WASM, SQL, PHP, Ruby, Lua, Dart, Zig | `src/backend/`; the CLI builds `js`, `py`, `ts` today, the rest are emitters |
+| **Pipeline with a real IR** | lexer → parser → CST → AST → name resolution → type check → effect check → HIR → **SIR (84 opcodes + verifier)** → optimisation passes → backend | `setuc sir examples/hello.setu --passes const-fold,cse,dce` |
+| **288 diagnostic codes**, each with a code, a cause and a fix | a wrong program is rejected *before* code is generated | e.g. `E4026` assignment to an immutable `let`; 310 generated catalogue pages |
+| **Structured output for tools** | `check --format json` / `--format sarif` — machine-readable diagnostics for an agent loop | JSON with `schemaVersion`, `diagnostics[]`, `summary` |
+| **`setuc explain`** | compact JSON description of a module (items, signatures, effects) | run it on `examples/hello.setu` |
+| **Formatter, module summary, LSP, source maps, incremental build** | the tooling a language server / agent needs | `src/lsp`, `src/summary`, `src/sourcemap`, `src/incremental` |
+| **Verification machinery** | conformance corpus, differential fuzzing, mutation testing, proofs, model checking, cost model | `src/conformance`, `src/fuzz`, `src/mutation`, `src/proofs`, `src/modelcheck`, `src/costmodel` |
+| **Long-task tooling** | ledger, checkpoint/resume, gates, assumption log, budgets, handoff, self-check | `setuc ledger add/verify/status`; `src/ledger`, `src/checkpoint`, `src/gates` |
+
+## What the language provides
+
+From the language reference and what runs:
+
+- `let` / `let mut`, functions, recursion, generics, closures, `for` / `while` / `break` / `continue`
+- `struct`, `enum`, `match` (exhaustiveness checked), `Option` / `Result` with `.unwrap()`, `.unwrapOr()`
+- list literals, indexing and `.len()`; the bitwise operators `&` `|` `^` `<<` `>>` `>>>`; the
+  `std.math` prelude (`abs`, `min`, `max`, `floor`, `ceil`, `round`, `sqrt`, `ln`, `cos`, `sin`)
+- `try` / `throw` / `catch`, `defer`
+- **effects** (`effect[...]`, `effect Name { … }`, `handle … with`) — a function's side effects are
+  in its type
+- contracts, `task` blocks, `agent` blocks (tools, budget, typed entry points)
+- multi-file modules with `import "path" as name`
+- a grammar file (`grammar/setu.ebnf`) the parser, formatter and highlighting are generated from
+
+Real code from [`examples/hello.setu`](../../examples/hello.setu):
+
+```setu
+enum Colour { Red, Green, Blue }
+
+fn describe(c: Colour) -> string {
+  return match c {
+    Colour.Red => "red"
+    Colour.Green => "green"
+    Colour.Blue => "blue"
+  }
+}
+
+fn total(xs: list[int]) -> int {
+  let mut acc = 0
+  for x in xs { acc += x }
+  return acc
+}
+
+print(describe(Colour.Green)) // green
+print(total([1, 2, 3, 4])) // 10
+```
+
+## Real-world example: the RagForge → Setu port
+
+The **RagForge → Setu port** (`RagForge` branch `setu/convert-core`, `setu/math.setu`): a
+hand-written Setu translation of RagForge's `src/math.ts` — dot product, L2 distance,
+normalisation, a bounded `TopK` heap, MMR selection, `mulberry32` PRNG, Gaussian noise, int8
+quantisation, bit packing, Hamming distance. 17 exports, ~500 lines of Setu, compiled by
+`setuc build --target js` and run in Node:
+
+- **39/39 values match the TypeScript original** (`setu/tools/diff.mjs`)
+- benchmark after the compiler fixes: **geometric mean 2.33×** the TS original — `gaussian`
+  0.61× (faster than TS), `mulberry32` ~1–4×, `pack_bits` 1.30×
+- the port is what found and drove the compiler fixes: struct constructors type-check, `.len()`,
+  bitwise operators `& | ^ << >> >>>`, the `std.math` prelude (`sqrt, ln, cos, floor, round, abs,
+  min, max`)
+
+That is the concrete "why this repo": a real numeric kernel, written in Setu, compiled to JS,
+verified against the original — and it exposed four compiler gaps that are now fixed (see
+[`ops/runs/fix-setu-port-findings.md`](../../ops/runs/fix-setu-port-findings.md)).
+
+## Honest status — what is real today
+
+- **Tests:** 2,169 (2,163 pass, 6 skipped); the gate is `bash tools/verify.sh`.
+- **Works today:** the JS backend is the one the conformance corpus runs; the core language above
+  compiles and runs.
+- **Specified but not implemented yet:** the standard library (63 modules — no `fs`, `http`, JSON);
+  12 of 17 backends are structural-check-only; `impl` methods and `agent` blocks parse and
+  type-check but the JS backend reports `E8901` and does not emit them (an `agent Reviewer { … }`
+  block gives 0 diagnostics on `check`, then `run` refuses it).
+- **Token benchmark:** the module summary saves **43.6%** (4,442 → 2,506 tokens on 3 tasks)
+  against the plan's 55% claim; the claim is for a full 40-turn task using five mechanisms, and
+  only the summary is measured in v1. See [the benchmark report](../benchmark/token-benchmark-v1.md).
+- **Known gaps** listed in the [README](../../README.md): labelled `break`, parameter
+  immutability, 185 plan codes without a catalogue page, stdlib missing.
+
+## Why someone would download / use it
+
+- **You're building an AI agent that writes code:** structured diagnostics (code/cause/fix,
+  JSON/SARIF), a module summary to cut tokens, deterministic diffs, a ledger/checkpoint for long
+  tasks, agent and task blocks in the language itself.
+- **You want one source for many targets:** 17 backends, one typed source, a verifier on the IR.
+- **You want a compiler that says no:** effects, exhaustiveness, contracts, ownership/concurrency
+  checks, 288 codes with fixes.
+- **You're researching language design for agents:** the plan (2,210 linked pages), the
+  diagnostics catalogue, the token benchmark and the work-package ledger are all in the repo.
+
+Repo: `github.com/chaudharyvivek1/setu-forge` · docs site
+`chaudharyvivek1.github.io/setu-forge/` · MIT © Vivek Chaudhary.
