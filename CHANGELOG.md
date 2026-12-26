@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- fix(typecheck): a module-level `const` binding is immutable — assigning to it is E4026 (was silent, then a run-time TypeError)
+- docs: every page re-checked against the compiler — test count, backend coverage, labelled loops, the let/const entry
 - fix(cs): a local is declared `object?` not `var` (CS0266 found by the new toolchain CI)
 - audit P1: backend toolchain CI — java, go, rust, cs, php, ruby are compiled and run on the runner (tools/check-backends.sh + backends.yml)
 - audit P2: structured-diagnostics token measurement added to the benchmark v2 (a negative result: the JSON is 96.6 % more tokens than the text)

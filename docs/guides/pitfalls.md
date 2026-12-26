@@ -55,19 +55,13 @@ fn main() -> int {
 print(main())
 ```
 
-**What happens.** `setuc check` prints `ok (0 diagnostics)` and exits 0. The language reference
-says rebinding the name is a compile error, but the type checker of this build has no flow
-analysis and does not model immutability, so the rebinding is not reported. The mistake is not
-silent any more, though: the JavaScript the compiler emits binds a `let` with `const`, so
-`setuc run` fails at run time with
-
-```
-TypeError: Assignment to constant variable.
-```
-
-and exits 1 — `setuc build --target js` still emits the module. A `const` reassigned the same
-way, and a compound assignment to a `let` (`x += 1`), fail identically. **Known gap**: the
-rebinding is caught by the target language at run time, not by `setuc check` at compile time.
+**What happens.** `setuc check` reports **`E4026` "Cannot mutate an immutable binding"** at the
+target of the assignment and exits 1 — `let` introduces an immutable binding, and rebinding the
+name is a compile error (LANG-031). No module is emitted. The same code is reported for a `const`
+reassigned the same way, for a compound assignment to a `let` (`x += 1`), for a `for` loop
+variable and for a name a `match` arm binds. A parameter is immutable too unless it is declared
+`mut`: `fn f(x: int)` with `x = 2` is `E4026`, `fn f(mut x: int)` is assignable, and
+`fn bump(mut self: P)` mutates the receiver.
 
 What the checker does catch is the type of an assignment and of an annotated binding: a `let mut
 x: int = 0` followed by `x = "text"` is `E4002`, and `let x: string = 1` is `E4001`. Shadowing a
@@ -75,8 +69,7 @@ name in an inner block is legal and is not reported either — the reference's l
 implemented.
 
 **What to do instead.** Write `let mut x = 1` when the value changes; the mutation is then
-intended, and a wrong-typed assignment is still `E4002`. Do not rely on `setuc check` to catch a
-rebinding of a `let` or a `const` — the only signal is the run-time `TypeError`.
+intended, and a wrong-typed assignment is still `E4002`.
 
 ## `if` and `else`
 
@@ -172,9 +165,10 @@ fn total(xs: list[int]) -> int {
 
 **What happens.** `break` and `continue` parse, type-check and run: the snippet above is
 accepted, and `if x < 0 { continue }` skips the iteration. A `break` or `continue` with no loop
-around it is `E2013` / `E2014`. A labelled form (`break outer`) and a loop label (`outer: for …`)
-still do not parse — `E2001` at the word, and a label is `E2001` plus `E3001`. **Known gap**: the
-grammar has no label production yet.
+around it is `E2013` / `E2014`. Loops can be labelled too — `outer: for x in xs { … break outer }`
+and `outer: while cond { … continue outer }` — with `E3020` "Label not found" for a label no
+enclosing loop declares and `E3021` "Duplicate label" for a second loop with the same name. Labels
+go on `for` and `while`; `outer: { … }` and `outer: if …` are `E2001`.
 
 Everything else the loop body needs works now. A list literal parses, checks clean and runs:
 `let xs = [1, 2, 3]` followed by `print(xs)` prints `[1, 2, 3]`. `for x in xs` iterates it, and
@@ -449,10 +443,10 @@ than a plain value.
 
 | Construct | What the compiler does today | What the reference asks for |
 |---|---|---|
-| `let` / `const` | `check` is silent; `run` fails with `TypeError: Assignment to constant variable` | compile error |
+| `let` / `const` | rebinding a `let` is `E4026` at check time; `let mut` and `mut` parameters are assignable | compile error |
 | `let` shadowing | silent | a lint when the shadow hides a used name |
 | `match` | works; a missing arm is a run-time `Error: non-exhaustive match`; a payload pattern and a `return` in an arm do not parse | a report from the exhaustiveness checker (its code is in the catalogue, with no plan page yet) |
-| loops | labels (`outer: for …`, `break outer`) do not parse; `break`, `continue`, list literals and list indexing work | loop control as in the reference |
+| loops | `break`, `continue`, labelled loops (`outer: for …`, `break outer`), list literals and list indexing work; a label on a bare block is `E2001` | loop control as in the reference |
 | closures | mutating capture is not diagnosed; runs and prints `1` on JS | capture by value |
 | Option / Result | no `Some` / `Ok` / `Err`, no `.unwrap()`, `let x = none` untyped | constructors and methods from the prelude |
 | structs / enums | the brace literal does not parse; `Point(1, 2)` and `Colour.Red` work | named construction |

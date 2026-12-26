@@ -435,10 +435,14 @@ class Checker {
           }
           break;
         case "constDecl": {
-          // `const NAME = expr`: the binding's type is the initialiser's (LANG-016).
+          // `const NAME = expr`: the binding's type is the initialiser's (LANG-016). A `const` is
+          // immutable like a `let` without `mut`, so assigning to it is E4026 — without this the
+          // check passed and the emitted JavaScript failed at run time (TypeError: Assignment to
+          // constant variable).
           const type = this.typeOf(item.value, TOP_LEVEL);
           this.bindSymbolAt(item.span, type);
           this.record(item, type);
+          this.markImmutable(item.span, `\`${item.name}\` is declared with \`const\`.`);
           break;
         }
         default:
