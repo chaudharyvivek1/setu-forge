@@ -2,19 +2,21 @@
 
 Ranked by user impact × likelihood ÷ repair cost. Each has a path and a reproduction.
 
-## A-1 — `setuc --version` says 0.0.1 while the package is 0.0.2 (P1, cheap)
+## A-1 — `setuc --version` says 0.0.1 while the package is 0.0.2 (P1, cheap)  — **FIXED (A-03)**
 
 `src/cli.ts:139` — `export const SETUC_VERSION = "0.0.1"`. `package.json` says `0.0.2`
 (`release: v0.0.2` bumped the package, not the constant). `setuc --version` prints `0.0.1`.
-**Fix:** read the version from `package.json` at build time, or a test that pins them equal.
+**Fixed (A-03):** `SETUC_VERSION` is read from `package.json` at load time; a test pins them equal.
 
-## A-2 — two front-end pipelines must stay in sync (P1)
+## A-2 — two front-end pipelines must stay in sync (P1)  — **FIXED (A-02)**
 
 `src/cli.ts:333 analyzeSource` and `src/build/pipeline.ts:61 runFrontEnd` repeat the same six
 steps (lex → parse → lowerCstToAst → resolveNames → checkDeclarations/checkExpressions →
 checkEffects). Nothing in the CLI imports `src/build/`; only `src/benchmark/perf.ts` and the
-tests do. A fix to one (e.g. wiring a new check) silently misses the other. **Fix:** one driver,
-imported by both.
+tests do. A fix to one (e.g. wiring a new check) silently misses the other.
+**Fixed (A-02):** `analyzeSource` and `emitSource` in `src/cli.ts` both call
+`runFrontEnd` (`src/build/pipeline.ts`), which now also runs the exhaustiveness checker; a test
+compares the two entry points over five sources.
 
 ## A-3 — the checks exist but the CLI never calls them (P0 for "no silent mistakes")  — **exhaustiveness FIXED (A-01)**
 

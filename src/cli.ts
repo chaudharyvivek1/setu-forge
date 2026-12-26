@@ -97,7 +97,7 @@ import { fromDiagnostic, positionAt, type DiagnosticRecord } from "./diagnostics
 import { renderSarifLog } from "./diagnostics/sarif.js";
 import { renderDiagnostics } from "./diagnostics/text.js";
 import { checkEffects } from "./effects/check.js";
-import { checkExhaustiveness } from "./exhaustiveness/check.js";
+import { runFrontEnd } from "./build/pipeline.js";
 import type { GenericParam, Item, Param, SourceFile, Type } from "./frontend/ast.js";
 import { lower as lowerCstToAst } from "./frontend/cst-to-ast.js";
 import { format } from "./frontend/formatter.js";
@@ -137,7 +137,24 @@ import { checkExpressions } from "./typecheck/check.js";
 import { checkDeclarations } from "./typecheck/decls.js";
 import { compareTypeCheckDiagnostics } from "./typecheck/diagnostics.js";
 
-export const SETUC_VERSION = "0.0.1";
+/** The compiler's version, read from `package.json` (two levels above `dist/src/cli.js`) so a
+ *  release bump is one edit, not two — `setuc --version` used to say 0.0.1 while the package
+ *  said 0.0.2 (audit finding A-1). The fallback is only for a build with no `package.json`. */
+function readVersion(): string {
+  try {
+    const text = readFileSync(new URL("../../package.json", import.meta.url), "utf8");
+    const parsed: unknown = JSON.parse(text);
+    if (parsed !== null && typeof parsed === "object" && "version" in parsed) {
+      const version = (parsed as { version?: unknown }).version;
+      if (typeof version === "string" && version.length > 0) return version;
+    }
+  } catch {
+    // fall through to the fallback below
+  }
+  return "0.0.0";
+}
+
+export const SETUC_VERSION: string = readVersion();
 
 export const USAGE = `setuc — the Setu compiler
 
@@ -329,46 +346,22 @@ export interface AnalysisResult {
 }
 
 /** Run the front end over one source text: lex, parse, lower, resolve names, type check, check
- *  effects. Every pass runs on what the one before it produced, so the result holds the whole
- *  cascade, in pass order. */
+ *  exhaustiveness and effects. Every pass runs on what the one before it produced, so the result
+ *  holds the whole cascade, in pass order.
+ *
+ *  The cascade itself lives in one place — `runFrontEnd` in `src/build/pipeline.ts` — so the CLI
+ *  and the library drivers cannot drift apart (audit finding A-2). */
 export function analyzeSource(source: string): AnalysisResult {
-  const lexed = lex(source);
-  const parsed = parse(lexed.tokens);
-  const lowered = lowerCstToAst(parsed.tree);
-
-  const resolution = resolveNames(lowered.ast);
-  const declarations = checkDeclarations(resolution.ast, resolution);
-  const expressions = checkExpressions(resolution.ast, resolution);
-  const typeCheck = [...declarations.diagnostics, ...expressions.diagnostics].sort(
-    compareTypeCheckDiagnostics,
-  );
-  const effects = checkEffects(resolution.ast, { resolution });
-  // PASS-011: a match that leaves a value out is E4031, an unreachable arm is W1006. The checker
-  // reads the same pattern matrix the SIR match-lower pass uses, and is fed the types the
-  // expression check just computed.
-  const exhaustiveness = checkExhaustiveness(resolution.ast, expressions.types);
-
-  const emissionDiagnostics: Diagnostic[] = [
-    ...lexed.diagnostics,
-    ...parsed.diagnostics,
-    ...lowered.diagnostics,
-  ];
-  const analysisDiagnostics: Diagnostic[] = [
-    ...resolution.diagnostics,
-    ...typeCheck,
-    ...exhaustiveness.diagnostics,
-    ...effects.diagnostics,
-  ];
-  const diagnostics: Diagnostic[] = [...emissionDiagnostics, ...analysisDiagnostics];
-  const counts = countDiagnostics(diagnostics);
+  const front = runFrontEnd(source);
+  const counts = countDiagnostics(front.diagnostics);
   return {
-    ast: lowered.ast,
-    diagnostics,
-    emissionDiagnostics,
-    analysisDiagnostics,
+    ast: front.ast,
+    diagnostics: front.diagnostics,
+    emissionDiagnostics: front.emissionDiagnostics,
+    analysisDiagnostics: front.analysisDiagnostics,
     counts,
     ok: counts.errors === 0,
-    blocked: countDiagnostics(emissionDiagnostics).errors > 0,
+    blocked: front.blocked,
   };
 }
 
@@ -392,36 +385,13 @@ export interface EmitResult {
 
 /** Emit one source text for one target: the front end, then the HIR lowering and the backend. */
 export function emitSource(source: string, target: Target): EmitResult {
-  const lexed = lex(source);
-  const parsed = parse(lexed.tokens);
-  const lowered = lowerCstToAst(parsed.tree);
+  const front = runFrontEnd(source);
+  const emitted = emitFor(target, front.hir);
 
-  const resolution = resolveNames(lowered.ast);
-  const declarations = checkDeclarations(resolution.ast, resolution);
-  const expressions = checkExpressions(resolution.ast, resolution);
-  const typeCheck = [...declarations.diagnostics, ...expressions.diagnostics].sort(
-    compareTypeCheckDiagnostics,
-  );
-  const effects = checkEffects(resolution.ast, { resolution });
-
-  const hir = lowerAst(lowered.ast);
-  const emitted = emitFor(target, hir.hir);
-
-  const emissionDiagnostics: Diagnostic[] = [
-    ...lexed.diagnostics,
-    ...parsed.diagnostics,
-    ...lowered.diagnostics,
-    ...hir.diagnostics,
-    ...emitted.diagnostics,
-  ];
+  const emissionDiagnostics: Diagnostic[] = [...front.emissionDiagnostics, ...emitted.diagnostics];
   const diagnostics: Diagnostic[] = [
-    ...lexed.diagnostics,
-    ...parsed.diagnostics,
-    ...lowered.diagnostics,
-    ...resolution.diagnostics,
-    ...typeCheck,
-    ...effects.diagnostics,
-    ...hir.diagnostics,
+    ...front.emissionDiagnostics,
+    ...front.analysisDiagnostics,
     ...emitted.diagnostics,
   ];
   const counts = countDiagnostics(diagnostics);

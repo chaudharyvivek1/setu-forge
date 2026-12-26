@@ -24,6 +24,7 @@
  */
 
 import { checkEffects } from "../effects/check.js";
+import { checkExhaustiveness } from "../exhaustiveness/check.js";
 import type { SourceFile } from "../frontend/ast.js";
 import { lower as lowerCstToAst } from "../frontend/cst-to-ast.js";
 import { lex } from "../frontend/lexer.js";
@@ -70,6 +71,7 @@ export function runFrontEnd(source: string): FrontEndResult {
     compareTypeCheckDiagnostics,
   );
   const effects = checkEffects(resolution.ast, { resolution });
+  const exhaustiveness = checkExhaustiveness(resolution.ast, expressions.types);
 
   const hir = lowerAst(lowered.ast);
 
@@ -82,6 +84,7 @@ export function runFrontEnd(source: string): FrontEndResult {
   const analysisDiagnostics: Diagnostic[] = [
     ...resolution.diagnostics,
     ...typeCheck,
+    ...exhaustiveness.diagnostics,
     ...effects.diagnostics,
   ];
   const diagnostics: Diagnostic[] = [...emissionDiagnostics, ...analysisDiagnostics];

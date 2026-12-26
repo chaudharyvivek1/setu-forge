@@ -100,10 +100,10 @@ function knownRecords(): DiagnosticRecord[] {
 }
 
 const EXPECTED_JSON =
-  '{"schemaVersion":1,"tool":{"name":"setuc","version":"0.0.1"},"diagnostics":[{"code":"W3001","severity":"warning","title":"Unused binding","cause":"The binding is never read.","fix":"Remove it or prefix it with \'_\'.","location":{"file":"src/billing/invoice.setu","line":14,"column":5,"span":{"start":100,"end":103}}},{"code":"E2001","severity":"error","title":"Unexpected token","cause":"The parser found a token that cannot appear at this point. Found \'+\' where an expression was expected.","fix":"Remove the token or check the previous line for a missing operator.","location":{"file":"tests/fixtures/diagnostics/sample.setu","line":2,"column":5,"span":{"start":24,"end":29}}},{"code":"E2002","severity":"error","title":"Expected token","cause":"A specific token (a brace, a colon, a comma) is missing. Found \'}\' where \'fn\' was expected.","fix":"Insert the token shown in the message.","location":{"file":"tests/fixtures/diagnostics/sample.setu","line":3,"column":1,"span":null}}],"summary":{"total":3,"error":2,"warning":1,"info":0}}\n';
+  `{"schemaVersion":1,"tool":{"name":"setuc","version":"${SETUC_VERSION}"},"diagnostics":[{"code":"W3001","severity":"warning","title":"Unused binding","cause":"The binding is never read.","fix":"Remove it or prefix it with \'_\'.","location":{"file":"src/billing/invoice.setu","line":14,"column":5,"span":{"start":100,"end":103}}},{"code":"E2001","severity":"error","title":"Unexpected token","cause":"The parser found a token that cannot appear at this point. Found \'+\' where an expression was expected.","fix":"Remove the token or check the previous line for a missing operator.","location":{"file":"tests/fixtures/diagnostics/sample.setu","line":2,"column":5,"span":{"start":24,"end":29}}},{"code":"E2002","severity":"error","title":"Expected token","cause":"A specific token (a brace, a colon, a comma) is missing. Found \'}\' where \'fn\' was expected.","fix":"Insert the token shown in the message.","location":{"file":"tests/fixtures/diagnostics/sample.setu","line":3,"column":1,"span":null}}],"summary":{"total":3,"error":2,"warning":1,"info":0}}\n`;
 
 const EXPECTED_SARIF =
-  '{"$schema":"https://json.schemastore.org/sarif-2.1.0.json","version":"2.1.0","runs":[{"tool":{"driver":{"name":"setuc","version":"0.0.1","rules":[' +
+  `{"$schema":"https://json.schemastore.org/sarif-2.1.0.json","version":"2.1.0","runs":[{"tool":{"driver":{"name":"setuc","version":"${SETUC_VERSION}","rules":[` +
   '{"id":"E2001","shortDescription":{"text":"Unexpected token"},"fullDescription":{"text":"The parser found a token that cannot appear at this point. Found \'+\' where an expression was expected."},"help":{"text":"Remove the token or check the previous line for a missing operator.","markdown":"**Unexpected token**\\n\\nRemove the token or check the previous line for a missing operator."},"defaultConfiguration":{"level":"error"},"properties":{"severity":"error"}},' +
   '{"id":"E2002","shortDescription":{"text":"Expected token"},"fullDescription":{"text":"A specific token (a brace, a colon, a comma) is missing. Found \'}\' where \'fn\' was expected."},"help":{"text":"Insert the token shown in the message.","markdown":"**Expected token**\\n\\nInsert the token shown in the message."},"defaultConfiguration":{"level":"error"},"properties":{"severity":"error"}},' +
   '{"id":"W3001","shortDescription":{"text":"Unused binding"},"fullDescription":{"text":"The binding is never read."},"help":{"text":"Remove it or prefix it with \'_\'.","markdown":"**Unused binding**\\n\\nRemove it or prefix it with \'_\'."},"defaultConfiguration":{"level":"warning"},"properties":{"severity":"warning"}}' +
@@ -234,7 +234,7 @@ test("diagnostics: JSON and SARIF renderers", () => {
   // --- empty input: an empty but valid document -----------------------------------
   assert.equal(
     renderDiagnosticJson([]),
-    '{"schemaVersion":1,"tool":{"name":"setuc","version":"0.0.1"},"diagnostics":[],"summary":{"total":0,"error":0,"warning":0,"info":0}}\n',
+    `{"schemaVersion":1,"tool":{"name":"setuc","version":"${SETUC_VERSION}"},"diagnostics":[],"summary":{"total":0,"error":0,"warning":0,"info":0}}\n`,
   );
   const emptyDocument = buildDiagnosticJson([]);
   assert.deepEqual(emptyDocument.diagnostics, []);
@@ -244,7 +244,7 @@ test("diagnostics: JSON and SARIF renderers", () => {
 
   assert.equal(
     renderSarifLog([]),
-    '{"$schema":"https://json.schemastore.org/sarif-2.1.0.json","version":"2.1.0","runs":[{"tool":{"driver":{"name":"setuc","version":"0.0.1","rules":[]}},"columnKind":"unicodeCodePoints","results":[]}]}\n',
+    `{"$schema":"https://json.schemastore.org/sarif-2.1.0.json","version":"2.1.0","runs":[{"tool":{"driver":{"name":"setuc","version":"${SETUC_VERSION}","rules":[]}},"columnKind":"unicodeCodePoints","results":[]}]}\n`,
   );
   const emptyLog = buildSarifLog([]);
   assert.equal(emptyLog.runs.length, 1);
@@ -272,7 +272,7 @@ test("diagnostics: the JSON document round-trips and rejects a broken shape", ()
       '  "schemaVersion": 1,',
       '  "tool": {',
       '    "name": "setuc",',
-      '    "version": "0.0.1"',
+      `    "version": "${SETUC_VERSION}"`,
       "  },",
       '  "diagnostics": [],',
       '  "summary": {',
