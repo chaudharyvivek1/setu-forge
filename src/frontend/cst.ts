@@ -17,6 +17,9 @@ import type { Span, Token } from "./token.js";
  * `ifStmt`, `forStmt`, `whileStmt`, `returnStmt`, `tryStmt`, `throwStmt`, `deferStmt`, `guardStmt`,
  * `block`). The remaining kinds are the pieces those productions are made of, plus `error` for
  * tokens kept by panic-mode recovery.
+ *
+ * A labelled loop (LANG-049) adds no kind: the label's `ident` and `:` leaves are the first
+ * children of the `forStmt`/`whileStmt` node, before its `for`/`while` keyword.
  */
 export type CstNodeKind =
   // the whole file
@@ -58,10 +61,12 @@ export type CstNodeKind =
   | "throwStmt"
   | "deferStmt"
   | "guardStmt"
-  /** `'break'` — leaves the innermost loop (LANG-048). No label: the statement grammar defines
-   *  no `break ident` production and the parser has no labelled-loop statement (see summary.md). */
+  /** `'break' [ident]` — leaves the innermost loop (LANG-048), or the loop the label names
+   *  (LANG-049: `break outer`). The label, when there is one, is the `ident` leaf after the
+   *  keyword; whether it names an enclosing labelled loop is the type checker's question. */
   | "breakStmt"
-  /** `'continue'` — skips to the next iteration of the innermost loop (LANG-048). */
+  /** `'continue' [ident]` — skips to the next iteration of the innermost loop (LANG-048), or of
+   *  the loop the label names (LANG-049). */
   | "continueStmt"
   | "block"
   /** The last expression of a block, with no trailing semicolon: the block's value (GRAM-004). */

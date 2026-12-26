@@ -1,0 +1,15 @@
+// `break outer` leaves both loops: the inner one and the labelled outer one (LANG-049).
+fn main() -> int effect[io] {
+  let mut pairs = 0
+  outer: for i in [1, 2, 3] {
+    for j in [1, 2, 3] {
+      pairs += 1
+      if j == 2 {
+        break outer
+      }
+    }
+  }
+  print(pairs)
+  return 0
+}
+main()

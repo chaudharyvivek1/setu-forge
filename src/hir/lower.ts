@@ -679,9 +679,9 @@ class Lowerer {
       case "guardStmt":
         return this.guardStmt(node);
       case "breakStmt":
-        return { kind: "breakStmt", span: node.span };
+        return { kind: "breakStmt", span: node.span, label: node.label };
       case "continueStmt":
-        return { kind: "continueStmt", span: node.span };
+        return { kind: "continueStmt", span: node.span, label: node.label };
       case "block":
         return this.block(node);
     }
@@ -720,6 +720,7 @@ class Lowerer {
   private forStmt(node: ForStmt): HirForStmt {
     return {
       kind: "forStmt",
+      label: node.label,
       pattern: this.pattern(node.pattern),
       iterable: this.expr(node.iterable),
       body: this.block(node.body),
@@ -730,6 +731,7 @@ class Lowerer {
   private whileStmt(node: WhileStmt): HirWhileStmt {
     return {
       kind: "whileStmt",
+      label: node.label,
       condition: this.expr(node.condition),
       body: this.block(node.body),
       span: node.span,

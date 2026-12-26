@@ -1,14 +1,14 @@
 sourceFile
   letStmt mutable=false name="total" type=null
     literal literalKind="int" text="0"
-  forStmt
+  forStmt label=null
     identPat name="x"
     ident name="xs"
     block statements=[]
       assign op="+="
         ident name="total"
         ident name="x"
-  whileStmt
+  whileStmt label=null
     binary op=">"
       ident name="total"
       literal literalKind="int" text="0"

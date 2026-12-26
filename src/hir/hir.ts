@@ -479,17 +479,20 @@ export interface HirIfStmt extends HirNodeBase {
   readonly else: HirBlock | HirIfStmt | null;
 }
 
-/** `for pattern in iterable { body }`. */
+/** `['label' ':'] 'for' pattern in iterable { body }`. `label` is the loop's label or `null`
+ *  (LANG-049). */
 export interface HirForStmt extends HirNodeBase {
   readonly kind: "forStmt";
+  readonly label: string | null;
   readonly pattern: HirPattern;
   readonly iterable: HirExpr;
   readonly body: HirBlock;
 }
 
-/** `while cond { body }`. */
+/** `['label' ':'] 'while' cond { body }`. `label` is the loop's label or `null`. */
 export interface HirWhileStmt extends HirNodeBase {
   readonly kind: "whileStmt";
+  readonly label: string | null;
   readonly condition: HirExpr;
   readonly body: HirBlock;
 }
@@ -534,14 +537,18 @@ export interface HirGuardStmt extends HirNodeBase {
   readonly body: HirBlock;
 }
 
-/** `break`: leave the innermost loop (LANG-048). No label: the statement grammar has none. */
+/** `break [label]`: leave the innermost loop (LANG-048), or the loop the label names (LANG-049).
+ *  `label` is `null` for the unlabelled form. */
 export interface HirBreakStmt extends HirNodeBase {
   readonly kind: "breakStmt";
+  readonly label: string | null;
 }
 
-/** `continue`: skip to the next iteration of the innermost loop (LANG-048). */
+/** `continue [label]`: skip to the next iteration of the innermost loop (LANG-048), or of the loop
+ *  the label names (LANG-049). */
 export interface HirContinueStmt extends HirNodeBase {
   readonly kind: "continueStmt";
+  readonly label: string | null;
 }
 
 /** A statement. A block is a statement too. */

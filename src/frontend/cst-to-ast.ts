@@ -970,7 +970,7 @@ class Lowerer {
     if (iterable === null) return this.missing(node, "the iterated expression");
     const body = this.blockChild(node);
     if (body === null) return this.missing(node, "the loop body");
-    return { kind: "forStmt", span: node.span, pattern, iterable, body };
+    return { kind: "forStmt", span: node.span, label: this.loopLabel(node), pattern, iterable, body };
   }
 
   private whileStmt(node: CstNode): WhileStmt | null {
@@ -978,7 +978,20 @@ class Lowerer {
     if (condition === null) return this.missing(node, "the while condition");
     const body = this.blockChild(node);
     if (body === null) return this.missing(node, "the loop body");
-    return { kind: "whileStmt", span: node.span, condition, body };
+    return { kind: "whileStmt", span: node.span, label: this.loopLabel(node), condition, body };
+  }
+
+  /** The label of a loop (LANG-049), or `null` when it has none.
+   *
+   * The parser keeps the label's `ident` and `:` leaves as the first children of the loop's node,
+   * before the `for`/`while` keyword, so the first two tokens of a labelled loop are the name and
+   * the colon. An unlabelled loop starts with its keyword instead. */
+  private loopLabel(node: CstNode): string | null {
+    const first = tokens(node)[0];
+    if (first === undefined || first.kind !== "ident") return null;
+    const colon = tokens(node)[1];
+    if (colon === undefined || colon.kind !== ":") return null;
+    return first.text;
   }
 
   private returnStmt(node: CstNode): ReturnStmt {
@@ -1026,14 +1039,26 @@ class Lowerer {
     return { kind: "guardStmt", span: node.span, condition, body };
   }
 
-  /** `break` (LANG-048): the node carries no operand, so nothing can be missing. */
+  /** `break [label]` (LANG-048, LANG-049): the label is the `ident` token after the keyword, or
+   *  `null` for the unlabelled form. The node carries nothing else, so nothing can be missing. */
   private breakStmt(node: CstNode): BreakStmt {
-    return { kind: "breakStmt", span: node.span };
+    return { kind: "breakStmt", span: node.span, label: this.statementLabel(node) };
   }
 
-  /** `continue` (LANG-048): the node carries no operand. */
+  /** `continue [label]` (LANG-048, LANG-049): the same shape as `break`. */
   private continueStmt(node: CstNode): ContinueStmt {
-    return { kind: "continueStmt", span: node.span };
+    return { kind: "continueStmt", span: node.span, label: this.statementLabel(node) };
+  }
+
+  /** The label after `break`/`continue`, or `null` when the keyword stands alone. The parser
+   *  keeps at most one `ident` leaf after the keyword, on the same line. */
+  private statementLabel(node: CstNode): string | null {
+    const all = tokens(node);
+    const first = all[0];
+    if (first === undefined || first.kind !== "keyword") return null;
+    const second = all[1];
+    if (second === undefined || second.kind !== "ident") return null;
+    return second.text;
   }
 
   /** `block = '{' { stmt } [expr] '}'`. A block always lowers: a broken statement inside it has

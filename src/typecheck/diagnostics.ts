@@ -273,9 +273,26 @@ export const DIAGNOSTIC_RECORDS: Readonly<Record<TypeCheckDiagnosticCode, TypeCh
  * covers them they can move into the exported table unchanged. See summary.md. */
 export type LoopControlDiagnosticCode = "E2013" | "E2014";
 
-/** Every code a `TypeCheckDiagnostic` can carry: the exported table's, plus the two loop-control
- *  codes above. */
-export type AnyTypeCheckDiagnosticCode = TypeCheckDiagnosticCode | LoopControlDiagnosticCode;
+/** The label codes the type checker reports for LANG-049 (labelled `break`/`continue`):
+ *  E3020 "Label not found" and E3021 "Duplicate label".
+ *
+ * The plan puts both in the name-resolution family (`docs/setu-plan/02-compiler/diagnostics/
+ * E3020.md`, E3021.md: "Phase | name resolution"), and they are reported here for exactly the
+ * reason E2013 and E2014 are: the checker is the pass that knows which labelled loops enclose a
+ * statement, so it is the pass that can say whether a label names one. The wording is the plan's,
+ * copied verbatim from its "Compiler record" blocks.
+ *
+ * They live in a table of their own, for the same reason `LOOP_CONTROL_DIAGNOSTIC_TABLE` does:
+ * the E30xx catalogue (`tools/gen-diagnostic-catalogue-e3-e4.mjs`) generates one page per code of
+ * the exported `DIAGNOSTIC_RECORDS` table, and docs/diagnostics has no E3020 or E3021 page yet. */
+export type LabelDiagnosticCode = "E3020" | "E3021";
+
+/** Every code a `TypeCheckDiagnostic` can carry: the exported table's, plus the loop-control and
+ *  label codes above. */
+export type AnyTypeCheckDiagnosticCode =
+  | TypeCheckDiagnosticCode
+  | LoopControlDiagnosticCode
+  | LabelDiagnosticCode;
 
 /** The plan's records for E2013 and E2014, verbatim from their "Compiler record" blocks. */
 export const LOOP_CONTROL_DIAGNOSTIC_TABLE: Readonly<
@@ -297,6 +314,26 @@ export const LOOP_CONTROL_DIAGNOSTIC_TABLE: Readonly<
   },
 };
 
+/** The plan's records for E3020 and E3021, verbatim from their "Compiler record" blocks. */
+export const LABEL_DIAGNOSTIC_TABLE: Readonly<
+  Record<LabelDiagnosticCode, TypeCheckDiagnosticRecord>
+> = {
+  E3020: {
+    code: "E3020",
+    severity: "error",
+    title: "Label not found",
+    cause: "break or continue names a label that is not in scope.",
+    fix: "Check the label spelling.",
+  },
+  E3021: {
+    code: "E3021",
+    severity: "error",
+    title: "Duplicate label",
+    cause: "Two loops in one block share a label.",
+    fix: "Rename one label.",
+  },
+};
+
 /** A diagnostic of the type checker: the plan's record, the span, and the specific cause as
  *  text. The same shape the name resolver's diagnostics have (`ResolutionDiagnostic`). */
 export interface TypeCheckDiagnostic extends Diagnostic {
@@ -304,10 +341,11 @@ export interface TypeCheckDiagnostic extends Diagnostic {
   readonly detail: string;
 }
 
-/** The record of any code the type checker reports: the exported table's, or the loop-control
- *  table's for E2013 and E2014. */
+/** The record of any code the type checker reports: the exported table's, or one of the two
+ *  tables of its own for the loop-control and label codes. */
 export function recordOf(code: AnyTypeCheckDiagnosticCode): TypeCheckDiagnosticRecord {
   if (code === "E2013" || code === "E2014") return LOOP_CONTROL_DIAGNOSTIC_TABLE[code];
+  if (code === "E3020" || code === "E3021") return LABEL_DIAGNOSTIC_TABLE[code];
   return DIAGNOSTIC_RECORDS[code];
 }
 
@@ -328,6 +366,15 @@ export function loopControlDiagnostic(
   detail: string,
 ): TypeCheckDiagnostic {
   return recordDiagnostic(LOOP_CONTROL_DIAGNOSTIC_TABLE[code], span, detail);
+}
+
+/** Build a label diagnostic (E3020, E3021) from `LABEL_DIAGNOSTIC_TABLE`. */
+export function labelDiagnostic(
+  code: LabelDiagnosticCode,
+  span: Span,
+  detail: string,
+): TypeCheckDiagnostic {
+  return recordDiagnostic(LABEL_DIAGNOSTIC_TABLE[code], span, detail);
 }
 
 /** One record of either table, plus the span and the detail, as a diagnostic. */

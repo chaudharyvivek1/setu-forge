@@ -1,0 +1,24 @@
+// Two labels on two of three nested loops: `continue b` skips the rest of the middle loop's
+// body (so `fell_through` stays 0) and `break a` leaves the outermost loop.
+fn main() -> int effect[io] {
+  let mut count = 0
+  let mut fell_through = 0
+  a: for x in [1, 2] {
+    b: for y in [1, 2] {
+      for z in [1, 2] {
+        count += 1
+        if z == 2 {
+          continue b
+        }
+        if x == 2 {
+          break a
+        }
+      }
+      fell_through += 1
+    }
+  }
+  print(count)
+  print(fell_through)
+  return 0
+}
+main()

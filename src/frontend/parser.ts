@@ -11,6 +11,13 @@
  * keywords, and the parser gives each a node of its own. Whether the statement is inside a loop is
  * not the parser's question — that is E2013/E2014 from the type checker (see summary.md).
  *
+ * A loop may carry a label (LANG-049, `reference/labelled-break.md`): `outer: for …` and
+ * `outer: while …` keep the label's `ident` and `:` leaves as the first children of the loop's
+ * own node, and `break outer` / `continue outer` keep the label's `ident` leaf as the second
+ * child of the statement. No new node kind is introduced, so the tree stays lossless and the
+ * formatter still round-trips. Whether the label names an enclosing labelled loop is the type
+ * checker's question (E3020).
+ *
  * Precedence, lowest first (GRAM-003: "The pipe operator is left-associative with the lowest
  * precedence above assignment"):
  *
@@ -442,6 +449,13 @@ class CstParser {
       this.push(this.parseDecl());
       return;
     }
+    // `outer: for …` / `outer: while …` (LANG-049): a labelled loop. The lookahead is the label
+    // name, a `:` and the loop keyword, so an ordinary `ident :` cannot reach this branch.
+    if (this.atLoopLabel()) {
+      const loop = this.peek(2);
+      this.push(loop !== undefined && loop.text === "while" ? this.parseWhileStmt() : this.parseForStmt());
+      return;
+    }
     if (tok.kind === "keyword") {
       switch (tok.text) {
         case "let":
@@ -608,9 +622,32 @@ class CstParser {
     return this.finish(this.here());
   }
 
-  /** `forStmt = 'for' pat 'in' expr block` — `in` is contextual, the lexer has no such keyword. */
+  /** True when the tokens here are `ident ':' ('for' | 'while')`: the label of a labelled loop
+   *  (LANG-049). The statement grammar (GRAM-004) has no labelled-loop production, so this is the
+   *  smallest form that carries LANG-049's syntax: a label on a `for` or a `while` loop, and on
+   *  nothing else. */
+  private atLoopLabel(): boolean {
+    const name = this.peek();
+    if (name === undefined || name.kind !== "ident") return false;
+    const colon = this.peek(1);
+    if (colon === undefined || colon.kind !== ":") return false;
+    const loop = this.peek(2);
+    return loop !== undefined && loop.kind === "keyword" && (loop.text === "for" || loop.text === "while");
+  }
+
+  /** Consume the `ident ':'` of a labelled loop, keeping both tokens as leaves of the loop's own
+   *  node (so the tree stays lossless and no new CST kind is needed). */
+  private parseLoopLabel(): void {
+    if (!this.atLoopLabel()) return;
+    this.bump(); // the label name
+    this.bump(); // ':'
+  }
+
+  /** `forStmt = ['label' ':'] 'for' pat 'in' expr block` — `in` is contextual, the lexer has no
+   *  such keyword. The label is LANG-049's, see `atLoopLabel`. */
   private parseForStmt(): CstNode {
     this.start("forStmt");
+    this.parseLoopLabel();
     this.bump(); // 'for'
     this.push(this.parsePattern("other"));
     if (this.atIdent("in")) this.bump();
@@ -622,48 +659,41 @@ class CstParser {
 
   private parseWhileStmt(): CstNode {
     this.start("whileStmt");
+    this.parseLoopLabel();
     this.bump(); // 'while'
     this.push(this.parseExpr());
     this.push(this.parseRequiredBlock());
     return this.finish(this.here());
   }
 
-  /** `breakStmt = 'break'` — leaves the innermost loop (LANG-048, `loop-control.md`).
+  /** `breakStmt = 'break' [ident]` — leaves the innermost loop (LANG-048, `loop-control.md`), or
+   *  the loop the label names (LANG-049, `reference/labelled-break.md`: `break outer`).
    *
-   * The statement grammar (GRAM-004, `grammar/statements.md`) has no `breakStmt` production and
-   * no labelled-loop production, so the statement is the bare keyword: no label can be carried
-   * (`LANG-049`'s `break outer` is not in the grammar the parser is built from). A word after
-   * `break` is therefore E2001 here rather than a second statement, and the word is kept in an
-   * `error` node so the tree stays lossless. */
+   * The statement grammar (GRAM-004, `grammar/statements.md`) names neither `break` nor a label
+   * production; the labelled form is LANG-049's syntax, kept as an `ident` leaf beside the
+   * keyword so the tree stays lossless. Whether the label names an enclosing labelled loop is the
+   * type checker's question (E3020). */
   private parseBreakStmt(): CstNode {
     this.start("breakStmt");
     this.bump(); // 'break'
-    this.rejectLabelAfter("break");
+    this.parseLabelAfter();
     return this.finish(this.here());
   }
 
-  /** `continueStmt = 'continue'` — the next iteration of the innermost loop (LANG-048). */
+  /** `continueStmt = 'continue' [ident]` — the next iteration of the innermost loop (LANG-048), or
+   *  of the loop the label names (LANG-049). */
   private parseContinueStmt(): CstNode {
     this.start("continueStmt");
     this.bump(); // 'continue'
-    this.rejectLabelAfter("continue");
+    this.parseLabelAfter();
     return this.finish(this.here());
   }
 
-  /** A word after `break`/`continue` on the same line: the labelled form the grammar does not
-   *  define. It is reported as E2001 and consumed into an `error` node, so the rest of the line
-   *  is not reported a second time by `finishStatement`. */
-  private rejectLabelAfter(keyword: string): void {
-    const tok = this.peek();
-    if (tok === undefined || tok.kind !== "ident") return;
-    this.report(
-      "E2001",
-      tok.span,
-      `Found '${tok.text}' after '${keyword}': the statement grammar has no labelled ${keyword}.`,
-    );
-    this.start("error");
-    this.bump();
-    this.push(this.finish(this.here()));
+  /** An `ident` on the same line after `break`/`continue`: the label of LANG-049's labelled
+   *  form. Kept as a leaf of the statement's node. A second word after it is not part of the
+   *  form, and `finishStatement` reports it. */
+  private parseLabelAfter(): void {
+    if (this.at("ident")) this.bump();
   }
 
   private parseReturnStmt(): CstNode {

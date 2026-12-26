@@ -13,3 +13,18 @@
 - token benchmark 43.6 % vs the 55 % claim
 - 185 plan codes without a catalogue page
 - no labelled `break`/`continue`; parameters assignable
+
+# Audit fixes — batch 2
+
+**When:** 2026-12-26. **Gate:** 2,207 tests (2,201 pass, 6 skipped), VERIFY PASSED.
+
+| Finding | Fix |
+|---|---|
+| P2 — 185 plan codes had no catalogue page | the catalogue generator reads the plan's pages and writes the missing 185, each marked **not implemented in this compiler**; the catalogue is 310 → **495 pages**, every plan code has a page, `--check` in the gate |
+| P2 — no labelled `break`/`continue` | `outer: for …` / `outer: while …` with `break outer` and `continue outer`; E3020 "Label not found" and E3021 "Duplicate label" (the plan's codes); emitted by the JS backend |
+
+## Still open (from the audit)
+
+- 12 of 17 backends structural-check-only in CI
+- token benchmark 43.6 % vs the 55 % claim
+- parameters assignable; `mut self` does not parse

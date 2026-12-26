@@ -1,0 +1,15 @@
+// An unlabelled `break` inside a labelled loop still leaves the innermost loop only.
+fn main() -> int effect[io] {
+  let mut runs = 0
+  outer: for i in [1, 2, 3] {
+    for j in [1, 2, 3] {
+      if j == 2 {
+        break
+      }
+      runs += 1
+    }
+  }
+  print(runs)
+  return 0
+}
+main()

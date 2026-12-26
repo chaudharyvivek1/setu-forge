@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- audit P2: labelled `break outer` / `continue outer` and loop labels on for/while (E3020/E3021)
+- audit P2: catalogue pages for every plan code — 495 pages, 185 of them marked not implemented
 - audit P2: the JS backend emits `impl` methods and `agent` blocks (E8901 gone for them)
 - audit P1: Python conformance 200/200 — truncated `%`, lambda block body, nested if-expression
 - fix/setu-port-findings (RagForge port): struct constructors type-check; `.len()` on list and string
