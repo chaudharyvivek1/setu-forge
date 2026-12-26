@@ -23,9 +23,11 @@
  *     (see summary.md and the note on `LOOP_CONTROL_DIAGNOSTIC_TABLE`).
  *
  * The grammar page (`docs/setu-plan/01-language/grammar/statements.md`, GRAM-004) lists the
- * statement productions and names neither `break` nor `continue`, and no page defines a labelled
- * loop (`LANG-049`'s `break outer` has no production the parser can build). So the two statements
- * parse in their unlabelled form only, and `break outer` is E2001 — section 7 pins that.
+ * statement productions and names neither `break` nor `continue`, and it defines no label
+ * production either. The unlabelled statements were GAP-17; the labelled forms (`LANG-049`'s
+ * `break outer`, `outer: for …`) arrived with AUDIT-P2 and section 7 now pins that they parse,
+ * with the label kept as an `ident` leaf. See tests/frontend/labelled-loop.test.ts for the
+ * labelled behaviour itself.
  *
  * Sections of the test:
  *   1. the acceptance case: "loops: break and continue", run under node;
@@ -34,7 +36,7 @@
  *   4. the HIR: the two statements lower, with their spans;
  *   5. the JavaScript text: `break;` and `continue;`, and the `try`/`finally` of a defer;
  *   6. the fixture inventory and the fixtures run, printing what they print;
- *   7. the gaps this package leaves: labelled break, and a break in a block used as a value.
+ *   7. the label after `break`/`continue` (AUDIT-P2), and a break in a block used as a value.
  *
  * Plan: LANG-048, LANG-049, LANG-053, LANG-029 (never), GRAM-004, E2013, E2014, GAP-17.
  */
@@ -479,29 +481,27 @@ test("frontend: the break-continue fixtures compile and print what they print", 
 
 // ---- 7. the gaps this package leaves ---------------------------------------------------------
 
-test("frontend: the labelled form is not in the statement grammar, and is reported as E2001", () => {
-  // LANG-049 (`reference/labelled-break.md`) writes `break outer`, but the statement grammar
-  // (GRAM-004, `grammar/statements.md`) has no production for a label on a loop and none for
-  // `break ident`. The parser therefore cannot carry a label, and `break outer` is E2001 at the
-  // word after `break` — recorded in summary.md as the part of LANG-049 this package leaves.
+test("frontend: a label after break or continue parses as the label of LANG-049", () => {
+  // LANG-049 (`reference/labelled-break.md`) writes `break outer`. GAP-17 left the labelled form
+  // out and reported it as E2001; AUDIT-P2 added it (see tests/frontend/labelled-loop.test.ts),
+  // so the word after the keyword is now the statement's label: no diagnostic, and the label is
+  // kept as an `ident` leaf of the statement's node so the tree stays lossless.
   for (const keyword of ["break", "continue"]) {
-    const source = `fn f(xs: int) -> int {\n  for x in xs {\n    ${keyword} outer\n  }\n  return 0\n}\n`;
+    const source = `fn f(xs: list[int]) -> int {\n  outer: for x in xs {\n    ${keyword} outer\n  }\n  return 0\n}\n`;
     const lexed = lex(source);
     const parsed = parse(lexed.tokens);
-    const e2001 = parsed.diagnostics.filter((diagnostic) => diagnostic.code === "E2001");
-    assert.equal(e2001.length, 1, `${keyword} outer: one E2001, not a cascade`);
-    const diagnostic = e2001[0];
-    assert.ok(diagnostic !== undefined);
-    assert.ok(
-      diagnostic.cause.includes(`'outer' after '${keyword}'`),
-      `${keyword} outer: the cause names the word after the keyword`,
+    assert.deepEqual(
+      parsed.diagnostics.map((diagnostic) => diagnostic.code),
+      [],
+      `${keyword} outer: the parser reports nothing — the label is LANG-049's`,
     );
+    const statement = cstNodesOfKind(parsed.tree, `${keyword}Stmt`)[0];
+    assert.ok(statement !== undefined, `${keyword} outer: one ${keyword}Stmt node`);
     assert.equal(
-      source.slice(diagnostic.span.start, diagnostic.span.end),
-      "outer",
-      "the diagnostic points at the label",
+      cstText(statement).trim(),
+      `${keyword} outer`,
+      `${keyword} outer: the node holds the keyword and its label`,
     );
-    // The tree is still lossless: the word is kept in an `error` node.
     assert.equal(cstText(parsed.tree), source, `${keyword} outer: the tree is still lossless`);
   }
 });

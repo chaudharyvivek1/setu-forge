@@ -1,0 +1,16 @@
+// A `break outer` inside a block that holds a `defer`: the deferred call still runs on the way
+// out (LANG-053), and then both loops are left.
+fn main() -> int effect[io] {
+  outer: for i in [1, 2] {
+    for j in [1, 2] {
+      defer print(j)
+      if i == 1 and j == 2 {
+        break outer
+      }
+      print(0)
+    }
+  }
+  print(9)
+  return 0
+}
+main()

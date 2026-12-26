@@ -851,8 +851,10 @@ class Resolver {
         return;
       case "breakStmt":
       case "continueStmt":
-        // `break` and `continue` (LANG-048) name nothing: they carry no identifier to resolve.
-        // The loop they belong to is the type checker's question (E2013/E2014), not a name.
+        // `break` and `continue` (LANG-048) name no variable: the loop they belong to is the type
+        // checker's question (E2013/E2014), not a name. The label of `break outer` (LANG-049) is
+        // a loop label, not a symbol: it is not declared in any scope of the symbol table and is
+        // checked against the enclosing labelled loops by the type checker too (E3020/E3021).
         return;
       case "block":
         this.block(node, scope);

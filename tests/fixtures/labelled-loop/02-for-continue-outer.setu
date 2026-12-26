@@ -1,0 +1,15 @@
+// `continue outer` skips the rest of the inner loop and starts the next outer iteration.
+fn main() -> int effect[io] {
+  let mut seen = 0
+  outer: for i in [1, 2, 3] {
+    for j in [1, 2, 3] {
+      if j == 2 {
+        continue outer
+      }
+      seen += 1
+    }
+  }
+  print(seen)
+  return 0
+}
+main()

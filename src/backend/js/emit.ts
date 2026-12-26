@@ -519,6 +519,13 @@ const RESERVED_TYPE_NAMES: ReadonlySet<string> = new Set([
 
 const INDENT = "  ";
 
+/** The label that opens a JavaScript loop statement (LANG-049: "JS: labels"), or the empty
+ *  string for an unlabelled loop. A Setu label is an identifier, so it is written as it stands:
+ *  `outer: for (const i of xs) { … }`. */
+function labelPrefix(label: string | null): string {
+  return label === null ? "" : `${label}: `;
+}
+
 /** The `const` a match keeps its subject in: `match` is an if-chain over one evaluation of the
  *  subject, so the subject is named once. Derived from the runtime namespace so it is not a name
  *  a Setu program is likely to have written itself. */
@@ -1044,13 +1051,17 @@ class JsEmitter {
         this.emitIfStmt(stmt, depth);
         return;
       case "whileStmt":
-        this.line(`while (${this.expr(stmt.condition, 0)}) {`, depth);
+        // LANG-049: `while` in JavaScript takes a label the same way a `for` does.
+        this.line(`${labelPrefix(stmt.label)}while (${this.expr(stmt.condition, 0)}) {`, depth);
         this.emitBlockBody(stmt.body, depth + 1, "discard");
         this.line("}", depth);
         return;
       case "forStmt": {
         const binding = this.forBinding(stmt.pattern);
-        this.line(`for (const ${binding} of ${this.expr(stmt.iterable, 0)}) {`, depth);
+        this.line(
+          `${labelPrefix(stmt.label)}for (const ${binding} of ${this.expr(stmt.iterable, 0)}) {`,
+          depth,
+        );
         this.emitBlockBody(stmt.body, depth + 1, "discard");
         this.line("}", depth);
         return;
@@ -1083,12 +1094,13 @@ class JsEmitter {
         // block that holds a `defer` the statement sits in the `try` of a `try`/`finally`, and
         // JavaScript runs the `finally` before the `break` takes effect: the deferred calls
         // still run (see the GAP-17 note at the top of this file and summary.md).
-        this.line("break;", depth);
+        // LANG-049: "JS: labels" — `break outer;` leaves the loop the label names.
+        this.line(stmt.label === null ? "break;" : `break ${stmt.label};`, depth);
         return;
       case "continueStmt":
         // The same for `continue`: a `finally` on the way out runs first, then the loop
         // advances to its next iteration.
-        this.line("continue;", depth);
+        this.line(stmt.label === null ? "continue;" : `continue ${stmt.label};`, depth);
         return;
       case "block":
         this.line("{", depth);
@@ -1553,7 +1565,7 @@ class JsEmitter {
     // a loop from inside a function: the target cannot express it, so it is reported (E8902)
     // rather than emitted as text node would reject (LANG-048: "a target that cannot express it
     // fails with an E8xxx code, never by changing behaviour").
-    if (this.hasLoopControl(block)) {
+    if (this.hasLoopControl(block, [])) {
       this.report("E8902", block.span, "a break or continue inside a block used as an expression");
     }
     const statements = this.blockStatements(block, "return");
@@ -1562,32 +1574,44 @@ class JsEmitter {
 
   /** True when `block` holds a `break` or `continue` that no loop of the block's own encloses.
    *  A nested `for`/`while` is not searched: a `break` inside it leaves that loop, which the
-   *  arrow IIFE can express. */
-  private hasLoopControl(block: HirBlock): boolean {
-    const inBlock = (one: HirBlock): boolean => one.statements.some((statement) => inStmt(statement));
-    const inStmt = (statement: HirStmt): boolean => {
+   *  arrow IIFE can express. `labels` are the labels of the loops of the block's own that enclose
+   *  the statement being looked at, so a `break outer` is not reported when `outer` is one of
+   *  them, and is reported when it names a loop outside the IIFE (LANG-049). */
+  private hasLoopControl(block: HirBlock, labels: readonly string[]): boolean {
+    const inBlock = (one: HirBlock, inner: readonly string[]): boolean =>
+      one.statements.some((statement) => inStmt(statement, inner));
+    const inStmt = (statement: HirStmt, inner: readonly string[]): boolean => {
       switch (statement.kind) {
         case "breakStmt":
         case "continueStmt":
-          return true;
+          return statement.label === null || !inner.includes(statement.label);
         case "ifStmt": {
-          if (inBlock(statement.then)) return true;
+          if (inBlock(statement.then, inner)) return true;
           if (statement.else === null) return false;
-          return statement.else.kind === "ifStmt" ? inStmt(statement.else) : inBlock(statement.else);
+          return statement.else.kind === "ifStmt"
+            ? inStmt(statement.else, inner)
+            : inBlock(statement.else, inner);
         }
         case "tryStmt":
           return (
-            inBlock(statement.body) || statement.catches.some((clause) => inBlock(clause.body))
+            inBlock(statement.body, inner) ||
+            statement.catches.some((clause) => inBlock(clause.body, inner))
           );
         case "deferStmt":
-          return inBlock(statement.body);
+          return inBlock(statement.body, inner);
         case "guardStmt":
-          return inBlock(statement.body);
+          return inBlock(statement.body, inner);
         case "block":
-          return inBlock(statement);
-        // A loop of its own owns the `break` inside it; the other statements hold no statement.
+          return inBlock(statement, inner);
+        // A loop of its own owns the `break` inside it; a labelled loop adds its label to the
+        // set a labelled `break` may name.
         case "forStmt":
         case "whileStmt":
+          return (
+            statement.label !== null &&
+            inBlock(statement.body, [...inner, statement.label])
+          );
+        // The other statements hold no statement.
         case "letStmt":
         case "exprStmt":
         case "returnStmt":
@@ -1595,7 +1619,7 @@ class JsEmitter {
           return false;
       }
     };
-    return inBlock(block);
+    return inBlock(block, labels);
   }
 
   /** The statements of a block, one line each, and then its value: `return value;` when the

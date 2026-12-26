@@ -31,7 +31,7 @@ the model reads instead of the source.
 |---|---|---|
 | **17 target backends** | one source → JavaScript, Python, TypeScript, Java, Go, Rust, C#, C++, Swift, Kotlin, WASM, SQL, PHP, Ruby, Lua, Dart, Zig | `src/backend/`; the CLI builds `js`, `py`, `ts` today, the rest are emitters |
 | **Pipeline with a real IR** | lexer → parser → CST → AST → name resolution → type check → effect check → HIR → **SIR (84 opcodes + verifier)** → optimisation passes → backend | `setuc sir examples/hello.setu --passes const-fold,cse,dce` |
-| **288 diagnostic codes**, each with a code, a cause and a fix | a wrong program is rejected *before* code is generated | e.g. `E4026` assignment to an immutable `let`; 310 generated catalogue pages |
+| **288 diagnostic codes**, each with a code, a cause and a fix | a wrong program is rejected *before* code is generated | e.g. `E4026` assignment to an immutable `let`; 495 catalogue pages (310 from the compiler's record tables, 185 plan-only) |
 | **Structured output for tools** | `check --format json` / `--format sarif` — machine-readable diagnostics for an agent loop | JSON with `schemaVersion`, `diagnostics[]`, `summary` |
 | **`setuc explain`** | compact JSON description of a module (items, signatures, effects) | run it on `examples/hello.setu` |
 | **Formatter, module summary, LSP, source maps, incremental build** | the tooling a language server / agent needs | `src/lsp`, `src/summary`, `src/sourcemap`, `src/incremental` |

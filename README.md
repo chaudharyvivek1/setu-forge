@@ -23,7 +23,7 @@ source, **17 targets**, and no silent mistakes.
 | Gate | `bash tools/verify.sh` — typecheck, build, tests, docs, determinism — **green on `main`** |
 | Compiler | ~126k lines of TypeScript, Node 20, no runtime dependency |
 | Backends | **17** emitters under `src/backend/` |
-| Diagnostics | **310** generated catalogue pages, 288 codes, 40 record tables |
+| Diagnostics | **495** catalogue pages — 310 generated from 40 record tables, 185 plan-only pages marked not implemented; 288 codes |
 
 The ledger is the source of truth: `python3 tools/ledger.py status`. The closing report is
 [`ops/runs/final-report.md`](ops/runs/final-report.md); the gap-closure reports are the
@@ -125,7 +125,7 @@ python3 tools/ledger.py status   # where the project is
 |---|---|
 | [`docs/setu-plan/`](docs/setu-plan/INDEX.md) | the plan — **2,210 linked pages**: language, compiler, stdlib, backends, agents, verification, engineering, testing, process, research, long-task reliability. Read-only: it is the specification. |
 | [`docs/Setu_Master_Plan.pdf`](docs/Setu_Master_Plan.pdf) | the 25-page master plan (v0.2) |
-| [`docs/diagnostics/`](docs/diagnostics/README.md) | **310 generated catalogue pages** (E10xx–E40xx, E50xx, E60xx, E88xx, E89xx, E9xxx, W10xx), the message style guide, `messages.md` (288 codes · 296 records · 40 tables) and the per-family guide |
+| [`docs/diagnostics/`](docs/diagnostics/README.md) | **495 catalogue pages**: 310 generated from the compiler's 40 record tables (E10xx–E40xx, E50xx, E60xx, E88xx, E89xx, E9xxx, W10xx) and 185 pages for plan codes the compiler does not implement yet (marked so); the message style guide, `messages.md` (288 codes · 296 records · 40 tables) and the per-family guide |
 | [`docs/guides/`](docs/guides/README.md) | **what Setu Forge is**, pitfalls by construct, stdlib effects, the migration guide, the recovery runbook |
 | [`docs/teaching/`](docs/teaching/README.md) | 200 runnable examples for model prompts |
 | [`docs/backends/`](docs/backends/feature-matrix.md) | the generated backend feature matrix |

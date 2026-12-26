@@ -453,17 +453,20 @@ export interface IfStmt extends AstNodeBase {
   readonly else: Block | IfStmt | null;
 }
 
-/** `forStmt = 'for' pat 'in' expr block`. */
+/** `['label' ':'] 'for' pat 'in' expr block`. `label` is the name of the loop's label, or `null`
+ *  when the loop is not labelled (LANG-049). */
 export interface ForStmt extends AstNodeBase {
   readonly kind: "forStmt";
+  readonly label: string | null;
   readonly pattern: Pattern;
   readonly iterable: Expr;
   readonly body: Block;
 }
 
-/** `whileStmt = 'while' expr block`. */
+/** `['label' ':'] 'while' expr block`. `label` is the name of the loop's label, or `null`. */
 export interface WhileStmt extends AstNodeBase {
   readonly kind: "whileStmt";
+  readonly label: string | null;
   readonly condition: Expr;
   readonly body: Block;
 }
@@ -507,17 +510,20 @@ export interface GuardStmt extends AstNodeBase {
   readonly body: Block;
 }
 
-/** `break`: leave the innermost loop (LANG-048, `loop-control.md`).
- *
- * No label: the statement grammar defines no `break ident` production, so the AST node carries no
- * name. Whether a loop encloses it is the type checker's question (E2013). */
+/** `break [label]`: leave the innermost loop (LANG-048, `loop-control.md`), or the loop the label
+ *  names (LANG-049, `reference/labelled-break.md`: `break outer`). `label` is `null` for the
+ *  unlabelled form. Whether the label names an enclosing labelled loop is the type checker's
+ *  question (E3020), as is whether any loop encloses an unlabelled `break` (E2013). */
 export interface BreakStmt extends AstNodeBase {
   readonly kind: "breakStmt";
+  readonly label: string | null;
 }
 
-/** `continue`: skip to the next iteration of the innermost loop (LANG-048). */
+/** `continue [label]`: skip to the next iteration of the innermost loop (LANG-048), or of the loop
+ *  the label names (LANG-049). */
 export interface ContinueStmt extends AstNodeBase {
   readonly kind: "continueStmt";
+  readonly label: string | null;
 }
 
 /** `block = '{' { stmt } [expr] '}'`. The last expression without a trailing `;` is the block's

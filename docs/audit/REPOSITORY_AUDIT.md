@@ -121,7 +121,7 @@ retired (226 → 224); `E8901` stays for what still cannot be expressed.
 **Suggested fix.** None needed for honesty; extend the benchmark to the full 40-turn task
 (`src/benchmark/agent-task.ts` exists) and report both numbers.
 
-### P2 — 185 plan codes have no catalogue page
+### P2 — 185 plan codes have no catalogue page  — **FIXED**
 
 **Evidence.** `docs/diagnostics` holds 310 generated pages; the plan defines 320 codes, and 185
 of those have no page (mostly E41xx, E70xx, E80xx and parts of other families). The catalogue
@@ -130,9 +130,18 @@ generator covers every code the compiler actually defines.
 **Suggested fix.** Generate "not implemented" pages for the remaining plan codes from the plan's
 own pages, the way the E10xx–E40xx pages are generated.
 
-### P2 — the language has no labelled `break`/`continue`
+**Fixed.** The catalogue generator now reads the plan's own pages and writes the 185 missing
+pages, each marked **not implemented in this compiler**; the catalogue is 310 → **495 pages** and
+every plan code has a page.
+
+### P2 — the language has no labelled `break`/`continue`  — **FIXED**
 
 **Evidence.** `break outer` is `E2001`; the grammar has no label production.
+
+**Fixed.** `outer: for …` / `outer: while …` with `break outer` and `continue outer` parse,
+type-check (E3020 "Label not found", E3021 "Duplicate label" — the plan's codes) and emit in the
+JavaScript backend. GRAM-004 defines no label production, so labels on `for`/`while` are the
+implemented form.
 
 ### P3 — smaller items
 

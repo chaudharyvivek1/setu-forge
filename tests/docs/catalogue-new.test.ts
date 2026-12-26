@@ -218,7 +218,11 @@ test("diagnostics: catalogue pages for the new families", () => {
   assert.ok(expected.size > 0, "the compiler tables define at least one code of the new families");
 
   // ---- 1. One page per record, and no page for a code no record defines ------------------------
-  const pages = catalogueCodes();
+  // AUDIT-P2 adds pages for the plan codes no compiler record defines, and some of those sit in
+  // these families (E50xx, E60xx, E90xx, W10xx). They are marked "not implemented" and pinned by
+  // tests/docs/catalogue-plan-codes.test.ts; they are not record pages, so this test counts the
+  // pages whose code a record table of the new families defines.
+  const pages = catalogueCodes().filter((code) => expected.has(code));
   assert.deepEqual(
     pages,
     [...expected.keys()].sort(),
@@ -304,9 +308,11 @@ test("diagnostics: catalogue pages for the new families", () => {
   }
 
   // ---- 4. families.md states the page count of every new family that has pages -----------------
+  // The count a section states is the folder's, per family: since AUDIT-P2 that includes the
+  // pages written for plan codes no compiler record defines (tests/docs/catalogue-plan-codes.test.ts).
   const guide = readFileSync(GUIDE, "utf8");
   const counts = new Map<string, number>();
-  for (const code of pages) {
+  for (const code of catalogueCodes()) {
     const family = familyOf(code);
     counts.set(family, (counts.get(family) ?? 0) + 1);
   }

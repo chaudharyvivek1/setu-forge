@@ -35,11 +35,12 @@ checker skips it.
 
 ## Counts today
 
-- `docs/diagnostics` holds **310** generated code pages, from 40 record tables: E10xx, E20xx,
-  E29xx, E30xx, E40xx, E50xx, E60xx, E88xx, E89xx, E9xxx and W10xx. `messages.md` lists
-  **288** codes · **296** records · **40** tables.
+- `docs/diagnostics` holds **495** pages: 310 generated from the compiler's 40 record tables
+  (E10xx, E20xx, E29xx, E30xx, E40xx, E50xx, E60xx, E88xx, E89xx, E9xxx and W10xx) and 185
+  pages for plan codes the compiler does not implement yet, each marked not implemented.
+  `messages.md` lists **288** codes · **296** records · **40** tables.
 - `docs/setu-plan/02-compiler/diagnostics` holds **320** diagnostic pages (the index excluded).
-- `docs/teaching` holds **200** examples; `docs/guides` holds 5 pages; `docs/backends` 2;
+- `docs/teaching` holds **200** examples; `docs/guides` holds 6 pages; `docs/backends` 2;
   `docs/benchmark` 2; `docs/fleet` 2.
 
 `tools/check_docs_extra.py` checks every count a page in those folders states against the

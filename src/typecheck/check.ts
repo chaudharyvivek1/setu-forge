@@ -102,8 +102,10 @@ import {
 import { unify } from "../types/unify.js";
 import {
   compareTypeCheckDiagnostics,
+  labelDiagnostic,
   loopControlDiagnostic,
   typeCheckDiagnostic,
+  type LabelDiagnosticCode,
   type LoopControlDiagnosticCode,
   type TypeCheckDiagnostic,
   type TypeCheckDiagnosticCode,
@@ -150,19 +152,29 @@ interface Ctx {
    *  one (LANG-048: "A break outside a loop is a syntax error"); a lambda body and a `defer`
    *  body start again at 0, because neither is inside the loop it is written in. */
   readonly loopDepth: number;
+  /** The labels of the labelled loops whose body encloses this node, innermost last
+   *  (LANG-049). A `break outer` / `continue outer` must name one of them (E3020); a label that
+   *  repeats one of them is a duplicate (E3021). A lambda body and a `defer` body start again
+   *  with none, for the same reason they start at loop depth 0. */
+  readonly labels: readonly string[];
 }
 
-const TOP_LEVEL: Ctx = { returnType: null, loopDepth: 0 };
+const TOP_LEVEL: Ctx = { returnType: null, loopDepth: 0, labels: [] };
 
-/** The context inside one loop body: the same function, one loop deeper. */
-function inLoop(ctx: Ctx): Ctx {
-  return { ...ctx, loopDepth: ctx.loopDepth + 1 };
+/** The context inside one loop body: the same function, one loop deeper. `label` is the name of
+ *  the loop's own label (LANG-049), or `null` for an unlabelled loop. */
+function inLoop(ctx: Ctx, label: string | null = null): Ctx {
+  return {
+    ...ctx,
+    loopDepth: ctx.loopDepth + 1,
+    labels: label === null ? ctx.labels : [...ctx.labels, label],
+  };
 }
 
 /** The context inside a `defer` body: the defer runs when its block exits, so no loop encloses
  *  it, whatever block it is written in. */
 function inDeferredBody(ctx: Ctx): Ctx {
-  return { ...ctx, loopDepth: 0 };
+  return { ...ctx, loopDepth: 0, labels: [] };
 }
 
 const ARITHMETIC_OPS: ReadonlySet<string> = new Set(["+", "-", "*", "/", "%"]);
@@ -213,6 +225,18 @@ function commonType(a: SType, b: SType, substitution: Substitution): SType {
   if (left.kind === "never") return right;
   if (right.kind === "never") return left;
   return left;
+}
+
+/** The span of the label that closes a `break outer` / `continue outer` statement: the label is
+ *  the last token of the statement's span. */
+function labelSpan(span: Span, label: string): Span {
+  return { start: span.end - label.length, end: span.end };
+}
+
+/** The span of the label that opens a labelled loop (`outer: for …`): the label is the first
+ *  token of the loop's span. */
+function loopLabelSpan(span: Span, label: string): Span {
+  return { start: span.start, end: span.start + label.length };
 }
 
 /** True when a node is a statement rather than a declaration (the module level holds both). */
@@ -323,6 +347,11 @@ class Checker {
     this.diagnostics.push(loopControlDiagnostic(code, span, detail));
   }
 
+  /** Report one of the two label codes (E3020, E3021) from the plan's own record. */
+  private reportLabel(code: LabelDiagnosticCode, span: Span, detail: string): void {
+    this.diagnostics.push(labelDiagnostic(code, span, detail));
+  }
+
   /** Report a failed unification of `found` against `expected` with the pass's code for the
    *  position, in the family's wording: what you have first, what the position wants second. */
   private reportMismatch(
@@ -410,7 +439,7 @@ class Checker {
   /** Check one function body against its declared return type. */
   private checkFunction(decl: FnDecl | TaskDecl): void {
     const signature = signatureOf(decl, this.env);
-    const ctx: Ctx = { returnType: signature.returnType, loopDepth: 0 };
+    const ctx: Ctx = { returnType: signature.returnType, loopDepth: 0, labels: [] };
     const bodyType = this.checkBlock(decl.body, ctx);
     // The block's last expression is the function's value; when the body has none, the return
     // comes from a statement (`return`, or an `if`/`match` the lowering kept as a statement) and
@@ -427,10 +456,52 @@ class Checker {
 
   /** The type of a block: the type of its last expression, or `unit` when it has none. */
   private checkBlock(block: Block, ctx: Ctx): SType {
+    this.checkSiblingLabels(block);
     for (const stmt of block.statements) this.checkStmt(stmt, ctx);
     const type = block.value === null ? UNIT : this.typeOf(block.value, ctx);
     this.record(block, type);
     return type;
+  }
+
+  /** LANG-049: "a duplicate label in the same block is an error" (E3021). Two loops of one block
+   *  that carry the same label are reported here, at the second loop's label. */
+  private checkSiblingLabels(block: Block): void {
+    const seen = new Set<string>();
+    for (const stmt of block.statements) {
+      if (stmt.kind !== "forStmt" && stmt.kind !== "whileStmt") continue;
+      const label = stmt.label;
+      if (label === null) continue;
+      if (seen.has(label)) {
+        this.reportLabel("E3021", loopLabelSpan(stmt.span, label), `Two loops in this block share the label '${label}'.`);
+        continue;
+      }
+      seen.add(label);
+    }
+  }
+
+  /** A loop's own label must not repeat a label an enclosing loop already carries: the inner
+   *  loop would shadow the outer one, and JavaScript rejects a label declared twice in one label
+   *  scope (`SyntaxError: Label 'x' has already been declared`), so the module would not run at
+   *  all. LANG-049's rule — labels are lexical — makes it E3021. */
+  private checkLabel(ctx: Ctx, label: string | null, span: Span): void {
+    if (label === null) return;
+    if (!ctx.labels.includes(label)) return;
+    this.reportLabel(
+      "E3021",
+      loopLabelSpan(span, label),
+      `The label '${label}' is already the label of an enclosing loop.`,
+    );
+  }
+
+  /** `break outer` / `continue outer` (LANG-049): the label must name a labelled loop whose
+   *  body encloses the statement. One that does not is E3020, reported at the label. */
+  private checkTargetLabel(keyword: string, label: string, ctx: Ctx, span: Span): void {
+    if (ctx.labels.includes(label)) return;
+    this.reportLabel(
+      "E3020",
+      labelSpan(span, label),
+      `No labelled loop named '${label}' encloses this '${keyword}'.`,
+    );
   }
 
   private checkStmt(stmt: Stmt, ctx: Ctx): void {
@@ -454,12 +525,14 @@ class Checker {
         const iterable = this.typeOf(stmt.iterable, ctx);
         const element = this.elementType(iterable, stmt.iterable.span);
         this.bindPattern(stmt.pattern, element, ctx);
-        this.checkBlock(stmt.body, inLoop(ctx));
+        this.checkLabel(ctx, stmt.label, stmt.span);
+        this.checkBlock(stmt.body, inLoop(ctx, stmt.label));
         return;
       }
       case "whileStmt":
         this.checkCondition(stmt.condition, ctx);
-        this.checkBlock(stmt.body, inLoop(ctx));
+        this.checkLabel(ctx, stmt.label, stmt.span);
+        this.checkBlock(stmt.body, inLoop(ctx, stmt.label));
         return;
       case "returnStmt": {
         if (ctx.returnType === null) {
@@ -498,15 +571,25 @@ class Checker {
         return;
       case "breakStmt":
         // LANG-048: `break` leaves the innermost loop; with no loop around it there is nothing
-        // to leave (E2013). A statement that transfers control has type `never` (LANG-029).
-        if (ctx.loopDepth === 0) {
-          this.reportLoopControl("E2013", stmt.span, "No loop encloses this 'break'.");
+        // to leave (E2013). LANG-049: `break outer` leaves the loop that label names, so the
+        // label must name an enclosing labelled loop (E3020). A statement that transfers control
+        // has type `never` (LANG-029).
+        if (stmt.label === null) {
+          if (ctx.loopDepth === 0) {
+            this.reportLoopControl("E2013", stmt.span, "No loop encloses this 'break'.");
+          }
+        } else {
+          this.checkTargetLabel("break", stmt.label, ctx, stmt.span);
         }
         this.record(stmt, NEVER);
         return;
       case "continueStmt":
-        if (ctx.loopDepth === 0) {
-          this.reportLoopControl("E2014", stmt.span, "No loop encloses this 'continue'.");
+        if (stmt.label === null) {
+          if (ctx.loopDepth === 0) {
+            this.reportLoopControl("E2014", stmt.span, "No loop encloses this 'continue'.");
+          }
+        } else {
+          this.checkTargetLabel("continue", stmt.label, ctx, stmt.span);
         }
         this.record(stmt, NEVER);
         return;

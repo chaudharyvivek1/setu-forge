@@ -427,7 +427,8 @@ class Analyzer {
         return;
       case "breakStmt":
       case "continueStmt":
-        // No expression, so no free variable to collect (GAP-17).
+        // No expression, so no free variable to collect (GAP-17). A label (LANG-049) is a name
+        // of a loop, not a variable, so it is not a free variable either.
         return;
       case "block":
         this.block(node, scope, acc);
@@ -739,6 +740,7 @@ class Converter {
         const pattern = this.pattern(node.pattern, inner);
         return {
           kind: "forStmt",
+          label: node.label,
           pattern,
           iterable,
           body: this.block(node.body, inner),
@@ -748,6 +750,7 @@ class Converter {
       case "whileStmt":
         return {
           kind: "whileStmt",
+          label: node.label,
           condition: this.expr(node.condition, ctx),
           body: this.block(node.body, ctx),
           span: node.span,
@@ -777,9 +780,9 @@ class Converter {
           span: node.span,
         };
       case "breakStmt":
-        return { kind: "breakStmt", span: node.span };
+        return { kind: "breakStmt", span: node.span, label: node.label };
       case "continueStmt":
-        return { kind: "continueStmt", span: node.span };
+        return { kind: "continueStmt", span: node.span, label: node.label };
       case "block":
         return this.block(node, ctx);
     }
