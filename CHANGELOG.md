@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- GAP-7: list literals end to end — `[1, 2, 3]` and `[]` parse, type, lower and run on the JS target
+- GAP-9: Python backend emits structs and enums (E8971 stays for trait/impl/agent)
 - GAP-6: Zig E88xx catalogue pages (catalogue 304 pages)
 - GAP-5: all 40 diagnostic record tables registered; 68 wording violations fixed; messages.md regenerated (288 codes, 296 records)
 - GAP-4: multi-target conformance runner — js 200/200, py 171/200, ts compile-only
