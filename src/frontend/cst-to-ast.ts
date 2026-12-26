@@ -52,6 +52,8 @@ import type {
   Call,
   CatchClause,
   ConstDecl,
+  BreakStmt,
+  ContinueStmt,
   Decl,
   DeferStmt,
   EnumDecl,
@@ -212,6 +214,8 @@ const STMT_KINDS: ReadonlySet<CstNodeKind> = new Set<CstNodeKind>([
   "throwStmt",
   "deferStmt",
   "guardStmt",
+  "breakStmt",
+  "continueStmt",
   "block",
 ]);
 
@@ -914,6 +918,10 @@ class Lowerer {
         return this.deferStmt(node);
       case "guardStmt":
         return this.guardStmt(node);
+      case "breakStmt":
+        return this.breakStmt(node);
+      case "continueStmt":
+        return this.continueStmt(node);
       case "block":
         return this.block(node);
       case "error":
@@ -1016,6 +1024,16 @@ class Lowerer {
     const body = this.blockChild(node);
     if (body === null) return this.missing(node, "the guard body");
     return { kind: "guardStmt", span: node.span, condition, body };
+  }
+
+  /** `break` (LANG-048): the node carries no operand, so nothing can be missing. */
+  private breakStmt(node: CstNode): BreakStmt {
+    return { kind: "breakStmt", span: node.span };
+  }
+
+  /** `continue` (LANG-048): the node carries no operand. */
+  private continueStmt(node: CstNode): ContinueStmt {
+    return { kind: "continueStmt", span: node.span };
   }
 
   /** `block = '{' { stmt } [expr] '}'`. A block always lowers: a broken statement inside it has

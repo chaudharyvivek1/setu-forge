@@ -64,6 +64,9 @@
  *     `.isOk`/`.isErr`/`.isSome`/`.isNone` map to the runtime shim;
  *   - a `guard c else { body }` becomes `if (!(c)) { body }`;
  *   - a `defer` becomes a `try`/`finally` around the rest of its block (GAP-14, below);
+ *   - `break` and `continue` (LANG-048, GAP-17) emit as the JavaScript statements of the same
+ *     name. Inside a block that holds a `defer` they sit in the `try`, so the `finally` runs the
+ *     deferred calls on the way out and the `break`/`continue` still takes effect afterwards;
  *   - a Setu lambda becomes a JS arrow, a block-bodied arrow when its body has statements;
  *   - a block used as an expression (an `if` expression branch) becomes an arrow IIFE;
  *   - a triple-quoted string becomes a JS template literal; a raw string becomes a JS string
@@ -844,6 +847,18 @@ class JsEmitter {
         this.emitBlockBody(stmt.body, depth + 1, "discard");
         this.line("}", depth);
         return;
+      case "breakStmt":
+        // LANG-048: "All targets have a direct mapping" — JavaScript has `break`. Inside a
+        // block that holds a `defer` the statement sits in the `try` of a `try`/`finally`, and
+        // JavaScript runs the `finally` before the `break` takes effect: the deferred calls
+        // still run (see the GAP-17 note at the top of this file and summary.md).
+        this.line("break;", depth);
+        return;
+      case "continueStmt":
+        // The same for `continue`: a `finally` on the way out runs first, then the loop
+        // advances to its next iteration.
+        this.line("continue;", depth);
+        return;
       case "block":
         this.line("{", depth);
         this.emitBlockBody(stmt, depth + 1, "discard");
@@ -1293,8 +1308,53 @@ class JsEmitter {
     if (block.statements.length === 0) {
       return block.value === null ? "undefined" : this.expr(block.value, 0);
     }
+    // A branch with statements becomes an arrow IIFE, and JavaScript has no `break` that leaves
+    // a loop from inside a function: the target cannot express it, so it is reported (E8902)
+    // rather than emitted as text node would reject (LANG-048: "a target that cannot express it
+    // fails with an E8xxx code, never by changing behaviour").
+    if (this.hasLoopControl(block)) {
+      this.report("E8902", block.span, "a break or continue inside a block used as an expression");
+    }
     const statements = this.blockStatements(block, "return");
     return `(() => { ${statements.join(" ")} })()`;
+  }
+
+  /** True when `block` holds a `break` or `continue` that no loop of the block's own encloses.
+   *  A nested `for`/`while` is not searched: a `break` inside it leaves that loop, which the
+   *  arrow IIFE can express. */
+  private hasLoopControl(block: HirBlock): boolean {
+    const inBlock = (one: HirBlock): boolean => one.statements.some((statement) => inStmt(statement));
+    const inStmt = (statement: HirStmt): boolean => {
+      switch (statement.kind) {
+        case "breakStmt":
+        case "continueStmt":
+          return true;
+        case "ifStmt": {
+          if (inBlock(statement.then)) return true;
+          if (statement.else === null) return false;
+          return statement.else.kind === "ifStmt" ? inStmt(statement.else) : inBlock(statement.else);
+        }
+        case "tryStmt":
+          return (
+            inBlock(statement.body) || statement.catches.some((clause) => inBlock(clause.body))
+          );
+        case "deferStmt":
+          return inBlock(statement.body);
+        case "guardStmt":
+          return inBlock(statement.body);
+        case "block":
+          return inBlock(statement);
+        // A loop of its own owns the `break` inside it; the other statements hold no statement.
+        case "forStmt":
+        case "whileStmt":
+        case "letStmt":
+        case "exprStmt":
+        case "returnStmt":
+        case "throwStmt":
+          return false;
+      }
+    };
+    return inBlock(block);
   }
 
   /** The statements of a block, one line each, and then its value: `return value;` when the

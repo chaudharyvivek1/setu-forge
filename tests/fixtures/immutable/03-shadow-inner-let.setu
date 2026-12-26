@@ -1,0 +1,13 @@
+// GAP-18: shadowing an immutable binding in an inner block is legal (LANG-031); the inner name
+// is a new binding and is never assigned.
+fn main() -> int {
+  let i = 1
+  let mut j = 0
+  {
+    let i = 5
+    j = i + 1
+  }
+  return i + j
+}
+
+print(main())

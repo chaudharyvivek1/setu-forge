@@ -191,6 +191,8 @@ function isStmt(node: Item): node is Stmt {
     case "throwStmt":
     case "deferStmt":
     case "guardStmt":
+    case "breakStmt":
+    case "continueStmt":
     case "block":
       return true;
     default:
@@ -407,6 +409,10 @@ class Inferencer {
       case "guardStmt":
         this.visitExpr(stmt.condition, null);
         this.visitBlock(stmt.body, returnType, null);
+        return;
+      case "breakStmt":
+      case "continueStmt":
+        // Neither holds an expression, so there is nothing to infer (LANG-048).
         return;
       case "block":
         this.visitBlock(stmt, returnType, null);

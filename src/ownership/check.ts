@@ -692,6 +692,10 @@ class FnChecker {
         this.endTemporaries();
         this.walkBranches([() => this.enterBlock(stmt.body)]);
         return;
+      case "breakStmt":
+      case "continueStmt":
+        // Neither names a value, so the ownership walk has nothing to do (GAP-17).
+        return;
       case "block":
         this.enterBlock(stmt);
         return;

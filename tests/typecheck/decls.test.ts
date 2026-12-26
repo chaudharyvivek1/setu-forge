@@ -46,7 +46,11 @@ import {
   type DeclarationCheckResult,
   type ProgramCheckResult,
 } from "../../src/typecheck/decls.js";
-import { DIAGNOSTIC_RECORDS, type TypeCheckDiagnosticCode } from "../../src/typecheck/diagnostics.js";
+import {
+  DIAGNOSTIC_RECORDS,
+  recordOf,
+  type TypeCheckDiagnosticCode,
+} from "../../src/typecheck/diagnostics.js";
 import { renderType } from "../../src/types/types.js";
 
 /** The compiled test runs from dist/tests/typecheck, so the fixtures are three levels up. */
@@ -297,7 +301,7 @@ test("typecheck: the declaration diagnostic records are the plan's records, verb
 test("typecheck: every declaration diagnostic carries the record of its code", () => {
   for (const [fixture] of FAILURE_FIXTURES) {
     for (const diagnostic of checkFixture(fixture).declarationDiagnostics) {
-      const record = DIAGNOSTIC_RECORDS[diagnostic.code];
+      const record = recordOf(diagnostic.code);
       assert.equal(diagnostic.code, record.code);
       assert.equal(diagnostic.severity, record.severity);
       assert.equal(diagnostic.title, record.title);

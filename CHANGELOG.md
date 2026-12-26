@@ -4,6 +4,10 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- GAP-19: pitfalls guide and teaching set refreshed to what the compiler does now
+- GAP-18: assignment to an immutable `let` is E4026 (was a runtime TypeError)
+- GAP-17: `break` and `continue` parse, type-check (E2013/E2014) and run
+- GAP-16: list patterns lower to the SIR (list_len + index_get)
 - GAP-15: catalogue pages for E2901, E2902, E2903, E4027, E4032 (304 -> 309 pages)
 - GAP-14: the JS backend emits `defer` (try/finally, LIFO)
 - GAP-8: `match` and enum variants work on the JavaScript target

@@ -1,0 +1,9 @@
+// GAP-18: assigning to a `let` binding declared without `mut` is E4026 (LANG-031: "let
+// introduces an immutable binding. Rebinding the name is a compile error").
+fn main() -> int {
+  let i = 0
+  i = i + 1
+  return i
+}
+
+print(main())

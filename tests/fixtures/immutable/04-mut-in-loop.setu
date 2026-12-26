@@ -1,0 +1,12 @@
+// GAP-18: the loop variable is immutable but a `let mut` declared inside the body is not.
+fn main() -> int {
+  let mut total = 0
+  for x in [1, 2, 3] {
+    let mut doubled = x * 2
+    doubled += 1
+    total += doubled
+  }
+  return total
+}
+
+print(main())

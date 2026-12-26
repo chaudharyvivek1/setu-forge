@@ -1786,6 +1786,10 @@ function scanStmt(
   use: { assigned: boolean; read: boolean },
 ): boolean {
   switch (stmt.kind) {
+    case "breakStmt":
+    case "continueStmt":
+      // `break` and `continue` name nothing, so the scan of `name` ends here (GAP-17).
+      return false;
     case "letStmt":
       if (stmt.initializer !== null) scanExprUses(stmt.initializer, name, use);
       return stmt.name === name;

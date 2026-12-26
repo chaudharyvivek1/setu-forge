@@ -58,6 +58,11 @@ export type CstNodeKind =
   | "throwStmt"
   | "deferStmt"
   | "guardStmt"
+  /** `'break'` — leaves the innermost loop (LANG-048). No label: the statement grammar defines
+   *  no `break ident` production and the parser has no labelled-loop statement (see summary.md). */
+  | "breakStmt"
+  /** `'continue'` — skips to the next iteration of the innermost loop (LANG-048). */
+  | "continueStmt"
   | "block"
   /** The last expression of a block, with no trailing semicolon: the block's value (GRAM-004). */
   | "blockValue"

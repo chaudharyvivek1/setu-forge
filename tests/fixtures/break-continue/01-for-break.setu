@@ -1,0 +1,13 @@
+// `break` leaves the innermost `for` loop (LANG-048).
+fn main() -> int effect[io] {
+  let mut sum = 0
+  for n in [1, 2, 3, 4, 5] {
+    if n > 3 {
+      break
+    }
+    sum += n
+  }
+  print(sum)
+  return 0
+}
+main()

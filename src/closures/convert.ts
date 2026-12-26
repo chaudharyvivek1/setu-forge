@@ -425,6 +425,10 @@ class Analyzer {
         this.expr(node.condition, scope, acc);
         this.block(node.body, scope, acc);
         return;
+      case "breakStmt":
+      case "continueStmt":
+        // No expression, so no free variable to collect (GAP-17).
+        return;
       case "block":
         this.block(node, scope, acc);
         return;
@@ -772,6 +776,10 @@ class Converter {
           body: this.block(node.body, ctx),
           span: node.span,
         };
+      case "breakStmt":
+        return { kind: "breakStmt", span: node.span };
+      case "continueStmt":
+        return { kind: "continueStmt", span: node.span };
       case "block":
         return this.block(node, ctx);
     }

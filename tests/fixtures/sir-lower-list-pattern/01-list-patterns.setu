@@ -1,0 +1,33 @@
+// sir-lower-list-pattern 01 — list patterns: a match arm, a for loop, a nested list and an
+// element that is itself a pattern.
+fn head(xs: list[int]) -> int {
+  return match xs {
+    [] => 0,
+    [only] => only,
+    [a, b] => a + b,
+    _ => 0,
+  }
+}
+
+fn total(pairs: list[list[int]]) -> int {
+  let mut sum = 0
+  for [a, b] in pairs {
+    sum += a + b
+  }
+  return sum
+}
+
+fn nested(xss: list[list[int]]) -> int {
+  return match xss {
+    [[], _] => 1,
+    [[a, b], c] => a + b + c,
+    _ => 0,
+  }
+}
+
+fn literal(xs: list[int]) -> int {
+  return match xs {
+    [1, b] => b,
+    _ => 0,
+  }
+}

@@ -1,0 +1,156 @@
+fn head(%xs: T) -> int {
+  entry:
+      list_len %0 = %xs : int
+      const %1 = 0 : int
+      eq %2 = %0 == %1 : bool
+      branch %2 ? match.list : match.test1
+  match.list:
+      jump arm0
+  match.test1:
+      list_len %3 = %xs : int
+      const %4 = 1 : int
+      eq %5 = %3 == %4 : bool
+      branch %5 ? match.list.2 : match.test2
+  match.list.2:
+      const %6 = 0 : int
+      index_get %7 = %xs[%6]
+      jump arm1
+  match.test2:
+      list_len %8 = %xs : int
+      const %9 = 2 : int
+      eq %10 = %8 == %9 : bool
+      branch %10 ? match.list.3 : match.test3
+  match.list.3:
+      const %11 = 0 : int
+      index_get %12 = %xs[%11]
+      const %13 = 1 : int
+      index_get %14 = %xs[%13]
+      jump arm2
+  match.test3:
+      jump arm3
+  arm0:
+      const %15 = 0 : int
+      jump match.join
+  arm1:
+      jump match.join
+  arm2:
+      add %16 = %12 + %14 : int
+      jump match.join
+  arm3:
+      const %17 = 0 : int
+      jump match.join
+  match.join:
+      phi %18 = [arm0: %15, arm1: %7, arm2: %16, arm3: %17] : int
+      return %18
+}
+fn total(%pairs: T) -> int {
+  entry:
+      const %0 = 0 : int
+      copy %sum = %0 : int
+      list_iter %it = %pairs
+      jump for.head
+  for.head:
+      iter_next %1 = %it
+      enum_tag %2 = %1 : int
+      const %3 = 0 : int
+      eq %4 = %2 == %3 : bool
+      branch %4 ? for.body : for.exit
+  for.body:
+      enum_payload %5 = %1.0
+      list_len %6 = %5 : int
+      const %7 = 2 : int
+      eq %8 = %6 == %7 : bool
+      branch %8 ? for.bind : for.nomatch
+  for.nomatch:
+      const %9 = "no match" : string
+      panic %9
+  for.bind:
+      const %10 = 0 : int
+      index_get %11 = %5[%10]
+      const %12 = 1 : int
+      index_get %13 = %5[%12]
+      add %14 = %11 + %13 : int
+      add %15 = %sum + %14 : int
+      copy %sum = %15 : int
+      jump for.head
+  for.exit:
+      return %sum
+}
+fn nested(%xss: T) -> int {
+  entry:
+      list_len %0 = %xss : int
+      const %1 = 2 : int
+      eq %2 = %0 == %1 : bool
+      branch %2 ? match.list : match.test1
+  match.list:
+      const %3 = 0 : int
+      index_get %4 = %xss[%3]
+      const %5 = 1 : int
+      index_get %6 = %xss[%5]
+      list_len %7 = %4 : int
+      const %8 = 0 : int
+      eq %9 = %7 == %8 : bool
+      branch %9 ? match.list.2 : match.test1
+  match.list.2:
+      jump arm0
+  match.test1:
+      list_len %10 = %xss : int
+      const %11 = 2 : int
+      eq %12 = %10 == %11 : bool
+      branch %12 ? match.list.3 : match.test2
+  match.list.3:
+      const %13 = 0 : int
+      index_get %14 = %xss[%13]
+      const %15 = 1 : int
+      index_get %16 = %xss[%15]
+      list_len %17 = %14 : int
+      const %18 = 2 : int
+      eq %19 = %17 == %18 : bool
+      branch %19 ? match.list.4 : match.test2
+  match.list.4:
+      const %20 = 0 : int
+      index_get %21 = %14[%20]
+      const %22 = 1 : int
+      index_get %23 = %14[%22]
+      jump arm1
+  match.test2:
+      jump arm2
+  arm0:
+      const %24 = 1 : int
+      jump match.join
+  arm1:
+      add %25 = %21 + %23 : int
+      add %26 = %25 + %16 : int
+      jump match.join
+  arm2:
+      const %27 = 0 : int
+      jump match.join
+  match.join:
+      phi %28 = [arm0: %24, arm1: %26, arm2: %27] : int
+      return %28
+}
+fn literal(%xs: T) -> int {
+  entry:
+      list_len %0 = %xs : int
+      const %1 = 2 : int
+      eq %2 = %0 == %1 : bool
+      branch %2 ? match.list : match.test1
+  match.list:
+      const %3 = 0 : int
+      index_get %4 = %xs[%3]
+      const %5 = 1 : int
+      index_get %6 = %xs[%5]
+      const %7 = 1 : int
+      eq %8 = %4 == %7 : bool
+      branch %8 ? arm0 : match.test1
+  match.test1:
+      jump arm1
+  arm0:
+      jump match.join
+  arm1:
+      const %9 = 0 : int
+      jump match.join
+  match.join:
+      phi %10 = [arm0: %6, arm1: %9]
+      return %10
+}
