@@ -118,7 +118,7 @@ verified against the original — and it exposed four compiler gaps that are now
   reference: the compact summary of `grammar/setu.ebnf` is **52.5%** fewer tokens (2,479 → 1,178).
   Four of the five mechanisms are measured outright and the deterministic diff in part; none of
   the five numbers is the claim's own measurement. A sixth measurement is on a real program:
-  the module summary of `bootstrap/lexer.setu` (650 lines) saves **61.3%** (3,421 → 1,323
+  the module summary of `bootstrap/lexer.setu` (632 lines) saves **62.8%** (3,421 → 1,271
   tokens), above the claim. See [the v2 report](../benchmark/token-benchmark-v2.md),
   [v1](../benchmark/token-benchmark-v1.md) and
   [the real-program page](../benchmark/token-benchmark-real-program.md).

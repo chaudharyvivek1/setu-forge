@@ -4,16 +4,16 @@
 > generator, then run `node tools/gen-real-program-benchmark.mjs`.
 
 **What it measures.** The module-summary mechanism on a program written to do something:
-`bootstrap/lexer.setu`, the Setu-written lexer (650 lines, 13684 characters). An agent
+`bootstrap/lexer.setu`, the Setu-written lexer (632 lines, 13683 characters). An agent
 that reads the summary instead of the source pays the tokens of `setuc explain <file>`.
 
 | | Tokens | Characters |
 |---|---:|---:|
-| the whole source (`bootstrap/lexer.setu`) | 3421 | 13684 |
-| the module summary (`setuc explain`) | 1323 | 5290 |
-| **saved** | **2098** | |
+| the whole source (`bootstrap/lexer.setu`) | 3421 | 13683 |
+| the module summary (`setuc explain`) | 1271 | 5083 |
+| **saved** | **2150** | |
 
-**Saving: 61.3 %** — the plan's claim is 55 %; this measurement
+**Saving: 62.8 %** — the plan's claim is 55 %; this measurement
 meets it.
 
 ## Why this page exists

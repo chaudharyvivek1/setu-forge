@@ -176,7 +176,7 @@ Recorded in [`ops/runs/final-report.md`](ops/runs/final-report.md) and the gap-c
   the pack hash cache, and **52.5 %** for the compact grammar (2,479 → 1,178 tokens). The claim
   is about a 40-turn task that writes three targets by hand, which none of the five measurements
   reproduces. A sixth, on a real program — the module summary of
-  `bootstrap/lexer.setu` (650 lines) — saves **61.3 %**, above the claim; see
+  `bootstrap/lexer.setu` (632 lines) — saves **62.8 %**, above the claim; see
   [`docs/benchmark/token-benchmark-real-program.md`](docs/benchmark/token-benchmark-real-program.md). See [`docs/benchmark/`](docs/benchmark/README.md). The 200-step long-task benchmark
   is in `src/benchmark/`.
 

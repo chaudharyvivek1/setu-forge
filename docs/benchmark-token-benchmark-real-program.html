@@ -65,7 +65,7 @@
 generator, then run <code>node tools/gen-real-program-benchmark.mjs</code>.</p>
 </blockquote>
 <p><strong>What it measures.</strong> The module-summary mechanism on a program written to do something:
-<code>bootstrap/lexer.setu</code>, the Setu-written lexer (650 lines, 13684 characters). An agent
+<code>bootstrap/lexer.setu</code>, the Setu-written lexer (632 lines, 13683 characters). An agent
 that reads the summary instead of the source pays the tokens of <code>setuc explain &lt;file&gt;</code>.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -78,20 +78,20 @@ that reads the summary instead of the source pays the tokens of <code>setuc expl
 <tbody><tr>
 <td>the whole source (<code>bootstrap/lexer.setu</code>)</td>
 <td align="right">3421</td>
-<td align="right">13684</td>
+<td align="right">13683</td>
 </tr>
 <tr>
 <td>the module summary (<code>setuc explain</code>)</td>
-<td align="right">1323</td>
-<td align="right">5290</td>
+<td align="right">1271</td>
+<td align="right">5083</td>
 </tr>
 <tr>
 <td><strong>saved</strong></td>
-<td align="right"><strong>2098</strong></td>
+<td align="right"><strong>2150</strong></td>
 <td align="right"></td>
 </tr>
 </tbody></table></div>
-<p><strong>Saving: 61.3 %</strong> — the plan&#39;s claim is 55 %; this measurement
+<p><strong>Saving: 62.8 %</strong> — the plan&#39;s claim is 55 %; this measurement
 meets it.</p>
 <h2>Why this page exists</h2>
 <p>The v1 report measures the same mechanism on three small one-shot tasks (43.6 %) and the v2
