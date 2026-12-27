@@ -191,10 +191,10 @@ test("benchmark: the token claims are measured", () => {
   assert.equal(v2.structuredDiagnostics.files, 224, "the error corpus is 224 failing programs");
   assert.equal(v2.structuredDiagnostics.filesWithDiagnostics, 204);
   assert.equal(v2.structuredDiagnostics.filesWithoutDiagnostics, 20);
-  assert.equal(v2.structuredDiagnostics.diagnostics, 391);
-  assert.equal(v2.structuredDiagnostics.textTokens, 29287);
-  assert.equal(v2.structuredDiagnostics.jsonTokens, 57464);
-  assert.equal(v2.structuredDiagnostics.savedTokens, 29287 - 57464);
+  assert.equal(v2.structuredDiagnostics.diagnostics, 392);
+  assert.equal(v2.structuredDiagnostics.textTokens, 29341);
+  assert.equal(v2.structuredDiagnostics.jsonTokens, 57568);
+  assert.equal(v2.structuredDiagnostics.savedTokens, 29341 - 57568);
   assert.equal(v2.structuredDiagnostics.savedPercent, -96.2);
   assert.equal(v2.structuredDiagnostics.savesTokens, false, "the JSON document is the larger one");
   assert.equal(v2.verdict.structuredDiagnosticsPercent, -96.2);
@@ -203,8 +203,8 @@ test("benchmark: the token claims are measured", () => {
     v2Markdown.includes(formatPercent(-96.2)),
     "the page states the structured-diagnostics figure as measured",
   );
-  assert.ok(v2Markdown.includes("29287"), "the page states the text render's tokens");
-  assert.ok(v2Markdown.includes("57464"), "the page states the JSON document's tokens");
+  assert.ok(v2Markdown.includes("29341"), "the page states the text render's tokens");
+  assert.ok(v2Markdown.includes("57568"), "the page states the JSON document's tokens");
 
   // The committed page states exactly the numbers the benchmarks compute — a hand edit to the
   // page, or a benchmark that moved, fails here.
