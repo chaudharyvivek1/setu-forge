@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- docs(site): each of the 17 target pages is now five pages — the overview, how setuc compiles to it (the emitter's own design notes, files, diagnostics), what it emits today, how to use it (build, toolchain, the emitted sample) and how it is tested; plus the site-wide Language, Compiler (with the pipeline diagram and a coverage chart) and Goals pages, and a browser Playground that runs the bundled front end and JavaScript backend
+
 ## 0.0.4 — 2026-12-27
 
 - fix(audit B-02): a function that can reach the end of its body without returning a value is rejected — E4003 at the body's closing brace (was: `setuc run` printed `undefined`); a tail expression, a `throw`/`panic` path and `while true` with no break are clean

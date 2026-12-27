@@ -45,8 +45,11 @@
 <nav class="mainnav" aria-label="Site">
   <a href="index.html">Home</a>
   <a href="learn.html">Learn</a>
-  <a href="docs.html">Docs</a>
+  <a href="language.html">Language</a>
+  <a href="compiler.html">Compiler</a>
   <a href="languages.html">Languages</a>
+  <a href="goals.html">Goals</a>
+  <a href="playground.html">Playground</a>
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
@@ -133,50 +136,21 @@
   <div><span>Emitted file</span><b><code>.swift</code></b></div>
   <div><span>Build</span><b><code>setuc build file.setu --target swift</code></b></div>
   <div><span>Checked in CI</span><b>Probe tested</b><br /><span class="muted">3 probe programs compiled and run in CI</span></div>
-  <div><span>Fixtures</span><b>6</b></div>
+  <div><span>Features emitted</span><b>10 / 12</b></div>
 </div>
 
-<h2>Emit and run</h2>
-<pre class="code"><code>setuc check hello.setu
-setuc build hello.setu --target swift --out hello.swift
-setuc build hello.setu --target swift          # to stdout</code></pre>
-<p>Then compile and run the emitted file with the target's own toolchain:</p>
-<pre class="code"><code>swiftc -parse-as-library -o hello hello.swift -lm &amp;&amp; ./hello</code></pre>
+<h2>Read the detail pages</h2>
+<section class="cards2">
+  <a class="card link" href="languages-swift-compiler.html"><h3>How setuc compiles to Swift</h3><p>The path from a .setu file to Swift source: the front end, the HIR, the emitter, the runtime shim — and the emitter's own design notes.</p></a>
+  <a class="card link" href="languages-swift-features.html"><h3>What Swift emits today</h3><p>The feature-matrix column for Swift: what it emits, what it reports a diagnostic for, and what is not there yet.</p></a>
+  <a class="card link" href="languages-swift-usage.html"><h3>Using Setu with Swift</h3><p>Install, write the program, check, build, compile and run with the toolchain — and what the emitted file looks like.</p></a>
+  <a class="card link" href="languages-swift-tests.html"><h3>How Swift is tested</h3><p>The level of proof, the fixtures, the probe programs CI runs, and the commands to run the checks yourself.</p></a>
+</section>
 
-<h2>A small example</h2>
-<pre class="code"><code>fn add(a: int, b: int) -> int {
-  return a + b
-}
-
-print(add(2, 3))</code></pre>
-<p class="muted">Expected output on a target that runs: <code>5</code>.</p>
-
-<h2>What it emits today</h2>
-<p class="muted">One row per feature of the <a href="backends-feature-matrix.html">feature matrix</a>;
-  <code>emits</code> means the construct compiled and the emitter emitted it with no diagnostic of its
-  own, an <code>E89xx</code>/<code>E9xxx</code> code is the backend's own diagnostic for the construct.</p>
-<div class="table-wrap"><table><thead><tr><th>Feature</th><th>Swift</th></tr></thead><tbody>
-<tr><td>Literals</td><td class="ok">emits</td></tr>
-<tr><td>Functions</td><td class="ok">emits</td></tr>
-<tr><td>Closures</td><td class="ok">emits</td></tr>
-<tr><td>if / else</td><td class="ok">emits</td></tr>
-<tr><td>Loops</td><td class="ok">emits</td></tr>
-<tr><td>Structs</td><td class="ok">emits</td></tr>
-<tr><td>Enums</td><td class="no">E9401</td></tr>
-<tr><td>match</td><td class="ok">emits</td></tr>
-<tr><td>Option / Result</td><td class="ok">emits</td></tr>
-<tr><td>Generics</td><td class="ok">emits, type parameter erased</td></tr>
-<tr><td>Effects</td><td class="ok">emits, clause dropped</td></tr>
-<tr><td>async</td><td class="no">E9402</td></tr>
-</tbody></table></div>
-<p class="muted">Not emitted today (2 of 12): <code>Enums</code>, <code>async</code> — each reports the backend's own diagnostic code instead.</p>
-
-<h2>Where the code and the tests live</h2>
+<h2>Where the code lives</h2>
 <ul>
   <li><code>src/backend/swift/</code> — the emitter, its diagnostics and its runtime shim</li>
-  <li><code>tests/fixtures/swift/</code> — the fixtures this target is tested with (6)</li>
-  <li><code>tests/backend/swift-emit.test.ts</code> — the emitter's own tests</li>
-  <li><code>tools/check-backends.sh</code> and <code>.github/workflows/backends.yml</code> — the CI job that compiles and runs the probes</li>
+  <li><code>tests/fixtures/swift/</code> — 6 fixture programs</li>
   <li><a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/src/backend/swift" target="_blank" rel="noreferrer">the backend on GitHub ↗</a></li>
 </ul>
 <p class="muted">17 targets in all — <a href="languages.html">see the table</a>.</p>

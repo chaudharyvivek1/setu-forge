@@ -531,21 +531,93 @@
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/packages.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/updates.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-js.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-js-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-js-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-js-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-js-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-py.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-py-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-py-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-py-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-py-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-ts.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-ts-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-ts-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-ts-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-ts-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-java.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-java-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-java-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-java-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-java-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-go.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-go-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-go-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-go-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-go-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-rust.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-rust-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-rust-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-rust-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-rust-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-cs.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-cs-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-cs-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-cs-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-cs-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-cpp.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-cpp-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-cpp-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-cpp-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-cpp-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-swift.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-swift-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-swift-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-swift-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-swift-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-kotlin.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-kotlin-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-kotlin-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-kotlin-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-kotlin-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-wasm.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-wasm-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-wasm-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-wasm-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-wasm-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-sql.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-sql-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-sql-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-sql-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-sql-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-php.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-php-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-php-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-php-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-php-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-ruby.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-ruby-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-ruby-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-ruby-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-ruby-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-lua.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-lua-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-lua-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-lua-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-lua-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-dart.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-dart-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-dart-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-dart-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-dart-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-zig.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-zig-compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-zig-features.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-zig-usage.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/languages-zig-tests.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/language.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compiler.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/goals.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/playground.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/docs-index.html</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
