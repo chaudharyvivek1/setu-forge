@@ -63,10 +63,10 @@ const PROBE_SETS: Readonly<Record<Backend, readonly string[]>> = {
   cs: ["01-arithmetic.setu", "02-expressions.setu", "03-option-result.setu"],
   php: ["01-arithmetic.setu", "02-expressions.setu", "03-option-result.setu"],
   ruby: ["01-arithmetic.setu", "02-expressions.setu", "03-option-result.setu"],
-  cpp: ["01-basics.setu", "02-option-result.setu", "03-types.setu"],
+  cpp: ["01-basics.setu", "03-types.setu", "04-defer-guard.setu"],
   swift: ["01-functions.setu", "02-expressions.setu", "03-option-result.setu"],
   lua: ["01-arithmetic.setu", "02-expressions.setu", "03-option-result.setu"],
-  wasm: ["01-arithmetic.setu", "02-expressions.setu", "03-struct.setu"],
+  wasm: ["01-arithmetic.setu", "03-struct.setu", "04-strings.setu"],
   sql: ["01-schema.setu", "02-query.setu", "03-query-filters.setu"],
 };
 

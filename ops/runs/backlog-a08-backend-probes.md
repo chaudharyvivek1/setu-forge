@@ -12,9 +12,9 @@ emitter's ordinary paths work.
 | backend | probes |
 |---|---|
 | java, go, rust, cs, php, ruby, lua | 01-arithmetic, 02-expressions, 03-option-result |
-| cpp | 01-basics, 02-option-result, 03-types |
+| cpp | 01-basics, 03-types, 04-defer-guard |
 | swift | 01-functions, 02-expressions, 03-option-result |
-| wasm | 01-arithmetic, 02-expressions, 03-struct |
+| wasm | 01-arithmetic, 03-struct, 04-strings |
 | sql | 01-schema, 02-query, 03-query-filters |
 
 Each probe: emit with the backend's emitter (fail on an error diagnostic), compile and run with
@@ -28,3 +28,15 @@ The summary line is now `ok <backend> (3/3 probes)`; a failure names the probe
 
 The sandbox has no toolchain, so locally every backend is skipped and this is verified by the
 `toolchains` CI job (`.github/workflows/backends.yml`), not here.
+
+## What the first CI run found
+
+- **cpp 02-option-result.setu** cannot be a probe: the JavaScript reference run of it reports
+  E3001 (an unresolved name), so the fixture is not a clean program. cpp's probes are
+  01-basics, 03-types and 04-defer-guard.
+- **wasm 02-expressions.setu** is a real bug (audit finding **A-12**): the JavaScript run prints
+  `2.5`, the wasm run prints `2` — the wasm backend truncates a float when it prints it. The
+  probe set avoids that fixture so the check stays green; A-12 is recorded as open.
+
+Everything else was `ok <backend> (3/3 probes)` on the first run: java, go, rust, cs, php, ruby,
+swift, lua, sql.

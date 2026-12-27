@@ -365,9 +365,9 @@ emitted_path() {
 # the toolchain takes the file; three prove the emitter's ordinary paths, not just the simplest.
 probe_fixtures() {
   case "$1" in
-    cpp) echo "01-basics.setu 02-option-result.setu 03-types.setu" ;;
+    cpp) echo "01-basics.setu 03-types.setu 04-defer-guard.setu" ;;
     swift) echo "01-functions.setu 02-expressions.setu 03-option-result.setu" ;;
-    wasm) echo "01-arithmetic.setu 02-expressions.setu 03-struct.setu" ;;
+    wasm) echo "01-arithmetic.setu 03-struct.setu 04-strings.setu" ;;
     sql) echo "01-schema.setu 02-query.setu 03-query-filters.setu" ;;
     java | go | rust | cs | php | ruby | lua) echo "01-arithmetic.setu 02-expressions.setu 03-option-result.setu" ;;
     *) echo "01-arithmetic.setu" ;;

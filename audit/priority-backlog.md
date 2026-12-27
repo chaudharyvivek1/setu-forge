@@ -16,6 +16,12 @@ one regression test. Ordered by the risk it retires (see `risk-register.md`).
 | A-09 | **DONE** — `setuc agent` or an honest label: the README module map marks every library-only row **library** | R-8 | tests/docs/readme-library-label.test.ts |
 | A-10 | **DONE (part)** — a real-repository benchmark: the module summary on `bootstrap/lexer.setu` (650 lines) saves **61.3 %** (3,421 → 1,323 tokens), above the 55 % claim. `tools/gen-real-program-benchmark.mjs`, `--check` in the gate, `tests/benchmark/real-program.test.ts` | R-4 | done |
 
+## Found while doing the first ten
+
+| # | Work package | Why | Acceptance test |
+|---|---|---|---|
+| A-12 | **The wasm backend prints a float as its integer part** — `02-expressions.setu`: JS prints `2.5`, wasm prints `2` | a wrong answer, found by the A-08 probes | the wasm run of the fixture equals the JavaScript run |
+
 ## Not in the first ten (recorded, not forgotten)
 
 - the standard library (63 modules) — its own phase (P09 of the upgrade pack).
