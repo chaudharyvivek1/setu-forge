@@ -2,7 +2,7 @@
 
 All notable changes to Setu Forge. One line per merged work package, newest first.
 
-## Unreleased
+## 0.0.3 — 2026-12-27
 
 - feat(website): a real site — landing, learn, docs hub, a page per target (17), packages, updates, primary nav, per-page SEO (meta, Open Graph, Twitter, JSON-LD), sitemap.xml, robots.txt, search index
 - fix(audit B-03): the trait impl checker compares the method signature (parameter count, parameter types, return type), not only the name; a signature that is not the trait's is E3011 at the method
