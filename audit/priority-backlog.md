@@ -20,7 +20,7 @@ one regression test. Ordered by the risk it retires (see `risk-register.md`).
 
 | # | Work package | Why | Acceptance test |
 |---|---|---|---|
-| A-12 | **The wasm backend prints a float as its integer part** — `02-expressions.setu`: JS prints `2.5`, wasm prints `2` | a wrong answer, found by the A-08 probes | the wasm run of the fixture equals the JavaScript run |
+| A-12 | **The wasm backend**: bool printed as `1`/`0` (**fixed** in the A-08 PR: `print_bool`) and int `/` truncated (`2.5` → `2`, **open**) | a wrong answer, found by the A-08 probes | the wasm run of `02-expressions.setu` equals the JavaScript run |
 
 ## Not in the first ten (recorded, not forgotten)
 

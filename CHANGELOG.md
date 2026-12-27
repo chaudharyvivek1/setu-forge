@@ -4,6 +4,7 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- fix(wasm): a bool prints `true`/`false` (new `print_bool` host import) instead of `1`/`0` — found by the A-08 probes; int `/` truncation recorded as A-12 (open)
 - backlog A-08: three probe programs per backend in tools/check-backends.sh (was one)
 - backlog A-07b: the multi-module conformance corpus — 5 import cases, each checked clean and run on js
 - backlog A-07a: `import "path" as name` works end to end on the JavaScript target — check clean, run prints 42, E3005/E3006/E3004 reported, one file per module

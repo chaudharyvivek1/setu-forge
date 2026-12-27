@@ -42,7 +42,7 @@
  * ## What is emitted
  *
  *   - the host imports the module uses: `print` lowers to one `env` import per value type
- *     (`print_i64`, `print_i32`, `print_f64`, `print_str`), declared only when the module calls
+ *     (`print_i64`, `print_bool`, `print_f64`, `print_str`), declared only when the module calls
  *     `print`. A module that declares its own `print` function keeps it: the module's function
  *     wins;
  *   - `(memory (export "memory") N)` — one page (64 KiB) by default, or `options.memoryPages`,

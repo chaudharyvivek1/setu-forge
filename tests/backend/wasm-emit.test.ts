@@ -50,7 +50,7 @@ import {
   HOST_IMPORTS,
   INDIRECT_SIG,
   PRINT_F64,
-  PRINT_I32,
+  PRINT_BOOL,
   PRINT_I64,
   PRINT_STR,
   STR_EQUAL_FUNC,
@@ -107,7 +107,7 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     "i64.ne",
     "i32.eqz",
     "call $__setu_print_f64",
-    "call $__setu_print_i32",
+    "call $__setu_print_bool",
   ],
   "03-struct.setu": [
     "(func $move_x (param $p i32) (param $dx i64) (result i32)",
@@ -131,7 +131,7 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     "(func $pick (param $flag i32) (result i32)",
     "if (result i32)",
     "call $__setu_print_str",
-    "call $__setu_print_i32",
+    "call $__setu_print_bool",
   ],
   "05-unsupported.setu": [
     ";; import \"std/io\" is not mapped by the WASM backend yet.",
@@ -630,7 +630,7 @@ test("wasm backend: the runtime provides the helpers the emitted code calls", ()
   }
   assert.deepEqual(
     HOST_IMPORTS.map((host) => host.wat),
-    [PRINT_I64, PRINT_I32, PRINT_F64, PRINT_STR],
+    [PRINT_I64, PRINT_BOOL, PRINT_F64, PRINT_STR],
     "the host imports are the four print forms, in a fixed order",
   );
   // A string record's header is the i32 length that precedes its bytes.

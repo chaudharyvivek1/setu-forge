@@ -34,9 +34,12 @@ The sandbox has no toolchain, so locally every backend is skipped and this is ve
 - **cpp 02-option-result.setu** cannot be a probe: the JavaScript reference run of it reports
   E3001 (an unresolved name), so the fixture is not a clean program. cpp's probes are
   01-basics, 03-types and 04-defer-guard.
-- **wasm 02-expressions.setu** is a real bug (audit finding **A-12**): the JavaScript run prints
-  `2.5`, the wasm run prints `2` — the wasm backend truncates a float when it prints it. The
-  probe set avoids that fixture so the check stays green; A-12 is recorded as open.
+- **wasm 02-expressions.setu** and **04-strings.setu** were real bugs (audit finding **A-12**):
+  a bool printed `1`/`0` instead of `true`/`false`, and an int `/` gave `2` where the JavaScript
+  and Python backends give `2.5`.
+  **Fixed here:** the bool import is `print_bool` (`$__setu_print_bool`) and the wasm host prints
+  `true`/`false`; `04-strings.setu` is now a probe.
+  **Still open:** the int `/` truncation — the probe set avoids `02-expressions.setu`.
 
 Everything else was `ok <backend> (3/3 probes)` on the first run: java, go, rust, cs, php, ruby,
 swift, lua, sql.

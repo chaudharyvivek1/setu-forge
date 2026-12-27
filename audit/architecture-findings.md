@@ -101,11 +101,14 @@ file per module (`import { double } from "./math.mjs"`). `setuc check main.setu`
 E3005, E3006 and E3004. The other 16 targets emit the entry module only; a module import cycle is
 not yet reported (E3007). **A-07b:** the multi-module corpus is in place — 5 cases under `tests/fixtures/corpus/modules/` (helper call, two modules, nested path, chain of imports, argument in a loop), each checked clean and run on the js target by `tests/conformance/multi-module.test.ts`.
 
-## A-12 — the wasm backend prints a float as its integer part (P1, found by the A-08 probes)
+## A-12 — the wasm backend prints a bool as `1`/`0` and truncates a float division (P1, found by the A-08 probes)
 
-The three-probe check added by A-08 ran `tests/fixtures/wasm/02-expressions.setu` through
-`wat2wasm` and the host: the JavaScript run prints `2.5`, the wasm run prints `2`. The wasm
-backend (or its host shim `tests/fixtures/backend-toolchain/wasm/host.mjs`) truncates a float
-when it prints it. The probe set now avoids that fixture (01-arithmetic, 03-struct, 04-strings)
-so the check stays green, and this finding stays open: a float that prints as its integer part
-is a wrong answer, not a formatting choice.
+The three-probe check added by A-08 ran the wasm fixtures through `wat2wasm` and the host and
+compared with the JavaScript run:
+
+- **bool** — `print(check(1, 2))` printed `1`; every other backend's runtime shim prints `true`.
+  **Fixed:** the bool import is now `print_bool` (`$__setu_print_bool`) and the host prints
+  `true`/`false`. Pinned in `tests/backend/wasm-emit.test.ts` and the host.
+- **float division** — `(4 - (-1)) / 2` prints `2.5` on the JavaScript and Python backends
+  (Setu `/` on ints is float division) and `2` on wasm (`i64.div_s`). **Open.** The wasm probe
+  set therefore avoids `02-expressions.setu` (01-arithmetic, 03-struct, 04-strings).

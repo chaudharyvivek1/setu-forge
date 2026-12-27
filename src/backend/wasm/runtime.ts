@@ -91,8 +91,9 @@ export const CALL_INDIRECT_FUNC = "$__setu_call_indirect";
 /** The host function that writes an int (`i64`). */
 export const PRINT_I64 = "$__setu_print_i64";
 
-/** The host function that writes a bool (`i32`). */
-export const PRINT_I32 = "$__setu_print_i32";
+/** The host function that writes a bool (`i32`, printed `true`/`false` as every other backend's
+ *  runtime shim prints it — printing `1`/`0` was a bug found by the A-08 probes). */
+export const PRINT_BOOL = "$__setu_print_bool";
 
 /** The host function that writes a float (`f64`). */
 export const PRINT_F64 = "$__setu_print_f64";
@@ -114,7 +115,7 @@ export interface WasmHostImport {
 /** Every host import the emitter may declare, in the fixed order the module declares them. */
 export const HOST_IMPORTS: readonly WasmHostImport[] = Object.freeze([
   { module: "env", name: "print_i64", wat: PRINT_I64, param: "i64", forType: "int" },
-  { module: "env", name: "print_i32", wat: PRINT_I32, param: "i32", forType: "bool" },
+  { module: "env", name: "print_bool", wat: PRINT_BOOL, param: "i32", forType: "bool" },
   { module: "env", name: "print_f64", wat: PRINT_F64, param: "f64", forType: "float" },
   { module: "env", name: "print_str", wat: PRINT_STR, param: "i32", forType: "string" },
 ]);
