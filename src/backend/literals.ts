@@ -16,3 +16,17 @@ export function canonicalIntLiteral(text: string): string {
   const stripped = t.replace(/^0+(?=\d)/, "");
   return stripped === t ? text : stripped;
 }
+
+/** Only emit a Number when converting it back to an integer preserves the source value.
+ *  An exactly representable literal can still be outside the safe arithmetic range. */
+export function exactNumberLiteral(text: string): boolean {
+  const digits = text.replace(/_/g, "");
+  const value = Number(digits);
+  if (!Number.isInteger(value)) return false;
+  try {
+    return BigInt(value) === BigInt(digits);
+  } catch {
+    // A malformed literal can survive parser recovery. Do not throw from the backend.
+    return false;
+  }
+}

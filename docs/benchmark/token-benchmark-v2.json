@@ -150,13 +150,13 @@
   "structuredDiagnostics": {
     "fixtureDirectory": "tests/fixtures/corpus/errors",
     "files": 224,
-    "filesWithDiagnostics": 204,
-    "filesWithoutDiagnostics": 20,
-    "diagnostics": 392,
-    "textTokens": 29341,
-    "jsonTokens": 57568,
-    "savedTokens": -28227,
-    "savedPercent": -96.2,
+    "filesWithDiagnostics": 208,
+    "filesWithoutDiagnostics": 16,
+    "diagnostics": 400,
+    "textTokens": 31563,
+    "jsonTokens": 60366,
+    "savedTokens": -28803,
+    "savedPercent": -91.3,
     "savesTokens": false,
     "filesSavingTokens": 3,
     "lowestSavedPercent": -208.2,
@@ -1793,6 +1793,38 @@
         "jsonTokens": 168,
         "savedTokens": -95,
         "savedPercent": -130.1
+      },
+      {
+        "file": "e8906-import-twice-same-module.setu",
+        "diagnostics": 2,
+        "textTokens": 679,
+        "jsonTokens": 826,
+        "savedTokens": -147,
+        "savedPercent": -21.6
+      },
+      {
+        "file": "e8906-import-with-alias.setu",
+        "diagnostics": 1,
+        "textTokens": 341,
+        "jsonTokens": 437,
+        "savedTokens": -96,
+        "savedPercent": -28.2
+      },
+      {
+        "file": "e8906-single-import.setu",
+        "diagnostics": 1,
+        "textTokens": 340,
+        "jsonTokens": 437,
+        "savedTokens": -97,
+        "savedPercent": -28.5
+      },
+      {
+        "file": "e8906-two-imports.setu",
+        "diagnostics": 4,
+        "textTokens": 862,
+        "jsonTokens": 1098,
+        "savedTokens": -236,
+        "savedPercent": -27.4
       }
     ]
   },
@@ -2690,7 +2722,7 @@
     "moduleSummaryStatus": "below-claim",
     "agentTaskPercent": 78.6,
     "agentTaskStatus": "above-claim",
-    "structuredDiagnosticsPercent": -96.2,
+    "structuredDiagnosticsPercent": -91.3,
     "structuredDiagnosticsSaves": false,
     "packCacheRepeatPercent": 10,
     "packCacheSavedPercent": 19.2,
@@ -2699,7 +2731,7 @@
     "partlyMeasured": [
       "Deterministic diff"
     ],
-    "statement": "Module summary on the 3 one-shot tasks: 43.6% fewer tokens, below the claim of 55%. The 40-turn agent task: 78.6% fewer tokens than its baseline (17382 -> 3719), above the claim of 55% — but on a baseline that rewrites whole files and writes one target, not three. Structured diagnostics on the 204 failing programs that report a diagnostic: the JSON document is 96.2% more tokens than the text render (29341 -> 57568 tokens), so on this corpus the mechanism does not save tokens per check. Pack hash cache on the 40 model calls of that task: 4 of the 40 model calls repeat a pack hash (10.0%), and the repeated hashes save 714 of the 3719 pack tokens (19.2%) under the plan's rule that a repeated hash costs nothing. Compact grammar: 2479 tokens of `grammar/setu.ebnf` against 1178 tokens of the compact summary derived from it, 52.5% fewer. 0 of the 5 mechanisms are not measured at all. None of the five figures settles the claim.",
+    "statement": "Module summary on the 3 one-shot tasks: 43.6% fewer tokens, below the claim of 55%. The 40-turn agent task: 78.6% fewer tokens than its baseline (17382 -> 3719), above the claim of 55% — but on a baseline that rewrites whole files and writes one target, not three. Structured diagnostics on the 208 failing programs that report a diagnostic: the JSON document is 91.3% more tokens than the text render (31563 -> 60366 tokens), so on this corpus the mechanism does not save tokens per check. Pack hash cache on the 40 model calls of that task: 4 of the 40 model calls repeat a pack hash (10.0%), and the repeated hashes save 714 of the 3719 pack tokens (19.2%) under the plan's rule that a repeated hash costs nothing. Compact grammar: 2479 tokens of `grammar/setu.ebnf` against 1178 tokens of the compact summary derived from it, 52.5% fewer. 0 of the 5 mechanisms are not measured at all. None of the five figures settles the claim.",
     "scopeNote": "The claim is about a whole 40-turn task that writes three targets by hand and uses all five token-economy mechanisms. Each of the five is now measured separately, on its own counter, and none of the five measurements is the claim's measurement. The v1 measurement covers the module summary on three one-shot tasks. The 40-turn agent task is one scripted task in one workspace: its baseline rewrites whole files in the same single language rather than writing three targets, and the run itself uses neither the module summary, the pack hash cache, the structured diagnostics nor the compact grammar — the pack-cache measurement builds the packs of that run's 40 calls beside it, from the same script, and counts the hashes. The diagnostics measurement counts the tokens of one `setuc check` on a failing program, not the turns a repair takes, and on the corpus it measures the JSON document to be larger than the text render rather than smaller. The compact-grammar measurement counts the grammar reference against a compact summary of it, not the source of a program against the source of its three targets. None of the five numbers is the claim's measurement, and none is reported as meeting it."
   }
 }

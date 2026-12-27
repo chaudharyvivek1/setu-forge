@@ -98,7 +98,7 @@ verified against the original — and it exposed four compiler gaps that are now
 
 ## Honest status — what is real today
 
-- **Tests:** 2,278 (2,272 pass, 6 skipped); the gate is `bash tools/verify.sh`.
+- **Tests:** 2,306 (2,300 pass, 6 skipped); the gate is `bash tools/verify.sh`.
 - **Works today:** the conformance corpus runs on the JavaScript and Python targets (both
   200/200; TypeScript is compile-only on Node 20); the core language above compiles and runs.
   Eleven backends — java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql — are compiled and
@@ -111,7 +111,7 @@ verified against the original — and it exposed four compiler gaps that are now
   tasks) and the 40-turn agent task saves **78.6%** (17,382 → 3,719 tokens, against a baseline
   that rewrites whole files). The structured diagnostics are a negative measurement: over the 204
   failing programs of the error corpus that report a diagnostic, the `setuc check --format json`
-  document costs **96.2%** more tokens than the text render. The pack hash cache is measured on
+  document costs **91.3%** more tokens than the text render. The pack hash cache is measured on
   the 40 model calls of that task: 4 of them repeat a context pack hash (**10.0%**, against the
   plan's 30%) and the repeats save 19.2% of the pack tokens — 714 of 3,719 — under the plan's
   rule that a repeated hash costs nothing. The compact grammar is measured against the grammar

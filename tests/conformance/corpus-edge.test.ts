@@ -196,7 +196,12 @@ test("conformance: edge-case corpus", async () => {
     source("num02-i64-max").includes("9223372036854775807"),
     "num02 does not hold i64::MAX",
   );
-  assert.equal(byId.get("num02-i64-max")?.kind, "run");
+  // i64::MAX is an integer literal JavaScript cannot hold exactly, so the JavaScript backend
+  // refuses it with E8902 (audit repair 10: an inexact integer literal is reported, not rounded).
+  assert.equal(byId.get("num02-i64-max")?.kind, "reject");
+  assert.equal(byId.get("num02-i64-max")?.expectDiagnostics[0], "E8902");
+  assert.equal(byId.get("num03-i64-max-negated")?.kind, "reject");
+  assert.equal(byId.get("num03-i64-max-negated")?.expectDiagnostics[0], "E8902");
   assert.ok(source("num07-i64-overflow").includes("9223372036854775808"));
   assert.equal(byId.get("num07-i64-overflow")?.expectDiagnostics[0], "E1005");
 

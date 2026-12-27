@@ -110,6 +110,9 @@ export type JsProgramInput = HirModule | JsProgramModule;
 
 /** Options of one program emit run. */
 export interface JsProgramOptions {
+  /** A file-based loader may supply the exact edge used by the type checker.
+   *  The library default keeps resolving package-relative module specs. */
+  readonly resolveImport?: (from: string, spec: string) => string | null;
   /** Passed to the per-module emitter; `"inline"` (the default) puts the runtime shim in every
    *  emitted file, so each file runs on its own. */
   readonly runtime?: "inline" | "none";
@@ -179,6 +182,17 @@ export function exportedNames(module: HirModule): string[] {
 function localNames(module: HirModule): Set<string> {
   const names = new Set<string>([RUNTIME_NAME, "print"]);
   for (const declaration of module.declarations) names.add(declaration.name);
+  // A rewritten alias.member is a bare identifier, even inside a nested function.
+  // Reserve every lexical binding before choosing any import's local spelling.
+  const visit = (node: HirNode): void => {
+    if (node.kind === "param" || node.kind === "letStmt" || node.kind === "identPat" || node.kind === "atPat" ||
+        (node.kind === "patField" && node.pattern === null) ||
+        (node.kind === "catchClause" && node.name !== null)) {
+      if (node.name !== null) names.add(node.name);
+    }
+    for (const child of hirChildren(node)) visit(child);
+  };
+  visit(module);
   return names;
 }
 
@@ -278,8 +292,10 @@ export function emitJsProgram(
     const taken = localNames(current.module);
     for (const imported of current.module.imports) {
       const source = stringLiteralValue(imported.path);
-      const resolved = resolveModuleSpec(source);
-      const target = resolved === null ? undefined : program.get(resolved.modulePath);
+      const resolved = options.resolveImport === undefined
+        ? resolveModuleSpec(source)?.modulePath ?? null
+        : options.resolveImport(current.id, source);
+      const target = resolved === null ? undefined : program.get(resolved);
       if (target === undefined) {
         // Not a module of this program: leave it unmapped, so the emitter keeps the comment and
         // reports E8906. One entry is still pushed, to keep the bindings aligned with the

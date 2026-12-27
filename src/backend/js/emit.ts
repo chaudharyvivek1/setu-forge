@@ -207,7 +207,7 @@ import {
   positiveConstant,
 } from "../../agents/check.js";
 import { RUNTIME_NAME, runtimeLines } from "./runtime.js"
-import { canonicalIntLiteral } from "../literals.js";
+import { canonicalIntLiteral, exactNumberLiteral } from "../literals.js";
 
 /** The diagnostic codes the JavaScript emitter reports. E8xxx is the range `js.md` reserves for
  *  a construct the target cannot express. */
@@ -1226,6 +1226,10 @@ class JsEmitter {
         return { text: String(value), prec: PREC.primary };
       }
       case "int":
+        if (!exactNumberLiteral(node.text)) {
+          this.report("E8902", node.span, `integer literal ${node.text} would lose precision`);
+          return { text: "undefined", prec: PREC.primary };
+        }
         return { text: canonicalIntLiteral(node.text), prec: PREC.primary };
       case "float":
       case "string":
@@ -1260,14 +1264,18 @@ class JsEmitter {
   private call(node: HirCall): Rendered {
     const args = this.callArgs(node.args, []);
     if (node.callee.kind === "ident") {
-      const ctor = OPTION_CTORS[node.callee.name];
+      const ctor = Object.hasOwn(OPTION_CTORS, node.callee.name)
+        ? OPTION_CTORS[node.callee.name]
+        : undefined;
       if (ctor !== undefined) {
         return { text: `${RUNTIME_NAME}.${ctor}(${args.join(", ")})`, prec: PREC.postfix };
       }
       if (node.callee.name === "None") {
         return { text: `${RUNTIME_NAME}.none`, prec: PREC.postfix };
       }
-      const mathFn = MATH_BUILTINS[node.callee.name];
+      const mathFn = Object.hasOwn(MATH_BUILTINS, node.callee.name)
+        ? MATH_BUILTINS[node.callee.name]
+        : undefined;
       if (mathFn !== undefined) {
         return { text: `${mathFn}(${args.join(", ")})`, prec: PREC.postfix };
       }
@@ -1278,7 +1286,9 @@ class JsEmitter {
       if (this.importedLocal(node.callee) !== null) {
         return { text: `${this.expr(node.callee, PREC.postfix)}(${args.join(", ")})`, prec: PREC.postfix };
       }
-      const method = RESULT_METHODS[node.callee.name];
+      const method = Object.hasOwn(RESULT_METHODS, node.callee.name)
+        ? RESULT_METHODS[node.callee.name]
+        : undefined;
       if (method !== undefined) {
         const receiver = this.expr(node.callee.object, 0);
         return {

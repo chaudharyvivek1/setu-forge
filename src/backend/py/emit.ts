@@ -873,7 +873,9 @@ class PyEmitter {
   private call(node: HirCall): Rendered {
     const args = this.callArgs(node.args, []);
     if (node.callee.kind === "ident") {
-      const ctor = OPTION_CTORS[node.callee.name];
+      const ctor = Object.hasOwn(OPTION_CTORS, node.callee.name)
+        ? OPTION_CTORS[node.callee.name]
+        : undefined;
       if (ctor !== undefined) {
         return { text: `${RUNTIME_NAME}.${ctor}(${args.join(", ")})`, prec: PREC.postfix };
       }
@@ -882,7 +884,9 @@ class PyEmitter {
       }
     }
     if (node.callee.kind === "member") {
-      const method = RESULT_METHODS[node.callee.name];
+      const method = Object.hasOwn(RESULT_METHODS, node.callee.name)
+        ? RESULT_METHODS[node.callee.name]
+        : undefined;
       if (method !== undefined) {
         const receiver = this.expr(node.callee.object, 0);
         return {

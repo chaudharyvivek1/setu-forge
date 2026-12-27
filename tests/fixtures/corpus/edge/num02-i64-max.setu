@@ -1,3 +1,4 @@
-// num02-i64-max — the largest signed 64-bit integer literal.
-// kind: run — the case compiles clean, prints what it prints and exits 0.
+// num02-i64-max — the largest signed 64-bit integer literal, refused on JavaScript: it loses precision (E8902).
+// kind: reject — the compile reports E8902 and no module is run.
+// cascade: E8902.
 print(9223372036854775807)

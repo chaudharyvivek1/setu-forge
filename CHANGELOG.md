@@ -4,6 +4,7 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- fix: the 2026-12-27 audit repair kit — 10 packages (path collisions, blocked dependencies, module resolution, JS name allocator, module graph cap/cycles, duplicates/explain/sir on a program, TypeScript int division, blocked emitSource, prototype lookups, inexact integer literals) with 28 regression tests
 - fix: std.math `abs`, `min`, `max` take an int as well as a float (they were float-only, `abs(-3)` was E4004); a non-numeric argument is still E4004
 - fix: the bootstrap lexer's three quoted-literal scanners become one `scanQuoted` (found by `setuc duplicates`: 3 findings → 0); the real-program benchmark figure moves to 62.8 %
 - new command: `setuc duplicates <file.setu>` — the duplicate-helper report (same body or same name shape); exit 0 clean, 1 when the file does not check

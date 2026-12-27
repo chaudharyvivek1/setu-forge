@@ -105,8 +105,8 @@ export const EDGE_CASES = [
   // ---- numbers at the boundaries -------------------------------------------------------------
 
   { id: "num01-zero", about: "the zero literal", kind: "run", source: "print(0)\n" },
-  { id: "num02-i64-max", about: "the largest signed 64-bit integer literal", kind: "run", source: "print(9223372036854775807)\n" },
-  { id: "num03-i64-max-negated", about: "the largest signed 64-bit integer literal under a unary minus", kind: "run", source: "print(-9223372036854775807)\n" },
+  { id: "num02-i64-max", about: "the largest signed 64-bit integer literal, refused on JavaScript: it loses precision (E8902)", kind: "reject", source: "print(9223372036854775807)\n" },
+  { id: "num03-i64-max-negated", about: "the largest signed 64-bit integer literal under a unary minus, refused on JavaScript (E8902)", kind: "reject", source: "print(-9223372036854775807)\n" },
   { id: "num04-float-max", about: "the largest finite float literal", kind: "run", source: "print(1.7976931348623157e308)\n" },
   { id: "num05-div-by-zero", about: "integer division by zero, which JavaScript evaluates to Infinity", kind: "run", source: "print(1 / 0)\n" },
   { id: "num06-mod-by-zero", about: "the remainder of a division by zero, which JavaScript evaluates to NaN", kind: "run", source: "print(1 % 0)\n" },

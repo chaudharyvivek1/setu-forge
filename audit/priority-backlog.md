@@ -28,3 +28,19 @@ one regression test. Ordered by the risk it retires (see `risk-register.md`).
 - `range`, `spawnExpr`, `handle` — in the plan's grammar, rejected by the parser.
 - kotlin / dart / zig toolchains — need a download in CI.
 - the 185 plan-only catalogue pages stay marked not implemented.
+
+## From the 2026-12-27 outside audits (applied: the repair kit)
+
+The ten packages of the repair kit are merged (`ops/runs/audit-2026-12-27-repair-kit.md`). The
+audit's own "remaining failures" table is the next backlog:
+
+| # | Finding | Fix |
+|---|---|---|
+| B-01 | a local `fn round` does not shadow the builtin on JavaScript (the emitter picks a builtin by spelling) | carry the resolved declaration into HIR; lower only genuine prelude calls |
+| B-02 | a function with a missing `return` prints `undefined` on all three targets | require a return or a terminating action on every reachable path |
+| B-03 | a trait impl's method signature is checked by name only (arity and types are not) | check arity, parameter and return types |
+| B-04 | `"abc".len()` fails on Python and TypeScript; `sqrt(4.0)` fails on Python and TypeScript | typed prelude mappings in both backends, or a diagnostic for an unsupported receiver |
+| B-05 | `round(2.5)` is 3 on JavaScript and 2 on Python | specify tie-breaking |
+| B-06 | `1 / 0` is Infinity on JavaScript and ZeroDivisionError on Python | one runtime error contract |
+| B-07 | `let Math = 1` then `9 / 2` crashes on JavaScript (the emitter calls the shadowed `Math`) | collision-free runtime references |
+| B-08 | 49 of the 200 core cases are rejected by `setuc check` (E3001 ×25, E3008 ×10, E4030 ×8, …) | work through the groups; the audit lists them |
