@@ -4,6 +4,7 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- fix: std.math `abs`, `min`, `max` take an int as well as a float (they were float-only, `abs(-3)` was E4004); a non-numeric argument is still E4004
 - fix: the bootstrap lexer's three quoted-literal scanners become one `scanQuoted` (found by `setuc duplicates`: 3 findings → 0); the real-program benchmark figure moves to 62.8 %
 - new command: `setuc duplicates <file.setu>` — the duplicate-helper report (same body or same name shape); exit 0 clean, 1 when the file does not check
 - the trait impl checker (E3009, E3026, E3011, E3012) runs in setuc check
