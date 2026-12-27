@@ -50,7 +50,7 @@ From the language reference and what runs:
 - **effects** (`effect[...]`, `effect Name { … }`, `handle … with`) — a function's side effects are
   in its type
 - contracts, `task` blocks, `agent` blocks (tools, budget, typed entry points)
-- multi-file modules with `import "path" as name`
+- multi-file modules with `import "path" as name` (the JavaScript target emits one file per module; other targets emit the entry module only)
 - a grammar file (`grammar/setu.ebnf`) the parser, formatter and highlighting are generated from
 
 Real code from [`examples/hello.setu`](../../examples/hello.setu):
@@ -97,7 +97,7 @@ verified against the original — and it exposed four compiler gaps that are now
 
 ## Honest status — what is real today
 
-- **Tests:** 2,255 (2,249 pass, 6 skipped); the gate is `bash tools/verify.sh`.
+- **Tests:** 2,267 (2,261 pass, 6 skipped); the gate is `bash tools/verify.sh`.
 - **Works today:** the conformance corpus runs on the JavaScript and Python targets (both
   200/200; TypeScript is compile-only on Node 20); the core language above compiles and runs.
   Eleven backends — java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql — are compiled and

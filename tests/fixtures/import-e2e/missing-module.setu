@@ -1,0 +1,4 @@
+// `nope.setu` is not beside this file: E3005.
+import "nope" as n
+
+print(n.double(21))

@@ -1,0 +1,4 @@
+// `m.triple` is no item of `math`: E3006.
+import "math" as m
+
+print(m.triple(21))

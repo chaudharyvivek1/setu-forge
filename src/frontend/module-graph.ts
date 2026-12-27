@@ -211,9 +211,25 @@ function declaredModuleName(tree: CstNode): string | null {
   return null;
 }
 
-/** The imports of one file, in source order, with their paths resolved inside `fileSet`. */
-function extractImports(tree: CstNode, root: string, fileSet: ReadonlySet<string>): ModuleImport[] {
-  const imports: ModuleImport[] = [];
+/** One `import` declaration of a module, exactly as written: the path string, its span and the
+ *  `as` name. It is what a caller that resolves imports against the filesystem needs (the CLI
+ *  and `src/build/pipeline.ts`), without the module graph's file map. */
+export interface ImportSite {
+  /** The path exactly as written, its quotes removed (`billing/invoice`). */
+  readonly spec: string;
+  /** The path exactly as written, quotes included. */
+  readonly raw: string;
+  /** The span of the path string, where an unknown module is reported. */
+  readonly specSpan: Span;
+  /** The `as` name, or `null` when the import names no local alias. */
+  readonly alias: string | null;
+  /** The span of the `import` declaration. */
+  readonly span: Span;
+}
+
+/** The `import` declarations of one parsed module, in source order. */
+export function importSites(tree: CstNode): ImportSite[] {
+  const sites: ImportSite[] = [];
   for (const child of tree.children) {
     if (!isCstNode(child) || child.kind !== "importDecl") continue;
     const leaves = cstLeaves(child);
@@ -226,19 +242,64 @@ function extractImports(tree: CstNode, root: string, fileSet: ReadonlySet<string
       const nameLeaf = leaves.slice(asIndex + 1).find((leaf) => leaf.token.kind === "ident");
       alias = nameLeaf === undefined ? null : nameLeaf.token.text;
     }
-    const resolved = resolveModuleSpec(spec, root);
+    sites.push({
+      spec,
+      raw: pathLeaf === undefined ? "" : pathLeaf.token.text,
+      specSpan,
+      alias,
+      span: child.span,
+    });
+  }
+  return sites;
+}
+
+/** The imports of one file, in source order, with their paths resolved inside `fileSet`. */
+function extractImports(tree: CstNode, root: string, fileSet: ReadonlySet<string>): ModuleImport[] {
+  const imports: ModuleImport[] = [];
+  for (const site of importSites(tree)) {
+    const resolved = resolveModuleSpec(site.spec, root);
     const file = resolved === null ? null : resolved.file;
     imports.push({
-      spec,
-      alias,
+      spec: site.spec,
+      alias: site.alias,
       modulePath: resolved === null ? null : resolved.modulePath,
       file,
       to: file !== null && fileSet.has(file) && resolved !== null ? resolved.modulePath : null,
-      span: child.span,
-      specSpan,
+      span: site.span,
+      specSpan: site.specSpan,
     });
   }
   return imports;
+}
+
+/** The directory of a file path, with "/" separators, or `""` when the path has no directory. */
+export function directoryOfFile(file: string): string {
+  const path = normalizeSlashes(file);
+  const index = path.lastIndexOf("/");
+  return index < 0 ? "" : path.slice(0, index);
+}
+
+/** Resolve the path written in an import to the file of the module it names, beside the module
+ *  that writes the import (LANG-097, the resolution the CLI uses).
+ *
+ * `import "math" as m` in `main.setu` names `math.setu` in the same directory; a path with
+ * segments (`"lib/math"`, or the dotted `"lib.math"`) names `lib/math.setu` below it. A path is
+ * relative to the importing file, never to the working directory, so the same import always
+ * names the same file. A spec that is empty, a segment that is not a module path segment (which
+ * is what `..` and `.` are), or a file with no directory to resolve against, resolves to
+ * `null`: the import then names no module (E3005).
+ */
+export function resolveImportFile(spec: string, fromFile: string): string | null {
+  const text = spec.trim();
+  if (text === "") return null;
+  const withoutExt = text.endsWith(MODULE_EXTENSION)
+    ? text.slice(0, text.length - MODULE_EXTENSION.length)
+    : text;
+  if (withoutExt === "") return null;
+  const segments = withoutExt.includes("/") ? withoutExt.split("/") : withoutExt.split(".");
+  for (const segment of segments) if (!SEGMENT.test(segment)) return null;
+  const directory = directoryOfFile(fromFile);
+  return directory === "" ? `${segments.join("/")}${MODULE_EXTENSION}` : `${directory}/${segments.join("/")}${MODULE_EXTENSION}`;
 }
 
 /** Find every cycle of the import graph: a DFS that keeps a path stack (PASS-001).

@@ -93,7 +93,7 @@ source, <strong>17 targets</strong>, and no silent mistakes.</p>
 </tr>
 <tr>
 <td>Tests</td>
-<td><strong>2,255</strong> (2,249 pass, 6 skipped — the JDK-only Java runtime cases)</td>
+<td><strong>2,267</strong> (2,261 pass, 6 skipped — the JDK-only Java runtime cases)</td>
 </tr>
 <tr>
 <td>Gate</td>
@@ -147,7 +147,8 @@ print([1, 2, 3])                // [1, 2, 3]
 constructors), <code>enum</code>, <code>match</code>, list literals, indexing and <code>.len()</code>, the bitwise operators
 <code>&amp;</code> <code>|</code> <code>^</code> <code>&lt;&lt;</code> <code>&gt;&gt;</code> <code>&gt;&gt;&gt;</code>, the <code>std.math</code> prelude (<code>abs</code>, <code>min</code>, <code>max</code>, <code>floor</code>, <code>ceil</code>,
 <code>round</code>, <code>sqrt</code>, <code>ln</code>, <code>cos</code>, <code>sin</code>), <code>Option</code> / <code>Result</code>, <code>try</code> / <code>throw</code> / <code>defer</code>, closures,
-pipes, <code>effect</code> declarations, <code>task</code> and <code>agent</code> blocks. <code>setuc check</code> also runs the
+pipes, <code>effect</code> declarations, <code>task</code> and <code>agent</code> blocks, and multi-file programs
+(<code>import &quot;math&quot; as m</code> — the JavaScript target emits one file per module). <code>setuc check</code> also runs the
 <strong>exhaustiveness</strong> (E4031), <strong>ownership</strong> (E60xx) and <strong>concurrency</strong> (E61xx) checkers.
 Diagnostics carry a code, a cause and a fix;
 <code>E4026</code> for instance rejects an assignment to an immutable <code>let</code> at compile time instead of

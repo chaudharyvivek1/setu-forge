@@ -1,0 +1,6 @@
+// A module a second module imports: `pub fn double` is its public item (A-07a).
+module math
+
+pub fn double(x: int) -> int {
+  return x * 2
+}
