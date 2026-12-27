@@ -4,7 +4,7 @@
   "targets": [
     "js"
   ],
-  "expectStdout": "Infinity",
-  "expectExitCode": 0,
+  "expectStdout": "",
+  "expectExitCode": 1,
   "expectDiagnostics": []
 }

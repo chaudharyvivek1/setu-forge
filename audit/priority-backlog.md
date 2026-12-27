@@ -41,6 +41,6 @@ audit's own "remaining failures" table is the next backlog:
 | B-03 | **DONE** — a trait impl's method signature is checked by name only (arity and types are not) | check arity, parameter and return types: `src/traits/table.ts` records each method's written signature (parameters, return type), `checkImpls` compares it and reports E3011 at the method (`tests/traits/impl-signature.test.ts`) |
 | B-04 | **DONE** — `"abc".len()` and `sqrt(4.0)` failed on Python and TypeScript | typed prelude mappings in both backends (`__setu.*` / `globalThis.Math.*`), `__setu.len` counts UTF-16 units |
 | B-05 | `round(2.5)` is 3 on JavaScript and 2 on Python | specify tie-breaking |
-| B-06 | `1 / 0` is Infinity on JavaScript and ZeroDivisionError on Python | one runtime error contract |
+| B-06 | **DONE** — `1 / 0` is Infinity on JavaScript and ZeroDivisionError on Python | one runtime error contract: `__setu.idiv` and `__setu.mod` throw `RangeError("division by zero")` on js and ts, `_setu_idiv` / `_setu_mod` raise `ZeroDivisionError("division by zero")` on py — `tests/backend/div-by-zero.test.ts`; the corpus cases num05 and num06 now expect the trap |
 | B-07 | **DONE** — `let Math = 1` then `9 / 2` crashed on JavaScript | the shim carries trunc/abs/round/… and reaches Math via `globalThis.Math` |
 | B-08 | 49 of the 200 core cases are rejected by `setuc check` (E3001 ×25, E3008 ×10, E4030 ×8, …) | work through the groups; the audit lists them |

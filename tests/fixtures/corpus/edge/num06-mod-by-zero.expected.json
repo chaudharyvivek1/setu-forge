@@ -4,7 +4,7 @@
   "targets": [
     "js"
   ],
-  "expectStdout": "NaN",
-  "expectExitCode": 0,
+  "expectStdout": "",
+  "expectExitCode": 1,
   "expectDiagnostics": []
 }

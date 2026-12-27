@@ -117,6 +117,9 @@ let items = [1, 2, 3]
 </code></pre>
 <p>There is no implicit conversion between <code>int</code> and <code>float</code>: <code>1 + 1.5</code> is a type error (E4016).
 Write <code>1.0 + 1.5</code>. <code>int / int</code> is integer division: <code>9 / 2</code> is 4.</p>
+<p>Dividing an <code>int</code> by zero is a runtime error on every target — <code>1 / 0</code> and <code>1 % 0</code> throw
+<code>RangeError: division by zero</code> on JavaScript and TypeScript and raise <code>ZeroDivisionError: division by zero</code> on Python. Float division is not checked: <code>1.0 / 0.0</code> prints <code>Infinity</code>
+on JavaScript and TypeScript and raises on Python.</p>
 <h2>4. Functions</h2>
 <pre><code class="language-setu">fn add(a: int, b: int) -&gt; int {
   return a + b

@@ -332,11 +332,16 @@ test("B-04: both runtime shims bind len and the ten math helpers on __setu", () 
   assert.equal(PY_RUNTIME_NAME, "__setu");
   assert.equal(TS_RUNTIME_NAME, "__setu");
   // The TypeScript target lowers the ten math functions to `globalThis.Math`, so its shim needs
-  // only `len`; it is declared and returned from the namespace object.
+  // `len` and the two integer-arithmetic helpers (audit finding B-06); they are declared and
+  // returned from the namespace object.
   assert.ok(TS_RUNTIME_SOURCE.includes("const len = (value: unknown): number =>"), "the shim declares len");
   assert.ok(
-    TS_RUNTIME_SOURCE.includes("index, indexSet, len });"),
-    "the TypeScript shim must return len from its namespace object",
+    TS_RUNTIME_SOURCE.includes("const idiv = (a: number, b: number): number =>"),
+    "the shim declares idiv",
+  );
+  assert.ok(
+    TS_RUNTIME_SOURCE.includes("index, indexSet, len, idiv, mod });"),
+    "the TypeScript shim must return len, idiv and mod from its namespace object",
   );
   // The Python shim imports `math` for the std.math helpers, and nothing else new.
   const imports = PY_RUNTIME_SOURCE.split("\n").filter((line) => line.startsWith("import "));

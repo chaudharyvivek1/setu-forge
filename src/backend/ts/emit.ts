@@ -212,8 +212,9 @@ const ASSIGN_OPS: ReadonlySet<string> = new Set(["=", "+=", "-="]);
 /** std.math (STD-005) prelude functions lowered to their `Math` function, as the JavaScript
  *  backend lowers them (`MATH_BUILTINS` in src/backend/js/emit.ts; `ln` is `Math.log`). The
  *  reference goes through `globalThis` so that a Setu declaration named `Math` cannot shadow
- *  it — the same shape the emitter already uses for the integer division `Math.trunc`
- *  (audit finding B-04). */
+ *  it — the same shape the JavaScript emitter uses for its math builtins (audit finding B-04).
+ *  Integer division and the remainder do not go through `Math` at all: they lower to the shim's
+ *  `idiv` and `mod`, which trap on a zero divisor (audit finding B-06). */
 const MATH_BUILTINS: Readonly<Record<string, string>> = {
   abs: "globalThis.Math.abs",
   min: "globalThis.Math.min",
@@ -917,11 +918,23 @@ class TsEmitter {
       this.report("E8954", node.span, `operator '${node.op}'`);
       return { text: UNEMITTED_EXPRESSION, prec: PREC.primary };
     }
+    // `int / int` is integer division, truncated toward zero (audit finding A-12), and it traps
+    // on a zero divisor (audit finding B-06), as the SIR `div` and the wasm `i64.div_s` do:
+    // TypeScript's `/` gives Infinity, so the shim checks the divisor and truncates.
+    if (node.op === "/" && node.intDivision === true) {
+      const left = this.expr(node.left, PREC.mul);
+      const right = this.expr(node.right, PREC.mul + 1);
+      return { text: `${RUNTIME_NAME}.idiv(${left}, ${right})`, prec: PREC.primary };
+    }
+    // `%` is Setu's remainder: TypeScript's `a % b` is the operation itself, but a zero divisor
+    // gives NaN where Setu traps (audit finding B-06), so the shim checks the divisor.
+    if (node.op === "%") {
+      const left = this.expr(node.left, PREC.mul);
+      const right = this.expr(node.right, PREC.mul + 1);
+      return { text: `${RUNTIME_NAME}.mod(${left}, ${right})`, prec: PREC.primary };
+    }
     const left = this.expr(node.left, op.prec);
     const right = this.expr(node.right, op.prec + 1);
-    if (node.op === "/" && node.intDivision === true) {
-      return { text: `globalThis.Math.trunc(${left} / ${right})`, prec: PREC.primary };
-    }
     return { text: `${left} ${op.ts} ${right}`, prec: op.prec };
   }
 

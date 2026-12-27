@@ -16,9 +16,10 @@
  * B-07 — `let Math = 1` then `print(9 / 2)` crashed on JavaScript: integer division lowered to
  * `Math.trunc(a / b)` (audit finding A-12), and the user's `Math` shadowed the global. The fix:
  * every `Math` reference the emitter writes now goes through the runtime shim's namespace
- * (`__setu.trunc`, `__setu.round`, …), and the shim reaches the Math object through the global
- * object rather than by its name. `__setu` is the emitter's own namespace and no Setu binding
- * can be mistaken for it.
+ * (`__setu.round`, …), and the shim reaches the Math object through the global object rather
+ * than by its name. `__setu` is the emitter's own namespace and no Setu binding can be mistaken
+ * for it. Integer division now lowers to `__setu.idiv(a, b)`, which truncates and traps on a
+ * zero divisor (audit finding B-06).
  *
  * Sections:
  *   1. the HIR carries the resolved declaration (B-01);
@@ -132,7 +133,7 @@ test("shadowing: `let Math = 1` does not break integer division", () => {
   const source = "let Math = 1\nprint(9 / 2)\n";
   const code = emitJsModule(hirOf(source)).code;
   assert.ok(
-    code.includes(`${RUNTIME_NAME}.trunc(9 / 2)`),
+    code.includes(`${RUNTIME_NAME}.idiv(9, 2)`),
     "integer division goes through the runtime namespace, not the global Math",
   );
   assert.equal(runJs("math-int-division", source), "4\n", "the program runs and truncates");

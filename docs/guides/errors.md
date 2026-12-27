@@ -56,6 +56,19 @@ at the top.
 | `E5002` | an effect the caller does not declare | add the effect to the signature |
 | `E8902` | the target cannot emit this construct | read the cause: it names the construct and the target |
 
+## Runtime errors
+
+A program that passes `setuc check` can still fail while it runs. These are the errors the
+emitted runtime raises, the same way on every target that runs the program:
+
+| What | JavaScript / TypeScript | Python |
+|---|---|---|
+| `int / 0`, `int % 0` | `RangeError: division by zero` | `ZeroDivisionError: division by zero` |
+| a failed `unwrap()` on `None` | an error naming the option | an error naming the option |
+| a `panic("...")` | `Error` with the message | an error with the message |
+
+`1.0 / 0.0` (float) is not a runtime error: JavaScript and TypeScript print `Infinity`.
+
 ## Machine-readable output
 
 ```bash

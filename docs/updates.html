@@ -97,6 +97,8 @@
 <p>All notable changes to Setu Forge. One line per merged work package, newest first.</p>
 <h2>Unreleased</h2>
 <ul>
+<li>fix(audit B-06): integer division by zero is one runtime error on every target — <code>1 / 0</code> and <code>1 % 0</code> throw <code>RangeError(&quot;division by zero&quot;)</code> on JavaScript and TypeScript (<code>__setu.idiv</code> / <code>__setu.mod</code>) and raise <code>ZeroDivisionError(&quot;division by zero&quot;)</code> on Python, as the SIR <code>div</code> traps; float division is unchanged; corpus num05/num06 regenerated to expect the trap</li>
+<li>feat(website): a real site — landing, learn, docs hub, a page per target (17), packages, updates, primary nav, per-page SEO (meta, Open Graph, Twitter, JSON-LD), sitemap.xml, robots.txt, search index</li>
 <li>fix(audit B-03): the trait impl checker compares the method signature (parameter count, parameter types, return type), not only the name; a signature that is not the trait&#39;s is E3011 at the method</li>
 <li>fix(audit B-01, B-07): a user <code>fn round</code>/<code>abs</code>/<code>min</code>/<code>max</code> shadows the builtin on every target (the HIR marks a genuine prelude call); a user binding named <code>Math</code> no longer breaks <code>9 / 2</code> (the shim carries trunc/abs/round/…)</li>
 <li>fix(audit B-04): std.math prelude builtins and <code>.len()</code> work on the Python and TypeScript backends (sqrt, floor, ceil, ln, cos, sin, abs, min, max, round; <code>__setu.len</code> counts UTF-16 units like JS)</li>
@@ -319,6 +321,7 @@
 
 <h2 id="commits">Recent commits</h2>
 <div class="table-wrap"><table><thead><tr><th>Commit</th><th>Date</th><th>Change</th></tr></thead><tbody>
+<tr><td><code>bee78b7</code></td><td>2026-12-27</td><td>feat(website): a real site — landing, learn, docs hub, per-target pages, packages, updates, SEO (#79)</td></tr>
 <tr><td><code>a4c1695</code></td><td>2026-12-27</td><td>fix(audit B-03): the trait impl checker compares the method signature (#78)</td></tr>
 <tr><td><code>09a5c29</code></td><td>2026-12-27</td><td>fix(audit B-01, B-07): a user fn shadows a builtin on every target; a user Math no longer breaks 9 / 2 (#77)</td></tr>
 <tr><td><code>ba954f7</code></td><td>2026-12-27</td><td>fix(audit B-04): std.math prelude builtins and .len() on the Python and TypeScript backends (#76)</td></tr>
@@ -358,7 +361,6 @@
 <tr><td><code>2aab505</code></td><td>2026-12-26</td><td>feat: gap closure 6 — break/continue, list patterns in SIR, immutable let is E4026, docs refreshed (#44)</td></tr>
 <tr><td><code>bfd208a</code></td><td>2026-12-26</td><td>feat: gap closure 5 — defer on the JS target + the last uncovered catalogue pages (#43)</td></tr>
 <tr><td><code>32624c9</code></td><td>2026-12-26</td><td>feat: gap closure 4 — match and enum variants on the JS target + list literals in SIR (#42)</td></tr>
-<tr><td><code>0ef3d1f</code></td><td>2026-12-26</td><td>feat: gap closure 3 — list literals end to end + Python structs and enums (#41)</td></tr>
 </tbody></table></div>
 </article>
     <footer class="foot">

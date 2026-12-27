@@ -223,6 +223,34 @@ at the top.</p>
 <td>read the cause: it names the construct and the target</td>
 </tr>
 </tbody></table></div>
+<h2>Runtime errors</h2>
+<p>A program that passes <code>setuc check</code> can still fail while it runs. These are the errors the
+emitted runtime raises, the same way on every target that runs the program:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>JavaScript / TypeScript</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>int / 0</code>, <code>int % 0</code></td>
+<td><code>RangeError: division by zero</code></td>
+<td><code>ZeroDivisionError: division by zero</code></td>
+</tr>
+<tr>
+<td>a failed <code>unwrap()</code> on <code>None</code></td>
+<td>an error naming the option</td>
+<td>an error naming the option</td>
+</tr>
+<tr>
+<td>a <code>panic(&quot;...&quot;)</code></td>
+<td><code>Error</code> with the message</td>
+<td>an error with the message</td>
+</tr>
+</tbody></table></div>
+<p><code>1.0 / 0.0</code> (float) is not a runtime error: JavaScript and TypeScript print <code>Infinity</code>.</p>
 <h2>Machine-readable output</h2>
 <pre><code class="language-bash">setuc check main.setu --format json     # a JSON document with a schemaVersion and a summary
 setuc check main.setu --format sarif    # a SARIF 2.1.0 log for a code scanner

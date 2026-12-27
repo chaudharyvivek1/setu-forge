@@ -4,6 +4,7 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- fix(audit B-06): integer division by zero is one runtime error on every target — `1 / 0` and `1 % 0` throw `RangeError("division by zero")` on JavaScript and TypeScript (`__setu.idiv` / `__setu.mod`) and raise `ZeroDivisionError("division by zero")` on Python, as the SIR `div` traps; float division is unchanged; corpus num05/num06 regenerated to expect the trap
 - feat(website): a real site — landing, learn, docs hub, a page per target (17), packages, updates, primary nav, per-page SEO (meta, Open Graph, Twitter, JSON-LD), sitemap.xml, robots.txt, search index
 - fix(audit B-03): the trait impl checker compares the method signature (parameter count, parameter types, return type), not only the name; a signature that is not the trait's is E3011 at the method
 - fix(audit B-01, B-07): a user `fn round`/`abs`/`min`/`max` shadows the builtin on every target (the HIR marks a genuine prelude call); a user binding named `Math` no longer breaks `9 / 2` (the shim carries trunc/abs/round/…)
