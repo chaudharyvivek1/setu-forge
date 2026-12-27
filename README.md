@@ -19,7 +19,7 @@ source, **17 targets**, and no silent mistakes.
 | | |
 |---|---|
 | Work packages | **150 / 150 merged** — phases 0–5 complete, plus nine gap-closure packages |
-| Tests | **2,277** (2,271 pass, 6 skipped — the JDK-only Java runtime cases) |
+| Tests | **2,278** (2,272 pass, 6 skipped — the JDK-only Java runtime cases) |
 | Gate | `bash tools/verify.sh` — typecheck, build, tests, docs, determinism — **green on `main`** |
 | Compiler | ~126k lines of TypeScript, Node 20, no runtime dependency |
 | Backends | **17** emitters under `src/backend/` |
@@ -164,7 +164,9 @@ Recorded in [`ops/runs/final-report.md`](ops/runs/final-report.md) and the gap-c
   with the JavaScript backend's run of the same program; the other 3 (kotlin, dart, zig) need a
   toolchain the runner image does not carry and stay structural-check-only. The conformance corpus runs on JavaScript and Python
   (both 200/200); TypeScript is compile-only.
-- the standard library is specified in the plan (63 modules) and not implemented.
+- the standard library is specified in the plan (63 modules) and not implemented; only the
+  `std.math` prelude functions are built in — `abs`, `min` and `max` on an int or a float,
+  `floor`, `ceil`, `round`, `sqrt`, `ln`, `cos` and `sin` on a float.
 - every plan code has a catalogue page now, but 185 of them are marked **not implemented**.
 - the token benchmark measures five numbers against the plan's 55 % claim, one for each of the
   plan's five token-economy mechanisms: **43.6 %** for the module summary on 3 one-shot tasks,

@@ -1038,14 +1038,22 @@ class Checker {
             : `${builtin.minArgs} to ${builtin.maxArgs}`;
       this.report("E4005", call.span, `Expected ${expected} argument(s), found ${count}.`);
     }
+    // A builtin with a type parameter (std.math's `abs`, `min`, `max`) gets a fresh variable per
+    // call, so `abs(-3)` is `int` and `abs(-3.0)` is `float` (STD-005).
+    const instantiated = instantiate(builtin.type, this.supply);
     let substitution: Substitution = EMPTY_SUBSTITUTION;
     call.args.forEach((arg: Arg, index: number) => {
-      const paramType = builtin.params[index];
+      const paramType = instantiated.params[index];
       const argType = argTypes[index];
       if (paramType === undefined || argType === undefined) return;
       substitution = this.unifyArgument(argType, paramType, arg.value.span, substitution);
+      // `abs`, `min`, `max` take an int or a float and nothing else: the type parameter binds to
+      // the argument's type, so the check is on the resolved parameter.
+      if (builtin.numeric === true && !isNumeric(resolve(paramType, substitution))) {
+        this.reportMismatch("E4004", arg.value.span, argType, FLOAT);
+      }
     });
-    return resolve(builtin.type.result, substitution);
+    return resolve(instantiated.result, substitution);
   }
 
   // ---- operators -----------------------------------------------------------------------------

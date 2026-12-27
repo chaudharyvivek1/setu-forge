@@ -80,6 +80,9 @@ export interface BuiltinFn {
   readonly params: readonly SType[];
   /** The type of the value the name has in an expression. */
   readonly type: FunctionType;
+  /** True when a type parameter of this builtin must be bound to a numeric type (`int` or
+   *  `float`): std.math's `abs`, `min` and `max` take either, and nothing else. */
+  readonly numeric?: true;
   /** The fewest arguments a call may pass. */
   readonly minArgs: number;
   /** The most arguments a call may pass, or `null` when the function is variadic. */
@@ -150,11 +153,31 @@ export function builtinFns(): ReadonlyMap<string, BuiltinFn> {
     minArgs: 2,
     maxArgs: 2,
   });
+  // `abs`, `min` and `max` take an int or a float and give back the same type (STD-005: "integer
+  // and float maths"). The parameter is a type parameter, so the checker binds it to the
+  // argument's type — `abs(-3)` is `int`, `abs(-3.0)` is `float`. `builtinCallType` instantiates
+  // the type per call, so each call gets its own variable.
+  const numericUnary = (name: string): BuiltinFn => ({
+    name,
+    params: [param("T")],
+    type: fnOf([param("T")], param("T")),
+    numeric: true,
+    minArgs: 1,
+    maxArgs: 1,
+  });
+  const numericBinary = (name: string): BuiltinFn => ({
+    name,
+    params: [param("T"), param("T")],
+    type: fnOf([param("T"), param("T")], param("T")),
+    numeric: true,
+    minArgs: 2,
+    maxArgs: 2,
+  });
   return new Map<string, BuiltinFn>([
     ["print", print],
     ["panic", panic],
     ["assert", assert],
-    ["abs", unary("abs")],
+    ["abs", numericUnary("abs")],
     ["floor", unary("floor")],
     ["ceil", unary("ceil")],
     ["round", unary("round")],
@@ -162,8 +185,8 @@ export function builtinFns(): ReadonlyMap<string, BuiltinFn> {
     ["ln", unary("ln")],
     ["cos", unary("cos")],
     ["sin", unary("sin")],
-    ["min", binary("min")],
-    ["max", binary("max")],
+    ["min", numericBinary("min")],
+    ["max", numericBinary("max")],
   ]);
 }
 

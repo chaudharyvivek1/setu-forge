@@ -93,7 +93,7 @@ source, <strong>17 targets</strong>, and no silent mistakes.</p>
 </tr>
 <tr>
 <td>Tests</td>
-<td><strong>2,277</strong> (2,271 pass, 6 skipped — the JDK-only Java runtime cases)</td>
+<td><strong>2,278</strong> (2,272 pass, 6 skipped — the JDK-only Java runtime cases)</td>
 </tr>
 <tr>
 <td>Gate</td>
@@ -341,7 +341,9 @@ lua, wasm, sql) — three probe programs each since audit backlog A-08, their st
 with the JavaScript backend&#39;s run of the same program; the other 3 (kotlin, dart, zig) need a
 toolchain the runner image does not carry and stay structural-check-only. The conformance corpus runs on JavaScript and Python
 (both 200/200); TypeScript is compile-only.</li>
-<li>the standard library is specified in the plan (63 modules) and not implemented.</li>
+<li>the standard library is specified in the plan (63 modules) and not implemented; only the
+<code>std.math</code> prelude functions are built in — <code>abs</code>, <code>min</code> and <code>max</code> on an int or a float,
+<code>floor</code>, <code>ceil</code>, <code>round</code>, <code>sqrt</code>, <code>ln</code>, <code>cos</code> and <code>sin</code> on a float.</li>
 <li>every plan code has a catalogue page now, but 185 of them are marked <strong>not implemented</strong>.</li>
 <li>the token benchmark measures five numbers against the plan&#39;s 55 % claim, one for each of the
 plan&#39;s five token-economy mechanisms: <strong>43.6 %</strong> for the module summary on 3 one-shot tasks,

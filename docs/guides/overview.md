@@ -98,12 +98,12 @@ verified against the original — and it exposed four compiler gaps that are now
 
 ## Honest status — what is real today
 
-- **Tests:** 2,277 (2,271 pass, 6 skipped); the gate is `bash tools/verify.sh`.
+- **Tests:** 2,278 (2,272 pass, 6 skipped); the gate is `bash tools/verify.sh`.
 - **Works today:** the conformance corpus runs on the JavaScript and Python targets (both
   200/200; TypeScript is compile-only on Node 20); the core language above compiles and runs.
   Eleven backends — java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql — are compiled and
   run by CI on every push.
-- **Specified but not implemented yet:** the standard library (63 modules — no `fs`, `http`, JSON);
+- **Specified but not implemented yet:** the standard library (63 modules — no `fs`, `http`, JSON); the `std.math` prelude functions are built in (`abs`, `min`, `max` on int or float; `floor`, `ceil`, `round`, `sqrt`, `ln`, `cos`, `sin` on float);
   the other 3 backends (kotlin, dart, zig) are structural-check-only. `impl` methods and `agent` blocks emit on the
   JavaScript target (a method on the struct prototype; an agent as a module-level descriptor).
 - **Token benchmark:** five measured numbers against the plan's 55% claim, one for each of its five
