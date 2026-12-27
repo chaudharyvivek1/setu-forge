@@ -152,6 +152,27 @@ const TARGET_NAME = {
   zig: 'Zig',
 };
 
+/** The name a page title uses for the target. */
+export const TARGET_TITLE = {
+  js: 'JavaScript',
+  py: 'Python 3',
+  ts: 'TypeScript',
+  java: 'Java',
+  go: 'Go',
+  rust: 'Rust',
+  cs: 'C#',
+  cpp: 'C++',
+  swift: 'Swift',
+  kotlin: 'Kotlin',
+  wasm: 'WebAssembly',
+  sql: 'SQL',
+  php: 'PHP',
+  ruby: 'Ruby',
+  lua: 'Lua 5.4',
+  dart: 'Dart',
+  zig: 'Zig',
+};
+
 /** What the target's emitter is good for, one line. */
 const TARGET_NOTE = {
   js: 'The reference target: the conformance corpus, the run command and the multi-module program emitter all use it.',
@@ -171,6 +192,44 @@ const TARGET_NOTE = {
   lua: 'A probe.lua module; run with lua5.4.',
   dart: 'Emitted as text; the toolchain is not in the CI runner image yet.',
   zig: 'Emitted as text; the toolchain is not in the CI runner image yet.',
+};
+
+/** The level of proof a target has in CI: a label, and what the label means. */
+const LEVEL_LABEL = {
+  full: 'Core corpus tested',
+  compile: 'Type-checked in CI',
+  probe: 'Probe tested',
+  structural: 'Structurally tested',
+};
+const LEVEL_MEANING = {
+  full: 'the 200-case conformance corpus is checked and run against this target in CI',
+  compile: 'the emitted TypeScript is type-checked in CI; it is not run',
+  probe: '3 probe programs are compiled and run in CI and compared with the JavaScript output',
+  structural: 'the emitted text is inspected by tests; no toolchain in the CI runner image yet',
+};
+
+/** The file name the target's toolchain requires, where it is fixed. */
+const EMIT_NAME = { java: 'SetuModule.java', go: 'main.go' };
+
+/** How the emitted file is compiled and run, or null when CI has no toolchain for it. */
+const RUN_COMMAND = {
+  js: 'node hello.js',
+  py: 'python3 hello.py',
+  ts: 'npx tsc hello.ts && node hello.js',
+  java: 'javac -d out SetuModule.java && java -cp out SetuModule',
+  go: "printf 'module setuprobe\\n\\ngo 1.21\\n' > go.mod && go run .",
+  rust: 'rustc --edition 2021 -o hello hello.rs && ./hello',
+  cs: 'dotnet build -c Release -o bin && dotnet bin/SetuProbe.dll',
+  cpp: 'g++ -std=c++23 -o hello hello.cpp && ./hello',
+  swift: 'swiftc -parse-as-library -o hello hello.swift -lm && ./hello',
+  kotlin: null,
+  wasm: 'wat2wasm hello.wat -o hello.wasm && node tests/fixtures/backend-toolchain/wasm/host.mjs hello.wasm',
+  sql: 'sqlite3 -bail :memory: < hello.sql',
+  php: 'php hello.php',
+  ruby: 'ruby hello.rb',
+  lua: 'lua5.4 hello.lua',
+  dart: null,
+  zig: null,
 };
 
 /* ------------------------------------------------------------------ */
@@ -202,16 +261,18 @@ export function landingPage(ctx) {
 
   return `<section class="hero">
   <p class="eyebrow">Setu language · MIT · ${targets.length} targets · v${esc(version)}</p>
-  <h1>One typed source.<br />${targets.length} targets. No silent mistakes.</h1>
-  <p class="lead">Setu is a programming language for AI agents, and <code>setuc</code> is its compiler:
-    one typed source that compiles to ${targets.length} targets, with a checker that refuses a wrong
-    program before any code is generated.</p>
+  <h1>One typed source.<br />${targets.length} targets.<br />Built for AI agents.</h1>
+  <p class="lead">Setu is an experimental programming language for AI agents. <code>setuc</code> checks
+    Setu programs and can emit code for ${targets.length} targets; backend support and verification
+    vary by target — see the <a href="languages.html">target matrix</a>.</p>
   <div class="cta">
     <a class="btn primary" href="learn.html">Learn Setu →</a>
     <a class="btn" href="docs.html">Documentation</a>
-    <a class="btn" href="packages.html">Packages</a>
+    <a class="btn" href="languages.html">Targets</a>
     <a class="btn" href="${repoUrl}" target="_blank" rel="noreferrer">GitHub ↗</a>
   </div>
+  <p class="note">Run <code>setuc check</code> before building: some analysis diagnostics do not
+    currently block code generation.</p>
   <div class="stats">
     <div class="stat"><b>${targets.length}</b><span>targets</span></div>
     <div class="stat"><b>${diagnostics}</b><span>diagnostic pages</span></div>
@@ -219,6 +280,18 @@ export function landingPage(ctx) {
     <div class="stat"><b>${pages.length}</b><span>docs pages</span></div>
   </div>
 </section>
+
+<h2 class="section">Get started</h2>
+<ol class="steps">
+  <li><b>Node 20 or newer</b> — check with <code>node --version</code>.</li>
+  <li><b>Install the compiler</b> — <code>npm install -g setuc</code>, then <code>setuc --version</code>.</li>
+  <li><b>Create <code>hello.setu</code></b> with one line: <code>print("Hello, Setu")</code>.</li>
+  <li><b>Check it</b> — <code>setuc check hello.setu</code> prints no diagnostics and exits 0.</li>
+  <li><b>Run it</b> — <code>setuc run hello.setu</code> prints <code>Hello, Setu</code>.</li>
+</ol>
+<p class="muted">The same commands work in Windows PowerShell, macOS and Linux; on Windows the npm
+  global folder must be on <code>PATH</code>. <a href="guides-setup.html">Set up the compiler</a> covers
+  the details, including building from source.</p>
 
 <section class="cols2">
   <div class="card">
@@ -252,9 +325,9 @@ print(area(Shape.Circle(2.0)))</code></pre>
 
 <h2 class="section">Why Setu</h2>
 <section class="cards4">
-  <div class="card"><h3>One source, ${targets.length} targets</h3><p>JavaScript, Python, TypeScript, Java, Go, Rust, C#, C++, Swift, Kotlin, WebAssembly, SQL, PHP, Ruby, Lua, Dart and Zig — each backend with its own diagnostics and runtime shim.</p></div>
-  <div class="card"><h3>A compiler that says no</h3><p>${diagnostics} diagnostic pages, each with a code, a cause and a fix. Exhaustiveness, ownership, concurrency and trait impl checks all run in <code>setuc check</code>.</p></div>
-  <div class="card"><h3>Built for AI agents</h3><p>An agent block, tasks, effects, and a module summary (<code>setuc explain</code>) that cuts what a model reads: <strong>62.8 %</strong> fewer tokens on the repository's own 632-line lexer.</p></div>
+  <div class="card"><h3>One source, ${targets.length} targets</h3><p>JavaScript, Python, TypeScript, Java, Go, Rust, C#, C++, Swift, Kotlin, WebAssembly, SQL, PHP, Ruby, Lua, Dart and Zig — each backend with its own diagnostics and runtime shim. Support and verification differ by target: see the <a href="languages.html">target matrix</a>.</p></div>
+  <div class="card"><h3>A compiler that checks</h3><p>${diagnostics} diagnostic pages, each with a code, a cause and a fix. Exhaustiveness, ownership, concurrency and trait impl checks all run in <code>setuc check</code>. An emission error stops <code>build</code>; an analysis diagnostic is printed beside the output.</p></div>
+  <div class="card"><h3>Built for AI agents</h3><p>An agent block, tasks, effects, and a module summary (<code>setuc explain</code>). On the repository's own 632-line lexer the summary reads <strong>62.8 % fewer estimated tokens</strong> than the full source — one program, counted with the project's character-based token approximation. <a href="benchmark-token-benchmark-real-program.html">View benchmark methodology</a>.</p></div>
   <div class="card"><h3>Verification in the repo</h3><p>A 200-case conformance corpus on two targets, a differential fuzzer, 3 probes per backend in CI, and a gate (<code>bash tools/verify.sh</code>) that runs on every change.</p></div>
 </section>
 
@@ -268,7 +341,10 @@ print(area(Shape.Circle(2.0)))</code></pre>
 </ol>
 
 <h2 class="section">${targets.length} targets</h2>
-<p class="muted">Every emitter is a build target: <code>setuc build file.setu --target &lt;name&gt;</code>. Each page lists what that backend emits today and how it is checked.</p>
+<p class="muted"><b>${targets.length} emitters available.</b> Target capabilities and verification levels
+  differ — <a href="languages.html">see the target matrix</a> before choosing a backend. Every emitter
+  is a build target: <code>setuc build file.setu --target &lt;name&gt;</code>. Each page lists what
+  that backend emits today and how it is checked.</p>
 <div class="targets">${targetsGrid}</div>
 
 <h2 class="section">Explore</h2>
@@ -304,11 +380,16 @@ export function docsHubPage(ctx) {
   for (const [key, title, blurb] of HUB_GROUPS) {
     const items = pages.filter((p) => p.group === key);
     if (items.length === 0) continue;
-    sections.push(`<h2 id="${esc(key)}">${esc(title)} <span class="count">${items.length}</span></h2>
-<p class="muted">${esc(blurb)}</p>
-<ul class="hub">${items
+    const list = `<ul class="hub">${items
       .map((p) => `<li><a href="${p.slug}.html">${esc(p.title)}</a></li>`)
-      .join('')}</ul>`);
+      .join('')}</ul>`;
+    const head = `<h2 id="${esc(key)}">${esc(title)} <span class="count">${items.length}</span></h2>
+<p class="muted">${esc(blurb)}</p>`;
+    sections.push(
+      key === 'diagnostics'
+        ? `${head}<details class="hubsec"><summary>Show all ${items.length} diagnostic pages</summary>${list}</details>`
+        : `${head}\n${list}`,
+    );
   }
   const other = pages.filter((p) => !HUB_GROUPS.some(([k]) => k === p.group));
   if (other.length > 0) {
@@ -340,7 +421,7 @@ export function languagesIndexPage(ctx) {
   const { targets, extensions, matrix, root } = ctx;
   const rows = targets
     .map((t) => {
-      const status = CI_STATUS[t] ?? { text: '' };
+      const status = CI_STATUS[t] ?? { level: 'structural', text: '' };
       const cells = matrix.byTarget[t] ?? [];
       const emits = cells.filter((c) => c.startsWith('emits')).length;
       return `<tr>
@@ -348,15 +429,25 @@ export function languagesIndexPage(ctx) {
   <td><code>${esc(extensions[t] ?? '')}</code></td>
   <td>${emits} / ${cells.length}</td>
   <td>${fixtureCount(root, t)}</td>
-  <td>${esc(status.text)}</td>
+  <td><b>${esc(LEVEL_LABEL[status.level] ?? status.level)}</b><br /><span class="muted">${esc(status.text)}</span></td>
 </tr>`;
     })
+    .join('\n');
+  const legend = Object.entries(LEVEL_LABEL)
+    .map(
+      ([level, label]) =>
+        `<tr><td><b>${esc(label)}</b></td><td>${esc(LEVEL_MEANING[level])}</td></tr>`,
+    )
     .join('\n');
   return `<article class="md">
 <h1>Targets</h1>
 <p class="lead">${targets.length} emitters, every one a build target:
-  <code>setuc build file.setu --target &lt;name&gt;</code>. A target that a toolchain can compile is
-  compiled and run in CI; the matrix is derived from the compiler itself.</p>
+  <code>setuc build file.setu --target &lt;name&gt;</code>.</p>
+<p>Three different things are true of a target, and this page keeps them apart:
+  <b>emitting</b> is the compiler writing that target's source; <b>compiling and running</b> is the
+  target's own toolchain accepting that source; <b>the conformance corpus</b> is the 200-case suite
+  checked and run against the target in CI. A target that only emits is not a target whose output
+  has been compiled and run.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Target</th><th>Emitted file</th><th>Features emitted</th><th>Fixtures</th><th>Checked in CI</th></tr></thead>
 <tbody>
@@ -365,6 +456,12 @@ ${rows}
 <p class="muted">“Features emitted” counts the rows of the
   <a href="backends-feature-matrix.html">feature matrix</a> whose cell for this target starts with
   <code>emits</code>. A backend that does not emit a construct reports its own diagnostic code for it.</p>
+<h2 id="levels">What the levels mean</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+${legend}
+</tbody></table></div>
 </article>`;
 }
 
@@ -372,6 +469,7 @@ export function languagePage(ctx, target) {
   const { targets, extensions, matrix, root, repoUrl } = ctx;
   const name = TARGET_NAME[target] ?? target;
   const status = CI_STATUS[target] ?? { level: 'structural', text: '' };
+  const levelLabel = LEVEL_LABEL[status.level] ?? status.level;
   const cells = matrix.byTarget[target] ?? [];
   const rows = matrix.features
     .map((feature, i) => {
@@ -381,6 +479,15 @@ export function languagePage(ctx, target) {
     })
     .join('\n');
   const fixtures = fixtureCount(root, target);
+  const outName = EMIT_NAME[target] ?? `hello${extensions[target] ?? ''}`;
+  const run = RUN_COMMAND[target] ?? null;
+  const missing = matrix.features.filter((f, i) => !(cells[i] ?? '').startsWith('emits'));
+  const missingNote =
+    missing.length === 0
+      ? ''
+      : `<p class="muted">Not emitted today (${missing.length} of ${matrix.features.length}): ${missing
+          .map((f) => `<code>${esc(f)}</code>`)
+          .join(', ')} — each reports the backend's own diagnostic code instead.</p>`;
   return `<article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / ${esc(name)}</p>
 <h1>${esc(name)} <code>${esc(target)}</code></h1>
@@ -389,14 +496,29 @@ export function languagePage(ctx, target) {
 <div class="kv">
   <div><span>Emitted file</span><b><code>${esc(extensions[target] ?? '')}</code></b></div>
   <div><span>Build</span><b><code>setuc build file.setu --target ${esc(target)}</code></b></div>
-  <div><span>Checked in CI</span><b>${esc(status.text)}</b></div>
+  <div><span>Checked in CI</span><b>${esc(levelLabel)}</b><br /><span class="muted">${esc(status.text)}</span></div>
   <div><span>Fixtures</span><b>${fixtures}</b></div>
 </div>
 
 <h2>Emit and run</h2>
 <pre class="code"><code>setuc check hello.setu
-setuc build hello.setu --target ${esc(target)} --out hello${esc(extensions[target] ?? '')}
+setuc build hello.setu --target ${esc(target)} --out ${esc(outName)}
 setuc build hello.setu --target ${esc(target)}          # to stdout</code></pre>
+${
+  run
+    ? `<p>Then compile and run the emitted file with the target's own toolchain:</p>
+<pre class="code"><code>${esc(run)}</code></pre>`
+    : `<p class="muted">No toolchain for this target is in the CI runner image yet, so the emitted
+  text is checked structurally only and there is no compile-and-run command here.</p>`
+}
+
+<h2>A small example</h2>
+<pre class="code"><code>fn add(a: int, b: int) -> int {
+  return a + b
+}
+
+print(add(2, 3))</code></pre>
+<p class="muted">Expected output on a target that runs: <code>5</code>.</p>
 
 <h2>What it emits today</h2>
 <p class="muted">One row per feature of the <a href="backends-feature-matrix.html">feature matrix</a>;
@@ -405,12 +527,14 @@ setuc build hello.setu --target ${esc(target)}          # to stdout</code></pre>
 <div class="table-wrap"><table><thead><tr><th>Feature</th><th>${esc(name)}</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div>
+${missingNote}
 
-<h2>Where the code lives</h2>
+<h2>Where the code and the tests live</h2>
 <ul>
   <li><code>src/backend/${esc(target)}/</code> — the emitter, its diagnostics and its runtime shim</li>
   <li><code>tests/fixtures/${esc(target)}/</code> — the fixtures this target is tested with (${fixtures})</li>
   <li><code>tests/backend/${esc(target)}-emit.test.ts</code> — the emitter's own tests</li>
+  <li><code>tools/check-backends.sh</code> and <code>.github/workflows/backends.yml</code> — the CI job that compiles and runs the probes</li>
   <li><a href="${repoUrl}/tree/main/src/backend/${esc(target)}" target="_blank" rel="noreferrer">the backend on GitHub ↗</a></li>
 </ul>
 <p class="muted">${targets.length} targets in all — <a href="languages.html">see the table</a>.</p>
@@ -422,11 +546,12 @@ ${rows}
 /* ------------------------------------------------------------------ */
 
 export function packagesPage(ctx) {
-  const { packages, repoUrl } = ctx;
+  const { packages, repoUrl, version, packagesChecked } = ctx;
   const card = (p) => {
     const badge = p.status === 'live' ? '<span class="badge ok">live</span>' : '<span class="badge dim">upcoming</span>';
+    const related = p.related ? ' <span class="badge dim">related project</span>' : '';
     return `<div class="card pkg">
-  <h3>${esc(p.name)} ${badge}</h3>
+  <h3>${esc(p.name)} ${badge}${related}</h3>
   <p class="muted">${esc(p.registry)}${p.version ? ` · v${esc(p.version)}` : ''}${p.date ? ` · ${esc(p.date)}` : ''}</p>
   <p>${inline(p.summary)}</p>
   ${p.install ? `<pre class="code"><code>${esc(p.install)}</code></pre>` : ''}
@@ -435,10 +560,21 @@ export function packagesPage(ctx) {
   };
   const live = packages.filter((p) => p.status === 'live');
   const upcoming = packages.filter((p) => p.status !== 'live');
+  const compiler = packages.find((p) => p.name === 'setuc');
+  const related = packages.filter((p) => p.related).length;
   return `<article class="md">
 <h1>Packages</h1>
 <p class="lead">What is published from these repositories and what is coming. Every install command
   below is the published package: check the registry link for the current version.</p>
+
+<div class="kv">
+  <div><span>Latest published on npm</span><b>setuc@${esc(compiler?.version ?? '—')}</b></div>
+  <div><span>Repository development version</span><b>${esc(version)} (package.json)</b></div>
+  <div><span>Registry checked</span><b>${esc(packagesChecked ?? '—')}</b></div>
+  <div><span>Related projects</span><b>${related} packages in other repositories</b></div>
+</div>
+<p class="muted"><code>setuc</code> is this repository — the compiler. The other packages are related
+  projects in their own repositories: their install commands do not install Setu.</p>
 
 <h2>Published</h2>
 <section class="cards2">${live.map(card).join('\n')}</section>
