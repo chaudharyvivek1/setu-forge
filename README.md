@@ -19,7 +19,7 @@ source, **17 targets**, and no silent mistakes.
 | | |
 |---|---|
 | Work packages | **150 / 150 merged** — phases 0–5 complete, plus nine gap-closure packages |
-| Tests | **2,255** (2,249 pass, 6 skipped — the JDK-only Java runtime cases) |
+| Tests | **2,267** (2,261 pass, 6 skipped — the JDK-only Java runtime cases) |
 | Gate | `bash tools/verify.sh` — typecheck, build, tests, docs, determinism — **green on `main`** |
 | Compiler | ~126k lines of TypeScript, Node 20, no runtime dependency |
 | Backends | **17** emitters under `src/backend/` |
@@ -65,7 +65,8 @@ The front end and the JavaScript backend cover the core language: `let` / `let m
 constructors), `enum`, `match`, list literals, indexing and `.len()`, the bitwise operators
 `&` `|` `^` `<<` `>>` `>>>`, the `std.math` prelude (`abs`, `min`, `max`, `floor`, `ceil`,
 `round`, `sqrt`, `ln`, `cos`, `sin`), `Option` / `Result`, `try` / `throw` / `defer`, closures,
-pipes, `effect` declarations, `task` and `agent` blocks. `setuc check` also runs the
+pipes, `effect` declarations, `task` and `agent` blocks, and multi-file programs
+(`import "math" as m` — the JavaScript target emits one file per module). `setuc check` also runs the
 **exhaustiveness** (E4031), **ownership** (E60xx) and **concurrency** (E61xx) checkers.
 Diagnostics carry a code, a cause and a fix;
 `E4026` for instance rejects an assignment to an immutable `let` at compile time instead of

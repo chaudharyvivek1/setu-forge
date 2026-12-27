@@ -1,0 +1,4 @@
+// An import path with a directory segment, resolved against the importing file (A-07a).
+import "lib/triple" as t
+
+print(t.triple(14))

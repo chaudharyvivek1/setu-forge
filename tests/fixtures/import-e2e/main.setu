@@ -1,0 +1,4 @@
+// The entry module of the two-module program: `m.double(21)` is 42 (A-11, A-07a).
+import "math" as m
+
+print(m.double(21))

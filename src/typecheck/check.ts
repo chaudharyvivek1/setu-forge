@@ -74,6 +74,7 @@ import type {
 } from "../frontend/ast.js";
 import { lower } from "../frontend/cst-to-ast.js";
 import { lex } from "../frontend/lexer.js";
+import { stringLiteralValue } from "../frontend/module-graph.js";
 import { bindingAt, resolveNames, type ResolveOptions, type ResolveResult } from "../frontend/name-resolution.js";
 import { parse } from "../frontend/parser.js";
 import type { SymbolId } from "../frontend/symbols.js";
@@ -134,6 +135,23 @@ export interface TypeCheckResult {
   readonly symbolTypes: ReadonlyMap<SymbolId, SType>;
   /** The diagnostics, sorted by span, then code, then detail. */
   readonly diagnostics: readonly TypeCheckDiagnostic[];
+}
+
+/** One imported module's declarations, for the member of an import alias (`m.double`). `path` is
+ *  the import path as the `import` declaration writes it, quotes included — the same key the
+ *  resolution's item tables use (PASS-006). `env` is the declaration environment of the
+ *  imported module, built by `buildDeclEnv` from its AST; it is `null` when the module could
+ *  not be loaded, which the import resolver has already reported (E3005). */
+export interface ImportedModuleTypes {
+  readonly path: string;
+  readonly env: DeclEnv | null;
+}
+
+/** The options of the expression check. Everything is optional: with no options the checker
+ *  checks a single module on its own, and a member of an import alias is E4019 as before. */
+export interface CheckOptions {
+  /** The declaration environments of the modules this file imports, keyed by import path. */
+  readonly imports?: readonly ImportedModuleTypes[];
 }
 
 /** The result of the whole front end plus the expression check, for a source text. */
@@ -277,14 +295,21 @@ class Checker {
    *  gives the inner name a symbol of its own. */
   private readonly immutable = new Map<SymbolId, string>();
   private readonly supply: VarSupply;
+  /** The declaration environment of every imported module, by the import path with its quotes
+   *  removed. Empty when the caller supplied no imported module (a single-module check). */
+  private readonly importedEnvs: ReadonlyMap<string, DeclEnv | null>;
 
   constructor(
     private readonly ast: SourceFile,
     private readonly resolution: ResolveResult,
     supply: VarSupply,
+    imports: readonly ImportedModuleTypes[] = [],
   ) {
     this.supply = supply;
     this.env = buildDeclEnv(ast, supply);
+    const envs = new Map<string, DeclEnv | null>();
+    for (const imported of imports) envs.set(stringLiteralValue(imported.path), imported.env);
+    this.importedEnvs = envs;
   }
 
   /** Run the check: bind the signatures, check the bodies, sort the diagnostics. */
@@ -1354,6 +1379,10 @@ class Checker {
   private memberType(expr: Member, ctx: Ctx): SType {
     const object = this.typeOf(expr.object, ctx);
     if (object.kind === "never") return NEVER;
+    // `m.double` where `m` is an import alias: the member is the imported item, and its type is
+    // the item's signature from the imported module's declarations (A-11, A-07a).
+    const imported = this.importMemberType(expr);
+    if (imported !== null) return imported;
     // `Enum.Variant` builds a variant value: the object is a type name, not a struct value.
     const variantOf = this.enumNamespace(expr);
     if (variantOf !== null) return this.variantType(expr, variantOf);
@@ -1392,6 +1421,39 @@ class Checker {
       `The value has type \`${renderType(object)}\`, which is not a struct.`,
     );
     return NEVER;
+  }
+
+  /** The type of `alias.name` when `alias` is an import alias: the signature the imported
+   *  module declares for `name`.
+   *
+   *  Returns `null` when the object of the `.` is not an import alias, or when the caller
+   *  supplied no declaration environment for the module the import names: the member is then an
+   *  ordinary member access, which is what a single-module check has always done. An import whose
+   *  module could not be loaded (E3005) gives `never`, so one mistake gives one diagnostic, and
+   *  an item that is not a function gives `never` too: the import resolver has already reported
+   *  an item the module does not export (E3006), and a struct, enum or const reached through an
+   *  alias is not typed here (see summary.md). */
+  private importMemberType(expr: Member): SType | null {
+    if (expr.object.kind !== "ident") return null;
+    const binding = bindingAt(this.resolution, expr.object.span);
+    if (binding === null) return null;
+    if (this.resolution.symbols.symbol(binding.symbol).kind !== "import") return null;
+    const env = this.importedEnvOf(expr.object.name);
+    if (env === undefined) return null;
+    if (env === null) return NEVER;
+    const signature = env.fns.get(expr.name);
+    if (signature === undefined) return NEVER;
+    return signature;
+  }
+
+  /** The declaration environment of the module the import alias names, `null` when the module
+   *  could not be loaded, or `undefined` when the alias names no import the caller supplied. */
+  private importedEnvOf(alias: string): DeclEnv | null | undefined {
+    for (const item of this.ast.items) {
+      if (item.kind !== "importDecl" || item.alias !== alias) continue;
+      return this.importedEnvs.get(stringLiteralValue(item.path));
+    }
+    return undefined;
   }
 
   /** `object[index]`: a list takes an `int` and gives its element type, a string an `int` and
@@ -1437,8 +1499,12 @@ class Checker {
  * The result is the typed view plus the diagnostics. The pass reports a diagnostic and gives
  * the expression the type `never`, so one mistake gives one message instead of a cascade.
  */
-export function checkExpressions(ast: SourceFile, resolution: ResolveResult): TypeCheckResult {
-  return new Checker(ast, resolution, createVarSupply()).run();
+export function checkExpressions(
+  ast: SourceFile,
+  resolution: ResolveResult,
+  options: CheckOptions = {},
+): TypeCheckResult {
+  return new Checker(ast, resolution, createVarSupply(), options.imports ?? []).run();
 }
 
 /** The whole front end plus the expression check, for a source text: lex, parse, lower, resolve

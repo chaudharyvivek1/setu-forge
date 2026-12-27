@@ -86,7 +86,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { emitJsModule } from "./backend/js/emit.js";
@@ -111,7 +111,14 @@ import { fromDiagnostic, positionAt, type DiagnosticRecord } from "./diagnostics
 import { renderSarifLog } from "./diagnostics/sarif.js";
 import { renderDiagnostics } from "./diagnostics/text.js";
 import { checkEffects } from "./effects/check.js";
-import { runFrontEnd } from "./build/pipeline.js";
+import {
+  runFrontEnd,
+  runFrontEndProgram,
+  type FrontEndResult,
+  type ProgramFrontEndResult,
+  type ProgramModule,
+} from "./build/pipeline.js";
+import { emitJsProgram, jsFilePathOfModuleId } from "./backend/js/modules.js";
 import type { GenericParam, Item, Param, SourceFile, Type } from "./frontend/ast.js";
 import { lower as lowerCstToAst } from "./frontend/cst-to-ast.js";
 import { format } from "./frontend/formatter.js";
@@ -402,7 +409,11 @@ export interface AnalysisResult {
  *  The cascade itself lives in one place — `runFrontEnd` in `src/build/pipeline.ts` — so the CLI
  *  and the library drivers cannot drift apart (audit finding A-2). */
 export function analyzeSource(source: string): AnalysisResult {
-  const front = runFrontEnd(source);
+  return toAnalysis(runFrontEnd(source));
+}
+
+/** Turn one module's front-end result into an `AnalysisResult` (the counts and the two flags). */
+function toAnalysis(front: FrontEndResult): AnalysisResult {
   const counts = countDiagnostics(front.diagnostics);
   return {
     ast: front.ast,
@@ -413,6 +424,71 @@ export function analyzeSource(source: string): AnalysisResult {
     ok: counts.errors === 0,
     blocked: front.blocked,
   };
+}
+
+/** One module of a program the CLI analysed: the module, its source and its analysis. */
+export interface AnalysedModule {
+  readonly module: ProgramModule;
+  readonly analysis: AnalysisResult;
+}
+
+/** The analysis of a program: the entry module and every module it imports, each analysed with
+ *  its imports resolved (A-11, A-07a). The entry module is `modules[0]`. */
+export interface ProgramAnalysis {
+  readonly modules: readonly AnalysedModule[];
+  readonly entry: AnalysedModule;
+  /** True when no module of the program reported an error. */
+  readonly ok: boolean;
+}
+
+/** Analyse a program: one source text, the file it was read from, and how to read another file.
+ *
+ * An import path is resolved to the module file beside the importing file (`import "math"` is
+ * `math.setu` in the same directory) and that file is read through `readFile`. A file that
+ * cannot be read is not an error of this function: the import is reported as E3005 by the front
+ * end of the module that writes it. With no `file` or no `readFile` every import is unresolved
+ * in the same way. */
+export function analyzeProgram(
+  source: string,
+  options: { readonly file?: string; readonly readFile?: (path: string) => string | undefined } = {},
+): ProgramAnalysis {
+  const program = runFrontEndProgram(source, options);
+  const modules = program.modules.map((module) => ({
+    module,
+    analysis: toAnalysis(module.frontEnd),
+  }));
+  const entry = modules[0];
+  if (entry === undefined) throw new Error("analyzeProgram: the program has no modules");
+  return { modules, entry, ok: modules.every((one) => one.analysis.ok) };
+}
+
+/** Read a file for the import loader: its text, or `undefined` when it cannot be read. */
+function optionalReader(io: CliIo): (path: string) => string | undefined {
+  return (path) => {
+    try {
+      return io.readFile(path);
+    } catch {
+      return undefined;
+    }
+  };
+}
+
+/** The diagnostics of every module of a program, as records, and the source text of each file,
+ *  so a diagnostic is rendered against the source it was reported in. */
+function programRecords(
+  modules: readonly AnalysedModule[],
+  entryFile: string,
+  entrySource: string,
+): { readonly records: DiagnosticRecord[]; readonly sources: Record<string, string> } {
+  const records: DiagnosticRecord[] = [];
+  const sources: Record<string, string> = {};
+  for (const analysed of modules) {
+    const file = analysed.module.file ?? entryFile;
+    const source = analysed.module.file === null ? entrySource : analysed.module.source;
+    records.push(...toRecords(analysed.analysis.diagnostics, file, source));
+    sources[file] = source;
+  }
+  return { records, sources };
 }
 
 /** The result of one target's backend over one source text: `build` and `run` work on this. */
@@ -435,7 +511,12 @@ export interface EmitResult {
 
 /** Emit one source text for one target: the front end, then the HIR lowering and the backend. */
 export function emitSource(source: string, target: Target): EmitResult {
-  const front = runFrontEnd(source);
+  return emitFront(runFrontEnd(source), target);
+}
+
+/** Emit one module for one target from its front-end result: the HIR lowering is already done, so
+ *  this is the backend alone. `emitSource` and the multi-module `build`/`run` share it. */
+function emitFront(front: FrontEndResult, target: Target): EmitResult {
   const emitted = emitFor(target, front.hir);
 
   const emissionDiagnostics: Diagnostic[] = [...front.emissionDiagnostics, ...emitted.diagnostics];
@@ -778,9 +859,11 @@ function runCheck(argv: readonly string[], io: CliIo): CliResult {
   const source = readSource("check", file, io);
   if (isErrorResult(source)) return usageError(source.error);
 
-  const analysis = analyzeSource(source);
-  const records = toRecords(analysis.diagnostics, file, source);
-  const stdout = renderCheckOutput(records, format, file, source);
+  // The imports of the module are resolved to the files beside it (A-11, A-07a), so `check` sees
+  // the same program `run` does. A single-module program is the same analysis it always was.
+  const analysis = analyzeProgram(source, { file, readFile: optionalReader(io) });
+  const { records, sources } = programRecords(analysis.modules, file, source);
+  const stdout = renderCheckOutput(records, format, file, sources);
   return { code: analysis.ok ? 0 : 1, stdout, stderr: "" };
 }
 
@@ -792,21 +875,126 @@ function isTarget(value: string): value is Target {
   return (TARGETS as readonly string[]).includes(value);
 }
 
-/** Render the diagnostics of `check` in the requested format. */
+/** Render the diagnostics of `check` in the requested format. `sources` is the source text of
+ *  every file a diagnostic was reported in (the entry module, and the modules it imports). */
 function renderCheckOutput(
   records: readonly DiagnosticRecord[],
   format: DiagnosticFormat,
   file: string,
-  source: string,
+  sources: Readonly<Record<string, string>>,
 ): string {
   if (format === "json") {
     return renderDiagnosticJson(records, { pretty: true, toolVersion: SETUC_VERSION });
   }
   if (format === "sarif") {
-    return renderSarifLog(records, { pretty: true, toolVersion: SETUC_VERSION, sources: { [file]: source } });
+    return renderSarifLog(records, { pretty: true, toolVersion: SETUC_VERSION, sources });
   }
   if (records.length === 0) return `setuc check: ${file}: ok (0 diagnostics)\n`;
-  return renderDiagnostics(records, { [file]: source });
+  return renderDiagnostics(records, sources);
+}
+
+/** The result of emitting a whole program on the JavaScript target: one file per module, keyed by
+ *  the package-relative path of the file (`main.mjs`, `lib/math.mjs`). */
+export interface ProgramEmitResult {
+  readonly files: ReadonlyMap<string, string>;
+  readonly diagnostics: readonly Diagnostic[];
+  readonly counts: DiagnosticCounts;
+  /** True when a backend pass reported an error: there is no file to write. */
+  readonly blocked: boolean;
+}
+
+/** Emit a program on the JavaScript target: one `.mjs` per module, with the imports rewritten to
+ *  the files the layout gives them (WP-028, `emitJsProgram`). The JavaScript target is the one
+ *  target with a multi-module layout; a program of one module is the single-module emit. */
+export function emitJsProgramOf(modules: readonly AnalysedModule[]): ProgramEmitResult {
+  const result = emitJsProgram(
+    modules.map((one) => ({ id: one.module.id, module: one.module.frontEnd.hir })),
+    { runtime: "inline" },
+  );
+  const counts = countDiagnostics(result.diagnostics);
+  return { files: result.files, diagnostics: result.diagnostics, counts, blocked: counts.errors > 0 };
+}
+
+/** The emitted file of a module of the program: the layout path of its module id (`main.mjs`),
+ *  or `null` when the id names no file. */
+function emittedFileOf(module: ProgramModule): string | null {
+  return jsFilePathOfModuleId(module.id);
+}
+
+/** The diagnostics of a whole program as rendered text: every module's front-end diagnostics,
+ *  against the source they were reported in, then the backend's own. */
+function programDiagnosticText(
+  program: ProgramAnalysis,
+  emitted: ProgramEmitResult,
+  file: string,
+): string {
+  const entryFile = program.entry.module.file ?? file;
+  const records: DiagnosticRecord[] = [];
+  const sources: Record<string, string> = {};
+  for (const analysed of program.modules) {
+    const name = analysed.module.file ?? entryFile;
+    records.push(...toRecords(analysed.analysis.diagnostics, name, analysed.module.source));
+    sources[name] = analysed.module.source;
+  }
+  // The backend's diagnostics carry the span of the module they were reported in; they are
+  // rendered against the entry module's source (the common case is that they are the entry's).
+  records.push(...toRecords(emitted.diagnostics, entryFile, program.entry.module.source));
+  return records.length === 0 ? "" : renderDiagnostics(records, sources);
+}
+
+/** How many errors the front end of a whole program and its backend reported. */
+function programErrorCount(program: ProgramAnalysis, emitted: ProgramEmitResult): number {
+  let errors = emitted.counts.errors;
+  for (const analysed of program.modules) errors += analysed.analysis.counts.errors;
+  return errors;
+}
+
+/** `build --target js` for a program of more than one module: one `.mjs` per module, the entry
+ *  module at `--out` and every imported module beside it at the path the layout gives it, so the
+ *  emitted import specifiers resolve. */
+function buildProgram(
+  program: ProgramAnalysis,
+  file: string,
+  out: string | undefined,
+  io: CliIo,
+): CliResult {
+  const emitted = emitJsProgramOf(program.modules);
+  const diagnosticText = programDiagnosticText(program, emitted, file);
+  const errors = programErrorCount(program, emitted);
+  if (emitted.blocked) {
+    return {
+      code: 1,
+      stdout: "",
+      stderr: `${diagnosticText}setuc build: ${file}: ${errors} error(s) in the emission passes; no js output written\n`,
+    };
+  }
+  if (out === undefined) {
+    return {
+      code: 2,
+      stdout: "",
+      stderr:
+        `${diagnosticText}setuc build: ${file}: the program has ${program.modules.length} modules, so it is one file per module; pass --out <file> for the entry module\n`,
+    };
+  }
+  const entryLayout = emittedFileOf(program.entry.module) ?? "main.mjs";
+  const written: string[] = [];
+  try {
+    for (const [layout, code] of emitted.files) {
+      const path = layout === entryLayout ? out : join(dirname(out), relative(dirname(entryLayout), layout));
+      io.writeFile(path, code);
+      written.push(path);
+    }
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return {
+      code: 1,
+      stdout: "",
+      stderr: `${diagnosticText}setuc build: cannot write '${out}': ${reason}\n`,
+    };
+  }
+  const summary = `setuc build: js -> ${out} (${program.modules.length} modules, ${program.modules.length} files)\n`;
+  const others = written.filter((path) => path !== out).map((path) => `setuc build: wrote ${path}\n`);
+  return { code: 0, stdout: `${summary}${others.join("")}`, stderr: diagnosticText };
 }
 
 function runBuild(argv: readonly string[], io: CliIo): CliResult {
@@ -830,7 +1018,12 @@ function runBuild(argv: readonly string[], io: CliIo): CliResult {
   const source = readSource("build", file, io);
   if (isErrorResult(source)) return usageError(source.error);
 
-  const emitted = emitSource(source, target);
+  // A program of more than one module is emitted as one file per module, on the JavaScript
+  // target, which is the target that has a multi-module layout (WP-028, A-07a).
+  const program = analyzeProgram(source, { file, readFile: optionalReader(io) });
+  if (target === "js" && program.modules.length > 1) return buildProgram(program, file, out, io);
+
+  const emitted = emitFront(program.entry.module.frontEnd, target);
   const records = toRecords(emitted.diagnostics, file, source);
   const diagnosticText = records.length === 0 ? "" : renderDiagnostics(records, { [file]: source });
 
@@ -869,7 +1062,10 @@ function runProgram(argv: readonly string[], io: CliIo): CliResult {
   const source = readSource("run", file, io);
   if (isErrorResult(source)) return usageError(source.error);
 
-  const emitted = emitSource(source, "js");
+  const program = analyzeProgram(source, { file, readFile: optionalReader(io) });
+  if (program.modules.length > 1) return runProgramOf(program, file, io);
+
+  const emitted = emitFront(program.entry.module.frontEnd, "js");
   const records = toRecords(emitted.diagnostics, file, source);
   const diagnosticText = records.length === 0 ? "" : renderDiagnostics(records, { [file]: source });
 
@@ -886,6 +1082,46 @@ function runProgram(argv: readonly string[], io: CliIo): CliResult {
     const modulePath = join(directory, "module.mjs");
     io.writeFile(modulePath, emitted.code);
     const result = io.runNode(modulePath);
+    if (result.timedOut) {
+      return {
+        code: 1,
+        stdout: result.stdout,
+        stderr: `${diagnosticText}${result.stderr}setuc run: the program ran past ${RUN_TIMEOUT_MS} ms and was stopped\n`,
+      };
+    }
+    if (result.error !== null && result.exitCode === null) {
+      return {
+        code: 1,
+        stdout: result.stdout,
+        stderr: `${diagnosticText}setuc run: could not start node: ${result.error}\n`,
+      };
+    }
+    return {
+      code: result.exitCode ?? 1,
+      stdout: result.stdout,
+      stderr: `${diagnosticText}${result.stderr}`,
+    };
+  } finally {
+    io.removeDir(directory);
+  }
+}
+
+function runProgramOf(program: ProgramAnalysis, file: string, io: CliIo): CliResult {
+  const emitted = emitJsProgramOf(program.modules);
+  const diagnosticText = programDiagnosticText(program, emitted, file);
+  const errors = programErrorCount(program, emitted);
+  if (emitted.blocked) {
+    return {
+      code: 1,
+      stdout: "",
+      stderr: `${diagnosticText}setuc run: ${file}: ${errors} error(s) in the emission passes; the program was not run\n`,
+    };
+  }
+  const entryLayout = emittedFileOf(program.entry.module) ?? "main.mjs";
+  const directory = io.makeTempDir();
+  try {
+    for (const [layout, code] of emitted.files) io.writeFile(join(directory, layout), code);
+    const result = io.runNode(join(directory, entryLayout));
     if (result.timedOut) {
       return {
         code: 1,

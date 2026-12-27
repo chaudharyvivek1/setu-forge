@@ -1,0 +1,6 @@
+// A module below the importing file: `import "lib/triple"` names it.
+module triple
+
+pub fn triple(x: int) -> int {
+  return x * 3
+}

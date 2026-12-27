@@ -1,0 +1,4 @@
+// `s.hidden` is not pub in its module: E3004.
+import "secret" as s
+
+print(s.hidden(1))

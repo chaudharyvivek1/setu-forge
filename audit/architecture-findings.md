@@ -81,7 +81,7 @@ honest "library" label.
 `import "path" as name` parses and the import resolver exists (`src/frontend/import-resolver.ts`),
 but the 200-case conformance corpus is single-file. **Fixed for the label** — see A-9. **Not fixed:** `import` does not type-check (A-11).
 
-## A-11 — `import "path" as name` does not type-check (P1, found while starting A-07)
+## A-11 — `import "path" as name` does not type-check (P1) — **FIXED for the JavaScript target (A-07a)**
 
 ```setu
 // math.setu:  pub fn double(x: int) -> int { return x * 2 }
@@ -93,6 +93,10 @@ main.setu:3:7: error[E4019]: Field access on a non-struct
 
 The parser and the import resolver (`src/frontend/import-resolver.ts`) exist, but the type
 checker never loads the imported module: `m.double` is treated as a field access on a non-struct.
-A-07 (a multi-module corpus) is therefore blocked until the import path works end to end —
-resolve the module's file, type-check its exports, bind them under the alias, and emit the
-module reference in the JavaScript and Python backends.
+**Fixed (A-07a):** the CLI resolves an import to a sibling file (`import "math" as m` →
+`math.setu`; `"lib/triple"` → `lib/triple.setu`), reads and parses it, supplies its public items
+to the resolver and its declarations to the type checker, and the JavaScript target emits one
+file per module (`import { double } from "./math.mjs"`). `setuc check main.setu` is clean and
+`setuc run main.setu` prints 42. A missing module, an unknown item and a private item report
+E3005, E3006 and E3004. The other 16 targets emit the entry module only; a module import cycle is
+not yet reported (E3007). A-07b (the multi-module corpus) is next.

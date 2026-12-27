@@ -164,6 +164,15 @@ export interface ResolveOptions {
    *  not carry (grammar v0.1 has no `pub(crate)` production; see the module comment). An entry
    *  here overrides `exported`. */
   readonly itemVisibility?: Readonly<Record<string, Visibility>>;
+  /** How a member of an import alias that the imported module does not export is reported.
+   *
+   *  `"name-resolution"` (the default) reports E3001 here, the pass's own code: a member that
+   *  does not exist and a member that is not visible are both unresolved names. `"import-resolver"`
+   *  leaves the diagnostic to the caller, which reports the import resolver's own codes (E3004
+   *  private item imported, E3006 unknown import item, PASS-005) from the same item table, so one
+   *  mistake gives one diagnostic and the code the plan gives it. The member is bound exactly as
+   *  before either way. */
+  readonly importItemDiagnostics?: "name-resolution" | "import-resolver";
   /** False to leave the prelude scope empty (no primitive types, no prelude items). */
   readonly prelude?: boolean;
 }
@@ -229,6 +238,9 @@ class Resolver {
   private readonly importedModules: readonly ImportedModule[];
   private readonly itemVisibility: Readonly<Record<string, Visibility>>;
   private readonly usePrelude: boolean;
+  /** True when a missing or invisible import member is left to the caller to report (E3004,
+   *  E3006 from the import resolver) instead of being reported here as E3001. */
+  private readonly externalImportItemDiagnostics: boolean;
   /** The member scope of an import, by the id of the import alias symbol. */
   private readonly importScopes = new Map<SymbolId, ScopeId>();
   /** Whether the imported module of a member scope is in the current package. */
@@ -239,6 +251,7 @@ class Resolver {
     this.importedModules = options.imports ?? [];
     this.itemVisibility = options.itemVisibility ?? {};
     this.usePrelude = options.prelude !== false;
+    this.externalImportItemDiagnostics = options.importItemDiagnostics === "import-resolver";
   }
 
   run(file: SourceFile): ResolveResult {
@@ -658,15 +671,21 @@ class Resolver {
     const span = tailSpan(node.name, node.span);
     const item = this.table.lookupIn(memberScope, node.name);
     if (item === null) {
-      this.report("E3001", span, `the imported module has no item named \`${node.name}\``);
+      if (!this.externalImportItemDiagnostics) {
+        this.report("E3001", span, `the imported module has no item named \`${node.name}\``);
+      }
       return;
     }
     if (item.visibility === "private") {
-      this.report("E3001", span, `\`${node.name}\` is private to its module; mark it pub to use it here`);
+      if (!this.externalImportItemDiagnostics) {
+        this.report("E3001", span, `\`${node.name}\` is private to its module; mark it pub to use it here`);
+      }
       return;
     }
     if (item.visibility === "crate" && this.samePackage.get(memberScope) !== true) {
-      this.report("E3001", span, `\`${node.name}\` is pub(crate): it is visible inside its own package only`);
+      if (!this.externalImportItemDiagnostics) {
+        this.report("E3001", span, `\`${node.name}\` is pub(crate): it is visible inside its own package only`);
+      }
       return;
     }
     this.bind(span, node.name, item.id, "use", scope);
