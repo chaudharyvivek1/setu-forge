@@ -55,6 +55,7 @@ import type {
   Ident,
   IfExpr,
   IfLetExpr,
+  IfStmt,
   Index,
   Item,
   Lambda,
@@ -70,7 +71,9 @@ import type {
   Stmt,
   TaskDecl,
   TryExpr,
+  TryStmt,
   Unary,
+  WhileStmt,
 } from "../frontend/ast.js";
 import { lower } from "../frontend/cst-to-ast.js";
 import { lex } from "../frontend/lexer.js";
@@ -122,7 +125,7 @@ import {
   type EnumInfo,
   type StructInfo,
 } from "./env.js";
-import { makeTypedView, type TypedEntry, type TypedView } from "./view.js";
+import { makeTypedView, typedSpanKey, type TypedEntry, type TypedView } from "./view.js";
 
 /** The type of an expression and the diagnostics of one file. */
 export interface TypeCheckResult {
@@ -152,6 +155,13 @@ export interface ImportedModuleTypes {
 export interface CheckOptions {
   /** The declaration environments of the modules this file imports, keyed by import path. */
   readonly imports?: readonly ImportedModuleTypes[];
+  /** True when a pass before the checker — the lexer, the parser or the lowering — reported an
+   *  error for this file, so the tree the checker got may be a recovery tree. The flow check of
+   *  audit finding B-02 (a body that can fall off its end) is skipped: an unclosed block is the
+   *  parser's E2004, not a missing `return`, and reporting both would be a cascade. The default
+   *  is `false`: a caller that hands the checker a tree it built itself is asking for every
+   *  check. */
+  readonly recoveryTree?: boolean;
 }
 
 /** The result of the whole front end plus the expression check, for a source text. */
@@ -230,6 +240,68 @@ function isString(type: SType): boolean {
   return type.kind === "prim" && type.name === "string";
 }
 
+/** True when an expression is the boolean literal `true` — the one loop condition the flow check
+ *  (B-02) reads as always holding. Anything else, including `1 == 1`, is treated as a condition
+ *  that may be false, which is the conservative reading. */
+function isTrueLiteral(expr: Expr): boolean {
+  return expr.kind === "literal" && expr.literalKind === "bool" && expr.text === "true";
+}
+
+/** True when a `break` in `statements` leaves the loop the flow check is asking about (B-02).
+ *
+ *  `depth` counts the loops entered inside that loop: an unlabelled `break` leaves the innermost
+ *  loop, so it leaves the one we are asking about only at depth 0. `inner` holds the labels of
+ *  those loops, so a `break` naming one of them stays inside; a `break` naming the loop itself,
+ *  or a loop outside it, leaves. A lambda or `defer` body is not walked: a `break` there is
+ *  already E2013 (no loop encloses it), and neither body runs inside the loop it is written in. */
+function hasBreakOutOf(
+  statements: readonly Stmt[],
+  label: string | null,
+  depth: number,
+  inner: readonly string[],
+): boolean {
+  for (const statement of statements) {
+    switch (statement.kind) {
+      case "breakStmt":
+        if (statement.label === null) {
+          if (depth === 0) return true;
+        } else if (statement.label === label || !inner.includes(statement.label)) {
+          return true;
+        }
+        break;
+      case "block":
+        if (hasBreakOutOf(statement.statements, label, depth, inner)) return true;
+        break;
+      case "ifStmt": {
+        if (hasBreakOutOf(statement.then.statements, label, depth, inner)) return true;
+        const otherwise = statement.else;
+        if (otherwise === null) break;
+        const branches = otherwise.kind === "ifStmt" ? [otherwise] : otherwise.statements;
+        if (hasBreakOutOf(branches, label, depth, inner)) return true;
+        break;
+      }
+      case "whileStmt":
+      case "forStmt": {
+        const labels = statement.label === null ? inner : [...inner, statement.label];
+        if (hasBreakOutOf(statement.body.statements, label, depth + 1, labels)) return true;
+        break;
+      }
+      case "tryStmt":
+        if (hasBreakOutOf(statement.body.statements, label, depth, inner)) return true;
+        for (const clause of statement.catches) {
+          if (hasBreakOutOf(clause.body.statements, label, depth, inner)) return true;
+        }
+        break;
+      case "guardStmt":
+        if (hasBreakOutOf(statement.body.statements, label, depth, inner)) return true;
+        break;
+      default:
+        break;
+    }
+  }
+  return false;
+}
+
 /** True when a type is `int`, `float` or `string`: the operand types `<`, `>` and `+` accept. */
 function isNumericOrString(type: SType): boolean {
   return isNumeric(type) || isString(type);
@@ -285,6 +357,9 @@ class Checker {
   private readonly env: DeclEnv;
   private readonly symbolTypes = new Map<SymbolId, SType>();
   private readonly entries: TypedEntry[] = [];
+  /** The same types as `entries`, keyed by span, for the flow check of a function body (B-02):
+   *  a statement whose expression is `never` cannot complete. */
+  private readonly typeBySpan = new Map<string, SType>();
   private readonly diagnostics: TypeCheckDiagnostic[] = [];
   /** The bindings an assignment may not target (LANG-031, LANG-032, E4026), by symbol id, each
    *  with the sentence the diagnostic's detail carries: a `let` binding declared without `mut`,
@@ -295,6 +370,8 @@ class Checker {
    *  gives the inner name a symbol of its own. */
   private readonly immutable = new Map<SymbolId, string>();
   private readonly supply: VarSupply;
+  /** True when the tree may be a parser recovery tree (see `CheckOptions.recoveryTree`). */
+  private readonly recoveryTree: boolean;
   /** The declaration environment of every imported module, by the import path with its quotes
    *  removed. Empty when the caller supplied no imported module (a single-module check). */
   private readonly importedEnvs: ReadonlyMap<string, DeclEnv | null>;
@@ -303,12 +380,15 @@ class Checker {
     private readonly ast: SourceFile,
     private readonly resolution: ResolveResult,
     supply: VarSupply,
-    imports: readonly ImportedModuleTypes[] = [],
+    options: CheckOptions = {},
   ) {
     this.supply = supply;
     this.env = buildDeclEnv(ast, supply);
+    this.recoveryTree = options.recoveryTree === true;
     const envs = new Map<string, DeclEnv | null>();
-    for (const imported of imports) envs.set(stringLiteralValue(imported.path), imported.env);
+    for (const imported of options.imports ?? []) {
+      envs.set(stringLiteralValue(imported.path), imported.env);
+    }
     this.importedEnvs = envs;
   }
 
@@ -329,6 +409,7 @@ class Checker {
 
   private record(node: { readonly span: Span; readonly kind: TypedEntry["kind"] }, type: SType): void {
     this.entries.push({ span: node.span, kind: node.kind, type });
+    this.typeBySpan.set(typedSpanKey(node.span), type);
   }
 
   /** Bind the type of the symbol declared at `span`, when the resolution has one there. */
@@ -483,14 +564,129 @@ class Checker {
     const ctx: Ctx = { returnType: signature.returnType, loopDepth: 0, labels: [] };
     const bodyType = this.checkBlock(decl.body, ctx);
     // The block's last expression is the function's value; when the body has none, the return
-    // comes from a statement (`return`, or an `if`/`match` the lowering kept as a statement) and
-    // is left to flow analysis (see summary.md).
+    // has to come from a statement, and `checkReturnsOnEveryPath` asks whether one does.
     if (decl.body.value !== null) {
       const result = unify(bodyType, signature.returnType);
       if (!result.ok) {
         this.reportMismatch("E4003", decl.body.value.span, bodyType, signature.returnType);
       }
+      return;
     }
+    this.checkReturnsOnEveryPath(decl, signature.returnType);
+  }
+
+  // ---- B-02: a function that declares a value must return one on every path -------------------
+
+  /** Audit finding B-02. A function that declares a return type other than `unit` (or `never`)
+   *  and whose body has no tail expression must reach a `return` (or a statement that cannot
+   *  complete: `throw`, a `panic`, a loop with no exit) on every path. A path that reaches the
+   *  end of the body produces `unit`, which is not the declared type — the same mismatch the
+   *  pass already reports as E4003 when a `return` carries the wrong type, so a body that falls
+   *  off its end is E4003 too, reported at the body's closing brace.
+   *
+   *  A body that has a tail expression returns that expression's value (checked by the caller),
+   *  so it never reaches here. A `-> unit` body falls off its end by design and is never an
+   *  error; `-> never` promises no return at all and is not this check's business. */
+  private checkReturnsOnEveryPath(decl: FnDecl | TaskDecl, returnType: SType): void {
+    if (this.recoveryTree) return;
+    if (returnType.kind === "never") return;
+    if (returnType.kind === "prim" && returnType.name === "unit") return;
+    if (!this.blockFallsThrough(decl.body)) return;
+    // Reported at the body's closing brace: the point a path reaches with no value to return.
+    const brace: Span = { start: decl.body.span.end - 1, end: decl.body.span.end };
+    this.report(
+      "E4003",
+      brace,
+      `Found \`${renderType(UNIT)}\`, expected \`${renderType(returnType)}\`: the body can reach its end without returning a value.`,
+    );
+  }
+
+  /** True when control can reach the end of `block` and carry on after it.
+   *
+   *  A block's value is discarded outside a value position, so a value alone does not make a
+   *  statement-position block return (`if x > 0 { 1 } else { 2 }` computes 1 or 2 and goes on).
+   *  The one exception is a value of type `never` — `else { panic("no") }` — which never
+   *  produces a value at all, so the block cannot complete. In the position this check asks
+   *  about — the body of a function that has no tail expression — `value` is `null` anyway. */
+  private blockFallsThrough(block: Block): boolean {
+    if (!this.statementsFallThrough(block.statements)) return false;
+    return block.value === null || !this.isNeverExpr(block.value);
+  }
+
+  /** True when control can pass through every statement of the list and reach the end. */
+  private statementsFallThrough(statements: readonly Stmt[]): boolean {
+    for (const statement of statements) {
+      if (!this.statementFallsThrough(statement)) return false;
+    }
+    return true;
+  }
+
+  /** True when control can reach the end of one statement. A `return`, `throw`, `break` or
+   *  `continue` leaves it; an expression of type `never` (`panic`, a `throw` expression) never
+   *  produces a value, so the statement cannot complete (LANG-029). */
+  private statementFallsThrough(statement: Stmt): boolean {
+    switch (statement.kind) {
+      case "returnStmt":
+      case "throwStmt":
+      case "breakStmt":
+      case "continueStmt":
+        return false;
+      case "exprStmt":
+        return !this.isNeverExpr(statement.expression);
+      case "letStmt":
+        return statement.initializer === null || !this.isNeverExpr(statement.initializer);
+      case "ifStmt":
+        return this.ifStatementFallsThrough(statement);
+      case "whileStmt":
+        // A loop runs zero times unless its condition is `true` and nothing breaks out of it.
+        return !this.isExitlessLoop(statement);
+      case "forStmt":
+        // A `for` loop over an empty list runs zero times, so it always falls through.
+        return true;
+      case "tryStmt":
+        return this.tryStatementFallsThrough(statement);
+      case "guardStmt":
+        // `guard cond else { ... }`: when `cond` holds, control carries on after the statement.
+        return true;
+      case "deferStmt":
+        // A `defer` body runs when its block exits; the statement itself completes.
+        return true;
+      case "block":
+        return this.blockFallsThrough(statement);
+    }
+  }
+
+  /** `if` with no `else` always falls through (the condition may be false). With an `else` it
+   *  falls through when either branch does. */
+  private ifStatementFallsThrough(statement: IfStmt): boolean {
+    if (statement.else === null) return true;
+    if (this.blockFallsThrough(statement.then)) return true;
+    const otherwise = statement.else;
+    return otherwise.kind === "ifStmt"
+      ? this.ifStatementFallsThrough(otherwise)
+      : this.blockFallsThrough(otherwise);
+  }
+
+  /** `try { ... } catch { ... }`: the body falls through when it completes, and a catch clause
+   *  that completes falls through whatever the body did. */
+  private tryStatementFallsThrough(statement: TryStmt): boolean {
+    if (this.blockFallsThrough(statement.body)) return true;
+    return statement.catches.some((clause) => this.blockFallsThrough(clause.body));
+  }
+
+  /** True when a loop can never finish: `while true` whose body holds no `break` that leaves it.
+   *  A `break` inside a nested loop leaves that loop, not this one; a `break` that names a label
+   *  other than a loop inside this one leaves this loop too. */
+  private isExitlessLoop(statement: WhileStmt): boolean {
+    if (!isTrueLiteral(statement.condition)) return false;
+    return !hasBreakOutOf(statement.body.statements, statement.label, 0, []);
+  }
+
+  /** True when the expression's recorded type is `never`. An expression the checker could not
+   *  type is also `never`, so an error already reported does not cascade into a missing return. */
+  private isNeverExpr(expression: Expr): boolean {
+    const type = this.typeBySpan.get(typedSpanKey(expression.span));
+    return type !== undefined && type.kind === "never";
   }
 
   // ---- statements ----------------------------------------------------------------------------
@@ -1512,7 +1708,7 @@ export function checkExpressions(
   resolution: ResolveResult,
   options: CheckOptions = {},
 ): TypeCheckResult {
-  return new Checker(ast, resolution, createVarSupply(), options.imports ?? []).run();
+  return new Checker(ast, resolution, createVarSupply(), options).run();
 }
 
 /** The whole front end plus the expression check, for a source text: lex, parse, lower, resolve
@@ -1524,10 +1720,19 @@ export function typeCheckSource(source: string, options: ResolveOptions = {}): S
   const parsed = parse(lexed.tokens);
   const lowered = lower(parsed.tree);
   const resolution = resolveNames(lowered.ast, options);
-  const result = checkExpressions(resolution.ast, resolution);
+  const frontendDiagnostics: Diagnostic[] = [
+    ...lexed.diagnostics,
+    ...parsed.diagnostics,
+    ...lowered.diagnostics,
+    ...resolution.diagnostics,
+  ];
+  const syntaxBroken = frontendDiagnostics.some(
+    (diagnostic) => diagnostic.severity === "error",
+  );
+  const result = checkExpressions(resolution.ast, resolution, { recoveryTree: syntaxBroken });
   return {
     ...result,
     resolution,
-    frontendDiagnostics: [...lexed.diagnostics, ...parsed.diagnostics, ...lowered.diagnostics, ...resolution.diagnostics],
+    frontendDiagnostics,
   };
 }

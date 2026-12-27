@@ -212,11 +212,16 @@ export function runFrontEnd(source: string, options: FrontEndOptions = {}): Fron
         },
   );
   const declarations = checkDeclarations(resolution.ast, resolution);
-  const expressions = checkExpressions(
-    resolution.ast,
-    resolution,
-    imports.length === 0 ? {} : { imports: imports.map((one) => ({ path: one.path, env: one.env })) },
+  // A file the lexer, the parser or the lowering already reported an error for may be a recovery
+  // tree, so the checker skips its flow check (audit finding B-02): an unclosed block is the
+  // parser's E2004, and reporting a missing `return` on top of it would be a cascade.
+  const recoveryTree = [...lexed.diagnostics, ...parsed.diagnostics, ...lowered.diagnostics].some(
+    (diagnostic) => diagnostic.severity === "error",
   );
+  const expressions = checkExpressions(resolution.ast, resolution, {
+    imports: imports.map((one) => ({ path: one.path, env: one.env })),
+    recoveryTree,
+  });
   const typeCheck = [...declarations.diagnostics, ...expressions.diagnostics].sort(
     compareTypeCheckDiagnostics,
   );
