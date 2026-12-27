@@ -188,7 +188,7 @@ verified against the original — and it exposed four compiler gaps that are now
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/runs/fix-setu-port-findings.md"><code>ops/runs/fix-setu-port-findings.md</code></a>).</p>
 <h2>Honest status — what is real today</h2>
 <ul>
-<li><strong>Tests:</strong> 2,278 (2,272 pass, 6 skipped); the gate is <code>bash tools/verify.sh</code>.</li>
+<li><strong>Tests:</strong> 2,306 (2,300 pass, 6 skipped); the gate is <code>bash tools/verify.sh</code>.</li>
 <li><strong>Works today:</strong> the conformance corpus runs on the JavaScript and Python targets (both
 200/200; TypeScript is compile-only on Node 20); the core language above compiles and runs.
 Eleven backends — java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql — are compiled and
@@ -201,7 +201,7 @@ token-economy mechanisms. The module summary saves <strong>43.6%</strong> (4,442
 tasks) and the 40-turn agent task saves <strong>78.6%</strong> (17,382 → 3,719 tokens, against a baseline
 that rewrites whole files). The structured diagnostics are a negative measurement: over the 204
 failing programs of the error corpus that report a diagnostic, the <code>setuc check --format json</code>
-document costs <strong>96.2%</strong> more tokens than the text render. The pack hash cache is measured on
+document costs <strong>91.3%</strong> more tokens than the text render. The pack hash cache is measured on
 the 40 model calls of that task: 4 of them repeat a context pack hash (<strong>10.0%</strong>, against the
 plan&#39;s 30%) and the repeats save 19.2% of the pack tokens — 714 of 3,719 — under the plan&#39;s
 rule that a repeated hash costs nothing. The compact grammar is measured against the grammar

@@ -189,22 +189,22 @@ test("benchmark: the token claims are measured", () => {
   // (c) The structured-diagnostics measurement is a run over the error corpus, and it comes out
   // negative: the JSON document costs more tokens than the text render. The report says so.
   assert.equal(v2.structuredDiagnostics.files, 224, "the error corpus is 224 failing programs");
-  assert.equal(v2.structuredDiagnostics.filesWithDiagnostics, 204);
-  assert.equal(v2.structuredDiagnostics.filesWithoutDiagnostics, 20);
-  assert.equal(v2.structuredDiagnostics.diagnostics, 392);
-  assert.equal(v2.structuredDiagnostics.textTokens, 29341);
-  assert.equal(v2.structuredDiagnostics.jsonTokens, 57568);
-  assert.equal(v2.structuredDiagnostics.savedTokens, 29341 - 57568);
-  assert.equal(v2.structuredDiagnostics.savedPercent, -96.2);
+  assert.equal(v2.structuredDiagnostics.filesWithDiagnostics, 208);
+  assert.equal(v2.structuredDiagnostics.filesWithoutDiagnostics, 16);
+  assert.equal(v2.structuredDiagnostics.diagnostics, 400);
+  assert.equal(v2.structuredDiagnostics.textTokens, 31563);
+  assert.equal(v2.structuredDiagnostics.jsonTokens, 60366);
+  assert.equal(v2.structuredDiagnostics.savedTokens, 31563 - 60366);
+  assert.equal(v2.structuredDiagnostics.savedPercent, -91.3);
   assert.equal(v2.structuredDiagnostics.savesTokens, false, "the JSON document is the larger one");
-  assert.equal(v2.verdict.structuredDiagnosticsPercent, -96.2);
+  assert.equal(v2.verdict.structuredDiagnosticsPercent, -91.3);
   assert.equal(v2.verdict.structuredDiagnosticsSaves, false);
   assert.ok(
-    v2Markdown.includes(formatPercent(-96.2)),
+    v2Markdown.includes(formatPercent(-91.3)),
     "the page states the structured-diagnostics figure as measured",
   );
-  assert.ok(v2Markdown.includes("29341"), "the page states the text render's tokens");
-  assert.ok(v2Markdown.includes("57568"), "the page states the JSON document's tokens");
+  assert.ok(v2Markdown.includes("31563"), "the page states the text render's tokens");
+  assert.ok(v2Markdown.includes("60366"), "the page states the JSON document's tokens");
 
   // The committed page states exactly the numbers the benchmarks compute — a hand edit to the
   // page, or a benchmark that moved, fails here.
@@ -454,7 +454,7 @@ test("benchmark: the docs quote the measured numbers, not a stale one", () => {
     value.toLocaleString("en-US"),
   ];
   /** The structured-diagnostics figure is a cost, so the pages write it without the minus sign:
-   *  `96.2%` in overview.md, `96.2 %` in README.md. */
+   *  `91.3%` in overview.md, `91.3 %` in README.md. */
   const diagnosticsMagnitude = Math.abs(v2.verdict.structuredDiagnosticsPercent).toFixed(1);
   const diagnosticsPercentForms: readonly string[] = [
     `${diagnosticsMagnitude}%`,
@@ -558,13 +558,13 @@ test("benchmark: the structured-diagnostics measurement is real", () => {
   // the JSON document is the larger of the two, not the smaller.
   assert.equal(measured.savesTokens, false);
   assert.ok(measured.jsonTokens > measured.textTokens, "the JSON document costs more tokens");
-  assert.equal(measured.savedPercent, -96.2);
+  assert.equal(measured.savedPercent, -91.3);
   assert.equal(measured.filesSavingTokens, 3, "three files of the corpus save tokens with the JSON");
   assert.equal(measured.filesSavingTokens + (measured.filesWithDiagnostics - measured.filesSavingTokens), measured.filesWithDiagnostics);
   assert.ok(measured.lowestSavedPercent < 0, "the worst file costs tokens");
   assert.equal(
     diagnosticsDirection(measured),
-    "96.2% more tokens than the text render",
+    "91.3% more tokens than the text render",
     "the direction is stated in words",
   );
   assert.equal(v2.verdict.structuredDiagnosticsPercent, measured.savedPercent);
@@ -583,7 +583,7 @@ test("benchmark: the structured-diagnostics measurement is real", () => {
   // token counts and the percentage.
   const committed = JSON.parse(readFileSync(DOC_V2_JSON, "utf8")) as TokenBenchmarkV2;
   assert.deepEqual(committed.structuredDiagnostics, measured, "the committed JSON carries the run");
-  assert.equal(committed.verdict.structuredDiagnosticsPercent, -96.2);
+  assert.equal(committed.verdict.structuredDiagnosticsPercent, -91.3);
   assert.ok(v2Markdown.includes("## (c) Structured diagnostics: `setuc check` text against `setuc check --format json`"));
   assert.ok(
     v2Markdown.includes(

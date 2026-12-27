@@ -135,7 +135,7 @@ import type {
 } from "../../hir/hir.js";
 import { TS_BACKEND_DIAGNOSTIC_RECORDS, type TsBackendDiagnosticCode } from "./diagnostics.js";
 import { RUNTIME_NAME, runtimeLines } from "./runtime.js"
-import { canonicalIntLiteral } from "../literals.js";
+import { canonicalIntLiteral, exactNumberLiteral } from "../literals.js";
 import { TsTypeWriter } from "./types.js";
 
 export type { TsBackendDiagnosticCode } from "./diagnostics.js";
@@ -791,6 +791,10 @@ class TsEmitter {
         return { text: String(value), prec: PREC.primary };
       }
       case "int":
+        if (!exactNumberLiteral(node.text)) {
+          this.report("E8952", node.span, `integer literal ${node.text} would lose precision`);
+          return { text: UNEMITTED_EXPRESSION, prec: PREC.primary };
+        }
         return { text: canonicalIntLiteral(node.text), prec: PREC.primary };
       case "float":
       case "string":
@@ -814,7 +818,9 @@ class TsEmitter {
   private call(node: HirCall): Rendered {
     const args = this.callArgs(node.args, []);
     if (node.callee.kind === "ident") {
-      const ctor = OPTION_CTORS[node.callee.name];
+      const ctor = Object.hasOwn(OPTION_CTORS, node.callee.name)
+        ? OPTION_CTORS[node.callee.name]
+        : undefined;
       if (ctor !== undefined) {
         return { text: `${RUNTIME_NAME}.${ctor}(${args.join(", ")})`, prec: PREC.postfix };
       }
@@ -823,7 +829,9 @@ class TsEmitter {
       }
     }
     if (node.callee.kind === "member") {
-      const method = RESULT_METHODS[node.callee.name];
+      const method = Object.hasOwn(RESULT_METHODS, node.callee.name)
+        ? RESULT_METHODS[node.callee.name]
+        : undefined;
       if (method !== undefined) {
         const receiver = this.expr(node.callee.object, 0);
         return {
@@ -870,6 +878,9 @@ class TsEmitter {
     }
     const left = this.expr(node.left, op.prec);
     const right = this.expr(node.right, op.prec + 1);
+    if (node.op === "/" && node.intDivision === true) {
+      return { text: `globalThis.Math.trunc(${left} / ${right})`, prec: PREC.primary };
+    }
     return { text: `${left} ${op.ts} ${right}`, prec: op.prec };
   }
 

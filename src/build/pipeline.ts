@@ -63,7 +63,8 @@ import {
   MODULE_EXTENSION,
   importSites,
   resolveImportFile,
-  resolveModuleSpec,
+  directoryOfFile,
+  modulePathOfFile,
 } from "../frontend/module-graph.js";
 import { resolveNames, type ImportedItem } from "../frontend/name-resolution.js";
 import { parse } from "../frontend/parser.js";
@@ -106,6 +107,8 @@ export interface FrontEndImport {
   readonly env: DeclEnv | null;
   /** The detail of the E3005 diagnostic when the module could not be loaded, else `null`. */
   readonly missing: string | null;
+  /** The cycle closed at this import site, if any. */
+  readonly cycle?: string;
 }
 
 /** The options of `runFrontEnd`. Everything is optional: with no options the front end runs over
@@ -137,7 +140,7 @@ function importedItems(tree: CstNode): ImportedItem[] {
 
 /** One diagnostic of the import resolver's records, at a span, with the specific cause as text
  *  (the shape `src/backend/js/modules.ts` reports E89xx in). */
-function importDiagnostic(code: "E3004" | "E3005" | "E3006", span: Span, detail: string): Diagnostic {
+function importDiagnostic(code: "E3004" | "E3005" | "E3006" | "E3007", span: Span, detail: string): Diagnostic {
   const record = IMPORT_DIAGNOSTIC_RECORDS[code];
   if (record === undefined) throw new Error(`unknown diagnostic code ${code}`);
   return {
@@ -161,6 +164,9 @@ function linkImports(tree: CstNode, imports: readonly FrontEndImport[]): Diagnos
     if (imported.missing !== null) {
       diagnostics.push(importDiagnostic("E3005", site.specSpan, imported.missing));
       return;
+    }
+    if (imported.cycle !== undefined) {
+      diagnostics.push(importDiagnostic("E3007", site.specSpan, imported.cycle));
     }
     if (site.alias === null) return;
     for (const request of itemReferences(tree, site.alias)) {
@@ -304,24 +310,12 @@ const SEGMENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
  * An import is followed to the file it names, and that file's own imports are followed in turn, so
  * a reader that answers every path with a text that imports again would grow without a bound (a
  * test's in-memory reader does exactly that: it returns the entry's own text for every path). A
- * program with more modules than this stops there: the imports beyond the bound are not followed
- * and their aliases get an empty item table. Nothing is reported for them — the bound is the
- * loader's answer to a program that does not converge, not a diagnostic about the source. */
+ * program with more distinct modules than this reports the skipped imports. */
 const MAX_PROGRAM_MODULES = 128;
 
 /** The key a module is loaded under: its file, or the one source text with no file. */
 function moduleKey(file: string | null): string {
   return file === null ? "\u0000source" : file;
-}
-
-/** The module id of an imported file: the module path of the spec that names it, else the file
- *  name without its extension. */
-function moduleIdOfImport(spec: string, file: string): string {
-  const resolved = resolveModuleSpec(spec, "");
-  if (resolved !== null) return resolved.modulePath;
-  const base = file.slice(file.lastIndexOf("/") + 1);
-  const stem = base.endsWith(MODULE_EXTENSION) ? base.slice(0, base.length - MODULE_EXTENSION.length) : base;
-  return SEGMENT.test(stem) ? stem : "module";
 }
 
 /** The module id of the entry module: the name its `module` declaration fixes, else its file
@@ -349,6 +343,35 @@ function missingDetail(spec: string, file: string | null, from: string | null): 
     : `import "${spec}" resolves to no module file: looked for ${file} beside ${from}`;
 }
 
+/** Identify back edges on the actual file-relative graph. The package resolver uses
+ *  package-relative specs, so resolving its input a second time would change the graph. */
+function cycleSites(byFile: ReadonlyMap<string, LoadedModule>): Map<LoadedModule, Map<number, string>> {
+  const closing = new Map<LoadedModule, Map<number, string>>();
+  const done = new Set<LoadedModule>();
+  const path: LoadedModule[] = [];
+  const visit = (module: LoadedModule): void => {
+    if (module.broken || module.file === null || done.has(module)) return;
+    path.push(module);
+    for (const site of importSites(module.tree)) {
+      const target = resolveImportFile(site.spec, module.file);
+      const child = target === null ? undefined : byFile.get(target);
+      if (child === undefined) continue;
+      const index = path.indexOf(child);
+      if (index < 0) {
+        visit(child);
+        continue;
+      }
+      const sites = closing.get(module) ?? new Map<number, string>();
+      sites.set(site.span.start, [...path.slice(index), child].map(item => item.id).join(" -> "));
+      closing.set(module, sites);
+    }
+    path.pop();
+    done.add(module);
+  };
+  for (const module of byFile.values()) visit(module);
+  return closing;
+}
+
 /** Run the front end over a program: the entry module's source text, and every module it imports,
  *  read through `options.readFile` and resolved against the importing module's directory.
  *
@@ -366,11 +389,14 @@ export function runFrontEndProgram(
 ): ProgramFrontEndResult {
   const readFile = options.readFile;
   const entryFile = options.file ?? null;
+  const root = entryFile === null ? "" : directoryOfFile(entryFile);
 
   // 1. the closure of the program: the entry module and every module it imports, read once and
   //    parsed once, breadth first, so the order does not depend on the file system.
   const loaded: LoadedModule[] = [];
   const byFile = new Map<string, LoadedModule>();
+  // Reserve each file at enqueue time. Several parents can name the same pending child.
+  const discovered = new Set([moduleKey(entryFile)]);
   /** The files an import named but the loader could not follow, and why. */
   const notFollowed = new Map<string, "unreadable" | "limit">();
   const pending: { readonly id: string | null; readonly file: string | null; readonly text: string }[] = [
@@ -402,8 +428,8 @@ export function runFrontEndProgram(
     if (broken || next.file === null || readFile === undefined) continue;
     for (const site of importSites(tree)) {
       const target = resolveImportFile(site.spec, next.file);
-      if (target === null || byFile.has(moduleKey(target)) || notFollowed.has(target)) continue;
-      if (loaded.length + pending.length >= MAX_PROGRAM_MODULES) {
+      if (target === null || discovered.has(moduleKey(target)) || notFollowed.has(target)) continue;
+      if (discovered.size >= MAX_PROGRAM_MODULES) {
         notFollowed.set(target, "limit");
         continue;
       }
@@ -412,12 +438,21 @@ export function runFrontEndProgram(
         notFollowed.set(target, "unreadable");
         continue;
       }
-      pending.push({ id: moduleIdOfImport(site.spec, target), file: target, text });
+      // A local spec such as "util" can resolve to many files. Use the actual
+      // package-relative file for the id, independently of discovery order.
+      const id = modulePathOfFile(target, root);
+      if (id === null) {
+        notFollowed.set(target, "unreadable");
+        continue;
+      }
+      discovered.add(moduleKey(target));
+      pending.push({ id, file: target, text });
     }
   }
 
   // 2. each module's imports, then its front end: the item table and the declarations of every
   //    module it names, in the order the `import` declarations are written.
+  const closing = cycleSites(byFile);
   const modules: ProgramModule[] = [];
   for (const module of loaded) {
     const imports: FrontEndImport[] = [];
@@ -437,18 +472,22 @@ export function runFrontEndProgram(
           : resolveImportFile(site.spec, module.file);
       const imported = target === null ? undefined : byFile.get(moduleKey(target));
       if (imported === undefined) {
-        // An import over the module bound is not followed and not reported: its alias gets an
-        // empty item table, so the rest of the module still checks.
         const reason = target === null ? "path" : (notFollowed.get(target) ?? "unreadable");
         imports.push({
           path: site.raw,
           items: [],
           env: null,
-          missing: reason === "limit" ? null : missingDetail(site.spec, target, module.file),
+          missing: reason === "limit"
+            ? `module limit ${MAX_PROGRAM_MODULES} reached before reading ${target}`
+            : missingDetail(site.spec, target, module.file),
         });
         continue;
       }
-      imports.push({ path: site.raw, items: imported.items, env: imported.env, missing: null });
+      const cycle = closing.get(module)?.get(site.span.start);
+      imports.push({
+        path: site.raw, items: imported.items, env: imported.env, missing: null,
+        ...(cycle === undefined ? {} : { cycle }),
+      });
     }
     modules.push({
       id: module.id,

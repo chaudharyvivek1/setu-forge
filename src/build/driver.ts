@@ -404,7 +404,6 @@ export function build(request: BuildRequest): BuildResult {
   }
 
   const counts = countDiagnostics(allDiagnostics);
-  const everyModuleBlocked = moduleBuilds.every((moduleBuild) => moduleBuild.blocked);
   return {
     targets,
     modules,
@@ -414,7 +413,7 @@ export function build(request: BuildRequest): BuildResult {
     errors: [],
     counts,
     ok: counts.errors === 0,
-    blocked: everyModuleBlocked,
+    blocked: allFiles.size === 0,
     files: allFiles,
   };
 }

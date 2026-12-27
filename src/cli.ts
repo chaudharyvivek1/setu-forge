@@ -85,9 +85,9 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { emitJsModule } from "./backend/js/emit.js";
@@ -125,10 +125,10 @@ import type { GenericParam, Item, Param, SourceFile, Type } from "./frontend/ast
 import { lower as lowerCstToAst } from "./frontend/cst-to-ast.js";
 import { format } from "./frontend/formatter.js";
 import { lex } from "./frontend/lexer.js";
+import { resolveImportFile, resolveModuleSpec } from "./frontend/module-graph.js";
 import { resolveNames } from "./frontend/name-resolution.js";
 import { parse } from "./frontend/parser.js";
 import type { Diagnostic } from "./frontend/token.js";
-import { lowerAst } from "./hir/lower.js";
 import type { HirModule } from "./hir/hir.js";
 import {
   LEDGER_SPAN_WHOLE_FILE,
@@ -327,6 +327,8 @@ export interface CliIo {
   readFile(path: string): string;
   /** Write a file as UTF-8 text, creating its parent directories. */
   writeFile(path: string, content: string): void;
+  /** Stable identity for existing files, including aliases. Optional for virtual filesystems. */
+  fileIdentity?(path: string): string | undefined;
   /** Make a fresh temporary directory and return its path. */
   makeTempDir(): string;
   /** Remove a directory the CLI made, with its contents. */
@@ -343,6 +345,10 @@ export const defaultIo: CliIo = {
   writeFile(path: string, content: string): void {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, content, "utf8");
+  },
+  fileIdentity(path: string) {
+    const stat = statSync(path, { bigint: true, throwIfNoEntry: false });
+    return stat && stat.ino !== 0n ? stat.dev + ":" + stat.ino : undefined;
   },
   makeTempDir(): string {
     return mkdtempSync(join(tmpdir(), "setuc-run-"));
@@ -532,14 +538,15 @@ function emitFront(front: FrontEndResult, target: Target): EmitResult {
     ...emitted.diagnostics,
   ];
   const counts = countDiagnostics(diagnostics);
+  const blocked = countDiagnostics(emissionDiagnostics).errors > 0;
   return {
     target,
-    code: emitted.code,
+    code: blocked ? "" : emitted.code,
     diagnostics,
     emissionDiagnostics,
     counts,
     ok: counts.errors === 0,
-    blocked: countDiagnostics(emissionDiagnostics).errors > 0,
+    blocked,
   };
 }
 
@@ -808,7 +815,9 @@ function parseArgs(argv: readonly string[], specs: readonly OptionSpec[]): Parse
       continue;
     }
     const value = argv[index + 1];
-    if (value === undefined) return { ok: false, message: `option '${name}' needs a value` };
+    if (value === undefined || value === "" || value.startsWith("--")) {
+      return { ok: false, message: `option '${name}' needs a value` };
+    }
     options.set(spec.name, value);
     index += 1;
   }
@@ -905,7 +914,7 @@ export interface ProgramEmitResult {
   readonly files: ReadonlyMap<string, string>;
   readonly diagnostics: readonly Diagnostic[];
   readonly counts: DiagnosticCounts;
-  /** True when a backend pass reported an error: there is no file to write. */
+  /** True when any module failed an emission pass, including the front end. */
   readonly blocked: boolean;
 }
 
@@ -913,12 +922,29 @@ export interface ProgramEmitResult {
  *  the files the layout gives them (WP-028, `emitJsProgram`). The JavaScript target is the one
  *  target with a multi-module layout; a program of one module is the single-module emit. */
 export function emitJsProgramOf(modules: readonly AnalysedModule[]): ProgramEmitResult {
+  const fileById = new Map(modules.map(({ module }) => [module.id, module.file]));
+  const idByFile = new Map(modules.map(({ module }) => [module.file, module.id]));
   const result = emitJsProgram(
     modules.map((one) => ({ id: one.module.id, module: one.module.frontEnd.hir })),
-    { runtime: "inline" },
+    {
+      runtime: "inline",
+      resolveImport(from, spec) {
+        const file = fileById.get(from);
+        if (file == null) return resolveModuleSpec(spec)?.modulePath ?? null;
+        const target = resolveImportFile(spec, file);
+        return target === null ? null : idByFile.get(target) ?? null;
+      },
+    },
   );
   const counts = countDiagnostics(result.diagnostics);
-  return { files: result.files, diagnostics: result.diagnostics, counts, blocked: counts.errors > 0 };
+  // Front-end errors are rendered by programDiagnosticText with their original file.
+  const blocked = counts.errors > 0 || modules.some(one => one.analysis.blocked);
+  return {
+    files: blocked ? new Map<string, string>() : result.files,
+    diagnostics: result.diagnostics,
+    counts,
+    blocked,
+  };
 }
 
 /** The emitted file of a module of the program: the layout path of its module id (`main.mjs`),
@@ -955,6 +981,29 @@ function programErrorCount(program: ProgramAnalysis, emitted: ProgramEmitResult)
   return errors;
 }
 
+/** Check the whole output plan before the first write. Normalize relative paths and
+ *  compare existing files by identity so hard links and symlinks to an input are covered. */
+function checkOutputPlan(program: ProgramAnalysis, paths: readonly string[], io: CliIo): void {
+  const claimed = new Map<string, string>();
+  const keys = (path: string): string[] => {
+    const absolute = resolve(path);
+    const id = io.fileIdentity?.(path);
+    const name = process.platform === "win32" ? absolute.toLowerCase() : absolute;
+    return id === undefined ? [name] : [name, "file:" + id];
+  };
+  for (const { module } of program.modules) {
+    if (module.file === null) continue;
+    for (const key of keys(module.file)) claimed.set(key, "source " + module.file);
+  }
+  for (const path of paths) {
+    for (const key of keys(path)) {
+      const previous = claimed.get(key);
+      if (previous !== undefined) throw new Error(`output collision: '${path}' would overwrite ${previous}`);
+      claimed.set(key, "output " + path);
+    }
+  }
+}
+
 /** `build --target js` for a program of more than one module: one `.mjs` per module, the entry
  *  module at `--out` and every imported module beside it at the path the layout gives it, so the
  *  emitted import specifiers resolve. */
@@ -983,13 +1032,14 @@ function buildProgram(
     };
   }
   const entryLayout = emittedFileOf(program.entry.module) ?? "main.mjs";
-  const written: string[] = [];
+  const plan = [...emitted.files].map(([layout, code]) => ({
+    path: layout === entryLayout ? out : join(dirname(out), relative(dirname(entryLayout), layout)),
+    code,
+  }));
+  const written = plan.map(item => item.path);
   try {
-    for (const [layout, code] of emitted.files) {
-      const path = layout === entryLayout ? out : join(dirname(out), relative(dirname(entryLayout), layout));
-      io.writeFile(path, code);
-      written.push(path);
-    }
+    checkOutputPlan(program, written, io);
+    for (const { path, code } of plan) io.writeFile(path, code);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     return {
@@ -1047,6 +1097,7 @@ function runBuild(argv: readonly string[], io: CliIo): CliResult {
     return { code: 0, stdout: emitted.code, stderr: `${diagnosticText}${summary}` };
   }
   try {
+    checkOutputPlan(program, [out], io);
     io.writeFile(out, emitted.code);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
@@ -1161,11 +1212,12 @@ function runExplain(argv: readonly string[], io: CliIo): CliResult {
   const source = readSource("explain", file, io);
   if (isErrorResult(source)) return usageError(source.error);
 
-  const analysis = analyzeSource(source);
-  if (!analysis.ok) {
-    const records = toRecords(analysis.diagnostics, file, source);
-    return { code: 1, stdout: "", stderr: renderDiagnostics(records, { [file]: source }) };
+  const program = analyzeProgram(source, { file, readFile: optionalReader(io) });
+  if (!program.ok) {
+    const { records, sources } = programRecords(program.modules, file, source);
+    return { code: 1, stdout: "", stderr: renderDiagnostics(records, sources) };
   }
+  const analysis = program.entry.analysis;
   const description = describeModule(analysis.ast, source, file);
   return { code: 0, stdout: `${JSON.stringify(description, null, 2)}\n`, stderr: "" };
 }
@@ -1187,11 +1239,12 @@ function runDuplicates(argv: readonly string[], io: CliIo): CliResult {
   const source = readSource("duplicates", file, io);
   if (isErrorResult(source)) return usageError(source.error);
 
-  const analysis = analyzeSource(source);
-  if (!analysis.ok) {
-    const records = toRecords(analysis.diagnostics, file, source);
-    return { code: 1, stdout: "", stderr: renderDiagnostics(records, { [file]: source }) };
+  const program = analyzeProgram(source, { file, readFile: optionalReader(io) });
+  if (!program.ok) {
+    const { records, sources } = programRecords(program.modules, file, source);
+    return { code: 1, stdout: "", stderr: renderDiagnostics(records, sources) };
   }
+  const analysis = program.entry.analysis;
   const report = checkDuplicates(analysis.ast, source);
   return { code: 0, stdout: report.text.endsWith("\n") ? report.text : `${report.text}\n`, stderr: "" };
 }
@@ -1458,7 +1511,7 @@ function sirDiagnosticRecord(
 
 /** `setuc sir <file.setu> [--passes <a,b,c>] [--verify|--no-verify] [--format text|json]`.
  *
- * Runs the pipeline to HIR (`analyzeSource`, then `lowerAst`), lowers the HIR to SIR
+ * Checks the import graph with `analyzeProgram`, lowers the entry HIR to SIR
  * (`lowerHirToSir`, or `lowerAndOptimise` when `--passes` names the passes to run) and prints the
  * SIR text. The SIR owns stdout; every diagnostic goes to stderr, as in `build`. A front-end
  * error blocks the lowering (exit 1, nothing on stdout); a diagnostic of the SIR lowering or a
@@ -1498,21 +1551,22 @@ function runSir(argv: readonly string[], io: CliIo): CliResult {
   const source = readSource("sir", file, io);
   if (isErrorResult(source)) return usageError(source.error);
 
-  const analysis = analyzeSource(source);
-  const hir = lowerAst(analysis.ast);
-  const frontRecords = [...toRecords(analysis.diagnostics, file, source), ...toRecords(hir.diagnostics, file, source)];
-  const frontErrors =
-    countDiagnostics(analysis.emissionDiagnostics).errors + countDiagnostics(hir.diagnostics).errors;
-  if (analysis.blocked || frontErrors > 0) {
+  const program = analyzeProgram(source, { file, readFile: optionalReader(io) });
+  const hir = program.entry.module.frontEnd.hir;
+  const { records: frontRecords, sources } = programRecords(program.modules, file, source);
+  const frontErrors = program.modules.reduce(
+    (sum, one) => sum + countDiagnostics(one.analysis.emissionDiagnostics).errors, 0,
+  );
+  if (frontErrors > 0) {
     return {
       code: 1,
       stdout: "",
-      stderr: `${renderDiagnostics(frontRecords, { [file]: source })}setuc sir: ${file}: ${frontErrors} error(s) in the emission passes; no SIR output written\n`,
+      stderr: `${renderDiagnostics(frontRecords, sources)}setuc sir: ${file}: ${frontErrors} error(s) in the emission passes; no SIR output written\n`,
     };
   }
 
-  const optimised = passes.length > 0 ? lowerAndOptimise(hir.hir, { passes, lower: { verify } }) : null;
-  const lowered = optimised ?? lowerHirToSir(hir.hir, { verify });
+  const optimised = passes.length > 0 ? lowerAndOptimise(hir, { passes, lower: { verify } }) : null;
+  const lowered = optimised ?? lowerHirToSir(hir, { verify });
   const sirText = printModule(lowered.sir);
   const loweringRecords = lowered.diagnostics.map((diagnostic) => sirDiagnosticRecord(diagnostic, file, source));
   const records = [...frontRecords, ...loweringRecords];
@@ -1536,7 +1590,7 @@ function runSir(argv: readonly string[], io: CliIo): CliResult {
     return { code: failed ? 1 : 0, stdout: `${JSON.stringify(document, null, 2)}\n`, stderr: "" };
   }
 
-  const diagnosticText = records.length === 0 ? "" : renderDiagnostics(records, { [file]: source });
+  const diagnosticText = records.length === 0 ? "" : renderDiagnostics(records, sources);
   const failureText = failed
     ? `setuc sir: ${file}: the SIR lowering reported ${loweringRecords.length} error(s)${
         lowered.verified ? "" : "; the module did not verify"
