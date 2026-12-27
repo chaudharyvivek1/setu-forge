@@ -272,11 +272,14 @@ test("B-04: the TypeScript emitter lowers the std.math prelude to globalThis.Mat
   assert.ok(!/\b(?<!globalThis\.)Math\.sqrt\(/.test(emitted.code), "no bare Math.sqrt");
 });
 
-test("B-04: the JavaScript emitter is unchanged (Math.* and the shim's len)", () => {
+test("B-04: the JavaScript emitter lowers the prelude through its shim", () => {
+  // The JavaScript emitter used to write Math.sqrt / Math.log straight out; audit B-07 moved the
+  // math helpers onto the shim (`__setu.sqrt`, `__setu.log`) so a user binding named Math cannot
+  // shadow them. The JavaScript target still prints the same thing (the acceptance test below).
   const { js } = emitAll(ACCEPTANCE);
   assert.deepEqual(codes(js), []);
-  assert.ok(js.code.includes("Math.sqrt(4.0)"));
-  assert.ok(js.code.includes("Math.log(1.0)"));
+  assert.ok(js.code.includes("__setu.sqrt(4.0)"));
+  assert.ok(js.code.includes("__setu.ln(1.0)"));
   assert.ok(js.code.includes('__setu.len("abc")'));
 });
 

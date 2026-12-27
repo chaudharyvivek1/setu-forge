@@ -909,9 +909,12 @@ class PyEmitter {
       if (node.callee.name === "None") {
         return { text: `${RUNTIME_NAME}.NONE`, prec: PREC.postfix };
       }
-      const mathFn = Object.hasOwn(MATH_BUILTINS, node.callee.name)
-        ? MATH_BUILTINS[node.callee.name]
-        : undefined;
+      // Only a genuine prelude call is lowered: a user `fn round` of the same name is the one
+      // that runs (audit B-01 — the HIR lowering marks the prelude call with `preludeCall`).
+      const mathFn =
+        node.preludeCall === true && Object.hasOwn(MATH_BUILTINS, node.callee.name)
+          ? MATH_BUILTINS[node.callee.name]
+          : undefined;
       if (mathFn !== undefined) {
         return { text: `${RUNTIME_NAME}.${mathFn}(${args.join(", ")})`, prec: PREC.postfix };
       }

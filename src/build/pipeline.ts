@@ -231,7 +231,7 @@ export function runFrontEnd(source: string, options: FrontEndOptions = {}): Fron
 
   // The types the expression check computed let the lowering mark `int / int` as integer
   // division (audit finding A-12).
-  const hir = lowerAst(resolution.ast, { types: expressions.types });
+  const hir = lowerAst(resolution.ast, { types: expressions.types, resolution });
 
   const emissionDiagnostics: Diagnostic[] = [
     ...lexed.diagnostics,

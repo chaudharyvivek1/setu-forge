@@ -416,19 +416,23 @@ const UNARY_OPS: ReadonlySet<string> = new Set(["-", "+", "!"]);
 const ASSIGN_OPS: ReadonlySet<string> = new Set(["=", "+=", "-="]);
 
 /** The Option/Result constructors that map to the runtime shim. */
-/** std.math (STD-005) prelude functions lowered to their JavaScript `Math` function. `ln` is
- *  `Math.log` (JavaScript has no `ln`); the rest keep their name. */
+/** std.math (STD-005) prelude functions, each lowered to the runtime shim's helper of the same
+ *  name (the value is the helper's name in the shim). The reference goes through the shim's
+ *  namespace, never through the global `Math`: a Setu program may bind a name of its own
+ *  (`let Math = 1`) that would shadow the global (audit finding B-07), and `ln` is `Math.log`
+ *  (JavaScript has no `ln`). Only a call the lowering marked as a prelude call is lowered this
+ *  way — a local `fn round` is the user's function (audit finding B-01). */
 const MATH_BUILTINS: Readonly<Record<string, string>> = {
-  abs: "Math.abs",
-  min: "Math.min",
-  max: "Math.max",
-  floor: "Math.floor",
-  ceil: "Math.ceil",
-  round: "Math.round",
-  sqrt: "Math.sqrt",
-  ln: "Math.log",
-  cos: "Math.cos",
-  sin: "Math.sin",
+  abs: "abs",
+  min: "min",
+  max: "max",
+  floor: "floor",
+  ceil: "ceil",
+  round: "round",
+  sqrt: "sqrt",
+  ln: "ln",
+  cos: "cos",
+  sin: "sin",
 };
 
 const OPTION_CTORS: Readonly<Record<string, string>> = {
@@ -1273,11 +1277,14 @@ class JsEmitter {
       if (node.callee.name === "None") {
         return { text: `${RUNTIME_NAME}.none`, prec: PREC.postfix };
       }
-      const mathFn = Object.hasOwn(MATH_BUILTINS, node.callee.name)
-        ? MATH_BUILTINS[node.callee.name]
-        : undefined;
+      // Only a call the lowering resolved to a prelude item is the builtin: a local `fn round`
+      // shadows the prelude name and is an ordinary call to the user's function (B-01).
+      const mathFn =
+        node.preludeCall === true && Object.hasOwn(MATH_BUILTINS, node.callee.name)
+          ? MATH_BUILTINS[node.callee.name]
+          : undefined;
       if (mathFn !== undefined) {
-        return { text: `${mathFn}(${args.join(", ")})`, prec: PREC.postfix };
+        return { text: `${RUNTIME_NAME}.${mathFn}(${args.join(", ")})`, prec: PREC.postfix };
       }
     }
     if (node.callee.kind === "member") {
@@ -1349,11 +1356,13 @@ class JsEmitter {
       return { text: "undefined", prec: PREC.primary };
     }
     // `int / int` is integer division: the type checker types it `int` and the SIR has a separate
-    // `div` (audit finding A-12). JavaScript's `/` is a float division, so truncate.
+    // `div` (audit finding A-12). JavaScript's `/` is a float division, so truncate — through the
+    // runtime shim's `trunc`, not the global `Math.trunc`, which a Setu `let Math` would shadow
+    // (audit finding B-07).
     if (node.op === "/" && node.intDivision === true) {
       const left = this.expr(node.left, PREC.mul);
       const right = this.expr(node.right, PREC.mul + 1);
-      return { text: `Math.trunc(${left} / ${right})`, prec: PREC.primary };
+      return { text: `${RUNTIME_NAME}.trunc(${left} / ${right})`, prec: PREC.primary };
     }
     const left = this.expr(node.left, op.prec);
     const right = this.expr(node.right, op.prec + 1);

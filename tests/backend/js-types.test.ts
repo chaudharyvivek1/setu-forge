@@ -689,11 +689,18 @@ test("js backend: the runtime namespace is one frozen object with the helpers na
   );
   const expected = [
     "NONE",
+    // std.math (STD-005): the prelude's math functions, the shim's helpers for a prelude call
+    // (`trunc` is integer division's truncation). They are in the namespace so that a Setu
+    // `let Math = 1` cannot shadow them (audit findings B-01, B-07).
+    "abs",
     "agent",
+    "ceil",
+    "cos",
     "enumType",
     "eq",
     "err",
     "expect",
+    "floor",
     "index",
     "indexSet",
     "isErr",
@@ -702,12 +709,19 @@ test("js backend: the runtime namespace is one frozen object with the helpers na
     "isSome",
     "len",
     "list",
+    "ln",
+    "max",
     "method",
+    "min",
     "none",
     "ok",
+    "round",
     "show",
+    "sin",
     "some",
+    "sqrt",
     "structType",
+    "trunc",
     "unwrap",
     "unwrapErr",
     "unwrapOr",

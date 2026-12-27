@@ -138,7 +138,8 @@ export function builtinFns(): ReadonlyMap<string, BuiltinFn> {
     maxArgs: 2,
   };
   // std.math (STD-005): unary float functions and the two-argument min / max. The JS backend
-  // lowers each to its Math.* function (see MATH_BUILTINS in src/backend/js/emit.ts).
+  // lowers each to the runtime shim's helper of the same name (see MATH_BUILTINS in
+  // src/backend/js/emit.ts), and only when the call resolves to this prelude item.
   const unary = (name: string): BuiltinFn => ({
     name,
     params: [FLOAT],

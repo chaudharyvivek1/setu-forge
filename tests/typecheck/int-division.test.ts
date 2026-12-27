@@ -5,8 +5,9 @@
 // emitted `i64.div_s` — but the JavaScript and Python backends emitted `/` and printed 4.5.
 //
 // The fix: the lowering marks a `/` whose type is `int` (`HirBinary.intDivision`), the
-// JavaScript backend emits `Math.trunc(a / b)` and the Python backend the shim's `idiv` helper
-// (truncating toward zero, like `i64.div_s`).
+// JavaScript backend emits `__setu.trunc(a / b)` — the runtime shim's truncation, so a Setu
+// `let Math = 1` cannot shadow it (audit finding B-07) — and the Python backend the shim's
+// `idiv` helper (truncating toward zero, like `i64.div_s`).
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -54,7 +55,7 @@ test("typecheck: int / int is marked as integer division in the HIR", () => {
 
 test("typecheck: the JavaScript backend truncates int division, the Python shim divides as int", () => {
   const js = emitJsModule(hirOf("print(9 / 2)\n")).code;
-  assert.ok(js.includes("Math.trunc(9 / 2)"), "the JavaScript backend truncates an int division");
+  assert.ok(js.includes("__setu.trunc(9 / 2)"), "the JavaScript backend truncates an int division");
 
   const py = emitPyModule(hirOf("print(9 / 2)\n")).code;
   assert.ok(py.includes("__setu.idiv(9, 2)"), "the Python backend calls the shim's idiv");
