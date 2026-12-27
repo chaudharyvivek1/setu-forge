@@ -1356,13 +1356,21 @@ class JsEmitter {
       return { text: "undefined", prec: PREC.primary };
     }
     // `int / int` is integer division: the type checker types it `int` and the SIR has a separate
-    // `div` (audit finding A-12). JavaScript's `/` is a float division, so truncate — through the
-    // runtime shim's `trunc`, not the global `Math.trunc`, which a Setu `let Math` would shadow
-    // (audit finding B-07).
+    // `div` (audit finding A-12). JavaScript's `/` is a float division, so the shim truncates —
+    // through its own helper, not the global `Math.trunc`, which a Setu `let Math` would shadow
+    // (audit finding B-07) — and traps on a zero divisor, which JavaScript's `/` does not: it
+    // gives Infinity (audit finding B-06).
     if (node.op === "/" && node.intDivision === true) {
       const left = this.expr(node.left, PREC.mul);
       const right = this.expr(node.right, PREC.mul + 1);
-      return { text: `${RUNTIME_NAME}.trunc(${left} / ${right})`, prec: PREC.primary };
+      return { text: `${RUNTIME_NAME}.idiv(${left}, ${right})`, prec: PREC.primary };
+    }
+    // `%` is Setu's remainder: JavaScript's `a % b` is the operation itself, but a zero divisor
+    // gives NaN where Setu traps (audit finding B-06), so the shim checks the divisor.
+    if (node.op === "%") {
+      const left = this.expr(node.left, PREC.mul);
+      const right = this.expr(node.right, PREC.mul + 1);
+      return { text: `${RUNTIME_NAME}.mod(${left}, ${right})`, prec: PREC.primary };
     }
     const left = this.expr(node.left, op.prec);
     const right = this.expr(node.right, op.prec + 1);

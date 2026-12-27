@@ -1,3 +1,4 @@
-// num05-div-by-zero — integer division by zero, which JavaScript evaluates to Infinity.
-// kind: run — the case compiles clean, prints what it prints and exits 0.
+// num05-div-by-zero — integer division by zero, which is a runtime error: the SIR div traps and the JavaScript and TypeScript shims throw where JavaScript's own / gives Infinity.
+// kind: run — the case compiles clean, traps at run time: it writes nothing to stdout,
+// writes an error to stderr and exits 1.
 print(1 / 0)

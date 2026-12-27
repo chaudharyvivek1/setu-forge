@@ -48,7 +48,17 @@
  *                               method or a numeric `length` field on an object, and a
  *                               TypeError for anything else
  *   __setu.show(value, nested)  the printable form of a value (what `print` writes)
+ *   __setu.idiv(a, b)           integer division, truncated toward zero; a zero divisor throws a
+ *                               RangeError (audit finding B-06)
+ *   __setu.mod(a, b)            the remainder of a division, the sign of the dividend; a zero
+ *                               divisor throws a RangeError (audit finding B-06)
  *   print(value)                a provisional stand-in for the stdlib print
+ *
+ * Integer division and the remainder trap on a zero divisor, the same contract as the SIR `div`
+ * and `rem`, the wasm backend's `i64.div_s` / `i64.rem_s` and the JavaScript and Python shims
+ * (audit finding B-06). TypeScript's own `/` and `%` give Infinity and NaN, so both operations go
+ * through the shim, which checks the divisor before it divides. Float division is left alone:
+ * `1.0 / 0.0` is Infinity, the IEEE result the SIR `fdiv` names.
  *
  * ## Typing rules the shim follows
  *
@@ -243,7 +253,19 @@ export const TS_RUNTIME_SOURCE: string = [
   `    }`,
   `    throw new TypeError("len of " + typeof value);`,
   `  };`,
-  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, enumType, eq, show, index, indexSet, len });`,
+  `  // Integer division and the remainder trap on a zero divisor (audit finding B-06): the SIR's`,
+  `  // div traps, the wasm backend's i64.div_s traps, and Python raises ZeroDivisionError, so`,
+  `  // TypeScript throws a RangeError rather than giving Infinity or NaN. The Math object is`,
+  `  // reached through the global object so a Setu 'let Math = 1' cannot shadow it (B-07).`,
+  `  const idiv = (a: number, b: number): number => {`,
+  `    if (b === 0) throw new RangeError("division by zero");`,
+  `    return globalThis.Math.trunc(a / b);`,
+  `  };`,
+  `  const mod = (a: number, b: number): number => {`,
+  `    if (b === 0) throw new RangeError("division by zero");`,
+  `    return a % b;`,
+  `  };`,
+  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, enumType, eq, show, index, indexSet, len, idiv, mod });`,
   `})();`,
   `const print = (value: unknown): void => console.log(${RUNTIME_NAME}.show(value, false));`,
 ].join("\n");

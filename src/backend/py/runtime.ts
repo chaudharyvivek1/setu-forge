@@ -104,7 +104,10 @@
  * magnitude of either is `abs(a) % abs(b)`, so `__setu.mod` takes that and restores the sign of
  * the dividend (`7 % -3` is 1, `-7 % -3` is -1). A zero divisor raises ZeroDivisionError, as it
  * does for Python's `%` and as the Dart and Lua backends report it; the magnitude is computed
- * without `math` (the shim imports `math` for the std.math helpers below, not for `%`).
+ * without `math` (the shim imports `math` for the std.math helpers below, not for `%`). The
+ * message is "division by zero", the same message the JavaScript and TypeScript shims throw
+ * (a RangeError) and the one the Go, Dart, Lua, PHP, Rust and Swift shims fail with (audit
+ * finding B-06).
  *
  * ## Equality
  *
@@ -541,8 +544,12 @@ def _setu_idiv(a, b):
 
     Python's / is a float division and its // floors, so neither is Setu's: 7 / 2 is 3 and
     -7 / 2 is -3. abs(a) // abs(b) is the magnitude and the signs give it back. A zero divisor
-    raises ZeroDivisionError, as the other backends' integer division traps.
+    raises ZeroDivisionError with the message "division by zero" -- the same runtime error
+    contract the JavaScript and TypeScript shims have (a RangeError with that message) and the
+    other backends report, as the SIR div and the wasm i64.div_s trap (audit finding B-06).
     """
+    if b == 0:
+        raise ZeroDivisionError("division by zero")
     quotient = abs(a) // abs(b)
     return -quotient if (a < 0) != (b < 0) else quotient
 
@@ -552,12 +559,15 @@ def _setu_mod(a, b):
 
     JavaScript's remainder is this operation and Python's is not: Python floors, so -7 % 3 is
     2 there and -1 in Setu. abs(a) % abs(b) is the magnitude of either, and the dividend's sign
-    is the only thing left to restore. A zero divisor raises ZeroDivisionError.
+    is the only thing left to restore. A zero divisor raises ZeroDivisionError, with the message
+    "division by zero", as the JavaScript and TypeScript shims throw it (audit finding B-06).
     """
     if isinstance(a, str) or isinstance(b, str) or a is None or b is None:
         raise _setu_SetuError(
             "cannot take the remainder of " + _setu_show(a, True) + " and " + _setu_show(b, True)
         )
+    if b == 0:
+        raise ZeroDivisionError("division by zero")
     remainder = abs(a) % abs(b)
     return -remainder if a < 0 else remainder
 

@@ -48,6 +48,11 @@ let items = [1, 2, 3]
 There is no implicit conversion between `int` and `float`: `1 + 1.5` is a type error (E4016).
 Write `1.0 + 1.5`. `int / int` is integer division: `9 / 2` is 4.
 
+Dividing an `int` by zero is a runtime error on every target — `1 / 0` and `1 % 0` throw
+`RangeError: division by zero` on JavaScript and TypeScript and raise `ZeroDivisionError:
+division by zero` on Python. Float division is not checked: `1.0 / 0.0` prints `Infinity`
+on JavaScript and TypeScript and raises on Python.
+
 ## 4. Functions
 
 ```setu

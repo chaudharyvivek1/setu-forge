@@ -701,6 +701,9 @@ test("js backend: the runtime namespace is one frozen object with the helpers na
     "err",
     "expect",
     "floor",
+    // Integer division and the remainder (audit finding B-06): the two helpers that trap on a
+    // zero divisor, so `1 / 0` and `1 % 0` fail at run time on every target.
+    "idiv",
     "index",
     "indexSet",
     "isErr",
@@ -713,6 +716,8 @@ test("js backend: the runtime namespace is one frozen object with the helpers na
     "max",
     "method",
     "min",
+    // The remainder of a division, which traps on a zero divisor (audit finding B-06).
+    "mod",
     "none",
     "ok",
     "round",

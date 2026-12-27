@@ -45,10 +45,22 @@
  *   -- std.math (STD-005) --
  *   __setu.abs/min/max/floor/ceil/round/sqrt/ln/cos/sin(value[, value])
  *                               the prelude's math functions, lowered from a call to one of
- *                               them; `trunc(value)` is integer division's truncation (A-12).
+ *                               them; `trunc(value)` truncates toward zero.
  *                               They reach the Math object through the global object, so a
  *                               Setu `let Math = 1` does not shadow them (B-07).
  *   print(value)                a provisional stand-in for the stdlib print
+ *
+ *   -- integer arithmetic (B-06) --
+ *   __setu.idiv(a, b)           integer division, truncated toward zero (A-12); a zero divisor
+ *                               throws a RangeError (B-06), as the SIR `div` traps
+ *   __setu.mod(a, b)            the remainder of a division, truncated toward zero, the sign of
+ *                               the dividend; a zero divisor throws a RangeError (B-06)
+ *
+ * Integer division and the remainder trap on a zero divisor, the same contract as the SIR `div`
+ * and `rem` and the wasm backend's `i64.div_s` / `i64.rem_s` (audit finding B-06). JavaScript's
+ * own `/` and `%` give Infinity and NaN instead, so both operations go through the shim, which
+ * checks the divisor before it divides. Float division is left alone: `1.0 / 0.0` is Infinity,
+ * the IEEE result the SIR `fdiv` names.
  *
  * The `print` binding is emitted alongside the namespace, at module top level, only so that an
  * emitted module can be run by the acceptance test before the standard library is lowered. It
@@ -233,6 +245,18 @@ export const JS_RUNTIME_SOURCE: string = [
   `  // since it is emitted at the top of the same file (audit finding B-07).`,
   `  const math = globalThis.Math;`,
   `  const trunc = (value) => math.trunc(value);`,
+  `  // Integer division and the remainder trap on a zero divisor (audit finding B-06): the SIR's`,
+  `  // div traps, the wasm backend's i64.div_s traps, and Python raises ZeroDivisionError, so`,
+  `  // JavaScript throws a RangeError rather than giving Infinity or NaN. Float division keeps`,
+  `  // JavaScript's own IEEE result.`,
+  `  const idiv = (a, b) => {`,
+  `    if (b === 0) throw new RangeError("division by zero");`,
+  `    return math.trunc(a / b);`,
+  `  };`,
+  `  const mod = (a, b) => {`,
+  `    if (b === 0) throw new RangeError("division by zero");`,
+  `    return a % b;`,
+  `  };`,
   `  const abs = (value) => math.abs(value);`,
   `  const min = (a, b) => math.min(a, b);`,
   `  const max = (a, b) => math.max(a, b);`,
@@ -243,7 +267,7 @@ export const JS_RUNTIME_SOURCE: string = [
   `  const ln = (value) => math.log(value);`,
   `  const cos = (value) => math.cos(value);`,
   `  const sin = (value) => math.sin(value);`,
-  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, method, enumType, agent, eq, show, index, indexSet, list, len, trunc, abs, min, max, floor, ceil, round, sqrt, ln, cos, sin });`,
+  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, method, enumType, agent, eq, show, index, indexSet, list, len, trunc, idiv, mod, abs, min, max, floor, ceil, round, sqrt, ln, cos, sin });`,
   `})();`,
   `const print = (value) => console.log(__setu.show(value, false));`,
 ].join("\n");

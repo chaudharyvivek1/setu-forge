@@ -15,7 +15,11 @@
 // source can take at the edge of what the lexer, the parser and the backend accept.
 //
 // A `run` case is written only when the compile is clean (no diagnostic of any severity), the
-// emitted module exits 0, writes nothing to stderr and prints what the probe captured. A `reject`
+// emitted module exits 0, writes nothing to stderr and prints what the probe captured. A `trap`
+// row is a `run` case that fails at run time instead: the module writes nothing to stdout, writes
+// an error to stderr and exits non-zero, and the expectation records the exit code it observed
+// with an empty `expectStdout` (audit finding B-06: integer division by zero is a runtime error,
+// the contract the SIR `div` states and the wasm backend's `i64.div_s` traps on). A `reject`
 // case is written only when the compile reports an error; its `expectDiagnostics` names the
 // primary code — the first one the pipeline reports — and the whole cascade as it stood at
 // generation time is recorded in the case's header comment, so a reader can see what the refusal
@@ -61,6 +65,7 @@ const lines = (...parts) => parts.join("\n") + "\n";
  *   id       the case id; the file stem, and the name a failure is reported under
  *   about    one line on what the edge is
  *   kind     "run" or "reject"
+ *   trap     true when a `run` case must fail at run time rather than print and exit 0
  *   source   the Setu source, written verbatim
  *   raw      true when the file must hold the source alone: a header comment would change the
  *            edge (an empty file is not empty once a comment is prepended to it)
@@ -108,8 +113,8 @@ export const EDGE_CASES = [
   { id: "num02-i64-max", about: "the largest signed 64-bit integer literal, refused on JavaScript: it loses precision (E8902)", kind: "reject", source: "print(9223372036854775807)\n" },
   { id: "num03-i64-max-negated", about: "the largest signed 64-bit integer literal under a unary minus, refused on JavaScript (E8902)", kind: "reject", source: "print(-9223372036854775807)\n" },
   { id: "num04-float-max", about: "the largest finite float literal", kind: "run", source: "print(1.7976931348623157e308)\n" },
-  { id: "num05-div-by-zero", about: "integer division by zero, which JavaScript evaluates to Infinity", kind: "run", source: "print(1 / 0)\n" },
-  { id: "num06-mod-by-zero", about: "the remainder of a division by zero, which JavaScript evaluates to NaN", kind: "run", source: "print(1 % 0)\n" },
+  { id: "num05-div-by-zero", about: "integer division by zero, which is a runtime error: the SIR div traps and the JavaScript and TypeScript shims throw where JavaScript's own / gives Infinity", kind: "run", trap: true, source: "print(1 / 0)\n" },
+  { id: "num06-mod-by-zero", about: "the remainder of a division by zero, which is a runtime error too: the JavaScript and TypeScript shims throw where JavaScript's own % gives NaN", kind: "run", trap: true, source: "print(1 % 0)\n" },
   { id: "num07-i64-overflow", about: "an integer literal one past the largest signed 64-bit integer", kind: "reject", source: "print(9223372036854775808)\n" },
   { id: "num08-i64-min-negated", about: "the negated literal of the smallest signed 64-bit integer", kind: "reject", source: "print(-9223372036854775808)\n" },
   { id: "num09-hex-overflow", about: "a hexadecimal literal one past the largest signed 64-bit integer", kind: "reject", source: "print(0x8000_0000_0000_0000)\n" },
@@ -162,8 +167,12 @@ export const EDGE_CASES = [
 
 // ---- generation -------------------------------------------------------------------------------
 
-/** Compile one `run` source and run it under node. Returns what the case would expect. */
-function probeRun(source) {
+/** Compile one `run` source and run it under node. Returns what the case would expect.
+ *
+ * A `trap` row is the other kind of `run`: the module is expected to fail. It must write nothing
+ * to stdout, write an error to stderr and exit non-zero, and the exit code it observed is what
+ * the expectation records. */
+function probeRun(source, trap = false) {
   const compiled = compileToJs(source);
   if (!compiled.ok) {
     return { ok: false, why: `the compile reported ${compiled.diagnosticCodes.join(", ")}` };
@@ -178,6 +187,12 @@ function probeRun(source) {
       maxBuffer: 8 * 1024 * 1024,
     });
     if (run.error !== undefined) return { ok: false, why: `node could not run it: ${run.error.message}` };
+    if (trap) {
+      if (run.status === 0 || run.status === null) return { ok: false, why: "it did not trap" };
+      if (normalizeStdout(run.stdout ?? "") !== "") return { ok: false, why: "a trap wrote to stdout" };
+      if ((run.stderr ?? "") === "") return { ok: false, why: "a trap wrote nothing to stderr" };
+      return { ok: true, stdout: "", exitCode: run.status };
+    }
     if (run.status !== 0) return { ok: false, why: `exit code ${String(run.status)}` };
     if (run.stderr !== "") return { ok: false, why: "it wrote to stderr" };
     return { ok: true, stdout: normalizeStdout(run.stdout ?? ""), exitCode: 0 };
@@ -200,6 +215,13 @@ function probeReject(source) {
 function headerOf(entry, expect) {
   if (entry.raw === true) return "";
   if (entry.kind === "run") {
+    if (entry.trap === true) {
+      return (
+        `// ${entry.id} — ${entry.about}.\n` +
+        `// kind: run — the case compiles clean, traps at run time: it writes nothing to stdout,\n` +
+        `// writes an error to stderr and exits ${String(expect.exitCode)}.\n`
+      );
+    }
     return `// ${entry.id} — ${entry.about}.\n// kind: run — the case compiles clean, prints what it prints and exits 0.\n`;
   }
   const cascade = expect.cascade.join(", ");
@@ -250,7 +272,7 @@ export function generate(dryRun = false) {
   }
 
   for (const entry of EDGE_CASES) {
-    const expect = entry.kind === "run" ? probeRun(entry.source) : probeReject(entry.source);
+    const expect = entry.kind === "run" ? probeRun(entry.source, entry.trap === true) : probeReject(entry.source);
     if (!expect.ok) {
       dropped.push(`${entry.id}: ${expect.why}`);
       continue;
