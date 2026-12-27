@@ -32,7 +32,7 @@ const htmlFiles = readdirSync(DOCS).filter((n) => n.endsWith('.html'));
 const slugs = new Set(htmlFiles.map((n) => n.replace(/\.html$/, '')));
 
 /* 1 — the pages the site promises */
-const required = ['index', 'learn', 'docs', 'languages', 'packages', 'updates'];
+const required = ['index', 'learn', 'language', 'compiler', 'languages', 'goals', 'playground', 'docs', 'packages', 'updates'];
 for (const slug of required) {
   if (!slugs.has(slug)) fail(`missing page: docs/${slug}.html`);
 }
@@ -40,6 +40,9 @@ const targetsFile = path.join(ROOT, 'src', 'build', 'targets.ts');
 const targets = [.../export const BUILD_TARGETS = \[([\s\S]*?)\] as const/.exec(readFileSync(targetsFile, 'utf8'))[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
 for (const t of targets) {
   if (!slugs.has(`languages-${t}`)) fail(`missing target page: docs/languages-${t}.html`);
+  for (const kind of ['compiler', 'features', 'usage', 'tests']) {
+    if (!slugs.has(`languages-${t}-${kind}`)) fail(`missing target page: docs/languages-${t}-${kind}.html`);
+  }
 }
 
 /* 2 + 3 — links and head of every page */
@@ -121,6 +124,9 @@ if (!packagesHtml.includes(sitePkgs.checked ?? '\u0000')) {
   fail('docs/packages.html does not show the date the registry was checked');
 }
 if (!existsSync(path.join(DOCS, 'site', 'og.png'))) fail('missing docs/site/og.png (the share image)');
+for (const f of ['playground.js', 'playground-ui.js']) {
+  if (!existsSync(path.join(DOCS, 'site', f))) fail(`missing docs/site/${f} (the playground)`);
+}
 
 if (problems.length > 0) {
   console.error(`site check: ${problems.length} problem(s)`);

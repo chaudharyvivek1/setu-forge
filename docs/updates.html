@@ -45,8 +45,11 @@
 <nav class="mainnav" aria-label="Site">
   <a href="index.html">Home</a>
   <a href="learn.html">Learn</a>
-  <a href="docs.html">Docs</a>
+  <a href="language.html">Language</a>
+  <a href="compiler.html">Compiler</a>
   <a href="languages.html">Languages</a>
+  <a href="goals.html">Goals</a>
+  <a href="playground.html">Playground</a>
   <a href="packages.html">Packages</a>
   <a href="updates.html" class="on">Updates</a>
 </nav>
@@ -137,6 +140,9 @@
 <h1>Changelog</h1>
 <p>All notable changes to Setu Forge. One line per merged work package, newest first.</p>
 <h2>Unreleased</h2>
+<ul>
+<li>docs(site): each of the 17 target pages is now five pages — the overview, how setuc compiles to it (the emitter&#39;s own design notes, files, diagnostics), what it emits today, how to use it (build, toolchain, the emitted sample) and how it is tested; plus the site-wide Language, Compiler (with the pipeline diagram and a coverage chart) and Goals pages, and a browser Playground that runs the bundled front end and JavaScript backend</li>
+</ul>
 <h2>0.0.4 — 2026-12-27</h2>
 <ul>
 <li>fix(audit B-02): a function that can reach the end of its body without returning a value is rejected — E4003 at the body&#39;s closing brace (was: <code>setuc run</code> printed <code>undefined</code>); a tail expression, a <code>throw</code>/<code>panic</code> path and <code>while true</code> with no break are clean</li>
@@ -368,6 +374,7 @@
 
 <h2 id="commits">Recent commits</h2>
 <div class="table-wrap"><table><thead><tr><th>Commit</th><th>Date</th><th>Change</th></tr></thead><tbody>
+<tr><td><code>93cea6d</code></td><td>2026-12-27</td><td>release: v0.0.4 (#86)</td></tr>
 <tr><td><code>6557fe6</code></td><td>2026-12-27</td><td>Merge pull request #85 from chaudharyvivek1/website/review-fixes</td></tr>
 <tr><td><code>07a6d37</code></td><td>2026-12-27</td><td>docs(site): the website review fixes — accurate claims, target levels, search</td></tr>
 <tr><td><code>8cd40db</code></td><td>2026-12-27</td><td>docs: refresh the docs for v0.0.3 — version references and the site rebuild (#83)</td></tr>
@@ -387,27 +394,6 @@
 <tr><td><code>290d1bb</code></td><td>2026-12-27</td><td>feat(check): wire the trait impl checker into setuc check (#70)</td></tr>
 <tr><td><code>2f13bac</code></td><td>2026-12-27</td><td>ci: publish to npm via trusted publishing (OIDC) instead of NPM_TOKEN</td></tr>
 <tr><td><code>f478869</code></td><td>2026-12-27</td><td>fix: int / int is integer division on every backend (backlog A-12) (#68)</td></tr>
-<tr><td><code>1c7b1e3</code></td><td>2026-12-27</td><td>test(backends): three probe programs per backend (A-08) (#67)</td></tr>
-<tr><td><code>3e11e4a</code></td><td>2026-12-27</td><td>test(conformance): the multi-module corpus — 5 import cases (backlog A-07b) (#66)</td></tr>
-<tr><td><code>34a7dde</code></td><td>2026-12-27</td><td>feat(frontend): import &quot;path&quot; as name works end to end on the JS target (backlog A-07a) (#65)</td></tr>
-<tr><td><code>41c1ad9</code></td><td>2026-12-27</td><td>feat(benchmark): the token benchmark on a real program — bootstrap/lexer.setu saves 61.3 % (backlog A-10) (#64)</td></tr>
-<tr><td><code>de53c4f</code></td><td>2026-12-27</td><td>docs: the README marks every library-only module (backlog A-09); record A-11 — import does not type-check (#63)</td></tr>
-<tr><td><code>6c5dea7</code></td><td>2026-12-27</td><td>feat(cli): every emitter is a build target; the npm package carries the compiler (backlog A-04, A-05) (#62)</td></tr>
-<tr><td><code>64d872a</code></td><td>2026-12-27</td><td>feat(check): wire the ownership and concurrency checkers into setuc check (backlog A-06) (#61)</td></tr>
-<tr><td><code>0955fcc</code></td><td>2026-12-27</td><td>refactor(cli): one front-end driver; the version comes from package.json (backlog A-02, A-03) (#60)</td></tr>
-<tr><td><code>8fbebd0</code></td><td>2026-12-27</td><td>feat(check): wire the exhaustiveness checker into setuc check (backlog A-01) (#59)</td></tr>
-<tr><td><code>3207219</code></td><td>2026-12-26</td><td>docs(audit): P01 repository audit from the AI-first upgrade pack (#58)</td></tr>
-<tr><td><code>479e515</code></td><td>2026-12-26</td><td>docs: closing status of the audit fixes — what is closed and what is open</td></tr>
-<tr><td><code>6c09349</code></td><td>2026-12-26</td><td>feat(benchmark): measure the last two token mechanisms — pack hash cache and compact grammar (#57)</td></tr>
-<tr><td><code>5a7e324</code></td><td>2026-12-26</td><td>release: v0.0.2</td></tr>
-<tr><td><code>70af359</code></td><td>2026-12-26</td><td>docs: record the Swift -lm fix and the 11-backend toolchain result</td></tr>
-<tr><td><code>d2a27ca</code></td><td>2026-12-26</td><td>docs(plan): grammar pages updated to the parser's shapes + backend toolchain CI for 11 backends (#56)</td></tr>
-<tr><td><code>0a07d92</code></td><td>2026-12-26</td><td>fix(typecheck): const bindings are immutable (E4026); docs sweep to the current state (#55)</td></tr>
-<tr><td><code>7465cc8</code></td><td>2026-12-26</td><td>docs: record what the toolchain CI found (the C# CS0266 fix, the go.mod 1.16 fix)</td></tr>
-<tr><td><code>4b67fc2</code></td><td>2026-12-26</td><td>feat: audit batch 6 — backend toolchain CI + the structured-diagnostics token measurement (#54)</td></tr>
-<tr><td><code>46920cc</code></td><td>2026-12-26</td><td>fix: audit batch 5 — grammar precedence sync and the differential fuzz sweep (#53)</td></tr>
-<tr><td><code>6ad1935</code></td><td>2026-12-26</td><td>fix: audit batch 4 — grammar sync and three formatter bugs (#52)</td></tr>
-<tr><td><code>e2b9257</code></td><td>2026-12-26</td><td>feat: audit batch 3 — token benchmark v2 and mut parameters (#51)</td></tr>
 </tbody></table></div>
 </article>
     <footer class="foot">

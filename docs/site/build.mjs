@@ -24,6 +24,14 @@ import {
   docsHubPage,
   languagesIndexPage,
   languagePage,
+  languageCompilerPage,
+  languageFeaturesPage,
+  languageUsagePage,
+  languageTestsPage,
+  theLanguagePage,
+  compilerPage,
+  goalsPage,
+  playgroundPage,
   packagesPage,
   updatesPage,
   targetList,
@@ -203,8 +211,11 @@ const nav = () => `${QUICK_NAV}\n${groups.map(groupHtml).join('\n')}`;
 const PRIMARY_NAV = [
   { key: 'index', label: 'Home', href: 'index.html' },
   { key: 'learn', label: 'Learn', href: 'learn.html' },
-  { key: 'docs', label: 'Docs', href: 'docs.html' },
+  { key: 'language', label: 'Language', href: 'language.html' },
+  { key: 'compiler', label: 'Compiler', href: 'compiler.html' },
   { key: 'languages', label: 'Languages', href: 'languages.html' },
+  { key: 'goals', label: 'Goals', href: 'goals.html' },
+  { key: 'playground', label: 'Playground', href: 'playground.html' },
   { key: 'packages', label: 'Packages', href: 'packages.html' },
   { key: 'updates', label: 'Updates', href: 'updates.html' },
 ];
@@ -445,8 +456,29 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .pkg h3{display:flex;align-items:center;gap:4px}
 .md td.ok{color:var(--ok)}.md td.no{color:#f59e0b}.md td.dim{color:var(--dim)}
 @media (max-width:1100px){.cards4{grid-template-columns:repeat(2,minmax(0,1fr))}.targets{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:860px){.cards2,.cards3,.cards4,.cols2,.kv,.stats{grid-template-columns:1fr}.targets{grid-template-columns:repeat(2,minmax(0,1fr))}.hub{columns:1}.mainnav{top:53px;overflow:auto}
-@media (max-width:860px){.layout{grid-template-columns:1fr}.side{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}body.menu-open .side{display:block}.content{padding:20px 18px 60px}.tagline{display:none}#menu{display:inline-block}}`;
+@media (max-width:860px){.cards2,.cards3,.cards4,.cols2,.kv,.stats{grid-template-columns:1fr}.targets{grid-template-columns:repeat(2,minmax(0,1fr))}.hub{columns:1}.mainnav{top:53px;overflow:auto}}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.side{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}body.menu-open .side{display:block}.content{padding:20px 18px 60px}.tagline{display:none}#menu{display:inline-block}}
+.bars{display:grid;gap:6px;margin:14px 0}
+.bar-row{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;font-size:12.5px}
+.bar-label{color:var(--muted)}
+.bar{display:block;height:12px;border-radius:6px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.bar-fill{display:block;height:100%;background:var(--accent)}
+.bar-num{color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+.fig{margin:18px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow-x:auto}
+.fig svg{width:100%;min-width:720px;height:auto;display:block}
+.pbox{fill:var(--bg);stroke:var(--line)}
+.ptitle{fill:var(--text);font-size:12.5px;font-weight:600}
+.psub{fill:var(--muted);font-size:10px}
+.parrow{stroke:var(--muted);stroke-width:1.5;fill:none}
+.parrow-head{fill:var(--muted)}
+
+.pg{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:14px 0}
+.pg textarea{width:100%;min-height:260px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;tab-size:2}
+.pg textarea:focus{border-color:var(--accent);outline:none}
+.pg-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pg-out{min-height:60px;white-space:pre-wrap}
+button.btn{cursor:pointer;background:var(--card)}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}`;
 
 const JS = `(function(){
   var side=document.getElementById('side'),q=document.getElementById('q'),box=document.getElementById('results');
@@ -563,6 +595,7 @@ fs.writeFileSync(path.join(DOCS, 'docs-index.html'), shell(indexPage, indexBody)
 const targets = targetList(ROOT);
 const extensions = targetExtensions(ROOT);
 const matrix = readMatrix(DOCS);
+const samples = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'samples.json'), 'utf8'));
 const packagesFile = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'packages.json'), 'utf8'));
 const packages = packagesFile.packages;
 const packagesChecked = packagesFile.checked ?? null;
@@ -586,6 +619,9 @@ const siteCtx = {
   root: ROOT,
   packages,
   packagesChecked,
+  samples,
+  renderMd: (text) =>
+    marked.parse(text).replace(/<a href="(?!https?:|mailto:|#)[^"]*">([^<]*)<\/a>/g, '$1'),
   tests: readmeTestCount(ROOT),
   diagnostics: diagnosticPages(DOCS),
   version: packageVersion(ROOT),
@@ -625,12 +661,62 @@ const generated = [
     description: 'What changed in Setu Forge: the changelog, release by release, and the recent commits.',
     body: updatesPage(siteCtx),
   },
-  ...targets.map((t) => ({
-    slug: `languages-${t}`,
-    title: `Setu to ${TARGET_TITLE[t] ?? t} — backend support and examples`,
-    description: `The ${t} backend of the Setu compiler: what it emits today, how to build for it, and how it is checked in CI.`,
-    body: languagePage(siteCtx, t),
-  })),
+  ...targets.flatMap((t) => [
+    {
+      slug: `languages-${t}`,
+      title: `Setu to ${TARGET_TITLE[t] ?? t} — backend support and examples`,
+      description: `The ${t} backend of the Setu compiler: what it emits today, how to build for it, and how it is checked in CI.`,
+      body: languagePage(siteCtx, t),
+    },
+    {
+      slug: `languages-${t}-compiler`,
+      title: `How setuc compiles to ${TARGET_TITLE[t] ?? t}`,
+      description: `The path from a .setu file to ${t} source: the front end, the HIR, the emitter, the runtime shim and the emitter's own design notes.`,
+      body: languageCompilerPage(siteCtx, t),
+    },
+    {
+      slug: `languages-${t}-features`,
+      title: `What the ${TARGET_TITLE[t] ?? t} backend emits today`,
+      description: `The feature-matrix column for the ${t} backend: what it emits, what it reports a diagnostic for, and what is not there yet.`,
+      body: languageFeaturesPage(siteCtx, t),
+    },
+    {
+      slug: `languages-${t}-usage`,
+      title: `Using Setu with ${TARGET_TITLE[t] ?? t}`,
+      description: `Install the compiler, write a program, check it, build it for ${t}, and compile and run it with the toolchain.`,
+      body: languageUsagePage(siteCtx, t),
+    },
+    {
+      slug: `languages-${t}-tests`,
+      title: `How the ${TARGET_TITLE[t] ?? t} backend is tested`,
+      description: `The level of proof of the ${t} backend, its fixtures, the probe programs CI runs, and the commands to run the checks yourself.`,
+      body: languageTestsPage(siteCtx, t),
+    },
+  ]),
+  {
+    slug: 'language',
+    title: 'The Setu language',
+    description: 'What the Setu language gives you, how it works, what it does not have yet, and how to use it.',
+    body: theLanguagePage(siteCtx),
+  },
+  {
+    slug: 'compiler',
+    title: 'How the compiler works',
+    description: 'The setuc pipeline, emission errors and analysis diagnostics, the commands, the 17 backends and how the compiler is checked.',
+    body: compilerPage(siteCtx),
+  },
+  {
+    slug: 'goals',
+    title: 'Why Setu, what it has reached, and what is next',
+    description: 'The problem Setu solves, what the language delivers, what it has reached, the plan metrics and the future scope.',
+    body: goalsPage(siteCtx),
+  },
+  {
+    slug: 'playground',
+    title: 'Playground',
+    description: 'Write a Setu program, check it and run it in the browser: the compiler is bundled into the page.',
+    body: playgroundPage(siteCtx),
+  },
 ];
 
 for (const page of generated) {

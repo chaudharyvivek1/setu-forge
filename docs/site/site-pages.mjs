@@ -355,6 +355,7 @@ print(area(Shape.Circle(2.0)))</code></pre>
   <a class="card link" href="updates.html"><h3>Updates</h3><p>What changed, release by release, and the recent commits.</p></a>
   <a class="card link" href="backends-feature-matrix.html"><h3>Backend matrix</h3><p>12 features × ${targets.length} backends, every cell derived from the compiler.</p></a>
   <a class="card link" href="guides-errors.html"><h3>Errors and warnings</h3><p>How to read a diagnostic, and where the catalogue is.</p></a>
+  <a class="card link" href="playground.html"><h3>Playground</h3><p>Write a Setu program, check it and run it in the browser — the compiler is bundled into the page.</p></a>
 </section>`;
 }
 
@@ -471,23 +472,9 @@ export function languagePage(ctx, target) {
   const status = CI_STATUS[target] ?? { level: 'structural', text: '' };
   const levelLabel = LEVEL_LABEL[status.level] ?? status.level;
   const cells = matrix.byTarget[target] ?? [];
-  const rows = matrix.features
-    .map((feature, i) => {
-      const cell = cells[i] ?? '';
-      const cls = cell.startsWith('emits') ? 'ok' : cell.startsWith('E') ? 'no' : 'dim';
-      return `<tr><td>${esc(feature)}</td><td class="${cls}">${inline(cell)}</td></tr>`;
-    })
-    .join('\n');
+  const emits = cells.filter((c) => c.startsWith('emits')).length;
   const fixtures = fixtureCount(root, target);
-  const outName = EMIT_NAME[target] ?? `hello${extensions[target] ?? ''}`;
-  const run = RUN_COMMAND[target] ?? null;
-  const missing = matrix.features.filter((f, i) => !(cells[i] ?? '').startsWith('emits'));
-  const missingNote =
-    missing.length === 0
-      ? ''
-      : `<p class="muted">Not emitted today (${missing.length} of ${matrix.features.length}): ${missing
-          .map((f) => `<code>${esc(f)}</code>`)
-          .join(', ')} — each reports the backend's own diagnostic code instead.</p>`;
+  const p = targetPages(target);
   return `<article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / ${esc(name)}</p>
 <h1>${esc(name)} <code>${esc(target)}</code></h1>
@@ -497,44 +484,21 @@ export function languagePage(ctx, target) {
   <div><span>Emitted file</span><b><code>${esc(extensions[target] ?? '')}</code></b></div>
   <div><span>Build</span><b><code>setuc build file.setu --target ${esc(target)}</code></b></div>
   <div><span>Checked in CI</span><b>${esc(levelLabel)}</b><br /><span class="muted">${esc(status.text)}</span></div>
-  <div><span>Fixtures</span><b>${fixtures}</b></div>
+  <div><span>Features emitted</span><b>${emits} / ${cells.length}</b></div>
 </div>
 
-<h2>Emit and run</h2>
-<pre class="code"><code>setuc check hello.setu
-setuc build hello.setu --target ${esc(target)} --out ${esc(outName)}
-setuc build hello.setu --target ${esc(target)}          # to stdout</code></pre>
-${
-  run
-    ? `<p>Then compile and run the emitted file with the target's own toolchain:</p>
-<pre class="code"><code>${esc(run)}</code></pre>`
-    : `<p class="muted">No toolchain for this target is in the CI runner image yet, so the emitted
-  text is checked structurally only and there is no compile-and-run command here.</p>`
-}
+<h2>Read the detail pages</h2>
+<section class="cards2">
+  <a class="card link" href="${p.compiler}"><h3>How setuc compiles to ${esc(name)}</h3><p>The path from a .setu file to ${esc(name)} source: the front end, the HIR, the emitter, the runtime shim — and the emitter's own design notes.</p></a>
+  <a class="card link" href="${p.features}"><h3>What ${esc(name)} emits today</h3><p>The feature-matrix column for ${esc(name)}: what it emits, what it reports a diagnostic for, and what is not there yet.</p></a>
+  <a class="card link" href="${p.usage}"><h3>Using Setu with ${esc(name)}</h3><p>Install, write the program, check, build, compile and run with the toolchain — and what the emitted file looks like.</p></a>
+  <a class="card link" href="${p.tests}"><h3>How ${esc(name)} is tested</h3><p>The level of proof, the fixtures, the probe programs CI runs, and the commands to run the checks yourself.</p></a>
+</section>
 
-<h2>A small example</h2>
-<pre class="code"><code>fn add(a: int, b: int) -> int {
-  return a + b
-}
-
-print(add(2, 3))</code></pre>
-<p class="muted">Expected output on a target that runs: <code>5</code>.</p>
-
-<h2>What it emits today</h2>
-<p class="muted">One row per feature of the <a href="backends-feature-matrix.html">feature matrix</a>;
-  <code>emits</code> means the construct compiled and the emitter emitted it with no diagnostic of its
-  own, an <code>E89xx</code>/<code>E9xxx</code> code is the backend's own diagnostic for the construct.</p>
-<div class="table-wrap"><table><thead><tr><th>Feature</th><th>${esc(name)}</th></tr></thead><tbody>
-${rows}
-</tbody></table></div>
-${missingNote}
-
-<h2>Where the code and the tests live</h2>
+<h2>Where the code lives</h2>
 <ul>
   <li><code>src/backend/${esc(target)}/</code> — the emitter, its diagnostics and its runtime shim</li>
-  <li><code>tests/fixtures/${esc(target)}/</code> — the fixtures this target is tested with (${fixtures})</li>
-  <li><code>tests/backend/${esc(target)}-emit.test.ts</code> — the emitter's own tests</li>
-  <li><code>tools/check-backends.sh</code> and <code>.github/workflows/backends.yml</code> — the CI job that compiles and runs the probes</li>
+  <li><code>tests/fixtures/${esc(target)}/</code> — ${fixtures} fixture programs</li>
   <li><a href="${repoUrl}/tree/main/src/backend/${esc(target)}" target="_blank" rel="noreferrer">the backend on GitHub ↗</a></li>
 </ul>
 <p class="muted">${targets.length} targets in all — <a href="languages.html">see the table</a>.</p>
@@ -617,5 +581,683 @@ export function updatesPage(ctx) {
 ${changelogHtml}
 <h2 id="commits">Recent commits</h2>
 ${commits.length > 0 ? `<div class="table-wrap"><table><thead><tr><th>Commit</th><th>Date</th><th>Change</th></tr></thead><tbody>\n${commitRows}\n</tbody></table></div>` : '<p class="muted">The commit list is built from the git history when the site is generated.</p>'}
+</article>`;
+}
+
+
+/* ------------------------------------------------------------------ */
+/* facts read from the backend source                                   */
+/* ------------------------------------------------------------------ */
+
+/** The first block comment of a TypeScript file, as plain text. */
+function firstDocblock(text) {
+  const m = /^\s*\/\*\*([\s\S]*?)\*\//.exec(text);
+  if (!m) return '';
+  return m[1]
+    .split('\n')
+    .map((l) => l.replace(/^\s*\*\s?/, '').replace(/\s+$/, ''))
+    .join('\n')
+    .trim();
+}
+
+/** The emitter's own design notes: the docblock of src/backend/<target>/emit.ts, minus its title. */
+export function emitterNotes(root, target) {
+  const file = path.join(root, 'src', 'backend', target, 'emit.ts');
+  if (!existsSync(file)) return '';
+  const lines = firstDocblock(readFileSync(file, 'utf8')).split('\n');
+  return lines.slice(1).join('\n').trim();
+}
+
+/** The TypeScript files of one backend: name, line count, first doc line. */
+export function backendFiles(root, target) {
+  const dir = path.join(root, 'src', 'backend', target);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((n) => n.endsWith('.ts'))
+    .sort()
+    .map((name) => {
+      const text = readFileSync(path.join(dir, name), 'utf8');
+      const first = firstDocblock(text).split('\n')[0] ?? '';
+      return { name, lines: text.split('\n').length, note: first.replace(/^Setu compiler —\s*/, '') };
+    });
+}
+
+/** The diagnostic codes one backend's diagnostics.ts defines, with their titles. */
+export function backendCodes(root, target) {
+  const file = path.join(root, 'src', 'backend', target, 'diagnostics.ts');
+  if (!existsSync(file)) return [];
+  const text = readFileSync(file, 'utf8');
+  const out = [];
+  for (const m of text.matchAll(/\b(E\d{4}):\s*\{\s*code:\s*"(E\d{4})"[\s\S]*?title:\s*"([^"]+)"/g)) {
+    out.push({ code: m[1], title: m[3] });
+  }
+  return out.sort((a, b) => a.code.localeCompare(b.code));
+}
+
+/** The three probe fixtures tools/check-backends.sh compiles and runs per backend. */
+const PROBES = {
+  cpp: ['01-basics.setu', '03-types.setu', '04-defer-guard.setu'],
+  swift: ['01-functions.setu', '02-expressions.setu', '03-option-result.setu'],
+  wasm: ['01-arithmetic.setu', '03-struct.setu', '04-strings.setu'],
+  sql: ['01-schema.setu', '02-query.setu', '03-query-filters.setu'],
+  java: ['01-arithmetic.setu', '02-expressions.setu', '03-option-result.setu'],
+  go: ['01-arithmetic.setu', '02-expressions.setu', '03-option-result.setu'],
+  rust: ['01-arithmetic.setu', '02-expressions.setu', '03-option-result.setu'],
+  cs: ['01-arithmetic.setu', '02-expressions.setu', '03-option-result.setu'],
+  php: ['01-arithmetic.setu', '02-expressions.setu', '03-option-result.setu'],
+  ruby: ['01-arithmetic.setu', '02-expressions.setu', '03-option-result.setu'],
+  lua: ['01-arithmetic.setu', '02-expressions.setu', '03-option-result.setu'],
+};
+
+function fixtureNames(root, target) {
+  const dir = path.join(root, 'tests', 'fixtures', target);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((n) => n.endsWith('.setu'))
+    .sort();
+}
+
+function lineCount(root, rel) {
+  const f = path.join(root, rel);
+  return existsSync(f) ? readFileSync(f, 'utf8').split('\n').length : 0;
+}
+
+/** The four detail pages of one target. */
+function targetPages(target) {
+  const t = target;
+  return {
+    overview: `languages-${t}.html`,
+    compiler: `languages-${t}-compiler.html`,
+    features: `languages-${t}-features.html`,
+    usage: `languages-${t}-usage.html`,
+    tests: `languages-${t}-tests.html`,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* the target detail pages                                              */
+/* ------------------------------------------------------------------ */
+
+export function languageCompilerPage(ctx, target) {
+  const { root, renderMd } = ctx;
+  const name = TARGET_NAME[target] ?? target;
+  const files = backendFiles(root, target);
+  const codes = backendCodes(root, target);
+  const notes = emitterNotes(root, target);
+  const emitFile = files.find((f) => f.name === 'emit.ts');
+  const fileRows = files
+    .map(
+      (f) =>
+        `<tr><td><code>${esc(f.name)}</code></td><td>${f.lines}</td><td>${esc(f.note)}</td></tr>`,
+    )
+    .join('\n');
+  const codeRows =
+    codes.length === 0
+      ? ''
+      : `<h2>The diagnostics this backend reports</h2>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
+${codes.map((c) => `<tr><td><code>${esc(c.code)}</code></td><td>${esc(c.title)}</td></tr>`).join('\n')}
+</tbody></table></div>
+<p class="muted">Each has a cause and a fix in <code>src/backend/${esc(target)}/diagnostics.ts</code>; the
+  full text of a code is in the <a href="diagnostics.html">diagnostic catalogue</a>.</p>`;
+  const p = targetPages(target);
+  return `<article class="md">
+<p class="crumbs"><a href="languages.html">Targets</a> / <a href="${p.overview}">${esc(name)}</a> / How it compiles</p>
+<h1>How setuc compiles to ${esc(name)}</h1>
+<p class="lead">${esc(TARGET_NOTE[target] ?? '')}</p>
+
+<h2>The path from a .setu file to ${esc(name)} source</h2>
+<ol class="steps">
+  <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
+    parser builds a CST with recovery. Every target uses this same front end.</li>
+  <li><b>Name resolution, type check, effect check</b> — <code>src/typecheck/</code> and
+    <code>src/effects/</code>. A diagnostic here is an <em>analysis</em> diagnostic: <code>setuc build</code>
+    prints it beside the output and still emits.</li>
+  <li><b>HIR</b> — <code>src/hir/lower.ts</code>: one <code>HirModule</code> per module. This is the
+    emitter's input, not a SIR module — <code>setuc sir</code> lowers to SIR separately and no backend
+    reads SIR today.</li>
+  <li><b>The emitter</b> — <code>src/backend/${esc(target)}/emit.ts</code>${emitFile ? ` (${emitFile.lines} lines)` : ''}:
+    a pure function from one <code>HirModule</code> to the target's source text plus its own
+    diagnostics${codes.length ? ` (${codes.length} codes)` : ''}. The same HIR always yields the same bytes.</li>
+  <li><b>The runtime shim</b> — <code>src/backend/${esc(target)}/runtime.ts</code>: the helpers the
+    emitted code calls (Option/Result, equality, arithmetic, indexing, <code>print</code>), emitted into
+    the same file so the output runs on its own.</li>
+  <li><b>The file</b> — <code>setuc build file.setu --target ${esc(target)}</code> writes it; see
+    <a href="${p.usage}">Using Setu with ${esc(name)}</a> for the command and the toolchain step.</li>
+</ol>
+
+<h2>The emitter's own notes</h2>
+${notes ? renderMd(notes) : '<p class="muted">No design notes in the emitter.</p>'}
+
+<h2>The files of this backend</h2>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
+${fileRows}
+</tbody></table></div>
+
+${codeRows}
+
+<p class="muted">Next: <a href="${p.features}">what ${esc(name)} emits today</a> ·
+  <a href="${p.usage}">using Setu with ${esc(name)}</a> ·
+  <a href="${p.tests}">how it is tested</a></p>
+</article>`;
+}
+
+export function languageFeaturesPage(ctx, target) {
+  const { matrix, targets } = ctx;
+  const name = TARGET_NAME[target] ?? target;
+  const cells = matrix.byTarget[target] ?? [];
+  const rows = matrix.features
+    .map((feature, i) => {
+      const cell = cells[i] ?? '';
+      const cls = cell.startsWith('emits') ? 'ok' : cell.startsWith('E') ? 'no' : 'dim';
+      return `<tr><td>${esc(feature)}</td><td class="${cls}">${inline(cell)}</td></tr>`;
+    })
+    .join('\n');
+  const emits = cells.filter((c) => c.startsWith('emits')).length;
+  const missing = matrix.features.filter((f, i) => !(cells[i] ?? '').startsWith('emits'));
+  const p = targetPages(target);
+  return `<article class="md">
+<p class="crumbs"><a href="languages.html">Targets</a> / <a href="${p.overview}">${esc(name)}</a> / Features</p>
+<h1>What the ${esc(name)} backend emits today</h1>
+<p class="lead">${emits} of ${matrix.features.length} features of the
+  <a href="backends-feature-matrix.html">feature matrix</a> are emitted for ${esc(name)}.</p>
+
+<div class="table-wrap"><table><thead><tr><th>Feature</th><th>${esc(name)}</th></tr></thead><tbody>
+${rows}
+</tbody></table></div>
+
+<p class="muted"><code>emits</code> means the construct compiled and the emitter emitted it with no
+  diagnostic of its own; an <code>E89xx</code>/<code>E9xxx</code> code is the backend's own diagnostic
+  for the construct. The matrix is generated from the compiler, not typed by hand.</p>
+${
+  missing.length === 0
+    ? ''
+    : `<h2>Not emitted yet</h2>
+<ul>${missing.map((f) => `<li><code>${esc(f)}</code></li>`).join('')}</ul>
+<p class="muted">Each of these reports the backend's own diagnostic code instead of emitting — the
+  code is in the table above.</p>`
+}
+<p class="muted">Next: <a href="${p.compiler}">how setuc compiles to ${esc(name)}</a> ·
+  <a href="${p.usage}">using Setu with ${esc(name)}</a> ·
+  <a href="${p.tests}">how it is tested</a> · ${targets.length} targets in all</p>
+</article>`;
+}
+
+export function languageUsagePage(ctx, target) {
+  const { extensions, root, samples } = ctx;
+  const name = TARGET_NAME[target] ?? target;
+  const ext = extensions[target] ?? '';
+  const outName = EMIT_NAME[target] ?? `hello${ext}`;
+  const run = RUN_COMMAND[target] ?? null;
+  const sample = samples?.[target];
+  const p = targetPages(target);
+  return `<article class="md">
+<p class="crumbs"><a href="languages.html">Targets</a> / <a href="${p.overview}">${esc(name)}</a> / Usage</p>
+<h1>Using Setu with ${esc(name)}</h1>
+<p class="lead">From a fresh install to a ${esc(name)} file you can compile and run.</p>
+
+<h2>1. Install the compiler</h2>
+<pre class="code"><code>npm install -g setuc
+setuc --version</code></pre>
+
+<h2>2. Write the program</h2>
+<pre class="code"><code>fn add(a: int, b: int) -> int {
+  return a + b
+}
+
+print(add(2, 3))</code></pre>
+
+<h2>3. Check it, then build it for ${esc(name)}</h2>
+<pre class="code"><code>setuc check hello.setu
+setuc build hello.setu --target ${esc(target)} --out ${esc(outName)}</code></pre>
+<p class="muted">The emitted file must be called <code>${esc(outName)}</code> for this toolchain${
+    target === 'java' ? ' (the public class is <code>SetuModule</code>)' : ''
+  }. <code>setuc build hello.setu --target ${esc(target)}</code> with no <code>--out</code> prints the
+  source to stdout instead.</p>
+
+<h2>4. Compile and run it with the target's toolchain</h2>
+${
+  run
+    ? `<pre class="code"><code>${esc(run)}</code></pre>
+<p class="muted">Expected output: <code>5</code>. This is the command <code>tools/check-backends.sh</code>
+  runs in CI for ${esc(name)}.</p>`
+    : `<p class="muted">No toolchain for ${esc(name)} is in the CI runner image yet, so the emitted text
+  is checked structurally only and no compile-and-run command is given here.</p>`
+}
+
+${
+  sample
+    ? `<h2>What the emitted file looks like</h2>
+<p class="muted">The sample program above is <code>${esc(sample.source)}</code>. Its ${esc(name)} output is
+  ${sample.lines} lines: a header comment, the runtime shim, then the module.</p>
+<pre class="code"><code>${esc(sample.header)}
+…
+${esc(sample.tail)}</code></pre>`
+    : ''
+}
+
+<p class="muted">Next: <a href="${p.compiler}">how setuc compiles to ${esc(name)}</a> ·
+  <a href="${p.features}">what it emits today</a> ·
+  <a href="${p.tests}">how it is tested</a></p>
+</article>`;
+}
+
+export function languageTestsPage(ctx, target) {
+  const { root, repoUrl, extensions } = ctx;
+  const name = TARGET_NAME[target] ?? target;
+  const status = CI_STATUS[target] ?? { level: 'structural', text: '' };
+  const levelLabel = LEVEL_LABEL[status.level] ?? status.level;
+  const fixtures = fixtureNames(root, target);
+  const probes = PROBES[target] ?? [];
+  const emitTest = lineCount(root, `tests/backend/${target}-emit.test.ts`);
+  const p = targetPages(target);
+  return `<article class="md">
+<p class="crumbs"><a href="languages.html">Targets</a> / <a href="${p.overview}">${esc(name)}</a> / Tests</p>
+<h1>How the ${esc(name)} backend is tested</h1>
+<p class="lead">${esc(levelLabel)} — ${esc(status.text)}.</p>
+
+<div class="kv">
+  <div><span>Status</span><b>${esc(levelLabel)}</b></div>
+  <div><span>Fixtures</span><b>${fixtures.length}</b></div>
+  <div><span>Probe programs in CI</span><b>${probes.length || 'none'}</b></div>
+  <div><span>Emitter tests</span><b>${emitTest} lines</b></div>
+</div>
+
+<h2>What the level means</h2>
+<p>${esc(LEVEL_MEANING[status.level] ?? '')}.</p>
+
+<h2>Where the tests are</h2>
+<ul>
+  <li><code>tests/backend/${esc(target)}-emit.test.ts</code> — the emitter's own tests (${emitTest} lines)</li>
+  <li><code>tests/fixtures/${esc(target)}/</code> — ${fixtures.length} fixture programs</li>
+  <li><code>tests/backend/toolchain-check.test.ts</code> — the toolchain check this backend is part of</li>
+  <li><code>tools/check-backends.sh</code> and <code>.github/workflows/backends.yml</code> — the CI job</li>
+  <li><a href="${repoUrl}/tree/main/src/backend/${esc(target)}" target="_blank" rel="noreferrer">the backend on GitHub ↗</a></li>
+</ul>
+
+<h2>The probe programs CI compiles and runs</h2>
+${
+  probes.length
+    ? `<ul>${probes.map((f) => `<li><code>tests/fixtures/${esc(target)}/${esc(f)}</code></li>`).join('')}</ul>
+<p class="muted">Each is emitted, compiled and run with the real toolchain, and its standard output is
+  compared byte for byte with the JavaScript backend's run of the same program.</p>`
+    : `<p class="muted">No probe program runs in CI for ${esc(name)}: the runner image has no toolchain for
+  it, so the emitted text is inspected by tests only.</p>`
+}
+
+<h2>Run the checks yourself</h2>
+<pre class="code"><code>npm run build
+node --test dist/tests/backend/${esc(target)}-emit.test.js
+bash tools/check-backends.sh ${esc(target)}</code></pre>
+<p class="muted"><code>check-backends.sh</code> skips a backend whose toolchain is not on PATH.</p>
+
+${
+  fixtures.length
+    ? `<h2>The fixture files</h2>
+<p class="muted">${fixtures.map((f) => `<code>${esc(f)}</code>`).join(', ')}</p>`
+    : ''
+}
+<p class="muted">Next: <a href="${p.compiler}">how setuc compiles to ${esc(name)}</a> ·
+  <a href="${p.features}">what it emits today</a> ·
+  <a href="${p.usage}">using Setu with ${esc(name)}</a></p>
+</article>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* the language, the compiler and the goals — the site-wide pages      */
+/* ------------------------------------------------------------------ */
+
+/** The pipeline as an SVG flow: two rows of boxes, joined by arrows. */
+export function pipelineSvg() {
+  const row1 = [
+    ['source .setu', 'the file you write'],
+    ['lexer', 'tokens + spans'],
+    ['parser', 'CST, with recovery'],
+    ['AST', 'lower + resolve'],
+    ['type check', 'E40xx'],
+    ['effect check', 'E50xx'],
+  ];
+  const row2 = [
+    ['HIR', 'one module per file'],
+    ['emitter', 'src/backend/<target>'],
+    ['target source', 'js, py, lua, …'],
+  ];
+  const W = 148;
+  const H = 56;
+  const GAP = 14;
+  const X0 = 12;
+  const Y1 = 16;
+  const Y2 = 118;
+  const box = (x, y, title, sub) =>
+    `<g><rect class="pbox" x="${x}" y="${y}" width="${W}" height="${H}" rx="10"/><text class="ptitle" x="${x + W / 2}" y="${y + 23}" text-anchor="middle">${esc(title)}</text><text class="psub" x="${x + W / 2}" y="${y + 40}" text-anchor="middle">${esc(sub)}</text></g>`;
+  const arrow = (x1, y1, x2, y2) =>
+    `<line class="parrow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#pa)"/>`;
+  let out = '';
+  row1.forEach((b, i) => {
+    const x = X0 + i * (W + GAP);
+    out += box(x, Y1, b[0], b[1]);
+    if (i < row1.length - 1) out += arrow(x + W + 2, Y1 + H / 2, x + W + GAP - 4, Y1 + H / 2);
+  });
+  row2.forEach((b, i) => {
+    const x = X0 + i * (W + GAP);
+    out += box(x, Y2, b[0], b[1]);
+    if (i < row2.length - 1) out += arrow(x + W + 2, Y2 + H / 2, x + W + GAP - 4, Y2 + H / 2);
+  });
+  const xEnd = X0 + (row1.length - 1) * (W + GAP) + W / 2;
+  const xStart = X0 + W / 2;
+  out += `<path class="parrow" d="M ${xEnd} ${Y1 + H} L ${xEnd} ${Y1 + H + 20} L ${xStart} ${Y1 + H + 20} L ${xStart} ${Y2 - 4}" marker-end="url(#pa)"/>`;
+  return `<figure class="fig"><svg viewBox="0 0 960 196" role="img" aria-label="The setuc pipeline: source, lexer, parser, AST, type check, effect check, HIR, emitter, target source">
+<defs><marker id="pa" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" class="parrow-head"/></marker></defs>
+${out}
+</svg><figcaption class="muted">The path <code>setuc build</code> takes: the front end, then the HIR, then the
+  emitter for the chosen target. <code>setuc sir</code> lowers the HIR to SIR separately.</figcaption></figure>`;
+}
+
+/** A bar per target: how many feature-matrix rows it emits. */
+export function coverageBars(ctx) {
+  const { targets, matrix } = ctx;
+  const total = matrix.features.length;
+  const rows = targets
+    .map((t) => {
+      const cells = matrix.byTarget[t] ?? [];
+      const n = cells.filter((c) => c.startsWith('emits')).length;
+      const pct = total ? Math.round((n / total) * 100) : 0;
+      return `<div class="bar-row"><a class="bar-label" href="languages-${t}.html">${esc(TARGET_NAME[t] ?? t)}</a><span class="bar"><span class="bar-fill" style="width:${pct}%"></span></span><span class="bar-num">${n} / ${total}</span></div>`;
+    })
+    .join('\n');
+  return `<div class="bars" role="img" aria-label="Features emitted per target">${rows}</div>`;
+}
+
+export function theLanguagePage(ctx) {
+  const { targets } = ctx;
+  return `<article class="md">
+<p class="crumbs"><a href="index.html">${esc(ctx.cfg.name)}</a> / Language</p>
+<h1>The Setu language</h1>
+<p class="lead">A small typed language built for AI agents that write code: one source, and a compiler
+  that can emit it for ${targets.length} targets.</p>
+
+<h2>What the language gives you</h2>
+<div class="table-wrap"><table><thead><tr><th>It has</th><th>What that means</th></tr></thead><tbody>
+<tr><td><b>Bindings and types</b></td><td><code>let</code> (immutable) and <code>let mut</code>; <code>int</code>, <code>float</code>, <code>bool</code>, <code>string</code>, <code>list[T]</code>; <code>struct</code> with <code>Point(1, 2)</code> constructors; <code>enum</code>; <code>Option</code> / <code>Result</code>. There is no null — an absent value is an <code>Option</code>.</td></tr>
+<tr><td><b>Expressions</b></td><td><code>if</code> / <code>else</code> as an expression, <code>match</code>, pipes (<code>5 |&gt; inc</code>), closures, the bitwise operators <code>&amp; | ^ &lt;&lt; &gt;&gt; &gt;&gt;&gt;</code>, <code>std.math</code> (<code>abs</code>, <code>min</code>, <code>max</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>sqrt</code>, <code>ln</code>, <code>cos</code>, <code>sin</code>).</td></tr>
+<tr><td><b>Control flow</b></td><td><code>while</code>, <code>for</code>, <code>break</code> / <code>continue</code>, functions and recursion, <code>try</code> / <code>throw</code> / <code>defer</code>.</td></tr>
+<tr><td><b>Modules</b></td><td><code>import "path" as name</code> — a path is a file beside the importing file; the JavaScript target emits one file per module.</td></tr>
+<tr><td><b>Effects</b></td><td><code>effect</code> declarations say what a function does; a call that needs an effect the caller does not declare is <code>E5002</code>.</td></tr>
+<tr><td><b>Checks</b></td><td>name resolution (E30xx), the type checker (E40xx), the effect check (E50xx), exhaustiveness (E4031, W1006), ownership (E60xx), concurrency (E61xx) and trait impl (E30xx) — all run in <code>setuc check</code>.</td></tr>
+<tr><td><b>For agents</b></td><td><code>task</code> and <code>agent</code> blocks, and a module summary (<code>setuc explain</code>) that a model reads instead of the source.</td></tr>
+<tr><td><b>Diagnostics</b></td><td>every diagnostic carries a code, a cause and a fix; <code>--format json</code> and <code>--format sarif</code> print the same diagnostics for a tool.</td></tr>
+</tbody></table></div>
+
+<h2>How it works</h2>
+<p>A Setu file is checked first and emitted second. <code>setuc check</code> runs the whole front end
+  and prints every diagnostic, and exits 1 when any of them is an error. <code>setuc build</code> and
+  <code>setuc run</code> stop only on an <em>emission</em> error (lexer, parser, lowering, the backend);
+  an analysis diagnostic — name resolution, the type checker, the effect check — is printed beside the
+  output and the code is still emitted.</p>
+<pre class="code"><code>enum Colour { Red, Green, Blue }
+
+fn describe(c: Colour) -> string {
+  return match c {
+    Colour.Red => "red"
+    Colour.Green => "green"
+    Colour.Blue => "blue"
+  }
+}
+
+print(describe(Colour.Green))   // green</code></pre>
+<p>Leave a variant out and <code>setuc check</code> reports <code>E4031</code> before the program runs;
+  an arm no value can reach is the warning <code>W1006</code>.</p>
+
+<h2>What it does not have yet</h2>
+<ul>
+  <li>the standard library is specified in the plan and not implemented — only the <code>std.math</code>
+    prelude functions are built in;</li>
+  <li>contracts have no source syntax yet: the contracts pass exists, but the AST carries no
+    <code>requires</code> / <code>ensures</code>;</li>
+  <li>the agent runtime is a library — no <code>setuc</code> command runs an agent or executes a tool
+    from a model response;</li>
+  <li>185 of the 495 diagnostic catalogue pages are plan codes the compiler does not implement yet,
+    each marked so.</li>
+</ul>
+
+<h2>How to use it</h2>
+<pre class="code"><code>npm install -g setuc
+setuc check hello.setu       # the front end, every diagnostic
+setuc run hello.setu         # build JavaScript and run it with node
+setuc build hello.setu --target lua --out hello.lua
+setuc explain hello.setu     # a compact JSON description of the module
+setuc fmt hello.setu --check # the canonical layout</code></pre>
+<p class="muted">The step-by-step tour is <a href="learn.html">Learn Setu</a>; every command is in
+  <a href="compiler.html">how the compiler works</a>; the targets are in
+  <a href="languages.html">the target matrix</a>.</p>
+<p class="muted">Try a program without installing anything in the <a href="playground.html">playground</a>.</p>
+
+<h2>What it is for</h2>
+<p>An agent that writes code for three targets writes the same logic three times and debugs each
+  copy separately. Setu is one typed source the compiler can emit for ${targets.length} targets, with
+  diagnostics that name the fix — <a href="goals.html">the problem, the goals and what has been
+  reached</a>.</p>
+</article>`;
+}
+
+export function compilerPage(ctx) {
+  const { targets, diagnostics, tests } = ctx;
+  return `<article class="md">
+<p class="crumbs"><a href="index.html">${esc(ctx.cfg.name)}</a> / Compiler</p>
+<h1>How the compiler works</h1>
+<p class="lead"><code>setuc</code> is one binary with three jobs: check a Setu program, emit it for a
+  target, and describe it for a model.</p>
+
+${pipelineSvg()}
+
+<h2>The stages</h2>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody>
+<tr><td><b>Lexer</b></td><td>source → tokens with spans</td><td><code>src/frontend/</code></td></tr>
+<tr><td><b>Parser</b></td><td>tokens → CST, with error recovery</td><td><code>src/frontend/</code></td></tr>
+<tr><td><b>Lowering</b></td><td>CST → AST</td><td><code>src/frontend/</code></td></tr>
+<tr><td><b>Name resolution</b></td><td>what a name refers to; E30xx</td><td><code>src/types/</code>, <code>src/typecheck/</code></td></tr>
+<tr><td><b>Type check</b></td><td>types, exhaustiveness (E4031), traits (E30xx); E40xx</td><td><code>src/typecheck/</code>, <code>src/exhaustiveness/</code></td></tr>
+<tr><td><b>Effect check</b></td><td>a call needs an effect the caller declares (E5002); E50xx</td><td><code>src/effects/</code></td></tr>
+<tr><td><b>HIR</b></td><td>one <code>HirModule</code> per module — the emitter's input</td><td><code>src/hir/</code></td></tr>
+<tr><td><b>SIR</b></td><td>84 opcodes, a verifier and optimisation passes — the <code>setuc sir</code> command</td><td><code>src/sir/</code>, <code>src/passes/</code></td></tr>
+<tr><td><b>Backend</b></td><td>HIR → the target's source text plus its diagnostics</td><td><code>src/backend/&lt;target&gt;/</code></td></tr>
+<tr><td><b>Diagnostics</b></td><td>code, cause, fix — text, JSON or SARIF</td><td><code>src/diagnostics/</code></td></tr>
+</tbody></table></div>
+<p class="muted">SIR is not on the build path: <code>setuc build</code> goes from the HIR straight to the
+  target's emitter, and no backend reads SIR today. <code>setuc sir</code> lowers the HIR to SIR and
+  prints it, with the passes named by <code>--passes</code>.</p>
+
+<h2>Emission errors and analysis diagnostics</h2>
+<div class="table-wrap"><table><thead><tr><th>Group</th><th>Passes</th><th>What <code>build</code> does</th></tr></thead><tbody>
+<tr><td><b>Emission</b></td><td>lex, parse, CST → AST, HIR lowering, the backend</td><td>an error means there is no module: <code>build</code> exits 1</td></tr>
+<tr><td><b>Analysis</b></td><td>name resolution, the type checker, the effect check</td><td>the error is printed and counted, and the output is still produced</td></tr>
+</tbody></table></div>
+<p><code>setuc check</code> exits 1 when any diagnostic of either group is an error — that is its job.
+  The type checker is still incomplete against the language (it does not widen <code>int</code> to
+  <code>float</code>, iterate a string, or model the prelude's <code>Some</code> / <code>None</code> /
+  <code>Ok</code> / <code>Err</code>), which is why an analysis error does not stop the build. Run
+  <code>setuc check</code> before building.</p>
+
+<h2>The commands</h2>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>setuc check &lt;file&gt;</code></td><td>the whole front end; every diagnostic; exit 1 on any error</td></tr>
+<tr><td><code>setuc build &lt;file&gt; --target &lt;t&gt;</code></td><td>emit a target's source (<code>--out</code> to a file, else stdout); accepts all ${targets.length} targets</td></tr>
+<tr><td><code>setuc run &lt;file&gt;</code></td><td>build the JavaScript target and run it with node</td></tr>
+<tr><td><code>setuc explain &lt;file&gt;</code></td><td>a compact JSON description of the module — the module summary</td></tr>
+<tr><td><code>setuc duplicates &lt;file&gt;</code></td><td>the duplicate-helper report</td></tr>
+<tr><td><code>setuc fmt &lt;file&gt; [--check] [--write]</code></td><td>the canonical layout</td></tr>
+<tr><td><code>setuc sir &lt;file&gt; [--passes a,b,c]</code></td><td>lower to SIR and print it</td></tr>
+<tr><td><code>setuc ledger …</code></td><td>the work-package ledger</td></tr>
+</tbody></table></div>
+<p class="muted">Exit codes: 0 success · 1 the command failed (error diagnostics, or a program that
+  exited non-zero) · 2 a usage error (unknown command or option, missing argument, unreadable file).</p>
+
+<h2>The backends</h2>
+<p>${targets.length} emitters, one directory each under <code>src/backend/</code>. Every emitter is a
+  pure function <code>HirModule → { code, diagnostics }</code> with its own diagnostic codes and its own
+  runtime shim, emitted into the same file so the output runs on its own.</p>
+${coverageBars(ctx)}
+<p class="muted">Bars show how many rows of the <a href="backends-feature-matrix.html">feature
+  matrix</a> each backend emits. What each level of proof means is in
+  <a href="languages.html">the target matrix</a>.</p>
+
+<h2>How the compiler is checked</h2>
+<ul>
+  <li><b>The conformance corpus</b> — 200 programs, checked and run on JavaScript and Python in CI;
+    TypeScript is compile-only.</li>
+  <li><b>Probe programs</b> — three per backend for the 11 backends whose toolchain the CI runner
+    carries, compiled and run and their stdout compared with the JavaScript run.</li>
+  <li><b>A differential fuzzer</b> — <code>tests/fuzz/</code>.</li>
+  <li><b>The gate</b> — <code>bash tools/verify.sh</code>: docs checks, typecheck, build, ${esc(tests ?? '—')}
+    tests, catalogue checks, the benchmark, the built site, and a byte-identical rebuild.</li>
+  <li><b>${diagnostics} diagnostic catalogue pages</b> — one per code, with the cause and the fix.</li>
+</ul>
+<p class="muted">Next: <a href="language.html">the language</a> ·
+  <a href="languages.html">the targets</a> · <a href="goals.html">why Setu and what is next</a></p>
+</article>`;
+}
+
+export function goalsPage(ctx) {
+  const { targets, tests, diagnostics } = ctx;
+  const ci = Object.entries(CI_STATUS).map(([t, s]) => [t, s.level]);
+  const full = ci.filter(([, l]) => l === 'full').map(([t]) => t);
+  const probe = ci.filter(([, l]) => l === 'probe').map(([t]) => t);
+  const structural = ci.filter(([, l]) => l === 'structural').map(([t]) => t);
+  const compile = ci.filter(([, l]) => l === 'compile').map(([t]) => t);
+  return `<article class="md">
+<p class="crumbs"><a href="index.html">${esc(ctx.cfg.name)}</a> / Goals</p>
+<h1>Why Setu, what it has reached, and what is next</h1>
+<p class="lead">One language, one compiler, every target — for AI agents that write code.</p>
+
+<h2>The problem</h2>
+<p>An agent asked to change a feature that has JavaScript, Python and Java services writes three
+  implementations, reads the same files again on every turn, and when a test fails it reads a stack
+  trace and guesses. Three costs follow:</p>
+<div class="table-wrap"><table><thead><tr><th>Cost</th><th>What it looks like</th></tr></thead><tbody>
+<tr><td><b>Duplicated output</b></td><td>three implementations of one rule; the copies drift apart</td></tr>
+<tr><td><b>Token burn</b></td><td>a 40-turn task re-reads files it has already seen</td></tr>
+<tr><td><b>Blind debugging</b></td><td>a stack trace with no contract, no type and no effect list</td></tr>
+</tbody></table></div>
+<p>Setu attacks all three at the compiler level: one typed source emitted for ${targets.length}
+  targets, diagnostics that carry a code, a cause and a fix, and a module summary a model reads
+  instead of the source.</p>
+
+<h2>What the language delivers</h2>
+<ul>
+  <li><b>One source, many targets</b> — ${targets.length} emitters from one typed source.</li>
+  <li><b>Checks that name the fix</b> — ${diagnostics} diagnostic catalogue pages; exhaustiveness,
+    ownership, concurrency and trait checks run in <code>setuc check</code>.</li>
+  <li><b>A small context</b> — <code>setuc explain</code> prints a module summary: <b>62.8 % fewer
+    estimated tokens</b> than the full source of the repository's own 632-line lexer (one program,
+    the project's character-based token approximation — see the
+    <a href="benchmark-token-benchmark-real-program.html">methodology</a>).</li>
+  <li><b>A deterministic build</b> — the same HIR yields byte-identical output; the gate rebuilds twice
+    and compares.</li>
+</ul>
+
+<h2>What it has reached</h2>
+<div class="table-wrap"><table><thead><tr><th>Now</th><th>Number</th></tr></thead><tbody>
+<tr><td>Work packages merged</td><td><b>150 / 150</b> (<code>python3 tools/ledger.py status</code>)</td></tr>
+<tr><td>Tests in the suite</td><td><b>${esc(tests ?? '—')}</b></td></tr>
+<tr><td>Targets with an emitter</td><td><b>${targets.length}</b></td></tr>
+<tr><td>Conformance corpus (200 cases)</td><td>checked and run on <b>${full.map(esc).join(', ')}</b>; compile-only on ${compile.map(esc).join(', ')}</td></tr>
+<tr><td>Compiled and run in CI (3 probes each)</td><td><b>${probe.length}</b> — ${probe.map(esc).join(', ')}</td></tr>
+<tr><td>Structural check only</td><td>${structural.map(esc).join(', ')} (no toolchain in the CI runner image)</td></tr>
+<tr><td>Diagnostic catalogue pages</td><td><b>${diagnostics}</b></td></tr>
+<tr><td>Package</td><td><code>setuc@0.0.3</code> on npm, MIT, no runtime dependency</td></tr>
+</tbody></table></div>
+
+<h2>What it tries to achieve</h2>
+<p>The plan's success metrics at 1.0 (<code>docs/setu-plan/00-overview/success-metrics.md</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Target</th></tr></thead><tbody>
+<tr><td>Conformance pass rate</td><td>100 % of the corpus on 6 stable targets</td></tr>
+<tr><td>Diagnostic precision</td><td>95 % of emitted errors are true positives</td></tr>
+<tr><td>Token saving on a 40-turn task</td><td>55 % fewer tokens than writing 3 targets by hand</td></tr>
+<tr><td>Build determinism</td><td>byte-identical output on rebuild</td></tr>
+<tr><td>Incremental rebuild</td><td>under 200 ms for a one-line edit in a 50k-line project</td></tr>
+<tr><td>Error escape rate</td><td>fewer than 1 in 1000 programs that pass the compiler fail a type-level test</td></tr>
+<tr><td>Repair attempts per bug</td><td>median 1.4, down from 3.5</td></tr>
+</tbody></table></div>
+<p>The plan's roadmap runs six phases: the front end and the JavaScript backend, Python and
+  TypeScript, Java and Go with the incremental engine and the LSP, the agent runtime, then Rust, C#,
+  C++ and Swift with conformance at scale (<code>docs/setu-plan/00-overview/roadmap.md</code>).</p>
+
+<h2>Future scope — what is not done yet</h2>
+<ul>
+  <li><b>The standard library</b> — 63 modules are specified in the plan and none is implemented;
+    only the <code>std.math</code> prelude functions are built in.</li>
+  <li><b>Toolchains in CI</b> — ${structural.map(esc).join(', ')} have no toolchain in the runner
+    image; they are structural-check only until one is added.</li>
+  <li><b>185 plan diagnostic codes</b> — catalogue pages exist, marked not implemented.</li>
+  <li><b>Contracts</b> — the pass exists; the AST carries no <code>requires</code> / <code>ensures</code>
+    syntax yet.</li>
+  <li><b>The agent runtime</b> — <code>src/runtime/</code>, the context pack, replay and the LSP are a
+    library: no <code>setuc</code> command runs an agent.</li>
+  <li><b>The 55 % claim</b> — measured per mechanism (43.6 %, 78.6 %, −91.3 % for structured
+    diagnostics, 19.2 % pack cache, 52.5 % compact grammar); the 40-turn task the claim describes has
+    no single result yet.</li>
+</ul>
+
+<h2>What it cannot promise</h2>
+<p>Setu can guarantee that a program does not pass the compiler with a type error, an undeclared
+  effect, a non-exhaustive match or a broken contract. It cannot guarantee that a program is correct.
+  The plan states this limit in <code>docs/setu-plan/00-overview/non-goals.md</code>.</p>
+<p class="muted">More: <a href="language.html">the language</a> ·
+  <a href="compiler.html">how the compiler works</a> · <a href="languages.html">the targets</a> ·
+  <a href="docs.html">the documentation hub</a></p>
+</article>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* the playground                                                       */
+/* ------------------------------------------------------------------ */
+
+const PLAYGROUND_PROGRAM = `enum Colour { Red, Green, Blue }
+
+fn describe(c: Colour) -> string {
+  return match c {
+    Colour.Red => "red"
+    Colour.Green => "green"
+    Colour.Blue => "blue"
+  }
+}
+
+fn total(xs: list[int]) -> int {
+  let mut acc = 0
+  for x in xs {
+    acc += x
+  }
+  return acc
+}
+
+print(describe(Colour.Green))
+print(total([1, 2, 3, 4]))
+`;
+
+export function playgroundPage(ctx) {
+  return `<article class="md">
+<p class="crumbs"><a href="index.html">${esc(ctx.cfg.name)}</a> / Playground</p>
+<h1>Playground</h1>
+<p class="lead">Write a Setu program, check it and run it. The compiler is bundled into this page and
+  runs in your browser — nothing is sent anywhere.</p>
+
+<div class="pg">
+  <label class="muted" for="pg-src">Setu source</label>
+  <textarea id="pg-src" spellcheck="false" autocomplete="off" aria-label="Setu source">${esc(PLAYGROUND_PROGRAM)}</textarea>
+  <div class="pg-bar">
+    <button class="btn primary" id="pg-run" type="button">Run</button>
+    <button class="btn" id="pg-check" type="button">Check</button>
+    <button class="btn" id="pg-reset" type="button">Reset</button>
+    <span class="muted" id="pg-status" role="status"></span>
+  </div>
+  <pre id="pg-out" class="code pg-out" aria-live="polite">Press Run to check the program and run the JavaScript it emits.</pre>
+</div>
+<script src="site/playground.js" defer></script>
+<script src="site/playground-ui.js" defer></script>
+
+<p class="muted">The playground is the same front end and the same JavaScript backend the
+  <code>setuc</code> CLI runs: the diagnostics are the compiler's own, with the code, the cause and the
+  fix. Ctrl+Enter runs. It cannot run the other 16 targets — a browser has no <code>lua5.4</code>,
+  <code>javac</code> or <code>go</code>; build those with <code>setuc build --target &lt;name&gt;</code>.</p>
 </article>`;
 }
