@@ -97,7 +97,7 @@ verified against the original — and it exposed four compiler gaps that are now
 
 ## Honest status — what is real today
 
-- **Tests:** 2,247 (2,241 pass, 6 skipped); the gate is `bash tools/verify.sh`.
+- **Tests:** 2,255 (2,249 pass, 6 skipped); the gate is `bash tools/verify.sh`.
 - **Works today:** the conformance corpus runs on the JavaScript and Python targets (both
   200/200; TypeScript is compile-only on Node 20); the core language above compiles and runs.
   Eleven backends — java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql — are compiled and
@@ -116,8 +116,11 @@ verified against the original — and it exposed four compiler gaps that are now
   rule that a repeated hash costs nothing. The compact grammar is measured against the grammar
   reference: the compact summary of `grammar/setu.ebnf` is **52.5%** fewer tokens (2,479 → 1,178).
   Four of the five mechanisms are measured outright and the deterministic diff in part; none of
-  the five numbers is the claim's own measurement. See
-  [the v2 report](../benchmark/token-benchmark-v2.md) and [v1](../benchmark/token-benchmark-v1.md).
+  the five numbers is the claim's own measurement. A sixth measurement is on a real program:
+  the module summary of `bootstrap/lexer.setu` (650 lines) saves **61.3%** (3,421 → 1,323
+  tokens), above the claim. See [the v2 report](../benchmark/token-benchmark-v2.md),
+  [v1](../benchmark/token-benchmark-v1.md) and
+  [the real-program page](../benchmark/token-benchmark-real-program.md).
 - **Known gaps** listed in the [README](../../README.md): 3 backends structural-only, 185 plan
   codes with a page marked not implemented, the standard library missing, and the token
   benchmark's five mechanisms measured separately rather than as the one 40-turn task of the

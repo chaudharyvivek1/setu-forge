@@ -35,7 +35,7 @@
 </div>
 <div class="group" data-group="benchmark">
   <p class="group-title">benchmark</p>
-  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v2.html" data-slug="benchmark-token-benchmark-v2">Token benchmark report v2</a></li></ul>
+  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report</a></li><li><a href="benchmark-token-benchmark-real-program.html" data-slug="benchmark-token-benchmark-real-program">Token benchmark — a real Setu program</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v2.html" data-slug="benchmark-token-benchmark-v2">Token benchmark report v2</a></li></ul>
 </div>
 <div class="group" data-group="diagnostics">
   <p class="group-title">diagnostics</p>
@@ -59,12 +59,12 @@
 </div></nav>
   <main class="content">
     <section class="hero">
-  <p class="eyebrow">TypeScript · MIT · 518 pages</p>
+  <p class="eyebrow">TypeScript · MIT · 519 pages</p>
   <h1>Setu Forge</h1>
   <p class="lead">The Setu language and the setuc compiler: a compiler, a standard library, a runtime for agent code, and a documentation set of 2,210 linked pages.</p>
   <div class="cta">
     <a class="btn primary" href="https://github.com/chaudharyvivek1/setu-forge" target="_blank" rel="noreferrer">Repository on GitHub ↗</a>
-    <a class="btn" href="docs-index.html">Browse all 518 pages</a>
+    <a class="btn" href="docs-index.html">Browse all 519 pages</a>
   </div>
 </section><article class="md">
 <p><a href="https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml"><img src="https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
@@ -93,7 +93,7 @@ source, <strong>17 targets</strong>, and no silent mistakes.</p>
 </tr>
 <tr>
 <td>Tests</td>
-<td><strong>2,247</strong> (2,241 pass, 6 skipped — the JDK-only Java runtime cases)</td>
+<td><strong>2,255</strong> (2,249 pass, 6 skipped — the JDK-only Java runtime cases)</td>
 </tr>
 <tr>
 <td>Gate</td>
@@ -349,7 +349,9 @@ error corpus that report a diagnostic, the <code>setuc check --format json</code
 repeating a context pack hash (4 of 40, saving 19.2 % of the pack tokens: 714 of 3,719) for
 the pack hash cache, and <strong>52.5 %</strong> for the compact grammar (2,479 → 1,178 tokens). The claim
 is about a 40-turn task that writes three targets by hand, which none of the five measurements
-reproduces. See <a href="benchmark.html"><code>docs/benchmark/</code></a>. The 200-step long-task benchmark
+reproduces. A sixth, on a real program — the module summary of
+<code>bootstrap/lexer.setu</code> (650 lines) — saves <strong>61.3 %</strong>, above the claim; see
+<a href="benchmark-token-benchmark-real-program.html"><code>docs/benchmark/token-benchmark-real-program.md</code></a>. See <a href="benchmark.html"><code>docs/benchmark/</code></a>. The 200-step long-task benchmark
 is in <code>src/benchmark/</code>.</li>
 </ul>
 <h2>How the project moves</h2>

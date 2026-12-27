@@ -102,6 +102,10 @@ check $? "catalogue E30xx/E40xx in sync with the code"
 node tools/gen-diagnostic-catalogue-new.mjs --check
 check $? "catalogue E50xx/E60xx/E89xx/E9xxx/W10xx in sync with the code"
 
+step "real-program token benchmark in sync"
+node tools/gen-real-program-benchmark.mjs --check
+check $? "docs/benchmark/token-benchmark-real-program.md matches a run (A-10)"
+
 step "determinism (build twice, compare)"
 first=$(cd "$ROOT" && find dist -type f | sort | xargs sha256sum | sha256sum | cut -d' ' -f1)
 rm -rf dist && npm run --silent build >/dev/null 2>&1

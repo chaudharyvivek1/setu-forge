@@ -19,7 +19,7 @@ source, **17 targets**, and no silent mistakes.
 | | |
 |---|---|
 | Work packages | **150 / 150 merged** — phases 0–5 complete, plus nine gap-closure packages |
-| Tests | **2,247** (2,241 pass, 6 skipped — the JDK-only Java runtime cases) |
+| Tests | **2,255** (2,249 pass, 6 skipped — the JDK-only Java runtime cases) |
 | Gate | `bash tools/verify.sh` — typecheck, build, tests, docs, determinism — **green on `main`** |
 | Compiler | ~126k lines of TypeScript, Node 20, no runtime dependency |
 | Backends | **17** emitters under `src/backend/` |
@@ -172,7 +172,9 @@ Recorded in [`ops/runs/final-report.md`](ops/runs/final-report.md) and the gap-c
   repeating a context pack hash (4 of 40, saving 19.2 % of the pack tokens: 714 of 3,719) for
   the pack hash cache, and **52.5 %** for the compact grammar (2,479 → 1,178 tokens). The claim
   is about a 40-turn task that writes three targets by hand, which none of the five measurements
-  reproduces. See [`docs/benchmark/`](docs/benchmark/README.md). The 200-step long-task benchmark
+  reproduces. A sixth, on a real program — the module summary of
+  `bootstrap/lexer.setu` (650 lines) — saves **61.3 %**, above the claim; see
+  [`docs/benchmark/token-benchmark-real-program.md`](docs/benchmark/token-benchmark-real-program.md). See [`docs/benchmark/`](docs/benchmark/README.md). The 200-step long-task benchmark
   is in `src/benchmark/`.
 
 ## How the project moves
