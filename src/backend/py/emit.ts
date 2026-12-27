@@ -87,6 +87,15 @@
  *     `call(1, label="x")`): Python has keyword arguments, so the name is kept, not dropped.
  *     A positional argument written after a named one is E8972, because Python forbids it;
  *   - `print(x)` as `print(x)`, which the shim's module-level `print` binds to `__setu.show`;
+ *   - the std.math prelude functions (`abs`, `min`, `max`, `floor`, `ceil`, `round`, `sqrt`,
+ *     `ln`, `cos`, `sin`, STD-005) and `.len()` as the runtime shim's helpers
+ *     (`__setu.sqrt(4.0)`, `__setu.len("abc")`): the same calls the JavaScript backend lowers
+ *     to `Math.*` and the shim's `len`, so `sqrt(4.0)` is 2 and `"abc".len()` is 3 on both
+ *     targets. `ln` is the natural logarithm (`math.log`), and `round` is Python's, which
+ *     rounds halfway to even — the known divergence of audit finding B-05, not changed here.
+ *     The ten names lower to the prelude function even where the module declares a function of
+ *     that name, which is what the JavaScript backend does too; every other callee name stays
+ *     an ordinary call;
  *   - a Setu name that is a Python keyword or one of the names the shim reserves is emitted with
  *     one trailing underscore (`class` -> `class_`), at every use: a declaration, a reference, a
  *     parameter, a `for` binding, a catch binding and an attribute name. The rule is applied
@@ -312,6 +321,24 @@ const UNARY_OPS: Readonly<Record<string, string>> = {
 /** The assignment operators, which keep their spelling in Python. */
 const ASSIGN_OPS: ReadonlySet<string> = new Set(["=", "+=", "-="]);
 
+/** std.math (STD-005) prelude functions, lowered to the runtime shim's helpers (audit finding
+ *  B-04). The JavaScript backend lowers the same names to `Math.*` (`MATH_BUILTINS` in
+ *  src/backend/js/emit.ts) and `ln` is `Math.log`; here the shim's helper is the name, so a Setu
+ *  declaration called `abs` or `min` cannot shadow the prelude function the way a plain `abs(...)`
+ *  would, and the emitted module keeps one import surface (`math` lives in the shim). */
+const MATH_BUILTINS: Readonly<Record<string, string>> = {
+  abs: "abs",
+  min: "min",
+  max: "max",
+  floor: "floor",
+  ceil: "ceil",
+  round: "round",
+  sqrt: "sqrt",
+  ln: "ln",
+  cos: "cos",
+  sin: "sin",
+};
+
 /** The Option/Result constructors that map to the runtime shim. */
 const OPTION_CTORS: Readonly<Record<string, string>> = {
   Some: "some",
@@ -389,7 +416,7 @@ const PY_KEYWORDS: ReadonlySet<string> = new Set([
  *  like one of them is emitted with a trailing underscore, so the shim and the module cannot
  *  collide. `print` is not in the set: the shim's `print` is the binding a Setu `print` call
  *  reaches, so a module-level `print` of its own is a Setu declaration that wins, as in Setu. */
-const SHIM_NAMES: ReadonlySet<string> = new Set([RUNTIME_NAME, "_json", "_sys"]);
+const SHIM_NAMES: ReadonlySet<string> = new Set([RUNTIME_NAME, "_json", "_math", "_sys"]);
 
 /** The prefix every helper of the runtime shim starts with. */
 const SHIM_PREFIX = "_setu_";
@@ -882,6 +909,12 @@ class PyEmitter {
       if (node.callee.name === "None") {
         return { text: `${RUNTIME_NAME}.NONE`, prec: PREC.postfix };
       }
+      const mathFn = Object.hasOwn(MATH_BUILTINS, node.callee.name)
+        ? MATH_BUILTINS[node.callee.name]
+        : undefined;
+      if (mathFn !== undefined) {
+        return { text: `${RUNTIME_NAME}.${mathFn}(${args.join(", ")})`, prec: PREC.postfix };
+      }
     }
     if (node.callee.kind === "member") {
       const method = Object.hasOwn(RESULT_METHODS, node.callee.name)
@@ -893,6 +926,13 @@ class PyEmitter {
           text: `${RUNTIME_NAME}.${method}(${[receiver, ...args].join(", ")})`,
           prec: PREC.postfix,
         };
+      }
+      // `.len()` on a string or a list (LANG-030, the Len trait), the same lowering the
+      // JavaScript backend gives it: the shim's `len` counts a string the way the JavaScript
+      // target's `.length` does, and still calls a struct's own `len` method when it has one.
+      if (node.callee.name === "len" && node.args.length === 0) {
+        const receiver = this.expr(node.callee.object, 0);
+        return { text: `${RUNTIME_NAME}.len(${receiver})`, prec: PREC.postfix };
       }
     }
     const callee = this.expr(node.callee, PREC.postfix);

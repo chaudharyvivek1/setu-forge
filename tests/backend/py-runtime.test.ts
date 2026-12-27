@@ -304,12 +304,16 @@ test("python backend: runtime shim and Result", async (t) => {
     }
   });
 
-  await t.test("the emitted module is self-contained: it imports nothing but json and sys", () => {
+  await t.test("the emitted module is self-contained: it imports nothing but json, math and sys", () => {
     const code = emitFixture("01-result.setu").code;
     const imports = code
       .split("\n")
       .filter((line) => line.startsWith("import ") || line.startsWith("from "));
-    assert.deepEqual(imports, ["import json as _json", "import sys as _sys"]);
+    assert.deepEqual(imports, [
+      "import json as _json",
+      "import math as _math",
+      "import sys as _sys",
+    ]);
   });
 });
 
