@@ -44,7 +44,14 @@
  *     `__setu.index`, `Some`/`Ok`/`Err`/`None` and the accessor methods to the shim, `guard` to
  *     `if (!(c))`, a lambda to an arrow, a block in expression position to an arrow IIFE, a
  *     triple-quoted string to a template literal, a raw string to its decoded value, a byte
- *     literal to its numeric value.
+ *     literal to its numeric value;
+ *   - the std.math prelude functions (`abs`, `min`, `max`, `floor`, `ceil`, `round`, `sqrt`,
+ *     `ln`, `cos`, `sin`, STD-005) to their `Math` function through `globalThis.Math`
+ *     (`sqrt(4.0)` is `globalThis.Math.sqrt(4.0)`), `ln` being `Math.log`, and `.len()` to the
+ *     shim's `__setu.len("abc")` — the same lowerings the JavaScript backend makes, so
+ *     `sqrt(4.0)` is 2 and `"abc".len()` is 3 on both targets. `round` is `Math.round`, which
+ *     rounds halfway up, as on the JavaScript target (the Python target's `round` rounds
+ *     halfway to even: audit finding B-05);
  *
  * ## What is not emitted (each reported, never silent)
  *
@@ -201,6 +208,24 @@ const UNARY_OPS: ReadonlySet<string> = new Set(["-", "+", "!"]);
 
 /** The assignment operators, which keep their spelling in TypeScript. */
 const ASSIGN_OPS: ReadonlySet<string> = new Set(["=", "+=", "-="]);
+
+/** std.math (STD-005) prelude functions lowered to their `Math` function, as the JavaScript
+ *  backend lowers them (`MATH_BUILTINS` in src/backend/js/emit.ts; `ln` is `Math.log`). The
+ *  reference goes through `globalThis` so that a Setu declaration named `Math` cannot shadow
+ *  it — the same shape the emitter already uses for the integer division `Math.trunc`
+ *  (audit finding B-04). */
+const MATH_BUILTINS: Readonly<Record<string, string>> = {
+  abs: "globalThis.Math.abs",
+  min: "globalThis.Math.min",
+  max: "globalThis.Math.max",
+  floor: "globalThis.Math.floor",
+  ceil: "globalThis.Math.ceil",
+  round: "globalThis.Math.round",
+  sqrt: "globalThis.Math.sqrt",
+  ln: "globalThis.Math.log",
+  cos: "globalThis.Math.cos",
+  sin: "globalThis.Math.sin",
+};
 
 /** The Option/Result constructors that map to the runtime shim. */
 const OPTION_CTORS: Readonly<Record<string, string>> = {
@@ -827,6 +852,12 @@ class TsEmitter {
       if (node.callee.name === "None") {
         return { text: `${RUNTIME_NAME}.none`, prec: PREC.postfix };
       }
+      const mathFn = Object.hasOwn(MATH_BUILTINS, node.callee.name)
+        ? MATH_BUILTINS[node.callee.name]
+        : undefined;
+      if (mathFn !== undefined) {
+        return { text: `${mathFn}(${args.join(", ")})`, prec: PREC.postfix };
+      }
     }
     if (node.callee.kind === "member") {
       const method = Object.hasOwn(RESULT_METHODS, node.callee.name)
@@ -838,6 +869,13 @@ class TsEmitter {
           text: `${RUNTIME_NAME}.${method}(${[receiver, ...args].join(", ")})`,
           prec: PREC.postfix,
         };
+      }
+      // `.len()` on a string or a list (LANG-030, the Len trait), lowered exactly as the
+      // JavaScript backend lowers it: the shim reads `.length`, so the two targets agree on
+      // the count, and still calls a struct's own `len` method when it has one.
+      if (node.callee.name === "len" && node.args.length === 0) {
+        const receiver = this.expr(node.callee.object, 0);
+        return { text: `${RUNTIME_NAME}.len(${receiver})`, prec: PREC.postfix };
       }
     }
     const callee = this.expr(node.callee, PREC.postfix);

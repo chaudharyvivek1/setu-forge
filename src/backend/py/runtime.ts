@@ -13,7 +13,7 @@
  * Why a string and not Python. The shim is *emitted text*, not compiler code: the compiler never
  * imports it, the emitted module does. Keeping it as a string keeps the emitted module a single
  * file. The shim is deliberately tiny: only the helpers the Option, Result, sequence and error
- * constructs need — the standard library (`json`, `sys`) and nothing else: no formatting library,
+ * constructs need — the standard library (`json`, `math`, `sys`) and nothing else: no formatting library,
  * no reflection, no `dataclasses`.
  *
  * ## Names
@@ -83,6 +83,18 @@
  *                                 dict key that is absent, SetuError for a non-integer index
  *   __setu.index_set(target, i, value)  bounds-checked write
  *   __setu.show(value, nested)    the printable form of a value (what `print` writes)
+ *
+ *   -- std.math (STD-005) and the Len trait (audit finding B-04) --
+ *   __setu.len(value)             the length of a string or a sequence, counted as the
+ *                                 JavaScript target counts it (UTF-16 code units for a string)
+ *   __setu.abs/min/max(value)     Python's builtins, through the shim so that a Setu
+ *                                 declaration of the same name cannot shadow them
+ *   __setu.floor/ceil/sqrt(value) math.floor/ceil/sqrt
+ *   __setu.ln(value)              math.log (the natural logarithm)
+ *   __setu.cos/sin(value)         math.cos/sin
+ *   __setu.round(value)           Python's round, which rounds halfway to even: the known
+ *                                 divergence of audit finding B-05 (JavaScript rounds halfway
+ *                                 up), kept until the language specifies the tie-breaking
  *   print(value)                  a provisional stand-in for the stdlib print
  *
  * ## The remainder
@@ -92,7 +104,7 @@
  * magnitude of either is `abs(a) % abs(b)`, so `__setu.mod` takes that and restores the sign of
  * the dividend (`7 % -3` is 1, `-7 % -3` is -1). A zero divisor raises ZeroDivisionError, as it
  * does for Python's `%` and as the Dart and Lua backends report it; the magnitude is computed
- * without `math`, so the shim still imports nothing but `json` and `sys`.
+ * without `math` (the shim imports `math` for the std.math helpers below, not for `%`).
  *
  * ## Equality
  *
@@ -146,7 +158,18 @@ export const PY_RUNTIME_SOURCE: string = `
 # The emitted module reaches these helpers through __setu. Every helper name starts with
 # _setu_, so the shim adds only __setu and print to the module namespace.
 import json as _json
+import math as _math
 import sys as _sys
+
+# The builtins the std.math helpers and len below call, captured here so that a Setu declaration
+# named abs, min, max, round or len (emitted at module level, below this shim) cannot shadow the
+# function the shim needs: Python looks a global name up at call time, and a module-level def
+# rebinds it.
+_setu_b_abs = abs
+_setu_b_len = len
+_setu_b_max = max
+_setu_b_min = min
+_setu_b_round = round
 
 
 class _setu_SetuError(Exception):
@@ -539,6 +562,85 @@ def _setu_mod(a, b):
     return -remainder if a < 0 else remainder
 
 
+def _setu_len(value):
+    """The length of a string or a sequence, as the JavaScript target computes it.
+
+    The JavaScript target's 'len' reads '.length', and a JavaScript string's '.length' counts
+    UTF-16 code units: one for a character of the Basic Multilingual Plane, two for a character
+    outside it (an emoji). Python's 'len' counts code points instead, so the two disagree on a
+    grinning face. Encoding to UTF-16 and halving the byte count gives the JavaScript number.
+    A value that has neither a 'len' method nor a 'length' attribute is a TypeError, as it is
+    on the JavaScript target.
+    """
+    if isinstance(value, str):
+        return _setu_b_len(value.encode("utf-16-le", "surrogatepass")) // 2
+    if isinstance(value, (list, tuple)):
+        return _setu_b_len(value)
+    method = getattr(value, "len", None)
+    if callable(method):
+        return method()
+    length = getattr(value, "length", None)
+    if isinstance(length, int) and not isinstance(length, bool):
+        return length
+    raise TypeError("len of " + type(value).__name__)
+
+
+def _setu_abs(value):
+    """std.math 'abs' (STD-005): Python's builtin, reached through the shim so that a Setu
+    declaration named 'abs' cannot shadow it, as it cannot shadow 'Math.abs' on JavaScript."""
+    return _setu_b_abs(value)
+
+
+def _setu_min(a, b):
+    """std.math 'min': the lesser of two values (Math.min on the JavaScript target)."""
+    return _setu_b_min(a, b)
+
+
+def _setu_max(a, b):
+    """std.math 'max': the greater of two values (Math.max on the JavaScript target)."""
+    return _setu_b_max(a, b)
+
+
+def _setu_floor(value):
+    """std.math 'floor': math.floor, the greatest integer not above the value."""
+    return _math.floor(value)
+
+
+def _setu_ceil(value):
+    """std.math 'ceil': math.ceil, the least integer not below the value."""
+    return _math.ceil(value)
+
+
+def _setu_round(value):
+    """std.math 'round': Python's round, which rounds halfway to even.
+
+    This is the known divergence of audit finding B-05: JavaScript's Math.round rounds halfway
+    up, so round(2.5) is 2 here and 3 on the JavaScript target. The behaviour is Python's on
+    purpose until the tie-breaking rule is specified for the language.
+    """
+    return _setu_b_round(value)
+
+
+def _setu_sqrt(value):
+    """std.math 'sqrt': math.sqrt (Math.sqrt on the JavaScript target)."""
+    return _math.sqrt(value)
+
+
+def _setu_ln(value):
+    """std.math 'ln': the natural logarithm, math.log (Math.log on the JavaScript target)."""
+    return _math.log(value)
+
+
+def _setu_cos(value):
+    """std.math 'cos': math.cos (Math.cos on the JavaScript target)."""
+    return _math.cos(value)
+
+
+def _setu_sin(value):
+    """std.math 'sin': math.sin (Math.sin on the JavaScript target)."""
+    return _math.sin(value)
+
+
 class _setu_Runtime:
     """The namespace the emitted module reaches through: __setu.some, __setu.eq, ..."""
 
@@ -573,6 +675,17 @@ __setu.index = _setu_index
 __setu.index_set = _setu_index_set
 __setu.idiv = _setu_idiv
 __setu.mod = _setu_mod
+__setu.len = _setu_len
+__setu.abs = _setu_abs
+__setu.min = _setu_min
+__setu.max = _setu_max
+__setu.floor = _setu_floor
+__setu.ceil = _setu_ceil
+__setu.round = _setu_round
+__setu.sqrt = _setu_sqrt
+__setu.ln = _setu_ln
+__setu.cos = _setu_cos
+__setu.sin = _setu_sin
 __setu.SetuError = _setu_SetuError
 __setu.Struct = _setu_Struct
 __setu.enum_type = _setu_enum_type

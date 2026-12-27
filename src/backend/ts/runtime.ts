@@ -42,6 +42,11 @@
  *   -- sequences and output --
  *   __setu.index(target, i)     bounds-checked read; a RangeError when out of bounds
  *   __setu.indexSet(target, i, value)  bounds-checked write
+ *   __setu.len(value)           the length of a string or a list, counted as the JavaScript
+ *                               target's `.length` counts it (audit finding B-04): UTF-16 code
+ *                               units for a string, the element count for an array, a `len()`
+ *                               method or a numeric `length` field on an object, and a
+ *                               TypeError for anything else
  *   __setu.show(value, nested)  the printable form of a value (what `print` writes)
  *   print(value)                a provisional stand-in for the stdlib print
  *
@@ -229,7 +234,16 @@ export const TS_RUNTIME_SOURCE: string = [
   `    target[i] = value;`,
   `    return value;`,
   `  };`,
-  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, enumType, eq, show, index, indexSet });`,
+  `  const len = (value: unknown): number => {`,
+  `    if (typeof value === "string" || Array.isArray(value)) return value.length;`,
+  `    if (value !== null && typeof value === "object") {`,
+  `      const candidate = value as { len?: unknown; length?: unknown };`,
+  `      if (typeof candidate.len === "function") return (candidate.len as () => number)();`,
+  `      if (typeof candidate.length === "number") return candidate.length;`,
+  `    }`,
+  `    throw new TypeError("len of " + typeof value);`,
+  `  };`,
+  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, enumType, eq, show, index, indexSet, len });`,
   `})();`,
   `const print = (value: unknown): void => console.log(${RUNTIME_NAME}.show(value, false));`,
 ].join("\n");
