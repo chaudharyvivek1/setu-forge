@@ -15,6 +15,27 @@ in this repository today.
 | [`teaching/`](teaching/README.md) | The teaching set: 200 small runnable examples, one JSONL record each. | [Teaching set](teaching/README.md) |
 | [`audit/`](audit/REPOSITORY_AUDIT.md) | The repository audit: the capability matrix, findings by priority, the roadmap. | [Repository audit](audit/REPOSITORY_AUDIT.md) |
 
+## The website
+
+`docs/*.html` is the published site — <https://chaudharyvivek1.github.io/setu-forge/> — built by
+`node docs/site/build.mjs` from this folder and from the repository's own data. The pages that
+are not a markdown file are built from the repository:
+
+| Page | Built from |
+|---|---|
+| `index.html` — the landing page | the counts the repository holds today (targets, diagnostic pages, tests, docs pages) and the npm version |
+| `learn.html` | [`learn.md`](learn.md) |
+| `docs.html` — the documentation hub | the page list of this site |
+| `languages.html` and `languages-<target>.html` (17) | the backend feature matrix and `tests/fixtures/<target>/` |
+| `packages.html` | [`site/packages.json`](site/packages.json) |
+| `updates.html` | `CHANGELOG.md` and the git log |
+| `sitemap.xml`, `robots.txt`, `site/search.json` | the page list |
+
+The new guides beside the existing ones: [setup](guides/setup.md),
+[the repository layout](guides/structure.md), [errors and warnings](guides/errors.md),
+[build an application](guides/build-apps.md), [convert code](guides/convert-code.md) and
+[learn Setu](learn.md).
+
 ## What is checked, and where
 
 `tools/verify.sh` is the gate; `.github/workflows/ci.yml` runs it on every push and pull request.

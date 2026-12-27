@@ -19,6 +19,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { marked } from './vendor/marked.esm.js';
+import {
+  landingPage,
+  docsHubPage,
+  languagesIndexPage,
+  languagePage,
+  packagesPage,
+  updatesPage,
+  targetList,
+  targetExtensions,
+  readMatrix,
+  readmeTestCount,
+  packageVersion,
+  diagnosticPages,
+  gitLog,
+} from './site-pages.mjs';
 
 const SITE_DIR = path.dirname(fileURLToPath(import.meta.url)); // docs/site
 const DOCS = path.resolve(SITE_DIR, '..'); // docs
@@ -54,7 +69,7 @@ const seenSlugs = new Set();
 function addPage(abs, rel) {
   if (!fs.existsSync(abs)) return;
   const md = fs.readFileSync(abs, 'utf8');
-  let slug = rel === 'README.md' ? 'index' : slugify(rel);
+  let slug = rel === 'README.md' ? 'readme' : slugify(rel);
   if (seenSlugs.has(slug)) slug = `${slug}-2`;
   seenSlugs.add(slug);
   pages.push({
@@ -63,7 +78,7 @@ function addPage(abs, rel) {
     slug,
     group:
       rel === 'README.md'
-        ? 'Home'
+        ? 'readme'
         : rel.replace(/^docs\//, '').includes('/')
           ? rel.replace(/^docs\//, '').split('/')[0]
           : 'docs',
@@ -131,14 +146,14 @@ for (const p of pages) {
   g.items.push(p);
 }
 const ORDER = ['Home', 'guides', 'diagnostics', 'guides', 'architecture', 'guides'];
-const RANK = (n) => (n === 'Home' ? 0 : n === 'docs' ? 1 : 2);
+const RANK = (n) => (n === 'readme' ? 0 : n === 'docs' ? 1 : 2);
 groups.sort((a, b) => RANK(a.name) - RANK(b.name) || a.name.localeCompare(b.name));
 
 const nav = () =>
   groups
     .map(
       (g) => `<div class="group" data-group="${esc(g.name)}">
-  <p class="group-title">${esc(g.name === 'Home' ? 'Home' : g.name === 'docs' ? 'Docs' : g.name.replace(/[-_]/g, ' '))}</p>
+  <p class="group-title">${esc(g.name === 'readme' ? 'Overview' : g.name === 'docs' ? 'Docs' : g.name.replace(/[-_]/g, ' '))}</p>
   <ul>${g.items
     .map(
       (p) =>
@@ -149,16 +164,102 @@ const nav = () =>
     )
     .join('\n');
 
+const PRIMARY_NAV = [
+  { key: 'index', label: 'Home', href: 'index.html' },
+  { key: 'learn', label: 'Learn', href: 'learn.html' },
+  { key: 'docs', label: 'Docs', href: 'docs.html' },
+  { key: 'languages', label: 'Languages', href: 'languages.html' },
+  { key: 'packages', label: 'Packages', href: 'packages.html' },
+  { key: 'updates', label: 'Updates', href: 'updates.html' },
+];
+
+const SITE_URL = cfg.siteUrl ?? `https://chaudharyvivek1.github.io/setu-forge/`;
+
+/** The page's own description: the first paragraph of the body, trimmed to 158 characters. */
+function describePage(page, body) {
+  if (page.description) return page.description;
+  const text = String(body)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z]+;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (text.length === 0) return cfg.description;
+  return text.length > 158 ? `${text.slice(0, 155).trimEnd()}…` : text;
+}
+
 function shell(page, body) {
   const title = page.slug === 'index' ? `${cfg.name} — ${cfg.tagline}` : `${page.title} · ${cfg.name}`;
+  const description = describePage(page, body);
+  const canonical = `${SITE_URL}${page.slug}.html`;
+  const type = page.slug === 'index' ? 'website' : 'article';
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}#website`,
+        url: SITE_URL,
+        name: cfg.name,
+        description: cfg.description,
+        inLanguage: 'en',
+        publisher: { '@type': 'Person', name: 'Vivek Chaudhary', url: 'https://github.com/chaudharyvivek1' },
+      },
+      page.slug === 'index'
+        ? {
+            '@type': 'SoftwareApplication',
+            name: 'setuc',
+            applicationCategory: 'DeveloperApplication',
+            operatingSystem: 'Node 20+, Linux, macOS, Windows',
+            softwareVersion: packageVersion(ROOT),
+            url: SITE_URL,
+            codeRepository: repoUrl,
+            license: 'https://opensource.org/licenses/MIT',
+            description: cfg.description,
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          }
+        : {
+            '@type': 'TechArticle',
+            headline: page.title,
+            description,
+            url: canonical,
+            inLanguage: 'en',
+            isPartOf: { '@id': `${SITE_URL}#website` },
+            author: { '@type': 'Person', name: 'Vivek Chaudhary' },
+          },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: cfg.name, item: `${SITE_URL}index.html` },
+          ...(page.slug === 'index' ? [] : [{ '@type': 'ListItem', position: 2, name: page.title, item: canonical }]),
+        ],
+      },
+    ],
+  };
   return `<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(cfg.description)}" />
+<meta name="description" content="${esc(description)}" />
+<link rel="canonical" href="${esc(canonical)}" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="${esc(cfg.accent ?? '#22d3ee')}" />
+<meta name="author" content="Vivek Chaudhary" />
+<meta name="keywords" content="Setu, Setu Forge, setuc, compiler, programming language, ${esc(cfg.language ?? 'TypeScript')}, multi-target compiler, JavaScript, Python, Rust, Go, Java, AI agents" />
+<meta property="og:type" content="${type}" />
+<meta property="og:site_name" content="${esc(cfg.name)}" />
+<meta property="og:title" content="${esc(title)}" />
+<meta property="og:description" content="${esc(description)}" />
+<meta property="og:url" content="${esc(canonical)}" />
+<meta property="og:locale" content="en_IN" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${esc(title)}" />
+<meta name="twitter:description" content="${esc(description)}" />
 <link rel="stylesheet" href="site/site.css" />
+<link rel="icon" href="site/favicon.svg" type="image/svg+xml" />
+<link rel="sitemap" type="application/xml" href="sitemap.xml" />
+<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 <script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
 </head>
 <body data-page="${page.slug}">
@@ -169,6 +270,9 @@ function shell(page, body) {
   <a class="gh" href="${repoUrl}" target="_blank" rel="noreferrer">GitHub ↗</a>
   <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
 </header>
+<nav class="mainnav" aria-label="Site">
+  ${PRIMARY_NAV.map((n) => `<a href="${n.href}"${page.slug === n.key ? ' class="on"' : ''}>${esc(n.label)}</a>`).join('\n  ')}
+</nav>
 <div class="layout">
   <nav class="side" id="side">${nav()}</nav>
   <main class="content">
@@ -234,6 +338,51 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .md th{background:var(--card);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .md tr:last-child td{border-bottom:0}
 .foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);display:flex;gap:8px;flex-wrap:wrap}
+.mainnav{display:flex;gap:4px;flex-wrap:wrap;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:53px;z-index:9}
+.mainnav a{padding:9px 12px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent}
+.mainnav a:hover{color:var(--text);text-decoration:none}
+.mainnav a.on{color:var(--text);border-bottom-color:var(--accent)}
+.side{top:97px;max-height:calc(100vh - 97px)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card)}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em}
+.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.cards2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.cards4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card)}
+.card h2{margin:0 0 10px;font-size:16px}
+.card h3{margin:0 0 8px;font-size:15px}
+.card p{margin:0 0 8px;font-size:13.5px;color:var(--muted)}
+.card.link{display:block;color:inherit}
+.card.link:hover{border-color:var(--accent);text-decoration:none}
+.code{margin:10px 0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:12.5px;line-height:1.6;overflow:auto}
+.code code{background:none;border:0;padding:0}
+.muted{color:var(--muted);font-size:13px}
+.section{margin-top:38px;font-size:22px;letter-spacing:-.02em}
+.targets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0}
+.target{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+.target:hover{border-color:var(--accent);text-decoration:none}
+.t-name{font-weight:600;font-size:13px}
+.t-ext{font-size:11px;color:var(--dim);font-family:ui-monospace,monospace}
+.steps{padding-left:1.3em}
+.steps li{margin:.35em 0}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.kv>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.kv span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.kv b{font-size:13px}
+.badge{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--line)}
+.badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.badge.dim{color:var(--dim)}
+.hub{columns:2;column-gap:26px;padding-left:1.2em}
+.hub li{break-inside:avoid;margin:.2em 0;font-size:13.5px}
+.hub-top{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px}
+.count{font-size:12px;color:var(--dim);font-weight:400;margin-left:6px}
+.pkg h3{display:flex;align-items:center;gap:4px}
+.md td.ok{color:var(--ok)}.md td.no{color:#f59e0b}.md td.dim{color:var(--dim)}
+@media (max-width:1100px){.cards4{grid-template-columns:repeat(2,minmax(0,1fr))}.targets{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:860px){.cards2,.cards3,.cards4,.cols2,.kv,.stats{grid-template-columns:1fr}.targets{grid-template-columns:repeat(2,minmax(0,1fr))}.hub{columns:1}.mainnav{top:53px;overflow:auto}
 @media (max-width:860px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}.content{padding:20px 18px 60px}.tagline{display:none}}`;
 
 const JS = `(function(){
@@ -241,12 +390,20 @@ const JS = `(function(){
   var current=document.body.dataset.page;
   if(side&&current){var a=side.querySelector('a[data-slug="'+current+'"]');if(a){a.classList.add('on');a.scrollIntoView({block:'center'});}}
   if(q&&side){
+    var index=null;
+    fetch('site/search.json').then(function(r){return r.json();}).then(function(rows){index=rows;}).catch(function(){});
     q.addEventListener('input',function(){
       var v=q.value.trim().toLowerCase();
       side.querySelectorAll('.group').forEach(function(g){
         var any=false;
         g.querySelectorAll('li').forEach(function(li){
-          var hit=!v||li.textContent.toLowerCase().indexOf(v)>=0;
+          var slug=li.querySelector('a')?li.querySelector('a').dataset.slug:'';
+          var text=li.textContent.toLowerCase();
+          var hit=!v||text.indexOf(v)>=0;
+          if(!hit&&index){
+            var row=index.find(function(x){return x.s===slug;});
+            if(row&&row.d&&row.d.toLowerCase().indexOf(v)>=0)hit=true;
+          }
           li.classList.toggle('hide',!hit); if(hit)any=true;
         });
         g.classList.toggle('hide',!any);
@@ -266,9 +423,8 @@ const JS = `(function(){
 })();`;
 
 /* ------------------------------------------------------------------ */
-/* write                                                               */
+/* write                                                                */
 /* ------------------------------------------------------------------ */
-const home = pages.find((p) => p.slug === 'index');
 
 // an index of everything, generated from the same list the sidebar uses
 const indexBody = `<article class="md"><h1>All pages</h1>
@@ -276,38 +432,157 @@ const indexBody = `<article class="md"><h1>All pages</h1>
 ${groups
   .map(
     (g) =>
-      `<h2>${esc(g.name === 'Home' ? 'Home' : g.name === 'docs' ? 'Docs' : g.name.replace(/[-_]/g, ' '))}</h2><ul>${g.items
+      `<h2>${esc(g.name === 'readme' ? 'Overview' : g.name === 'docs' ? 'Docs' : g.name.replace(/[-_]/g, ' '))}</h2><ul>${g.items
         .map((p) => `<li><a href="${p.slug}.html">${esc(p.title)}</a> — <code>${esc(p.rel)}</code></li>`)
         .join('')}</ul>`,
   )
   .join('')}</article>`;
-const indexPage = { slug: 'docs-index', title: 'All pages', rel: 'docs', group: 'Home' };
-groups.find((g) => g.name === 'Home').items.unshift({ slug: 'docs-index', title: 'All pages' });
-const hero = `<section class="hero">
-  <p class="eyebrow">${esc(cfg.language ?? 'docs')}${cfg.license ? ` · ${esc(cfg.license)}` : ''} · ${pages.length} pages</p>
-  <h1>${esc(cfg.name)}</h1>
-  <p class="lead">${esc(cfg.description)}</p>
-  <div class="cta">
-    <a class="btn primary" href="${repoUrl}" target="_blank" rel="noreferrer">Repository on GitHub ↗</a>
-    <a class="btn" href="docs-index.html">Browse all ${pages.length} pages</a>
-  </div>
-</section>`;
+const indexPage = { slug: 'docs-index', title: 'All pages', rel: 'docs', group: 'readme' };
+groups.find((g) => g.name === 'readme')?.items.unshift({ slug: 'docs-index', title: 'All pages' });
 
 for (const page of pages) {
-  const body =
-    page.slug === 'index'
-      ? `${hero}<article class="md">${page.html.replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')}</article>`
-      : `<p class="crumbs"><a href="index.html">${esc(cfg.name)}</a> / ${esc(page.group)}</p>
+  const body = `<p class="crumbs"><a href="index.html">${esc(cfg.name)}</a> / ${esc(page.group)}</p>
 <article class="md">${page.html}</article>`;
   fs.writeFileSync(path.join(DOCS, `${page.slug}.html`), shell(page, body));
 }
 fs.writeFileSync(path.join(DOCS, 'docs-index.html'), shell(indexPage, indexBody));
 
+/* ------------------------------------------------------------------ */
+/* the pages built from the repository's data                          */
+/* ------------------------------------------------------------------ */
+
+const targets = targetList(ROOT);
+const extensions = targetExtensions(ROOT);
+const matrix = readMatrix(DOCS);
+const packages = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'packages.json'), 'utf8')).packages;
+
+/** The changelog as HTML: the part of CHANGELOG.md under `## Unreleased` and the releases. */
+function changelogHtml() {
+  const file = path.join(ROOT, 'CHANGELOG.md');
+  if (!fs.existsSync(file)) return '';
+  const md = fs.readFileSync(file, 'utf8');
+  return rewrite(marked.parse(md), { abs: file });
+}
+
+const siteCtx = {
+  cfg,
+  repoUrl,
+  pages,
+  groups,
+  targets,
+  extensions,
+  matrix,
+  root: ROOT,
+  packages,
+  tests: readmeTestCount(ROOT),
+  diagnostics: diagnosticPages(DOCS),
+  version: packageVersion(ROOT),
+  npm: 'https://www.npmjs.com/package/setuc',
+  changelogHtml: changelogHtml(),
+  commits: gitLog(ROOT, 40),
+};
+
+const generated = [
+  {
+    slug: 'index',
+    title: `${cfg.name} — ${cfg.tagline}`,
+    description: cfg.description,
+    body: landingPage(siteCtx),
+  },
+  {
+    slug: 'docs',
+    title: 'Documentation',
+    description: 'Every page of the Setu Forge documentation: the guides, the diagnostic catalogue, the backends, the benchmarks and the audit.',
+    body: docsHubPage(siteCtx),
+  },
+  {
+    slug: 'languages',
+    title: 'Targets',
+    description: `The ${targets.length} targets of the Setu compiler — JavaScript, Python, TypeScript, Java, Go, Rust, C#, C++, Swift, Kotlin, WebAssembly, SQL, PHP, Ruby, Lua, Dart and Zig — what each emits and how it is checked.`,
+    body: languagesIndexPage(siteCtx),
+  },
+  {
+    slug: 'packages',
+    title: 'Packages',
+    description: 'The npm and PyPI packages published from these repositories: the setuc compiler, RagForge, forge3d-mcp, dubforge and folderhost, with install commands.',
+    body: packagesPage(siteCtx),
+  },
+  {
+    slug: 'updates',
+    title: 'Updates',
+    description: 'What changed in Setu Forge: the changelog, release by release, and the recent commits.',
+    body: updatesPage(siteCtx),
+  },
+  ...targets.map((t) => ({
+    slug: `languages-${t}`,
+    title: `${t} backend`,
+    description: `The ${t} backend of the Setu compiler: what it emits today, how to build for it, and how it is checked in CI.`,
+    body: languagePage(siteCtx, t),
+  })),
+];
+
+for (const page of generated) {
+  fs.writeFileSync(
+    path.join(DOCS, `${page.slug}.html`),
+    shell(
+      { slug: page.slug, title: page.title, description: page.description, rel: 'docs', group: 'generated' },
+      page.body,
+    ),
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* SEO: robots, sitemap, the search index and the favicon               */
+/* ------------------------------------------------------------------ */
+
+const allSlugs = [
+  ...pages.map((p) => ({ slug: p.slug, title: p.title, group: p.group })),
+  ...generated.map((g) => ({ slug: g.slug, title: g.title, group: 'site' })),
+  { slug: 'docs-index', title: 'All pages', group: 'site' },
+];
+
+const today = new Date().toISOString().slice(0, 10);
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${allSlugs
+  .map((p) => {
+    const priority = p.slug === 'index' ? '1.0' : p.group === 'site' || p.slug === 'learn' ? '0.8' : '0.5';
+    return `  <url><loc>${SITE_URL}${p.slug}.html</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${priority}</priority></url>`;
+  })
+  .join('\n')}
+</urlset>
+`;
+fs.writeFileSync(path.join(DOCS, 'sitemap.xml'), sitemap);
+fs.writeFileSync(
+  path.join(DOCS, 'robots.txt'),
+  `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`,
+);
+
+/** The search index: one row per page, the title and the first words of the body. */
+const searchIndex = allSlugs.map((p) => {
+  const md = pages.find((x) => x.slug === p.slug);
+  const text = md
+    ? md.md
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/[#>*`|_\[\]()]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 600)
+    : '';
+  return { s: p.slug, t: p.title, g: p.group, d: text };
+});
+fs.writeFileSync(path.join(DOCS, 'site', 'search.json'), JSON.stringify(searchIndex));
+
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b0f16"/><rect x="14" y="14" width="36" height="36" rx="9" fill="${cfg.accent ?? '#22d3ee'}"/><text x="32" y="43" font-family="ui-sans-serif,system-ui,sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#0b0f16">S</text></svg>
+`;
+fs.writeFileSync(path.join(DOCS, 'site', 'favicon.svg'), favicon);
+
 fs.writeFileSync(path.join(DOCS, 'site', 'site.css'), CSS);
 fs.writeFileSync(path.join(DOCS, 'site', 'site.js'), JS);
 
-console.log(`${cfg.name}: ${pages.length} pages → docs/index.html + docs/<slug>.html`);
+console.log(`${cfg.name}: ${pages.length} markdown pages + ${generated.length} built pages → docs/index.html + docs/<slug>.html`);
 console.log(`  groups: ${groups.map((g) => `${g.name}(${g.items.length})`).join(' ')}`);
+console.log(`  targets: ${targets.length} · packages: ${packages.length} · commits: ${siteCtx.commits.length}`);
 
 /* ------------------------------------------------------------------ */
 /* the shell's styles and behaviour (written next to this file)         */
