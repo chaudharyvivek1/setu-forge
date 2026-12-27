@@ -46,6 +46,8 @@
 import { checkEffects } from "../effects/check.js";
 import { checkExhaustiveness } from "../exhaustiveness/check.js";
 import { checkOwnership } from "../ownership/check.js";
+import { buildTraitTable } from "../traits/table.js";
+import { checkImpls } from "../traits/resolve.js";
 import { checkConcurrency, modelFromSource } from "../concurrency/check.js";
 import type { SourceFile } from "../frontend/ast.js";
 import { cstLeaves, isCstNode, type CstNode } from "../frontend/cst.js";
@@ -216,6 +218,9 @@ export function runFrontEnd(source: string, options: FrontEndOptions = {}): Fron
   const exhaustiveness = checkExhaustiveness(resolution.ast, expressions.types);
   const ownership = checkOwnership(resolution.ast, { resolution });
   const concurrency = checkConcurrency(modelFromSource(source, { ast: resolution.ast }));
+  // LANG-025: every impl block is checked against the trait it names (E3009 unknown trait,
+  // E3026 duplicate impl, E3011 missing method, E3012 method the trait does not declare).
+  const traitCheck = checkImpls(buildTraitTable(resolution.ast));
   const importDiagnostics = linkImports(parsed.tree, imports);
 
   // The types the expression check computed let the lowering mark `int / int` as integer
@@ -235,6 +240,7 @@ export function runFrontEnd(source: string, options: FrontEndOptions = {}): Fron
     ...exhaustiveness.diagnostics,
     ...ownership.diagnostics,
     ...concurrency.diagnostics,
+    ...traitCheck.diagnostics,
     ...effects.diagnostics,
   ];
   const diagnostics: Diagnostic[] = [...emissionDiagnostics, ...analysisDiagnostics];
