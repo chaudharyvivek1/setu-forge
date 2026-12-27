@@ -468,33 +468,12 @@ fn scanRawString(src: string, i: int, n: int) -> int {
   return j
 }
 
-// A byte literal, b'...', up to its closing quote or the end of the line.
-fn scanByte(src: string, i: int, n: int) -> int {
-  let mut j = i + 2
-  let mut done = false
-  while j < n and !done {
-    let ch = src[j]
-    if ch == "'" {
-      j += 1
-      done = true
-    } else if ch == "\n" or ch == "\r" {
-      done = true
-    } else if ch == "\\" {
-      if j + 1 < n {
-        j += 2
-      } else {
-        j += 1
-      }
-    } else {
-      j += 1
-    }
-  }
-  return j
-}
-
-// A character literal: 'a', '\n', or an unterminated run up to the end of the line.
-fn scanChar(src: string, i: int, n: int) -> int {
-  let mut j = i + 1
+// The body of a quoted literal from `start` (the first character after the opening quote) to
+// the closing quote or the end of the line. A byte literal and a character literal differ only
+// in where the body starts, so they share this one scan (`setuc duplicates` reported the two
+// copies, and one function is the fix).
+fn scanQuoted(src: string, start: int, n: int) -> int {
+  let mut j = start
   let mut done = false
   while j < n and !done {
     let ch = src[j]
@@ -555,8 +534,9 @@ fn step(src: string, i: int, n: int) -> int effect[io] {
     return j
   }
 
+  // A byte literal, b'...': the body starts two characters in (after `b'`).
   if c == "b" and i + 1 < n and src[i + 1] == "'" {
-    let j = scanByte(src, i, n)
+    let j = scanQuoted(src, i + 2, n)
     print("byte " + slice(src, i, j))
     return j
   }
@@ -599,8 +579,10 @@ fn step(src: string, i: int, n: int) -> int effect[io] {
     return j
   }
 
+  // A character literal: 'a', '\n', or an unterminated run up to the end of the line: the body
+  // starts one character in (after `'`).
   if c == "'" {
-    let j = scanChar(src, i, n)
+    let j = scanQuoted(src, i + 1, n)
     print("char " + slice(src, i, j))
     return j
   }

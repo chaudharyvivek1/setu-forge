@@ -11,7 +11,7 @@ All of the files are output — do not edit them by hand:
 | [`token-benchmark-v1.json`](token-benchmark-v1.json) | The same report as JSON, for a tool that wants the numbers rather than the prose. |
 | [`token-benchmark-v2.md`](token-benchmark-v2.md) | The five measurements side by side: the module-summary saving on the v1 task set, the 40-turn agent task's saving, the structured-diagnostics measurement over the error corpus, the pack hash cache of the task's 40 model calls and the compact grammar, with the coverage of the plan's five mechanisms. |
 | [`token-benchmark-v2.json`](token-benchmark-v2.json) | The same report as JSON. |
-| [`token-benchmark-real-program.md`](token-benchmark-real-program.md) | The module summary on a real program: `bootstrap/lexer.setu`, the Setu-written lexer (650 lines) — **61.3 %** fewer tokens (3,421 → 1,323). |
+| [`token-benchmark-real-program.md`](token-benchmark-real-program.md) | The module summary on a real program: `bootstrap/lexer.setu`, the Setu-written lexer (632 lines) — **62.8 %** fewer tokens (3,421 → 1,271). |
 | [`token-benchmark-real-program.json`](token-benchmark-real-program.json) | The same measurement as JSON. |
 
 ## The five numbers
