@@ -86,7 +86,7 @@
     <article class="md">
 <h1>Updates</h1>
 <p class="lead">What changed in Setu Forge — the changelog from the repository, then the recent commits.
-  Version <b>0.0.2</b> today.</p>
+  Version <b>0.0.3</b> today.</p>
 <div class="hub-top">
   <a class="btn" href="https://github.com/chaudharyvivek1/setu-forge/commits/main" target="_blank" rel="noreferrer">All commits on GitHub ↗</a>
   <a class="btn" href="https://github.com/chaudharyvivek1/setu-forge/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">CHANGELOG.md ↗</a>
@@ -95,7 +95,7 @@
 <h2 id="changelog">Changelog</h2>
 <h1>Changelog</h1>
 <p>All notable changes to Setu Forge. One line per merged work package, newest first.</p>
-<h2>Unreleased</h2>
+<h2>0.0.3 — 2026-12-27</h2>
 <ul>
 <li>fix(audit B-06): integer division by zero is one runtime error on every target — <code>1 / 0</code> and <code>1 % 0</code> throw <code>RangeError(&quot;division by zero&quot;)</code> on JavaScript and TypeScript (<code>__setu.idiv</code> / <code>__setu.mod</code>) and raise <code>ZeroDivisionError(&quot;division by zero&quot;)</code> on Python, as the SIR <code>div</code> traps; float division is unchanged; corpus num05/num06 regenerated to expect the trap</li>
 <li>feat(website): a real site — landing, learn, docs hub, a page per target (17), packages, updates, primary nav, per-page SEO (meta, Open Graph, Twitter, JSON-LD), sitemap.xml, robots.txt, search index</li>
@@ -321,6 +321,10 @@
 
 <h2 id="commits">Recent commits</h2>
 <div class="table-wrap"><table><thead><tr><th>Commit</th><th>Date</th><th>Change</th></tr></thead><tbody>
+<tr><td><code>a7ef6dc</code></td><td>2026-12-27</td><td>fix(audit B-06): integer division by zero is one runtime error on every target (#81)</td></tr>
+<tr><td><code>e8272d7</code></td><td>2026-12-27</td><td>Merge pull request #80 from chaudharyvivek1/release/v0.0.3</td></tr>
+<tr><td><code>da37864</code></td><td>2026-12-27</td><td>Merge pull request #69 from chaudharyvivek1/release/trusted-publisher-oidc</td></tr>
+<tr><td><code>4bbd711</code></td><td>2026-12-27</td><td>release: v0.0.3</td></tr>
 <tr><td><code>bee78b7</code></td><td>2026-12-27</td><td>feat(website): a real site — landing, learn, docs hub, per-target pages, packages, updates, SEO (#79)</td></tr>
 <tr><td><code>a4c1695</code></td><td>2026-12-27</td><td>fix(audit B-03): the trait impl checker compares the method signature (#78)</td></tr>
 <tr><td><code>09a5c29</code></td><td>2026-12-27</td><td>fix(audit B-01, B-07): a user fn shadows a builtin on every target; a user Math no longer breaks 9 / 2 (#77)</td></tr>
@@ -330,6 +334,7 @@
 <tr><td><code>dac3ea2</code></td><td>2026-12-27</td><td>fix(bootstrap): one scanQuoted for the three quoted-literal scanners (found by setuc duplicates) (#73)</td></tr>
 <tr><td><code>f0899fb</code></td><td>2026-12-27</td><td>feat(cli): setuc duplicates &lt;file.setu&gt; — the duplicate-helper report (#72)</td></tr>
 <tr><td><code>290d1bb</code></td><td>2026-12-27</td><td>feat(check): wire the trait impl checker into setuc check (#70)</td></tr>
+<tr><td><code>2f13bac</code></td><td>2026-12-27</td><td>ci: publish to npm via trusted publishing (OIDC) instead of NPM_TOKEN</td></tr>
 <tr><td><code>f478869</code></td><td>2026-12-27</td><td>fix: int / int is integer division on every backend (backlog A-12) (#68)</td></tr>
 <tr><td><code>1c7b1e3</code></td><td>2026-12-27</td><td>test(backends): three probe programs per backend (A-08) (#67)</td></tr>
 <tr><td><code>3e11e4a</code></td><td>2026-12-27</td><td>test(conformance): the multi-module corpus — 5 import cases (backlog A-07b) (#66)</td></tr>
@@ -356,11 +361,6 @@
 <tr><td><code>d4af717</code></td><td>2026-12-26</td><td>fix: audit P1 + P2 — Python conformance 200/200 and impl/agent emission on the JS backend (#49)</td></tr>
 <tr><td><code>3c44b57</code></td><td>2026-12-26</td><td>docs(audit): repository audit from the fix-prompts pack (Prompt 00) (#48)</td></tr>
 <tr><td><code>34f1d0c</code></td><td>2026-12-26</td><td>docs: the Setu Forge overview page (documentation + website) (#47)</td></tr>
-<tr><td><code>cfb0fc3</code></td><td>2026-12-26</td><td>fix: RagForge port findings — struct constructors, .len(), bitwise operators, std.math prelude (#46)</td></tr>
-<tr><td><code>dce3013</code></td><td>2026-12-26</td><td>docs: README, docs index and the documentation site to the current state (#45)</td></tr>
-<tr><td><code>2aab505</code></td><td>2026-12-26</td><td>feat: gap closure 6 — break/continue, list patterns in SIR, immutable let is E4026, docs refreshed (#44)</td></tr>
-<tr><td><code>bfd208a</code></td><td>2026-12-26</td><td>feat: gap closure 5 — defer on the JS target + the last uncovered catalogue pages (#43)</td></tr>
-<tr><td><code>32624c9</code></td><td>2026-12-26</td><td>feat: gap closure 4 — match and enum variants on the JS target + list literals in SIR (#42)</td></tr>
 </tbody></table></div>
 </article>
     <footer class="foot">

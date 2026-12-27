@@ -48,6 +48,7 @@ at the top.
 | `E3001` | an unknown name | check the spelling, or add the import |
 | `E4001` | the type of a binding does not match its annotation | change the annotation, or convert the value |
 | `E4004` | an argument does not match the parameter | convert the argument, or fix the parameter type |
+| `E4003` | a function that can reach the end of its body without returning a value | add the missing `return` on that path, or make the return type `unit` |
 | `E4005` | the wrong number of arguments | count the parameters |
 | `E4016` | an operator on two different numeric types | write `1.0 + 1.5`, not `1 + 1.5` |
 | `E4026` | assignment to an immutable `let` | write `let mut` |

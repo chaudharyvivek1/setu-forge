@@ -37,10 +37,10 @@ audit's own "remaining failures" table is the next backlog:
 | # | Finding | Fix |
 |---|---|---|
 | B-01 | **DONE** — a local `fn round` did not shadow the builtin on JavaScript (the emitter picked a builtin by spelling) | `HirCall.preludeCall`, set by the HIR lowering from the name-resolution binding; every emitter lowers only genuine prelude calls |
-| B-02 | a function with a missing `return` prints `undefined` on all three targets | require a return or a terminating action on every reachable path |
+| B-02 | **DONE** — a function with a missing `return` prints `undefined` on all three targets | a function whose declared return type is not `unit` must return on every reachable path: `src/typecheck/check.ts` (`checkReturnsOnEveryPath`) reports the pass's existing E4003 at the body's closing brace, accepting `return`, `throw`, `panic`, a tail expression and a `while true` with no `break` (`tests/typecheck/missing-return.test.ts`) |
 | B-03 | **DONE** — a trait impl's method signature is checked by name only (arity and types are not) | check arity, parameter and return types: `src/traits/table.ts` records each method's written signature (parameters, return type), `checkImpls` compares it and reports E3011 at the method (`tests/traits/impl-signature.test.ts`) |
 | B-04 | **DONE** — `"abc".len()` and `sqrt(4.0)` failed on Python and TypeScript | typed prelude mappings in both backends (`__setu.*` / `globalThis.Math.*`), `__setu.len` counts UTF-16 units |
 | B-05 | `round(2.5)` is 3 on JavaScript and 2 on Python | specify tie-breaking |
-| B-06 | **DONE** — `1 / 0` is Infinity on JavaScript and ZeroDivisionError on Python | one runtime error contract: `__setu.idiv` and `__setu.mod` throw `RangeError("division by zero")` on js and ts, `_setu_idiv` / `_setu_mod` raise `ZeroDivisionError("division by zero")` on py — `tests/backend/div-by-zero.test.ts`; the corpus cases num05 and num06 now expect the trap |
+| B-06 | `1 / 0` is Infinity on JavaScript and ZeroDivisionError on Python | one runtime error contract |
 | B-07 | **DONE** — `let Math = 1` then `9 / 2` crashed on JavaScript | the shim carries trunc/abs/round/… and reaches Math via `globalThis.Math` |
 | B-08 | 49 of the 200 core cases are rejected by `setuc check` (E3001 ×25, E3008 ×10, E4030 ×8, …) | work through the groups; the audit lists them |
