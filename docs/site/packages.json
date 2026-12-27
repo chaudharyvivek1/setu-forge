@@ -4,10 +4,10 @@
     {
       "name": "setuc",
       "registry": "npm",
-      "version": "0.0.3",
+      "version": "0.0.4",
       "date": "2026-12-27",
       "status": "live",
-      "summary": "The Setu compiler: **this repository**. `setuc check`, `build`, `run`, `explain`, `duplicates`, `fmt`, `sir` and `ledger` — 17 build targets, 495 diagnostic catalogue pages, no runtime dependency.",
+      "summary": "The Setu compiler: **this repository**. `setuc check`, `build`, `run`, `explain`, `duplicates`, `fmt`, `sir` and `ledger` \u2014 17 build targets, 495 diagnostic catalogue pages, no runtime dependency.",
       "install": "npm install -g setuc",
       "links": [
         {
@@ -26,7 +26,7 @@
       "version": "1.2.0",
       "date": "2026-12-25",
       "status": "live",
-      "summary": "RagForge — a segmented vector database for RAG: JSON segments, an IVF router, API keys, rate limits, probes and metrics, behind a sharded router.",
+      "summary": "RagForge \u2014 a segmented vector database for RAG: JSON segments, an IVF router, API keys, rate limits, probes and metrics, behind a sharded router.",
       "install": "npm install ragforge-db",
       "links": [
         {

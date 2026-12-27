@@ -1,6 +1,6 @@
 {
   "name": "setuc",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "setuc \u2014 the Setu compiler (Setu Forge)",
   "type": "module",
   "bin": {
