@@ -7,6 +7,27 @@
   var checkBtn = document.getElementById('pg-check');
   var resetBtn = document.getElementById('pg-reset');
   var initial = ta.value;
+  var examplesSel = document.getElementById('pg-examples');
+  var examplesEl = document.getElementById('pg-examples-json');
+  var examples = {};
+  if (examplesEl) {
+    try {
+      examples = JSON.parse(examplesEl.textContent);
+    } catch (e) {
+      examples = {};
+    }
+  }
+  if (examplesSel) {
+    examplesSel.addEventListener('change', function () {
+      var id = examplesSel.value;
+      if (!id || !examples[id]) return;
+      ta.value = examples[id];
+      out.textContent = 'Example loaded. Press Run.';
+      setStatus('');
+      ta.focus();
+      examplesSel.value = '';
+    });
+  }
 
   function fmt(diags) {
     return diags

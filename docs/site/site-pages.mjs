@@ -132,7 +132,7 @@ const CI_STATUS = {
 };
 
 /** The display name of a target. */
-const TARGET_NAME = {
+export const TARGET_NAME = {
   js: 'JavaScript',
   py: 'Python',
   ts: 'TypeScript',
@@ -1234,30 +1234,145 @@ print(describe(Colour.Green))
 print(total([1, 2, 3, 4]))
 `;
 
+const PLAYGROUND_EXAMPLES = [
+  {
+    id: 'hello',
+    label: 'Hello, Setu',
+    source: `print("Hello, Setu")
+`,
+  },
+  {
+    id: 'match',
+    label: 'Enum and match',
+    source: `enum Colour { Red, Green, Blue }
+
+fn describe(c: Colour) -> string {
+  return match c {
+    Colour.Red => "red"
+    Colour.Green => "green"
+    Colour.Blue => "blue"
+  }
+}
+
+print(describe(Colour.Green))
+`,
+  },
+  {
+    id: 'struct',
+    label: 'Structs and a method-free call',
+    source: `struct Point {
+  x: int,
+  y: int
+}
+
+let p = Point(1, 2)
+print(p.x + p.y)
+`,
+  },
+  {
+    id: 'recursion',
+    label: 'A recursive function',
+    source: `fn fact(n: int) -> int {
+  if n <= 1 {
+    return 1
+  }
+  return n * fact(n - 1)
+}
+
+print(fact(5))
+`,
+  },
+  {
+    id: 'loop',
+    label: 'Loops and a list',
+    source: `let mut total = 0
+for x in [1, 2, 3, 4] {
+  total += x
+}
+
+let mut i = 0
+while i < 3 {
+  print(i)
+  i += 1
+}
+
+print(total)
+`,
+  },
+  {
+    id: 'missing-arm',
+    label: 'A missing match arm (shows E4031)',
+    source: `enum Colour { Red, Green, Blue }
+
+fn describe(c: Colour) -> string {
+  return match c {
+    Colour.Red => "red"
+    Colour.Green => "green"
+  }
+}
+
+print(describe(Colour.Blue))
+`,
+  },
+];
+
 export function playgroundPage(ctx) {
-  return `<article class="md">
+  const options = PLAYGROUND_EXAMPLES.map(
+    (e) => `<option value="${esc(e.id)}">${esc(e.label)}</option>`,
+  ).join('\n      ');
+  const examplesJson = JSON.stringify(
+    Object.fromEntries(PLAYGROUND_EXAMPLES.map((e) => [e.id, e.source])),
+  ).replace(/</g, '\\u003c');
+  return `<article class="md pgpage">
 <p class="crumbs"><a href="index.html">${esc(ctx.cfg.name)}</a> / Playground</p>
 <h1>Playground</h1>
 <p class="lead">Write a Setu program, check it and run it. The compiler is bundled into this page and
   runs in your browser — nothing is sent anywhere.</p>
 
 <div class="pg">
-  <label class="muted" for="pg-src">Setu source</label>
-  <textarea id="pg-src" spellcheck="false" autocomplete="off" aria-label="Setu source">${esc(PLAYGROUND_PROGRAM)}</textarea>
   <div class="pg-bar">
+    <label class="muted" for="pg-examples">Example</label>
+    <select id="pg-examples" aria-label="Load an example">
+      <option value="">Choose an example…</option>
+      ${options}
+    </select>
+    <span class="pg-spacer"></span>
     <button class="btn primary" id="pg-run" type="button">Run</button>
     <button class="btn" id="pg-check" type="button">Check</button>
     <button class="btn" id="pg-reset" type="button">Reset</button>
+  </div>
+  <label class="muted" for="pg-src">Setu source</label>
+  <textarea id="pg-src" spellcheck="false" autocomplete="off" aria-label="Setu source">${esc(PLAYGROUND_PROGRAM)}</textarea>
+  <div class="pg-out-head">
+    <span class="group-title">Output</span>
     <span class="muted" id="pg-status" role="status"></span>
   </div>
-  <pre id="pg-out" class="code pg-out" aria-live="polite">Press Run to check the program and run the JavaScript it emits.</pre>
+  <pre id="pg-out" class="code pg-out" aria-live="polite">Press Run to check the program and run the JavaScript it emits. Ctrl+Enter runs.</pre>
 </div>
 <script src="site/playground.js" defer></script>
 <script src="site/playground-ui.js" defer></script>
+<script type="application/json" id="pg-examples-json">${examplesJson}</script>
 
-<p class="muted">The playground is the same front end and the same JavaScript backend the
-  <code>setuc</code> CLI runs: the diagnostics are the compiler's own, with the code, the cause and the
-  fix. Ctrl+Enter runs. It cannot run the other 16 targets — a browser has no <code>lua5.4</code>,
-  <code>javac</code> or <code>go</code>; build those with <code>setuc build --target &lt;name&gt;</code>.</p>
+<h2>Why some things do not run here</h2>
+<ul>
+  <li><b>Only the JavaScript target runs.</b> The other 16 targets need their own toolchain — a
+    browser has no <code>lua5.4</code>, <code>javac</code>, <code>go</code> or <code>rustc</code>.
+    Build those with <code>setuc build file.setu --target &lt;name&gt;</code> on your machine; the
+    <a href="languages.html">target matrix</a> says what each one is checked with.</li>
+  <li><b>One file at a time.</b> <code>import "path" as name</code> needs the imported file on disk,
+    and a page has no file system: the import is not resolved, so using a name from the imported
+    module reports <code>E3001</code> (unresolved name) instead of finding it.</li>
+  <li><b>No files, no network, no npm packages.</b> The program can only use what the language and
+    the <code>std.math</code> prelude give it; nothing is read or written.</li>
+  <li><b>It is the same front end, not the whole CLI.</b> <code>setuc check</code> and
+    <code>setuc run</code> on the command line run the same passes over a file — with imports, the
+    other targets and <code>--out</code>. The playground runs the front end and the JavaScript
+    backend in the page, so the diagnostics are the compiler's own: code, cause and fix.</li>
+  <li><b>Nothing is saved.</b> Reload the page and your program is gone; copy it out if you want to
+    keep it.</li>
+</ul>
+
+<p class="muted">Next: <a href="learn.html">Learn Setu</a> · <a href="language.html">the language</a> ·
+  <a href="compiler.html">how the compiler works</a> · <a href="languages.html">the targets</a></p>
 </article>`;
 }

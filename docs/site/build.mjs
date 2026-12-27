@@ -37,6 +37,7 @@ import {
   targetList,
   targetExtensions,
   TARGET_TITLE,
+  TARGET_NAME,
   readMatrix,
   readmeTestCount,
   packageVersion,
@@ -148,6 +149,10 @@ for (const page of pages) {
 /* ------------------------------------------------------------------ */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+const targets = targetList(ROOT);
+const extensions = targetExtensions(ROOT);
+const matrix = readMatrix(DOCS);
+
 const groups = [];
 for (const p of pages) {
   let g = groups.find((x) => x.name === p.group);
@@ -196,17 +201,67 @@ function groupHtml(g) {
 </div>`;
 }
 
-const QUICK_NAV = `<div class="quick">
-  <p class="group-title">Start here</p>
-  <ul>
-    <li><a href="learn.html">Learn Setu</a></li>
-    <li><a href="guides-setup.html">Set up the compiler</a></li>
-    <li><a href="languages.html">Targets</a></li>
-    <li><a href="guides-errors.html">Errors and warnings</a></li>
-  </ul>
+/** The site's own pages: the top nav and the first block of the sidebar. */
+const siteNavHtml = (page) => {
+  const items = PRIMARY_NAV.map((n) => {
+    const on =
+      page.slug === n.key ||
+      (n.key === 'languages' && /^languages-/.test(page.slug)) ||
+      (n.key === 'index' && page.slug === 'index');
+    return `<li><a href="${n.href}" data-slug="${n.key}"${on ? ' class="on"' : ''}>${esc(n.label)}</a></li>`;
+  }).join('');
+  return `<div class="group" data-group="site">
+  <p class="group-title">Site</p>
+  <ul>${items}</ul>
 </div>`;
+};
 
-const nav = () => `${QUICK_NAV}\n${groups.map(groupHtml).join('\n')}`;
+/** `languages-lua-compiler` → { target: 'lua', kind: 'compiler' }; `languages-lua` → overview. */
+function targetOfSlug(slug) {
+  const m = /^languages-([a-z]+)(?:-(compiler|features|usage|tests))?$/.exec(slug);
+  if (!m) return null;
+  return targets.includes(m[1]) ? { target: m[1], kind: m[2] ?? 'overview' } : null;
+}
+
+/** On a target page: the five pages of that target, the current one marked. */
+function targetNav(page) {
+  const t = targetOfSlug(page.slug);
+  if (!t) return '';
+  const name = TARGET_TITLE[t.target] ?? t.target;
+  const items = [
+    ['overview', `languages-${t.target}.html`, 'Overview'],
+    ['compiler', `languages-${t.target}-compiler.html`, 'How it compiles'],
+    ['features', `languages-${t.target}-features.html`, 'What it emits'],
+    ['usage', `languages-${t.target}-usage.html`, 'Usage'],
+    ['tests', `languages-${t.target}-tests.html`, 'Tests'],
+  ]
+    .map(
+      ([kind, href, label]) =>
+        `<li><a href="${href}" data-slug="${href.replace(/\.html$/, '')}"${kind === t.kind ? ' class="on"' : ''}>${esc(label)}</a></li>`,
+    )
+    .join('');
+  return `<div class="group" data-group="target">
+  <p class="group-title">${esc(name)}</p>
+  <ul>${items}</ul>
+</div>`;
+}
+
+/** The 17 targets, collapsible; open when the page is a target page. */
+function targetsNav(page) {
+  const on = targetOfSlug(page.slug);
+  const items = targets
+    .map(
+      (t) =>
+        `<li><a href="languages-${t}.html" data-slug="languages-${t}"${on && on.target === t ? ' class="on"' : ''}>${esc(TARGET_NAME[t] ?? t)} <span class="count">${esc(t)}</span></a></li>`,
+    )
+    .join('');
+  return `<details class="fam"${on ? ' open' : ''}><summary>Targets <span class="count">${targets.length}</span></summary><ul>${items}</ul></details>`;
+}
+
+const nav = (page) =>
+  [siteNavHtml(page), targetNav(page), targetsNav(page), ...groups.map(groupHtml)]
+    .filter(Boolean)
+    .join('\n');
 
 const PRIMARY_NAV = [
   { key: 'index', label: 'Home', href: 'index.html' },
@@ -330,7 +385,7 @@ function shell(page, body) {
   ${PRIMARY_NAV.map((n) => `<a href="${n.href}"${page.slug === n.key ? ' class="on"' : ''}>${esc(n.label)}</a>`).join('\n  ')}
 </nav>
 <div class="layout">
-  <nav class="side" id="side">${nav()}</nav>
+  <nav class="side" id="side">${nav(page)}</nav>
   <main class="content" id="main">
     ${body}
     <footer class="foot">
@@ -383,6 +438,7 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .side li a{display:block;padding:5px 8px;border-radius:7px;font-size:13px;color:var(--muted)}
 .side li a:hover{background:var(--card);color:var(--text);text-decoration:none}
 .side li a.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--text)}
+.side li a .count{font-size:10px;color:var(--dim);margin-left:4px}
 .side li.hide{display:none}
 .content{padding:28px 34px 80px;min-width:0}
 .hero{border:1px solid var(--line);border-radius:16px;padding:26px 28px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 10%,var(--panel)),var(--panel));margin-bottom:26px}
@@ -476,6 +532,9 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .pg textarea{width:100%;min-height:260px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;tab-size:2}
 .pg textarea:focus{border-color:var(--accent);outline:none}
 .pg-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pg-bar select{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px}
+.pg-spacer{flex:1}
+.pg-out-head{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 .pg-out{min-height:60px;white-space:pre-wrap}
 button.btn{cursor:pointer;background:var(--card)}
 button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}`;
@@ -592,9 +651,6 @@ fs.writeFileSync(path.join(DOCS, 'docs-index.html'), shell(indexPage, indexBody)
 /* the pages built from the repository's data                          */
 /* ------------------------------------------------------------------ */
 
-const targets = targetList(ROOT);
-const extensions = targetExtensions(ROOT);
-const matrix = readMatrix(DOCS);
 const samples = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'samples.json'), 'utf8'));
 const packagesFile = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'packages.json'), 'utf8'));
 const packages = packagesFile.packages;

@@ -36,6 +36,7 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .side li a{display:block;padding:5px 8px;border-radius:7px;font-size:13px;color:var(--muted)}
 .side li a:hover{background:var(--card);color:var(--text);text-decoration:none}
 .side li a.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--text)}
+.side li a .count{font-size:10px;color:var(--dim);margin-left:4px}
 .side li.hide{display:none}
 .content{padding:28px 34px 80px;min-width:0}
 .hero{border:1px solid var(--line);border-radius:16px;padding:26px 28px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 10%,var(--panel)),var(--panel));margin-bottom:26px}
@@ -129,6 +130,9 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .pg textarea{width:100%;min-height:260px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;tab-size:2}
 .pg textarea:focus{border-color:var(--accent);outline:none}
 .pg-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pg-bar select{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px}
+.pg-spacer{flex:1}
+.pg-out-head{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 .pg-out{min-height:60px;white-space:pre-wrap}
 button.btn{cursor:pointer;background:var(--card)}
 button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}

@@ -4,6 +4,8 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- docs(site): the sidebar is page-aware — a Site block with every page of the site (the current one marked), a block for the current target's five pages, and a collapsible list of the 17 targets; the playground gets an examples menu, an Output heading and a "Why some things do not run here" section
+
 - docs(site): each of the 17 target pages is now five pages — the overview, how setuc compiles to it (the emitter's own design notes, files, diagnostics), what it emits today, how to use it (build, toolchain, the emitted sample) and how it is tested; plus the site-wide Language, Compiler (with the pipeline diagram and a coverage chart) and Goals pages, and a browser Playground that runs the bundled front end and JavaScript backend
 
 ## 0.0.4 — 2026-12-27
