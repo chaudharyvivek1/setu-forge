@@ -29,6 +29,10 @@ step "docs site (every link of the generated site resolves)"
 node tools/gen-docs-site.mjs --check
 check $? "the docs site built from docs/guides, docs/diagnostics, docs/backends, docs/benchmark and docs/fleet has no broken link (WP-106)"
 
+step "public site (docs/*.html: links, head, search index, package versions)"
+node tools/check_site.mjs
+check $? "the built site in docs/ has no broken internal link and every page carries its title, description and share image"
+
 step "commit identity (the owner's, not a lane's)"
 if [ -n "${GITHUB_ACTIONS:-}" ]; then
   echo "skipped in CI (GitHub authors the merge commit)"

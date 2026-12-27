@@ -28,6 +28,7 @@ import {
   updatesPage,
   targetList,
   targetExtensions,
+  TARGET_TITLE,
   readMatrix,
   readmeTestCount,
   packageVersion,
@@ -149,20 +150,55 @@ const ORDER = ['Home', 'guides', 'diagnostics', 'guides', 'architecture', 'guide
 const RANK = (n) => (n === 'readme' ? 0 : n === 'docs' ? 1 : 2);
 groups.sort((a, b) => RANK(a.name) - RANK(b.name) || a.name.localeCompare(b.name));
 
-const nav = () =>
-  groups
-    .map(
-      (g) => `<div class="group" data-group="${esc(g.name)}">
-  <p class="group-title">${esc(g.name === 'readme' ? 'Overview' : g.name === 'docs' ? 'Docs' : g.name.replace(/[-_]/g, ' '))}</p>
-  <ul>${g.items
-    .map(
-      (p) =>
-        `<li><a href="${p.slug}.html" data-slug="${p.slug}">${esc(p.title)}</a></li>`,
-    )
-    .join('')}</ul>
-</div>`,
-    )
-    .join('\n');
+const GROUP_LABEL = (name) =>
+  name === 'readme' ? 'Overview' : name === 'docs' ? 'Docs' : name.replace(/[-_]/g, ' ');
+
+const navItem = (p) =>
+  `<li><a href="${p.slug}.html" data-slug="${p.slug}">${esc(p.title)}</a></li>`;
+
+/** The diagnostic catalogue is split into collapsible families (E10xx, E40xx, W10xx …). */
+function familyOf(p) {
+  const m = /^([EW]\d{2})\d/.exec(p.title ?? '');
+  return m ? `${m[1]}xx` : 'other';
+}
+
+function groupHtml(g) {
+  if (g.name === 'diagnostics') {
+    const fams = new Map();
+    for (const p of g.items) {
+      const f = familyOf(p);
+      if (!fams.has(f)) fams.set(f, []);
+      fams.get(f).push(p);
+    }
+    const blocks = [...fams.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(
+        ([f, items]) =>
+          `<details class="fam"><summary>${esc(f)} <span class="count">${items.length}</span></summary><ul>${items.map(navItem).join('')}</ul></details>`,
+      )
+      .join('\n  ');
+    return `<div class="group" data-group="${esc(g.name)}">
+  <p class="group-title">${esc(GROUP_LABEL(g.name))} <span class="count">${g.items.length}</span></p>
+  ${blocks}
+</div>`;
+  }
+  return `<div class="group" data-group="${esc(g.name)}">
+  <p class="group-title">${esc(GROUP_LABEL(g.name))}</p>
+  <ul>${g.items.map(navItem).join('')}</ul>
+</div>`;
+}
+
+const QUICK_NAV = `<div class="quick">
+  <p class="group-title">Start here</p>
+  <ul>
+    <li><a href="learn.html">Learn Setu</a></li>
+    <li><a href="guides-setup.html">Set up the compiler</a></li>
+    <li><a href="languages.html">Targets</a></li>
+    <li><a href="guides-errors.html">Errors and warnings</a></li>
+  </ul>
+</div>`;
+
+const nav = () => `${QUICK_NAV}\n${groups.map(groupHtml).join('\n')}`;
 
 const PRIMARY_NAV = [
   { key: 'index', label: 'Home', href: 'index.html' },
@@ -256,6 +292,12 @@ function shell(page, body) {
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(description)}" />
+<meta property="og:image" content="${SITE_URL}site/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Setu Forge — an experimental programming language for AI agents" />
+<meta name="twitter:image" content="${SITE_URL}site/og.png" />
+<meta name="twitter:image:alt" content="Setu Forge — an experimental programming language for AI agents" />
 <link rel="stylesheet" href="site/site.css" />
 <link rel="icon" href="site/favicon.svg" type="image/svg+xml" />
 <link rel="sitemap" type="application/xml" href="sitemap.xml" />
@@ -263,19 +305,22 @@ function shell(page, body) {
 <script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
 </head>
 <body data-page="${page.slug}">
+<a class="skip" href="#main">Skip to main content</a>
 <header class="top">
   <a class="brand" href="index.html"><span class="dot"></span>${esc(cfg.name)}</a>
   <span class="tagline">${esc(cfg.tagline)}</span>
-  <input id="q" type="search" placeholder="Filter pages…" aria-label="Filter pages" />
+  <button id="menu" type="button" aria-label="Show documentation menu" aria-expanded="false" aria-controls="side">☰ Docs</button>
+  <input id="q" type="search" placeholder="Search pages…" aria-label="Search pages" autocomplete="off" />
   <a class="gh" href="${repoUrl}" target="_blank" rel="noreferrer">GitHub ↗</a>
   <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
 </header>
+<div id="results" class="results" role="listbox" aria-label="Search results" hidden></div>
 <nav class="mainnav" aria-label="Site">
   ${PRIMARY_NAV.map((n) => `<a href="${n.href}"${page.slug === n.key ? ' class="on"' : ''}>${esc(n.label)}</a>`).join('\n  ')}
 </nav>
 <div class="layout">
   <nav class="side" id="side">${nav()}</nav>
-  <main class="content">
+  <main class="content" id="main">
     ${body}
     <footer class="foot">
       <a href="${repoUrl}/blob/main/${page.rel}">Edit ${esc(page.rel)} on GitHub</a>
@@ -297,6 +342,24 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text);font-size:15px}
 .brand .dot{width:10px;height:10px;border-radius:3px;background:var(--accent)}
 .tagline{color:var(--muted);font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu{display:none;cursor:pointer;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px;white-space:nowrap}.kv span.muted{text-transform:none;letter-spacing:0;font-size:12px}
+.note{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.fam{margin:2px 0}
+.fam summary{cursor:pointer;font-size:12px;color:var(--muted);padding:4px 6px;border-radius:6px;list-style:none}
+.fam summary::-webkit-details-marker{display:none}
+.fam summary::before{content:"▸ ";color:var(--dim)}
+.fam[open] summary::before{content:"▾ "}
+.fam ul{max-height:none}
+.quick{margin-bottom:14px}
+.results{position:fixed;top:53px;left:50%;transform:translateX(-50%);width:min(680px,92vw);max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:6px;z-index:20}
+.results a{display:block;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none}
+.results a:hover,.results a.active{background:var(--card)}
+.results a b{display:block;font-size:13.5px}
+.results a span{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.results .empty{margin:0;padding:10px;font-size:13px;color:var(--muted)}
+.skip{position:absolute;left:-9999px;top:0;background:var(--card);padding:8px 12px;z-index:30}
+.skip:focus{left:8px;top:8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #q{width:200px;max-width:38vw;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px;outline:none}
 #q:focus{border-color:var(--accent)}
 .gh{font-size:13px;color:var(--muted)}.gh:hover{color:var(--text)}
@@ -383,16 +446,42 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .md td.ok{color:var(--ok)}.md td.no{color:#f59e0b}.md td.dim{color:var(--dim)}
 @media (max-width:1100px){.cards4{grid-template-columns:repeat(2,minmax(0,1fr))}.targets{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:860px){.cards2,.cards3,.cards4,.cols2,.kv,.stats{grid-template-columns:1fr}.targets{grid-template-columns:repeat(2,minmax(0,1fr))}.hub{columns:1}.mainnav{top:53px;overflow:auto}
-@media (max-width:860px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}.content{padding:20px 18px 60px}.tagline{display:none}}`;
+@media (max-width:860px){.layout{grid-template-columns:1fr}.side{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}body.menu-open .side{display:block}.content{padding:20px 18px 60px}.tagline{display:none}#menu{display:inline-block}}`;
 
 const JS = `(function(){
-  var side=document.getElementById('side'),q=document.getElementById('q');
+  var side=document.getElementById('side'),q=document.getElementById('q'),box=document.getElementById('results');
   var current=document.body.dataset.page;
   if(side&&current){var a=side.querySelector('a[data-slug="'+current+'"]');if(a){a.classList.add('on');a.scrollIntoView({block:'center'});}}
+  var index=[],indexLoading=false,indexDone=false;
+  function ensureIndex(){
+    if(indexDone||indexLoading)return;
+    indexLoading=true;
+    fetch('site/search.json').then(function(r){return r.json();}).then(function(rows){index=rows;indexDone=true;indexLoading=false;if(q&&q.value.trim())q.dispatchEvent(new Event('input'));}).catch(function(){indexLoading=false;});
+  }
+  if(q)q.addEventListener('focus',ensureIndex);
+  function esc(t){return String(t).replace(/[&<>]/g,function(c){return c==='&'?'&amp;':c==='<'?'&lt;':'&gt;';});}
+  function render(v){
+    if(!box)return;
+    if(!v){box.hidden=true;box.innerHTML='';return;}
+    var hits=[];
+    for(var i=0;i<index.length&&hits.length<30;i++){
+      var row=index[i];
+      var hay=(row.t+' '+(row.d||'')).toLowerCase();
+      if(hay.indexOf(v)>=0)hits.push(row);
+    }
+    if(hits.length===0){box.innerHTML='<p class="empty">No results for "'+esc(v)+'"</p>';}
+    else{
+      box.innerHTML=hits.map(function(r){
+        var d=r.d||'',p=d.toLowerCase().indexOf(v);
+        var ex=p>40?d.slice(p-40,p+120):d.slice(0,160);
+        return '<a href="'+r.s+'.html" role="option"><b>'+esc(r.t)+'</b><span>'+esc(ex)+'</span></a>';
+      }).join('');
+    }
+    box.hidden=false;
+  }
   if(q&&side){
-    var index=null;
-    fetch('site/search.json').then(function(r){return r.json();}).then(function(rows){index=rows;}).catch(function(){});
     q.addEventListener('input',function(){
+      ensureIndex();
       var v=q.value.trim().toLowerCase();
       side.querySelectorAll('.group').forEach(function(g){
         var any=false;
@@ -400,20 +489,40 @@ const JS = `(function(){
           var slug=li.querySelector('a')?li.querySelector('a').dataset.slug:'';
           var text=li.textContent.toLowerCase();
           var hit=!v||text.indexOf(v)>=0;
-          if(!hit&&index){
+          if(!hit){
             var row=index.find(function(x){return x.s===slug;});
             if(row&&row.d&&row.d.toLowerCase().indexOf(v)>=0)hit=true;
           }
           li.classList.toggle('hide',!hit); if(hit)any=true;
         });
         g.classList.toggle('hide',!any);
+        g.querySelectorAll('details').forEach(function(d){ if(v) d.open=true; });
       });
+      render(v);
     });
     document.addEventListener('keydown',function(e){
       if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}
-      if(e.key==='Escape'&&document.activeElement===q){q.value='';q.dispatchEvent(new Event('input'));q.blur();}
+      if(e.key==='Escape'){ if(document.activeElement===q){q.value='';q.dispatchEvent(new Event('input'));q.blur();} if(box)box.hidden=true; }
+      if(box&&!box.hidden&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
+        var items=[].slice.call(box.querySelectorAll('a'));
+        if(!items.length)return;
+        e.preventDefault();
+        var i=-1;items.forEach(function(x,ix){if(x.classList.contains('active'))i=ix;});
+        i=e.key==='ArrowDown'?(i+1)%items.length:(i-1+items.length)%items.length;
+        items.forEach(function(x){x.classList.remove('active');});
+        items[i].classList.add('active');items[i].scrollIntoView({block:'nearest'});
+      }
+      if(e.key==='Enter'&&box&&!box.hidden){
+        var act=box.querySelector('a.active')||box.querySelector('a');
+        if(act){e.preventDefault();location.href=act.getAttribute('href');}
+      }
     });
   }
+  var menu=document.getElementById('menu');
+  if(menu)menu.addEventListener('click',function(){
+    var open=document.body.classList.toggle('menu-open');
+    menu.setAttribute('aria-expanded',open?'true':'false');
+  });
   var btn=document.getElementById('theme');
   if(btn)btn.addEventListener('click',function(){
     var next=document.documentElement.dataset.theme==='dark'?'light':'dark';
@@ -454,7 +563,9 @@ fs.writeFileSync(path.join(DOCS, 'docs-index.html'), shell(indexPage, indexBody)
 const targets = targetList(ROOT);
 const extensions = targetExtensions(ROOT);
 const matrix = readMatrix(DOCS);
-const packages = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'packages.json'), 'utf8')).packages;
+const packagesFile = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'packages.json'), 'utf8'));
+const packages = packagesFile.packages;
+const packagesChecked = packagesFile.checked ?? null;
 
 /** The changelog as HTML: the part of CHANGELOG.md under `## Unreleased` and the releases. */
 function changelogHtml() {
@@ -474,6 +585,7 @@ const siteCtx = {
   matrix,
   root: ROOT,
   packages,
+  packagesChecked,
   tests: readmeTestCount(ROOT),
   diagnostics: diagnosticPages(DOCS),
   version: packageVersion(ROOT),
@@ -515,7 +627,7 @@ const generated = [
   },
   ...targets.map((t) => ({
     slug: `languages-${t}`,
-    title: `${t} backend`,
+    title: `Setu to ${TARGET_TITLE[t] ?? t} — backend support and examples`,
     description: `The ${t} backend of the Setu compiler: what it emits today, how to build for it, and how it is checked in CI.`,
     body: languagePage(siteCtx, t),
   })),
@@ -561,14 +673,15 @@ fs.writeFileSync(
 /** The search index: one row per page, the title and the first words of the body. */
 const searchIndex = allSlugs.map((p) => {
   const md = pages.find((x) => x.slug === p.slug);
+  const gen = generated.find((g) => g.slug === p.slug);
   const text = md
     ? md.md
         .replace(/```[\s\S]*?```/g, ' ')
         .replace(/[#>*`|_\[\]()]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
-        .slice(0, 600)
-    : '';
+        .slice(0, 2000)
+    : (gen?.description ?? '').slice(0, 2000);
   return { s: p.slug, t: p.title, g: p.group, d: text };
 });
 fs.writeFileSync(path.join(DOCS, 'site', 'search.json'), JSON.stringify(searchIndex));

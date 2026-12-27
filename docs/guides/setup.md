@@ -8,7 +8,7 @@ Two ways to get `setuc`: the npm package, or a build from the repository.
 
 ```bash
 npm install -g setuc
-setuc --version        # setuc 0.0.2
+setuc --version        # setuc 0.0.3
 ```
 
 The package needs Node 20 or newer and has no runtime dependency. `setuc` is the `bin` entry

@@ -21,9 +21,9 @@ An AI agent that writes code today has three problems:
    the model never sees why.
 3. **Context is expensive** — reading a 600-line file costs tokens on every turn.
 
-Setu attacks all three: one typed source compiled to many targets, a compiler that refuses wrong
-programs with a *code, cause and fix* per diagnostic, and a compiler-generated **module summary**
-the model reads instead of the source.
+Setu attacks all three: one typed source that can be emitted for many targets, a compiler that
+reports a wrong program with a *code, cause and fix* per diagnostic, and a compiler-generated
+**module summary** the model reads instead of the source.
 
 ## What the compiler (`setuc`) provides
 
@@ -31,7 +31,7 @@ the model reads instead of the source.
 |---|---|---|
 | **17 target backends** | one source → JavaScript, Python, TypeScript, Java, Go, Rust, C#, C++, Swift, Kotlin, WASM, SQL, PHP, Ruby, Lua, Dart, Zig | `src/backend/`; `setuc build --target` accepts all 17, 11 of them compiled and run in CI |
 | **Pipeline with a real IR** | lexer → parser → CST → AST → name resolution → type check → effect check → HIR → **SIR (84 opcodes + verifier)** → optimisation passes → backend | `setuc sir examples/hello.setu --passes const-fold,cse,dce` |
-| **288 diagnostic codes**, each with a code, a cause and a fix | a wrong program is rejected *before* code is generated | e.g. `E4026` assignment to an immutable `let`; 495 catalogue pages (310 from the compiler's record tables, 185 plan-only) |
+| **288 diagnostic codes**, each with a code, a cause and a fix | `setuc check` exits 1 on any error diagnostic; an emission error stops `build`, an analysis diagnostic is printed beside the output | e.g. `E4026` assignment to an immutable `let`; 495 catalogue pages (310 from the compiler's record tables, 185 plan-only) |
 | **Structured output for tools** | `check --format json` / `--format sarif` — machine-readable diagnostics for an agent loop | JSON with `schemaVersion`, `diagnostics[]`, `summary` |
 | **`setuc explain`** | compact JSON description of a module (items, signatures, effects) | run it on `examples/hello.setu` |
 | **`setuc duplicates`** | the duplicate-helper report: module-level functions with the same body or name shape | `setuc duplicates bootstrap/lexer.setu` (3 findings in 21 functions) |

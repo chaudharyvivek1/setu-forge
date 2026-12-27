@@ -1,10 +1,10 @@
 {
-  "note": "The packages the site lists. Versions and dates were read from the npm and PyPI registries on 2026-12-27; the registry link on each card is the place to check the current one.",
+  "note": "The packages the site lists. Versions were read from the npm and PyPI registries on 2026-12-27 (the `checked` date); the registry link on each card is the place to check the current one. Only setuc is this repository; the rest are related projects.",
   "packages": [
     {
       "name": "setuc",
       "registry": "npm",
-      "version": "0.0.2",
+      "version": "0.0.3",
       "date": "2026-12-27",
       "status": "live",
       "summary": "The Setu compiler: **this repository**. `setuc check`, `build`, `run`, `explain`, `duplicates`, `fmt`, `sir` and `ledger` — 17 build targets, 495 diagnostic catalogue pages, no runtime dependency.",
@@ -37,7 +37,8 @@
           "label": "source",
           "url": "https://github.com/chaudharyvivek1/RagForge"
         }
-      ]
+      ],
+      "related": true
     },
     {
       "name": "forge3d-mcp",
@@ -55,7 +56,8 @@
           "label": "source",
           "url": "https://github.com/chaudharyvivek1/forge3d"
         }
-      ]
+      ],
+      "related": true
     },
     {
       "name": "dubforge",
@@ -73,7 +75,8 @@
           "label": "source",
           "url": "https://github.com/chaudharyvivek1/dubforge"
         }
-      ]
+      ],
+      "related": true
     },
     {
       "name": "folderhost",
@@ -91,7 +94,8 @@
           "label": "source",
           "url": "https://github.com/chaudharyvivek1/folderhost"
         }
-      ]
+      ],
+      "related": true
     },
     {
       "name": "forge3d-studio",
@@ -105,7 +109,9 @@
           "label": "source",
           "url": "https://github.com/chaudharyvivek1/forge3d"
         }
-      ]
+      ],
+      "related": true
     }
-  ]
+  ],
+  "checked": "2026-12-27"
 }
