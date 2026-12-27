@@ -1,0 +1,5 @@
+module mul
+
+pub fn mul(x: int, y: int) -> int {
+  return x * y
+}

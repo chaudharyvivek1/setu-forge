@@ -1,0 +1,6 @@
+// mm02-two-modules — two imports, two aliases, both used.
+import "add" as a
+import "mul" as m
+
+print(a.add(2, 3))
+print(m.mul(4, 5))

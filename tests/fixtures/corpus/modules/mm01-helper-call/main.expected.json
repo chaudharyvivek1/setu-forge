@@ -1,0 +1,10 @@
+{
+  "id": "mm01-helper-call",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "42",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

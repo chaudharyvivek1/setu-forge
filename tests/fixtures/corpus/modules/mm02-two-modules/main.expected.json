@@ -1,0 +1,10 @@
+{
+  "id": "mm02-two-modules",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "5\n20",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

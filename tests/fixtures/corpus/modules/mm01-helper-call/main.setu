@@ -1,0 +1,4 @@
+// mm01-helper-call — a module imports one function and prints its result.
+import "math" as m
+
+print(m.double(21))

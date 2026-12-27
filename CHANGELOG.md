@@ -4,6 +4,7 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- backlog A-07b: the multi-module conformance corpus — 5 import cases, each checked clean and run on js
 - backlog A-07a: `import "path" as name` works end to end on the JavaScript target — check clean, run prints 42, E3005/E3006/E3004 reported, one file per module
 - backlog A-10: the token benchmark on a real program — bootstrap/lexer.setu (650 lines) module summary saves 61.3 % (3,421 -> 1,323 tokens), above the 55 % claim
 - backlog A-09: the README module map marks every library-only module **library**

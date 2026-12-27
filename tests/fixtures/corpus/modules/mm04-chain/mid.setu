@@ -1,0 +1,6 @@
+// A module that itself imports: the loader follows the chain.
+import "lib/leaf" as leaf
+
+pub fn step(x: int) -> int {
+  return leaf.bump(x) + 1
+}

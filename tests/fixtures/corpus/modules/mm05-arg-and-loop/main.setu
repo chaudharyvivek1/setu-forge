@@ -1,0 +1,10 @@
+// mm05-arg-and-loop — the imported function is called in a loop with a computed argument.
+import "sum" as s
+
+let mut total = 0
+let mut i = 1
+while i <= 4 {
+  total = total + s.square(i)
+  i = i + 1
+}
+print(total)
