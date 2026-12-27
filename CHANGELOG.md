@@ -4,6 +4,7 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- feat(website): a real site — landing, learn, docs hub, a page per target (17), packages, updates, primary nav, per-page SEO (meta, Open Graph, Twitter, JSON-LD), sitemap.xml, robots.txt, search index
 - fix(audit B-03): the trait impl checker compares the method signature (parameter count, parameter types, return type), not only the name; a signature that is not the trait's is E3011 at the method
 - fix(audit B-01, B-07): a user `fn round`/`abs`/`min`/`max` shadows the builtin on every target (the HIR marks a genuine prelude call); a user binding named `Math` no longer breaks `9 / 2` (the shim carries trunc/abs/round/…)
 - fix(audit B-04): std.math prelude builtins and `.len()` work on the Python and TypeScript backends (sqrt, floor, ceil, ln, cos, sin, abs, min, max, round; `__setu.len` counts UTF-16 units like JS)

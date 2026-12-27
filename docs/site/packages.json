@@ -1,0 +1,111 @@
+{
+  "note": "The packages the site lists. Versions and dates were read from the npm and PyPI registries on 2026-12-27; the registry link on each card is the place to check the current one.",
+  "packages": [
+    {
+      "name": "setuc",
+      "registry": "npm",
+      "version": "0.0.2",
+      "date": "2026-12-27",
+      "status": "live",
+      "summary": "The Setu compiler: **this repository**. `setuc check`, `build`, `run`, `explain`, `duplicates`, `fmt`, `sir` and `ledger` — 17 build targets, 495 diagnostic catalogue pages, no runtime dependency.",
+      "install": "npm install -g setuc",
+      "links": [
+        {
+          "label": "npm",
+          "url": "https://www.npmjs.com/package/setuc"
+        },
+        {
+          "label": "source",
+          "url": "https://github.com/chaudharyvivek1/setu-forge"
+        }
+      ]
+    },
+    {
+      "name": "ragforge-db",
+      "registry": "npm",
+      "version": "1.2.0",
+      "date": "2026-12-25",
+      "status": "live",
+      "summary": "RagForge — a segmented vector database for RAG: JSON segments, an IVF router, API keys, rate limits, probes and metrics, behind a sharded router.",
+      "install": "npm install ragforge-db",
+      "links": [
+        {
+          "label": "npm",
+          "url": "https://www.npmjs.com/package/ragforge-db"
+        },
+        {
+          "label": "source",
+          "url": "https://github.com/chaudharyvivek1/RagForge"
+        }
+      ]
+    },
+    {
+      "name": "forge3d-mcp",
+      "registry": "PyPI",
+      "version": "0.7.1",
+      "status": "live",
+      "summary": "One MCP server and agent skill that lets any AI agent design, validate and export 3D models.",
+      "install": "pip install forge3d-mcp",
+      "links": [
+        {
+          "label": "PyPI",
+          "url": "https://pypi.org/project/forge3d-mcp/"
+        },
+        {
+          "label": "source",
+          "url": "https://github.com/chaudharyvivek1/forge3d"
+        }
+      ]
+    },
+    {
+      "name": "dubforge",
+      "registry": "PyPI",
+      "version": "0.9.3",
+      "status": "live",
+      "summary": "One MCP server and agent skill that dubs any video into any language using the model and voice the agent picks.",
+      "install": "pip install dubforge",
+      "links": [
+        {
+          "label": "PyPI",
+          "url": "https://pypi.org/project/dubforge/"
+        },
+        {
+          "label": "source",
+          "url": "https://github.com/chaudharyvivek1/dubforge"
+        }
+      ]
+    },
+    {
+      "name": "folderhost",
+      "registry": "PyPI",
+      "version": "1.19.1",
+      "status": "live",
+      "summary": "A token-protected terminal and file API for exactly one folder, made for remote agents.",
+      "install": "pip install folderhost",
+      "links": [
+        {
+          "label": "PyPI",
+          "url": "https://pypi.org/project/folderhost/"
+        },
+        {
+          "label": "source",
+          "url": "https://github.com/chaudharyvivek1/folderhost"
+        }
+      ]
+    },
+    {
+      "name": "forge3d-studio",
+      "registry": "PyPI",
+      "version": null,
+      "status": "upcoming",
+      "summary": "The desktop studio for forge3d. The release is waiting on a PyPI trusted publisher; the package is not on the registry yet.",
+      "install": null,
+      "links": [
+        {
+          "label": "source",
+          "url": "https://github.com/chaudharyvivek1/forge3d"
+        }
+      ]
+    }
+  ]
+}

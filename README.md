@@ -1,7 +1,7 @@
 # Setu Forge
 
 [![ci](https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-2%2C169%20passing-brightgreen)](https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml)
+[![tests](https://img.shields.io/badge/tests-2%2C327%20passing-brightgreen)](https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)](package.json)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![work packages](https://img.shields.io/badge/work%20packages-150%2F150%20merged-blueviolet)](ops/ledger.json)
@@ -10,9 +10,9 @@
 **Setu** is a programming language for AI agents, and **`setuc`** is its compiler: one typed
 source, **17 targets**, and no silent mistakes.
 
-> One source. Eighteen targets. No silent mistakes.
+> One typed source. 17 targets. No silent mistakes.
 
-**Docs site:** <https://chaudharyvivek1.github.io/setu-forge/>
+**Website:** <https://chaudharyvivek1.github.io/setu-forge/> — [Learn Setu](https://chaudharyvivek1.github.io/setu-forge/learn.html), [Documentation](https://chaudharyvivek1.github.io/setu-forge/docs.html), [Targets](https://chaudharyvivek1.github.io/setu-forge/languages.html), [Packages](https://chaudharyvivek1.github.io/setu-forge/packages.html), [Updates](https://chaudharyvivek1.github.io/setu-forge/updates.html)
 
 ## Status
 

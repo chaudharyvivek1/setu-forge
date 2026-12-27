@@ -47,4 +47,49 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .md th{background:var(--card);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .md tr:last-child td{border-bottom:0}
 .foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);display:flex;gap:8px;flex-wrap:wrap}
+.mainnav{display:flex;gap:4px;flex-wrap:wrap;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:53px;z-index:9}
+.mainnav a{padding:9px 12px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent}
+.mainnav a:hover{color:var(--text);text-decoration:none}
+.mainnav a.on{color:var(--text);border-bottom-color:var(--accent)}
+.side{top:97px;max-height:calc(100vh - 97px)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card)}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em}
+.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.cards2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.cards4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card)}
+.card h2{margin:0 0 10px;font-size:16px}
+.card h3{margin:0 0 8px;font-size:15px}
+.card p{margin:0 0 8px;font-size:13.5px;color:var(--muted)}
+.card.link{display:block;color:inherit}
+.card.link:hover{border-color:var(--accent);text-decoration:none}
+.code{margin:10px 0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:12.5px;line-height:1.6;overflow:auto}
+.code code{background:none;border:0;padding:0}
+.muted{color:var(--muted);font-size:13px}
+.section{margin-top:38px;font-size:22px;letter-spacing:-.02em}
+.targets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0}
+.target{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+.target:hover{border-color:var(--accent);text-decoration:none}
+.t-name{font-weight:600;font-size:13px}
+.t-ext{font-size:11px;color:var(--dim);font-family:ui-monospace,monospace}
+.steps{padding-left:1.3em}
+.steps li{margin:.35em 0}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.kv>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.kv span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.kv b{font-size:13px}
+.badge{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--line)}
+.badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.badge.dim{color:var(--dim)}
+.hub{columns:2;column-gap:26px;padding-left:1.2em}
+.hub li{break-inside:avoid;margin:.2em 0;font-size:13.5px}
+.hub-top{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px}
+.count{font-size:12px;color:var(--dim);font-weight:400;margin-left:6px}
+.pkg h3{display:flex;align-items:center;gap:4px}
+.md td.ok{color:var(--ok)}.md td.no{color:#f59e0b}.md td.dim{color:var(--dim)}
+@media (max-width:1100px){.cards4{grid-template-columns:repeat(2,minmax(0,1fr))}.targets{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:860px){.cards2,.cards3,.cards4,.cols2,.kv,.stats{grid-template-columns:1fr}.targets{grid-template-columns:repeat(2,minmax(0,1fr))}.hub{columns:1}.mainnav{top:53px;overflow:auto}
 @media (max-width:860px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}.content{padding:20px 18px 60px}.tagline{display:none}}
