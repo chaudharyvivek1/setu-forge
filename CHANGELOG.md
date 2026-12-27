@@ -4,6 +4,7 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- new command: `setuc duplicates <file.setu>` — the duplicate-helper report (same body or same name shape); exit 0 clean, 1 when the file does not check
 - the trait impl checker (E3009, E3026, E3011, E3012) runs in setuc check
 - fix: `int / int` is integer division on every backend — the JavaScript and Python backends emitted float division (`9 / 2` printed 4.5) while the type checker and wasm said int; the corpus `ari04-div` and the teaching example follow (A-12)
 - fix(wasm): a bool prints `true`/`false` (new `print_bool` host import) instead of `1`/`0` — found by the A-08 probes; int `/` truncation recorded as A-12 (open)

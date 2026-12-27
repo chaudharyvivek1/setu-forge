@@ -19,7 +19,7 @@ source, **17 targets**, and no silent mistakes.
 | | |
 |---|---|
 | Work packages | **150 / 150 merged** — phases 0–5 complete, plus nine gap-closure packages |
-| Tests | **2,274** (2,268 pass, 6 skipped — the JDK-only Java runtime cases) |
+| Tests | **2,277** (2,271 pass, 6 skipped — the JDK-only Java runtime cases) |
 | Gate | `bash tools/verify.sh` — typecheck, build, tests, docs, determinism — **green on `main`** |
 | Compiler | ~126k lines of TypeScript, Node 20, no runtime dependency |
 | Backends | **17** emitters under `src/backend/` |
@@ -95,14 +95,14 @@ are a library you import, not part of the compiler pipeline.
 | effects, contracts | `src/effects/`, `src/contracts/` **library** |
 | middle end | `src/hir/`, `src/sir/` (incl. `lower.ts` — HIR to SIR), `src/mono/` **library**, `src/closures/` **library**, `src/passes/` |
 | backends | `src/backend/` — 17 emitters, each with its own diagnostics and runtime shim |
-| checks | `src/ownership/` (borrow), `src/concurrency/` (lock order, send rules), `src/duplicates/` **library** |
+| checks | `src/ownership/` (borrow), `src/concurrency/` (lock order, send rules), `src/duplicates/` (the `setuc duplicates` command) |
 | agent language | `src/agents/` (blocks, tools, prompts, LLM calls — the JS backend emits an `agent` block as a descriptor), `src/tasks/` **library**, `src/async/` **library**, `src/handlers/` **library** |
 | agent runtime | `src/runtime/` (scheduler, handoff queue, trace, policy, memory store), `src/contextpack/`, `src/replay/`, `src/postmortem/` — all **library**: no CLI command runs an agent, and nothing executes a tool from a model response |
 | long-task tooling | `src/ledger/` (the `setuc ledger` command), `src/checkpoint/` **library**, `src/gates/` **library**, `src/assumptions/` **library**, `src/constraints/` **library**, `src/atomic/` **library**, `src/budget/` **library**, `src/handoff/` **library**, `src/selfcheck/` **library** |
 | fleet | `src/fleet/` — registry from the plan documents, delegation tree, budgets, owner check, handoff validation, duplicate-work detector **library** |
 | verification | `src/conformance/`, `src/fuzz/` (differential), `src/mutation/`, `src/proofs/`, `src/modelcheck/`, `src/costmodel/`, `src/benchmark/` **library** |
 | support | `src/diagnostics/`, `src/sourcemap/` **library**, `src/summary/` **library**, `src/incremental/` **library**, `src/build/` **library**, `src/lsp/` **library**, `src/migrate/` **library**, `src/release/` **library** |
-| CLI | `src/cli.ts` — `setuc check`, `build`, `run`, `explain`, `fmt`, `sir`, `ledger` |
+| CLI | `src/cli.ts` — `setuc check`, `build`, `run`, `explain`, `duplicates`, `fmt`, `sir`, `ledger` |
 
 ## Install and run
 

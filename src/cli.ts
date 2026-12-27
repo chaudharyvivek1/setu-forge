@@ -9,6 +9,7 @@
  *     setuc build <file.setu> --target <target> [--out <path>]
  *     setuc run   <file.setu>
  *     setuc explain <file.setu>
+  setuc duplicates <file.setu>
  *     setuc fmt   <file.setu> [--check] [--write]
  *     setuc sir   <file.setu> [--passes <a,b,c>] [--verify|--no-verify] [--format text|json]
  *     setuc ledger add <ledger-file> --file <path> --check <name> [--span <span>] [--note <text>] [--id <id>]
@@ -118,6 +119,7 @@ import {
   type ProgramFrontEndResult,
   type ProgramModule,
 } from "./build/pipeline.js";
+import { checkDuplicates } from "./duplicates/check.js";
 import { emitJsProgram, jsFilePathOfModuleId } from "./backend/js/modules.js";
 import type { GenericParam, Item, Param, SourceFile, Type } from "./frontend/ast.js";
 import { lower as lowerCstToAst } from "./frontend/cst-to-ast.js";
@@ -186,6 +188,7 @@ Usage:
   setuc build <file.setu> --target <target> [--out <path>]
   setuc run <file.setu>
   setuc explain <file.setu>
+  setuc duplicates <file.setu>
   setuc fmt <file.setu> [--check] [--write]
   setuc sir <file.setu> [--passes <a,b,c>] [--verify|--no-verify] [--format text|json]
   setuc ledger add <ledger-file> --file <path> --check <name> [--span <span>] [--note <text>] [--id <id>]
@@ -202,6 +205,9 @@ Commands:
   run      Build JavaScript and run it with node. The program's stdout and stderr are forwarded
            and the command exits with the program's exit code.
   explain  Print a compact JSON description of the module: its items and their types.
+  duplicates  Print the duplicate-helper report: module-level functions with the same body, or
+           the same name shape (parse_a / parse_b). A report, not a diagnostic: exit 0 when the
+           file checks clean, 1 when it does not.
   fmt      Lay the file out in the canonical Setu style and print the result. --check prints a
            diff and exits 1 when the file is not formatted; --write rewrites the file in place.
   sir      Lower the file to SIR (HIR to SIR) and print the SIR text. --passes <a,b,c> runs the
@@ -1164,6 +1170,32 @@ function runExplain(argv: readonly string[], io: CliIo): CliResult {
   return { code: 0, stdout: `${JSON.stringify(description, null, 2)}\n`, stderr: "" };
 }
 
+// ---- duplicates: the AST duplicate helper check -----------------------------------------------
+
+/** `setuc duplicates <file.setu>`: the duplicate-helper report of one file (WP-127).
+ *
+ * The check is the plan's long-task check of the same name (`src/duplicates/check.ts`): two
+ * module-level functions with the same body, or the same name shape (`parse_a` / `parse_b`),
+ * are a finding. It is a report, not a diagnostic — a duplicate helper is a smell, not an error
+ * — so the command exits 0 when the file checks clean and 1 when it does not. */
+function runDuplicates(argv: readonly string[], io: CliIo): CliResult {
+  const parsed = parseArgs(argv, []);
+  if (!parsed.ok) return usageError(`setuc duplicates: ${parsed.message}`);
+  const file = singleFile("duplicates", parsed.positional);
+  if (typeof file !== "string") return usageError(file.error);
+
+  const source = readSource("duplicates", file, io);
+  if (isErrorResult(source)) return usageError(source.error);
+
+  const analysis = analyzeSource(source);
+  if (!analysis.ok) {
+    const records = toRecords(analysis.diagnostics, file, source);
+    return { code: 1, stdout: "", stderr: renderDiagnostics(records, { [file]: source }) };
+  }
+  const report = checkDuplicates(analysis.ast, source);
+  return { code: 0, stdout: report.text.endsWith("\n") ? report.text : `${report.text}\n`, stderr: "" };
+}
+
 // ---- fmt: the canonical layout of one file ----------------------------------------------------
 
 /** One line of a line-level diff. */
@@ -1769,7 +1801,8 @@ export function run(argv: readonly string[], io: CliIo = defaultIo): CliResult {
     command === "explain" ||
     command === "fmt" ||
     command === "sir" ||
-    command === "ledger"
+    command === "ledger" ||
+    command === "duplicates"
   ) {
     if (rest.includes("--help") || rest.includes("-h")) {
       return { code: 0, stdout: USAGE, stderr: "" };
@@ -1780,6 +1813,7 @@ export function run(argv: readonly string[], io: CliIo = defaultIo): CliResult {
     if (command === "fmt") return runFormat(rest, io);
     if (command === "sir") return runSir(rest, io);
     if (command === "ledger") return runLedger(rest, io);
+    if (command === "duplicates") return runDuplicates(rest, io);
     return runExplain(rest, io);
   }
   return usageError(`setuc: unknown command '${command}'`);

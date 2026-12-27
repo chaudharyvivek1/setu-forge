@@ -37,8 +37,10 @@ through `setuc sir --passes match-lower`. Same for `src/ownership/check.ts`,
 `setuc check`, an unreachable arm **W1006**. **A-06** wired the ownership checker (E60xx, e.g.
 E6004 double move) and the concurrency checker (E61xx, e.g. E6010 lock order cycle) into
 `runFrontEnd` as well, and the **trait impl checker** (E3009 unknown trait, E3026 two impls,
-E3011 missing method, E3012 method the trait does not declare). Contracts, duplicates, mono and
-closures remain library-only.
+E3011 missing method, E3012 method the trait does not declare). The **duplicate helper check**
+(`src/duplicates/`) got a CLI path of its own: `setuc duplicates <file.setu>` prints the report
+(3 findings in 21 functions of `bootstrap/lexer.setu`). Contracts, mono and closures remain
+library-only.
 
 ## A-4 — the npm tarball ships the ledger and the fleet registry (P2)  — **FIXED (A-04)**
 

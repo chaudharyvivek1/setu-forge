@@ -34,6 +34,7 @@ the model reads instead of the source.
 | **288 diagnostic codes**, each with a code, a cause and a fix | a wrong program is rejected *before* code is generated | e.g. `E4026` assignment to an immutable `let`; 495 catalogue pages (310 from the compiler's record tables, 185 plan-only) |
 | **Structured output for tools** | `check --format json` / `--format sarif` — machine-readable diagnostics for an agent loop | JSON with `schemaVersion`, `diagnostics[]`, `summary` |
 | **`setuc explain`** | compact JSON description of a module (items, signatures, effects) | run it on `examples/hello.setu` |
+| **`setuc duplicates`** | the duplicate-helper report: module-level functions with the same body or name shape | `setuc duplicates bootstrap/lexer.setu` (3 findings in 21 functions) |
 | **Formatter, module summary, LSP, source maps, incremental build** | the tooling a language server / agent needs | `src/lsp`, `src/summary`, `src/sourcemap`, `src/incremental` |
 | **Verification machinery** | conformance corpus, differential fuzzing, mutation testing, proofs, model checking, cost model | `src/conformance`, `src/fuzz`, `src/mutation`, `src/proofs`, `src/modelcheck`, `src/costmodel` |
 | **Long-task tooling** | ledger, checkpoint/resume, gates, assumption log, budgets, handoff, self-check | `setuc ledger add/verify/status`; `src/ledger`, `src/checkpoint`, `src/gates` |
@@ -97,7 +98,7 @@ verified against the original — and it exposed four compiler gaps that are now
 
 ## Honest status — what is real today
 
-- **Tests:** 2,274 (2,268 pass, 6 skipped); the gate is `bash tools/verify.sh`.
+- **Tests:** 2,277 (2,271 pass, 6 skipped); the gate is `bash tools/verify.sh`.
 - **Works today:** the conformance corpus runs on the JavaScript and Python targets (both
   200/200; TypeScript is compile-only on Node 20); the core language above compiles and runs.
   Eleven backends — java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql — are compiled and
