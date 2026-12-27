@@ -99,4 +99,4 @@ to the resolver and its declarations to the type checker, and the JavaScript tar
 file per module (`import { double } from "./math.mjs"`). `setuc check main.setu` is clean and
 `setuc run main.setu` prints 42. A missing module, an unknown item and a private item report
 E3005, E3006 and E3004. The other 16 targets emit the entry module only; a module import cycle is
-not yet reported (E3007). A-07b (the multi-module corpus) is next.
+not yet reported (E3007). **A-07b:** the multi-module corpus is in place — 5 cases under `tests/fixtures/corpus/modules/` (helper call, two modules, nested path, chain of imports, argument in a loop), each checked clean and run on the js target by `tests/conformance/multi-module.test.ts`.

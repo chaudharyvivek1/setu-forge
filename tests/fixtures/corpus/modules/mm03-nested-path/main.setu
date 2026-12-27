@@ -1,0 +1,4 @@
+// mm03-nested-path — the import path has a directory segment, resolved beside the entry file.
+import "lib/triple" as t
+
+print(t.triple(14))

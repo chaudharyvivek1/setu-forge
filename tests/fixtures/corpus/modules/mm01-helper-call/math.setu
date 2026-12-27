@@ -1,0 +1,6 @@
+// The imported module: one public function.
+module math
+
+pub fn double(x: int) -> int {
+  return x * 2
+}

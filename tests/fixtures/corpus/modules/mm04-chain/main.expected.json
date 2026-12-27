@@ -1,0 +1,10 @@
+{
+  "id": "mm04-chain",
+  "kind": "run",
+  "targets": [
+    "js"
+  ],
+  "expectStdout": "16",
+  "expectExitCode": 0,
+  "expectDiagnostics": []
+}

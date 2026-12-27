@@ -1,0 +1,4 @@
+// mm04-chain — the entry imports a module that imports another one.
+import "mid" as mid
+
+print(mid.step(5))
