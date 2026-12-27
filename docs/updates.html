@@ -54,15 +54,11 @@
   <a href="updates.html" class="on">Updates</a>
 </nav>
 <div class="layout">
-  <nav class="side" id="side"><div class="quick">
-  <p class="group-title">Start here</p>
-  <ul>
-    <li><a href="learn.html">Learn Setu</a></li>
-    <li><a href="guides-setup.html">Set up the compiler</a></li>
-    <li><a href="languages.html">Targets</a></li>
-    <li><a href="guides-errors.html">Errors and warnings</a></li>
-  </ul>
+  <nav class="side" id="side"><div class="group" data-group="site">
+  <p class="group-title">Site</p>
+  <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates" class="on">Updates</a></li></ul>
 </div>
+<details class="fam"><summary>Targets <span class="count">17</span></summary><ul><li><a href="languages-js.html" data-slug="languages-js">JavaScript <span class="count">js</span></a></li><li><a href="languages-py.html" data-slug="languages-py">Python <span class="count">py</span></a></li><li><a href="languages-ts.html" data-slug="languages-ts">TypeScript <span class="count">ts</span></a></li><li><a href="languages-java.html" data-slug="languages-java">Java <span class="count">java</span></a></li><li><a href="languages-go.html" data-slug="languages-go">Go <span class="count">go</span></a></li><li><a href="languages-rust.html" data-slug="languages-rust">Rust <span class="count">rust</span></a></li><li><a href="languages-cs.html" data-slug="languages-cs">C# <span class="count">cs</span></a></li><li><a href="languages-cpp.html" data-slug="languages-cpp">C++ <span class="count">cpp</span></a></li><li><a href="languages-swift.html" data-slug="languages-swift">Swift <span class="count">swift</span></a></li><li><a href="languages-kotlin.html" data-slug="languages-kotlin">Kotlin <span class="count">kotlin</span></a></li><li><a href="languages-wasm.html" data-slug="languages-wasm">WebAssembly <span class="count">wasm</span></a></li><li><a href="languages-sql.html" data-slug="languages-sql">SQL <span class="count">sql</span></a></li><li><a href="languages-php.html" data-slug="languages-php">PHP <span class="count">php</span></a></li><li><a href="languages-ruby.html" data-slug="languages-ruby">Ruby <span class="count">ruby</span></a></li><li><a href="languages-lua.html" data-slug="languages-lua">Lua <span class="count">lua</span></a></li><li><a href="languages-dart.html" data-slug="languages-dart">Dart <span class="count">dart</span></a></li><li><a href="languages-zig.html" data-slug="languages-zig">Zig <span class="count">zig</span></a></li></ul></details>
 <div class="group" data-group="readme">
   <p class="group-title">Overview</p>
   <ul><li><a href="docs-index.html" data-slug="docs-index">All pages</a></li><li><a href="readme.html" data-slug="readme">Setu Forge</a></li></ul>
@@ -141,7 +137,10 @@
 <p>All notable changes to Setu Forge. One line per merged work package, newest first.</p>
 <h2>Unreleased</h2>
 <ul>
-<li>docs(site): each of the 17 target pages is now five pages — the overview, how setuc compiles to it (the emitter&#39;s own design notes, files, diagnostics), what it emits today, how to use it (build, toolchain, the emitted sample) and how it is tested; plus the site-wide Language, Compiler (with the pipeline diagram and a coverage chart) and Goals pages, and a browser Playground that runs the bundled front end and JavaScript backend</li>
+<li><p>docs(site): the sidebar is page-aware — a Site block with every page of the site (the current one marked), a block for the current target&#39;s five pages, and a collapsible list of the 17 targets; the playground gets an examples menu, an Output heading and a &quot;Why some things do not run here&quot; section</p>
+</li>
+<li><p>docs(site): each of the 17 target pages is now five pages — the overview, how setuc compiles to it (the emitter&#39;s own design notes, files, diagnostics), what it emits today, how to use it (build, toolchain, the emitted sample) and how it is tested; plus the site-wide Language, Compiler (with the pipeline diagram and a coverage chart) and Goals pages, and a browser Playground that runs the bundled front end and JavaScript backend</p>
+</li>
 </ul>
 <h2>0.0.4 — 2026-12-27</h2>
 <ul>
@@ -374,6 +373,8 @@
 
 <h2 id="commits">Recent commits</h2>
 <div class="table-wrap"><table><thead><tr><th>Commit</th><th>Date</th><th>Change</th></tr></thead><tbody>
+<tr><td><code>c7c022f</code></td><td>2026-12-27</td><td>Merge pull request #87 from chaudharyvivek1/website/language-pages</td></tr>
+<tr><td><code>20d8f3e</code></td><td>2026-12-27</td><td>docs(site): five pages per target, the language and compiler pages, goals and a playground</td></tr>
 <tr><td><code>93cea6d</code></td><td>2026-12-27</td><td>release: v0.0.4 (#86)</td></tr>
 <tr><td><code>6557fe6</code></td><td>2026-12-27</td><td>Merge pull request #85 from chaudharyvivek1/website/review-fixes</td></tr>
 <tr><td><code>07a6d37</code></td><td>2026-12-27</td><td>docs(site): the website review fixes — accurate claims, target levels, search</td></tr>
