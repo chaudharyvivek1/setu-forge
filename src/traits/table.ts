@@ -5,7 +5,9 @@
  * (LANG-026). Trait resolution needs one fact about the program before it can answer anything:
  * which traits exist, which methods each one declares, and which impl blocks implement which
  * trait for which type. That is what this module collects from the AST, and nothing else: the
- * table holds no types, reports no diagnostic and makes no judgement.
+ * table holds the *written* signature of each method as text (parameter names and types, and
+ * the return type — audit finding B-03), reports no diagnostic and makes no judgement. It
+ * resolves nothing: a type is the spelling the file uses, not a `SType`.
  *
  * The table is keyed the way the plan's diagnostics name it: a trait by its name, an impl by
  * the pair (trait name, type name). `implsFor(trait, type)` is the lookup the resolver makes;
@@ -15,11 +17,11 @@
  *
  * What the table records:
  *
- *   - `traits`: trait name → its generic parameters, its method signatures (name and span) and
- *     the span of the declaration;
+ *   - `traits`: trait name → its generic parameters, its method signatures (name, span, the
+ *     parameters with their written types, the return type) and the span of the declaration;
  *   - `impls`: one entry per `impl Trait for Type`, in declaration order, with the trait name,
- *     the type name, the methods the block declares (name and span) and the spans of the block
- *     and of the `for` type;
+ *     the type name, the methods the block declares (name, span, signature) and the spans of
+ *     the block and of the `for` type;
  *   - `typeGenerics`: the generic parameters of every struct, enum and trait in the file, by
  *     name, so that a bound check can read `Box[T: Ord]` from the same table it resolves
  *     against (`genericsOf("Box")`).
@@ -46,6 +48,7 @@ import type {
   EnumDecl,
   GenericParam,
   ImplDecl,
+  Param,
   SourceFile,
   StructDecl,
   TraitDecl,
@@ -56,10 +59,25 @@ import { lex } from "../frontend/lexer.js";
 import { parse } from "../frontend/parser.js";
 import type { Span } from "../frontend/token.js";
 
-/** One method of a trait, or of an impl block: its name and where it is written. */
+/** One parameter of a method signature: its name and its declared type as source-shaped text
+ *  (`int`, `list[int]`, `Point?`), or `null` when the parameter declares no type. A declared
+ *  function's parameter and a trait signature's always has one (E2007 otherwise); a lambda's
+ *  may not, which is why the field is nullable. */
+export interface TraitParamInfo {
+  readonly name: string;
+  readonly type: string | null;
+}
+
+/** One method of a trait, or of an impl block: its name, where it is written, and its signature —
+ *  the parameters it declares, in order (the `self` receiver included when it is written), and
+ *  its return type. The types are the *written* types as source-shaped text, not resolved
+ *  `SType`s: the table reads the AST and nothing else, and `src/traits/resolve.ts` compares the
+ *  text of a trait's signature with the text of the impl's (audit finding B-03). */
 export interface TraitMethodInfo {
   readonly name: string;
   readonly span: Span;
+  readonly params: readonly TraitParamInfo[];
+  readonly returnType: string;
 }
 
 /** One generic parameter of a declaration: its name and the trait it is bound to, if any
@@ -70,8 +88,8 @@ export interface TraitGenericInfo {
   readonly bound: string | null;
 }
 
-/** One trait declaration: its name, its generic parameters, the methods it requires and where
- *  it is written. */
+/** One trait declaration: its name, its generic parameters, the methods it requires (each with
+ *  its signature) and where it is written. */
 export interface TraitInfo {
   readonly name: string;
   readonly generics: readonly TraitGenericInfo[];
@@ -80,7 +98,8 @@ export interface TraitInfo {
 }
 
 /** One `impl Trait for Type` block: the trait it implements, the type name it implements the
- *  trait for, the methods the block declares, and the spans of the block and of the `for` type. */
+ *  trait for, the methods the block declares (each with its signature), and the spans of the
+ *  block and of the `for` type. */
 export interface ImplInfo {
   readonly trait: string;
   readonly target: string;
@@ -143,11 +162,42 @@ function genericsOf(params: readonly GenericParam[]): readonly TraitGenericInfo[
   return params.map((one) => ({ name: one.name, bound: one.bound }));
 }
 
+/** An AST type as source-shaped text: `int`, `list[int]`, `Point?`, `fn(int) -> bool`,
+ *  `int | string`. The rendering `src/tasks/lower.ts:renderAstType` does, repeated here so the
+ *  table stays a leaf that reads the AST and nothing else. */
+export function typeText(type: Type): string {
+  switch (type.kind) {
+    case "typeRef":
+      return type.args.length === 0
+        ? type.name
+        : `${type.name}[${type.args.map(typeText).join(", ")}]`;
+    case "typeUnion":
+      return `${typeText(type.left)} | ${typeText(type.right)}`;
+    case "typeOptional":
+      return `${typeText(type.inner)}?`;
+    case "fnType":
+      return `fn(${type.params.map(typeText).join(", ")}) -> ${typeText(type.result)}`;
+  }
+}
+
+/** The parameters of a signature, in order, each with its written type. */
+function paramInfos(params: readonly Param[]): readonly TraitParamInfo[] {
+  return params.map((one) => ({
+    name: one.name,
+    type: one.type === null ? null : typeText(one.type),
+  }));
+}
+
 function traitInfoOf(decl: TraitDecl): TraitInfo {
   return {
     name: decl.name,
     generics: genericsOf(decl.generics),
-    methods: decl.signatures.map((one) => ({ name: one.name, span: one.span })),
+    methods: decl.signatures.map((one) => ({
+      name: one.name,
+      span: one.span,
+      params: paramInfos(one.params),
+      returnType: typeText(one.returnType),
+    })),
     span: decl.span,
   };
 }
@@ -161,7 +211,12 @@ function implInfoOf(decl: ImplDecl): ImplInfo | null {
   return {
     trait: decl.name,
     target,
-    methods: decl.methods.map((one) => ({ name: one.name, span: one.span })),
+    methods: decl.methods.map((one) => ({
+      name: one.name,
+      span: one.span,
+      params: paramInfos(one.params),
+      returnType: typeText(one.returnType),
+    })),
     span: decl.span,
     forSpan: decl.forType.span,
   };
@@ -262,8 +317,9 @@ export function traitTableOfSource(source: string): TraitTable {
  *     trait Ord { cmp, lt }
  *     impl Ord for Point { cmp, lt }
  *
- *  A trait with no method is `trait Marker {}`. The text is the table's whole content, so two
- *  tables that render the same are the same table. */
+ *  A trait with no method is `trait Marker {}`. The text names the methods only — the signatures
+ *  are compared by `src/traits/resolve.ts`, not rendered here. Two tables that render the same
+ *  text have the same traits, impls and method names in the same order. */
 export function renderTraitTable(table: TraitTable): string {
   const lines: string[] = [];
   const methods = (list: readonly TraitMethodInfo[]): string =>
