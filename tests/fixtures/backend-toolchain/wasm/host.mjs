@@ -15,7 +15,7 @@
 //   1. read the `.wasm` bytes and compile them — a malformed module fails here, before anything
 //      is instantiated;
 //   2. supply the `env` imports the module declares, one per value type `print` was lowered to:
-//      `print_i64`, `print_i32`, `print_f64` and `print_str`. A string is an i32 pointer to a
+//      `print_i64`, `print_bool`, `print_f64` and `print_str`. A string is an i32 pointer to a
 //      record `[len:i32][utf-8 bytes]`, so `print_str` reads the length header and the bytes out
 //      of the module's exported memory;
 //   3. instantiate the module and call its exported `__setu_init` — the module initialiser is an
@@ -67,6 +67,7 @@ function readString(pointer) {
 const PRINTERS = {
   print_i64: (value) => console.log(String(value)),
   print_i32: (value) => console.log(String(value)),
+  print_bool: (value) => console.log(value === 0 ? "false" : "true"),
   print_f64: (value) => console.log(formatFloat(value)),
   print_str: (pointer) => console.log(readString(pointer)),
 };

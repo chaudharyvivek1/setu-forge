@@ -12,9 +12,15 @@ one regression test. Ordered by the risk it retires (see `risk-register.md`).
 | A-05 | **DONE** — expose the emitters the toolchain check covers — `setuc build --target java|go|rust|…` for the 11 backends CI compiles | A-5, a user-facing gap | a test that `build --target java` emits and exits 0; unknown target still exits 2 |
 | A-06 | **DONE** — wire the ownership + concurrency checks into `analyzeSource` (one package each) | R-1 | a fixture that reports the plan's code from `setuc check` |
 | A-07 | **A-07a DONE** — `import "path" as name` works end to end on the JavaScript target (check clean, `run` prints 42, E3005/E3006/E3004 reported). **A-07b DONE** — the multi-module corpus: 5 cases under tests/fixtures/corpus/modules/, each checked clean and run on js | R-7 | tests/conformance/multi-module.test.ts |
-| A-08 | **A per-backend probe set** — 3 programs per backend (arithmetic, struct, match) in `tools/check-backends.sh` | R-5 | the script compiles 3 probes per backend; skips cleanly here |
+| A-08 | **DONE** — a per-backend probe set: 3 fixtures per backend in `tools/check-backends.sh` (the first three of each backend's emit test), each compiled, run and compared with the JavaScript run | R-5 | the script loops over `probe_fixtures` per backend |
 | A-09 | **DONE** — `setuc agent` or an honest label: the README module map marks every library-only row **library** | R-8 | tests/docs/readme-library-label.test.ts |
 | A-10 | **DONE (part)** — a real-repository benchmark: the module summary on `bootstrap/lexer.setu` (650 lines) saves **61.3 %** (3,421 → 1,323 tokens), above the 55 % claim. `tools/gen-real-program-benchmark.mjs`, `--check` in the gate, `tests/benchmark/real-program.test.ts` | R-4 | done |
+
+## Found while doing the first ten
+
+| # | Work package | Why | Acceptance test |
+|---|---|---|---|
+| A-12 | **The wasm backend**: bool printed as `1`/`0` (**fixed** in the A-08 PR: `print_bool`) and int `/` truncated (`2.5` → `2`, **open**) | a wrong answer, found by the A-08 probes | the wasm run of `02-expressions.setu` equals the JavaScript run |
 
 ## Not in the first ten (recorded, not forgotten)
 

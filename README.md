@@ -159,8 +159,9 @@ python3 tools/ledger.py status   # where the project is
 Recorded in [`ops/runs/final-report.md`](ops/runs/final-report.md) and the gap-closure reports:
 
 - 11 of the 17 backends are compiled and run in CI (java, go, rust, cs, php, ruby, cpp, swift,
-  lua, wasm, sql); the other 3 (kotlin, dart, zig) need a toolchain the runner image does not
-  carry and stay structural-check-only. The conformance corpus runs on JavaScript and Python
+  lua, wasm, sql) — three probe programs each since audit backlog A-08, their stdout compared
+  with the JavaScript backend's run of the same program; the other 3 (kotlin, dart, zig) need a
+  toolchain the runner image does not carry and stay structural-check-only. The conformance corpus runs on JavaScript and Python
   (both 200/200); TypeScript is compile-only.
 - the standard library is specified in the plan (63 modules) and not implemented.
 - every plan code has a catalogue page now, but 185 of them are marked **not implemented**.
