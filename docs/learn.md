@@ -1,7 +1,8 @@
 # Learn Setu
 
-Setu is a small typed language with a compiler that checks a program before it emits any code,
-and then emits that program for 17 targets. This page takes you from installing the compiler to
+Setu is a small typed language with a compiler that checks a program and can emit it for 17
+targets. Backend support and verification vary by target — the [target matrix](languages.md) says
+what each one has today. This page takes you from installing the compiler to
 a multi-module program you can run.
 
 Every snippet here is a working program: put it in a `.setu` file and run `setuc check` and
@@ -31,6 +32,12 @@ setuc run hello.setu       # hello, Setu
 `setuc check` runs the whole front end — lexer, parser, name resolution, type checker, effect
 checker, and the exhaustiveness, ownership, concurrency and trait checks — and prints the
 diagnostics. `setuc run` builds the JavaScript target and runs it with node.
+
+`setuc check` is the command that refuses a program: it exits 1 when any diagnostic is an error.
+`setuc build` and `setuc run` exit 1 only when an *emission* pass (lexer, parser, lowering, the
+backend) reports an error; an analysis diagnostic — name resolution, the type checker, the effect
+check — is printed beside the output and the code is still emitted. Run `setuc check` before
+building.
 
 ## 3. Values and bindings
 

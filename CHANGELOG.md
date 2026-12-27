@@ -2,6 +2,10 @@
 
 All notable changes to Setu Forge. One line per merged work package, newest first.
 
+## Unreleased
+
+- docs(site): the website review fixes — the homepage and its metadata state the claim the CLI actually makes (analysis diagnostics do not block `build`), every target page carries its CI proof level and a run command, the diagnostic sidebar is split into collapsible families with a mobile menu, the homepage gets a get-started flow, the packages page separates the published version from the development version, the 62.8 % benchmark states its scope, search shows results with excerpts, and `tools/check_site.mjs` checks the built site in the gate
+
 ## 0.0.3 — 2026-12-27
 
 - fix(audit B-06): integer division by zero is one runtime error on every target — `1 / 0` and `1 % 0` throw `RangeError("division by zero")` on JavaScript and TypeScript (`__setu.idiv` / `__setu.mod`) and raise `ZeroDivisionError("division by zero")` on Python, as the SIR `div` traps; float division is unchanged; corpus num05/num06 regenerated to expect the trap

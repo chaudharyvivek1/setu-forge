@@ -1,7 +1,7 @@
 {
   "name": "Setu Forge",
-  "tagline": "One typed source. 17 targets. No silent mistakes.",
-  "description": "The Setu language and the setuc compiler: one typed source that compiles to 17 targets, a checker that refuses a wrong program before any code is generated, and the documentation that comes with it.",
+  "tagline": "One typed source. Multiple targets. Built for AI agents.",
+  "description": "Setu is an experimental programming language for AI agents. Its compiler checks Setu programs and can emit code for 17 targets; backend support and verification vary by target.",
   "repo": "chaudharyvivek1/setu-forge",
   "accent": "#22d3ee",
   "language": "TypeScript",
