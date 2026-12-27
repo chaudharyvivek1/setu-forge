@@ -1,11 +1,17 @@
 name: release
 
-# Publishes the package to npm on a tag push.
+# Publishes the package to npm on a tag push using npm trusted publishing
+# (OIDC) — no NPM_TOKEN secret is needed.
 #
-# One-time setup: add a repository secret `NPM_TOKEN` (an npm automation token
-# from https://www.npmjs.com/settings/<user>/tokens) in Settings → Secrets and
-# variables → Actions. Until it exists this workflow builds and tests but the
-# publish step fails; the build still reports green.
+# One-time setup on npmjs.com: package setuc → Settings → Trusted Publisher:
+#   Publisher: GitHub Actions
+#   Organization or user: chaudharyvivek1
+#   Repository: setu-forge
+#   Workflow filename: release.yml   (must match this file's name exactly)
+#   Allowed actions: npm publish
+#
+# Trusted publishing needs npm CLI >= 11.5.1, so npm is upgraded below before
+# the publish step. Node stays on 20: `node --test dist/tests/` fails on 22.
 
 on:
   push:
@@ -17,12 +23,15 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write   # OIDC token for npm trusted publishing
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"   # ci.yml runs the suite on 20; `node --test dist/tests/` fails on 22
           registry-url: "https://registry.npmjs.org"
+      - name: Upgrade npm for trusted publishing
+        run: npm install -g npm@^11.5.1
       - run: npm ci
       - run: npm run build
       - run: npm test
@@ -33,6 +42,3 @@ jobs:
           /tmp/smoke/bin/setuc --help > /dev/null
       - name: Publish to npm
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        continue-on-error: true   # no NPM_TOKEN secret yet: build still succeeds
