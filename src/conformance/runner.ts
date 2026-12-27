@@ -161,7 +161,9 @@ export function compileToJs(source: string): CompileResult {
     compareTypeCheckDiagnostics,
   );
 
-  const hir = lowerAst(ast.ast);
+  // The types the expression check computed, so the lowering marks `int / int` as integer
+  // division exactly as the CLI path does (audit finding A-12).
+  const hir = lowerAst(resolution.ast, { types: expressions.types });
   const emitted = emitJsModule(hir.hir);
 
   const emissionDiagnostics: Diagnostic[] = [

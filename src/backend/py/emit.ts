@@ -941,6 +941,13 @@ class PyEmitter {
       const right = this.expr(node.right, 0);
       return { text: `${RUNTIME_NAME}.mod(${left}, ${right})`, prec: PREC.postfix };
     }
+    // `int / int` is integer division, truncated toward zero (the type checker types it `int`
+    // and the SIR has a separate `div`); Python's `/` is a float division (audit finding A-12).
+    if (node.op === "/" && node.intDivision === true) {
+      const left = this.expr(node.left, 0);
+      const right = this.expr(node.right, 0);
+      return { text: `${RUNTIME_NAME}.idiv(${left}, ${right})`, prec: PREC.postfix };
+    }
     const op = BINARY_OPS[node.op];
     if (op === undefined) {
       this.report("E8973", node.span, `operator '${node.op}'`);

@@ -513,6 +513,17 @@ def _setu_index_set(target, i, value):
     return value
 
 
+def _setu_idiv(a, b):
+    """Setu's integer division: int / int truncates toward zero (audit finding A-12).
+
+    Python's / is a float division and its // floors, so neither is Setu's: 7 / 2 is 3 and
+    -7 / 2 is -3. abs(a) // abs(b) is the magnitude and the signs give it back. A zero divisor
+    raises ZeroDivisionError, as the other backends' integer division traps.
+    """
+    quotient = abs(a) // abs(b)
+    return -quotient if (a < 0) != (b < 0) else quotient
+
+
 def _setu_mod(a, b):
     """Setu's percent operator: the remainder truncated toward zero, sign of the dividend.
 
@@ -560,6 +571,7 @@ __setu.eq = _setu_eq
 __setu.show = _setu_show
 __setu.index = _setu_index
 __setu.index_set = _setu_index_set
+__setu.idiv = _setu_idiv
 __setu.mod = _setu_mod
 __setu.SetuError = _setu_SetuError
 __setu.Struct = _setu_Struct

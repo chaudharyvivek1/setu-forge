@@ -101,14 +101,21 @@ file per module (`import { double } from "./math.mjs"`). `setuc check main.setu`
 E3005, E3006 and E3004. The other 16 targets emit the entry module only; a module import cycle is
 not yet reported (E3007). **A-07b:** the multi-module corpus is in place — 5 cases under `tests/fixtures/corpus/modules/` (helper call, two modules, nested path, chain of imports, argument in a loop), each checked clean and run on the js target by `tests/conformance/multi-module.test.ts`.
 
-## A-12 — the wasm backend prints a bool as `1`/`0` and truncates a float division (P1, found by the A-08 probes)
+## A-12 — `int / int` was float division in JavaScript and Python (P1) — **FIXED**
 
-The three-probe check added by A-08 ran the wasm fixtures through `wat2wasm` and the host and
-compared with the JavaScript run:
+The A-08 probes found the compiler contradicting itself: the type checker types `int / int` as
+`int` (`let y: float = 9 / 2` is E4001), the SIR has a separate integer `div`, and the wasm
+backend emitted `i64.div_s` (prints 4) — but the JavaScript and Python backends emitted `/` and
+printed **4.5**, and the corpus case `ari04-div` expected `"4.5"`. A bool printed as `1`/`0` on
+wasm was the second half (fixed in the A-08 PR: `print_bool`).
 
-- **bool** — `print(check(1, 2))` printed `1`; every other backend's runtime shim prints `true`.
-  **Fixed:** the bool import is now `print_bool` (`$__setu_print_bool`) and the host prints
-  `true`/`false`. Pinned in `tests/backend/wasm-emit.test.ts` and the host.
-- **float division** — `(4 - (-1)) / 2` prints `2.5` on the JavaScript and Python backends
-  (Setu `/` on ints is float division) and `2` on wasm (`i64.div_s`). **Open.** The wasm probe
-  set therefore avoids `02-expressions.setu` (01-arithmetic, 03-struct, 04-strings).
+**Fixed, integer division** (the user chose the integer semantics, "best for performance"): the
+HIR lowering marks a `/` whose type is `int` (`HirBinary.intDivision`), the JavaScript backend
+emits `Math.trunc(a / b)`, the Python backend the shim's `idiv` helper (truncating toward zero,
+like `i64.div_s`), wasm is unchanged. The types come from the expression check, so the five
+places that compile a module each pass them (`src/build/pipeline.ts`, `src/conformance/runner.ts`,
+`src/conformance/multi-target.ts`, `src/fuzz/targets.ts`, `src/gates/compile-gate.ts`).
+
+Followed up in the same change: `ari04-div` expects `4`, the teaching example
+`arith-04-divide-truncates` says integer division, the pinned fuzz programs were regenerated.
+Test: `tests/typecheck/int-division.test.ts`.

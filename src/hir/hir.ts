@@ -604,6 +604,10 @@ export interface HirBinary extends HirNodeBase {
   readonly op: string;
   readonly left: HirExpr;
   readonly right: HirExpr;
+  /** True when `/` divides two `int` operands: the type checker types `int / int` as `int` and
+   *  the SIR has a separate integer `div`, so a backend emits integer division (truncating
+   *  toward zero), not a float division (audit finding A-12). Absent on every other binary. */
+  readonly intDivision?: true;
 }
 
 /** `op operand`; `op` is the operator's source spelling. */

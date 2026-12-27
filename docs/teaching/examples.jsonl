@@ -1,7 +1,7 @@
 {"id":"arith-01-add-two-ints","topic":"arithmetic","prompt":"Add the integers 1 and 2 and print the result.","code":"print(1 + 2)","expectedOutput":"3\n","diagnostics":[]}
 {"id":"arith-02-subtract","topic":"arithmetic","prompt":"Subtract 4 from 9 and print the result.","code":"print(9 - 4)","expectedOutput":"5\n","diagnostics":[]}
 {"id":"arith-03-multiply","topic":"arithmetic","prompt":"Multiply 6 by 7 and print the result.","code":"print(6 * 7)","expectedOutput":"42\n","diagnostics":[]}
-{"id":"arith-04-divide-yields-float","topic":"arithmetic","prompt":"Divide 7 by 2 and print the result. In Setu the operator / on two ints gives a float, so the answer is 3.5.","code":"print(7 / 2)","expectedOutput":"3.5\n","diagnostics":[]}
+{"id":"arith-04-divide-truncates","topic":"arithmetic","prompt":"Divide 7 by 2 and print the result. In Setu the operator / on two ints is integer division, so the answer is 3.","code":"print(7 / 2)","expectedOutput":"3\n","diagnostics":[]}
 {"id":"arith-05-modulo","topic":"arithmetic","prompt":"Print the remainder of 17 divided by 5.","code":"print(17 % 5)","expectedOutput":"2\n","diagnostics":[]}
 {"id":"arith-06-float-add","topic":"arithmetic","prompt":"Add the floats 1.5 and 2.25 and print the result.","code":"print(1.5 + 2.25)","expectedOutput":"3.75\n","diagnostics":[]}
 {"id":"arith-07-precedence","topic":"arithmetic","prompt":"Print 2 + 3 * 4, letting multiplication bind first.","code":"print(2 + 3 * 4)","expectedOutput":"14\n","diagnostics":[]}

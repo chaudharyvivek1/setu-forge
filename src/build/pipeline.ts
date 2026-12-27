@@ -218,7 +218,9 @@ export function runFrontEnd(source: string, options: FrontEndOptions = {}): Fron
   const concurrency = checkConcurrency(modelFromSource(source, { ast: resolution.ast }));
   const importDiagnostics = linkImports(parsed.tree, imports);
 
-  const hir = lowerAst(lowered.ast);
+  // The types the expression check computed let the lowering mark `int / int` as integer
+  // division (audit finding A-12).
+  const hir = lowerAst(resolution.ast, { types: expressions.types });
 
   const emissionDiagnostics: Diagnostic[] = [
     ...lexed.diagnostics,

@@ -105,6 +105,7 @@ import type {
   AtPat,
 } from "../frontend/ast.js";
 import type { Diagnostic, Span } from "../frontend/token.js";
+import type { TypedView } from "../typecheck/view.js";
 import type {
   HirAgent,
   HirAgentItem,
@@ -214,7 +215,10 @@ export interface HirLowerResult {
 class Lowerer {
   readonly diagnostics: Diagnostic[] = [];
 
-  constructor(private readonly file: SourceFile) {}
+  constructor(
+    private readonly file: SourceFile,
+    private readonly types: TypedView | null = null,
+  ) {}
 
   /** Report one diagnostic of this pass. */
   private report(code: HirDiagnosticCode, span: Span, detail?: string): void {
@@ -880,13 +884,23 @@ class Lowerer {
   }
 
   private binary(node: Binary): HirBinary {
-    return {
-      kind: "binary",
+    const base = {
+      kind: "binary" as const,
       op: node.op,
       left: this.expr(node.left),
       right: this.expr(node.right),
       span: node.span,
     };
+    // `int / int` is integer division (the type checker types it `int`, the SIR has `div`).
+    if (node.op === "/" && this.isIntAt(node)) return { ...base, intDivision: true };
+    return base;
+  }
+
+  /** True when the type checker recorded `int` for this node. */
+  private isIntAt(node: AstNode): boolean {
+    if (this.types === null) return false;
+    const type = this.types.typeAt(node);
+    return type !== null && type.kind === "prim" && type.name === "int";
   }
 
   private unary(node: Unary): HirUnary {
@@ -978,8 +992,8 @@ class Lowerer {
  * Pure: no module state, no mutation of `ast`, and the same AST always gives a deep-equal `hir`
  * and the same `diagnostics` (in source order). The `diagnostics` are the pass's own — the
  * parser's and the CST→AST lowering's diagnostics are theirs, and are not re-reported here. */
-export function lowerAst(ast: SourceFile): HirLowerResult {
-  const lowerer = new Lowerer(ast);
+export function lowerAst(ast: SourceFile, options: { readonly types?: TypedView } = {}): HirLowerResult {
+  const lowerer = new Lowerer(ast, options.types ?? null);
   const hir = lowerer.module();
   return { hir, diagnostics: lowerer.diagnostics };
 }

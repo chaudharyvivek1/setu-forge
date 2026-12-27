@@ -4,6 +4,7 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- fix: `int / int` is integer division on every backend — the JavaScript and Python backends emitted float division (`9 / 2` printed 4.5) while the type checker and wasm said int; the corpus `ari04-div` and the teaching example follow (A-12)
 - fix(wasm): a bool prints `true`/`false` (new `print_bool` host import) instead of `1`/`0` — found by the A-08 probes; int `/` truncation recorded as A-12 (open)
 - backlog A-08: three probe programs per backend in tools/check-backends.sh (was one)
 - backlog A-07b: the multi-module conformance corpus — 5 import cases, each checked clean and run on js
