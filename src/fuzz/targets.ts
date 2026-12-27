@@ -155,7 +155,7 @@ function compileToPy(source: string): { code: string; errorCodes: string[]; code
   // (audit finding A-12) — the same as the CLI path, so the two targets stay comparable.
   const resolution = resolveNames(ast.ast);
   const expressions = checkExpressions(resolution.ast, resolution);
-  const hir = lowerAst(resolution.ast, { types: expressions.types });
+  const hir = lowerAst(resolution.ast, { types: expressions.types, resolution });
   const emitted = emitPyModule(hir.hir);
   const emission: Diagnostic[] = [
     ...lexed.diagnostics,

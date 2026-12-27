@@ -4,6 +4,7 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- fix(audit B-01, B-07): a user `fn round`/`abs`/`min`/`max` shadows the builtin on every target (the HIR marks a genuine prelude call); a user binding named `Math` no longer breaks `9 / 2` (the shim carries trunc/abs/round/…)
 - fix(audit B-04): std.math prelude builtins and `.len()` work on the Python and TypeScript backends (sqrt, floor, ceil, ln, cos, sin, abs, min, max, round; `__setu.len` counts UTF-16 units like JS)
 - fix: the 2026-12-27 audit repair kit — 10 packages (path collisions, blocked dependencies, module resolution, JS name allocator, module graph cap/cycles, duplicates/explain/sir on a program, TypeScript int division, blocked emitSource, prototype lookups, inexact integer literals) with 28 regression tests
 - fix: std.math `abs`, `min`, `max` take an int as well as a float (they were float-only, `abs(-3)` was E4004); a non-numeric argument is still E4004

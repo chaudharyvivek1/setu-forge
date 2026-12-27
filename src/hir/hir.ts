@@ -589,6 +589,13 @@ export interface HirCall extends HirNodeBase {
   readonly kind: "call";
   readonly callee: HirExpr;
   readonly args: readonly HirArg[];
+  /** True when the callee names a prelude item (`print`, `abs`, `round`, …) — the symbol the
+   *  call resolves to has the name resolution's kind `preludeItem` — rather than a user
+   *  declaration that shadows the name. A backend that lowers a prelude call to a target builtin
+   *  (`Math.round`, …) must require this flag: a local `fn round` is an ordinary call to the
+   *  user's function (audit finding B-01). Absent on every other call, including a prelude call
+   *  the emitter has no target builtin for. */
+  readonly preludeCall?: true;
 }
 
 /** One argument; `name` is the name of a named argument, else `null`. */

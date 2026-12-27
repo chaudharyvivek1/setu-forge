@@ -40,6 +40,14 @@
  *   __setu.index(target, i)     bounds-checked read; a RangeError when out of bounds
  *   __setu.indexSet(target, i, value)  bounds-checked write
  *   __setu.show(value, nested)  the printable form of a value (what `print` writes)
+ *   __setu.len(value)           the length of a list, string, map or set
+ *
+ *   -- std.math (STD-005) --
+ *   __setu.abs/min/max/floor/ceil/round/sqrt/ln/cos/sin(value[, value])
+ *                               the prelude's math functions, lowered from a call to one of
+ *                               them; `trunc(value)` is integer division's truncation (A-12).
+ *                               They reach the Math object through the global object, so a
+ *                               Setu `let Math = 1` does not shadow them (B-07).
  *   print(value)                a provisional stand-in for the stdlib print
  *
  * The `print` binding is emitted alongside the namespace, at module top level, only so that an
@@ -219,7 +227,23 @@ export const JS_RUNTIME_SOURCE: string = [
   `    if (value !== null && typeof value === "object" && typeof value.length === "number") return value.length;`,
   `    throw new TypeError("len of " + typeof value);`,
   `  };`,
-  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, method, enumType, agent, eq, show, index, indexSet, list, len });`,
+  `  // std.math (STD-005): the prelude's math functions. They reach the Math object through the`,
+  `  // global object and never by its name: a Setu program may declare a Math of its own`,
+  `  // (let Math = 1), which shadows the global Math for the whole module -- this shim included,`,
+  `  // since it is emitted at the top of the same file (audit finding B-07).`,
+  `  const math = globalThis.Math;`,
+  `  const trunc = (value) => math.trunc(value);`,
+  `  const abs = (value) => math.abs(value);`,
+  `  const min = (a, b) => math.min(a, b);`,
+  `  const max = (a, b) => math.max(a, b);`,
+  `  const floor = (value) => math.floor(value);`,
+  `  const ceil = (value) => math.ceil(value);`,
+  `  const round = (value) => math.round(value);`,
+  `  const sqrt = (value) => math.sqrt(value);`,
+  `  const ln = (value) => math.log(value);`,
+  `  const cos = (value) => math.cos(value);`,
+  `  const sin = (value) => math.sin(value);`,
+  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, method, enumType, agent, eq, show, index, indexSet, list, len, trunc, abs, min, max, floor, ceil, round, sqrt, ln, cos, sin });`,
   `})();`,
   `const print = (value) => console.log(__setu.show(value, false));`,
 ].join("\n");

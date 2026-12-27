@@ -104,6 +104,7 @@ import type {
   OrPat,
   AtPat,
 } from "../frontend/ast.js";
+import { bindingAt, PRELUDE_ITEMS, type ResolveResult } from "../frontend/name-resolution.js";
 import type { Diagnostic, Span } from "../frontend/token.js";
 import type { TypedView } from "../typecheck/view.js";
 import type {
@@ -218,6 +219,7 @@ class Lowerer {
   constructor(
     private readonly file: SourceFile,
     private readonly types: TypedView | null = null,
+    private readonly resolution: ResolveResult | null = null,
   ) {}
 
   /** Report one diagnostic of this pass. */
@@ -871,12 +873,29 @@ class Lowerer {
   }
 
   private call(node: Call): HirCall {
-    return {
-      kind: "call",
+    const base = {
+      kind: "call" as const,
       callee: this.expr(node.callee),
       args: node.args.map((arg) => this.arg(arg)),
       span: node.span,
     };
+    // A call whose callee resolves to a prelude item is the prelude's function; a call to a user
+    // declaration that shadows the name (`fn round`) is that function (audit finding B-01).
+    if (this.isPreludeCallee(node.callee)) return { ...base, preludeCall: true };
+    return base;
+  }
+
+  /** True when the callee is an identifier that resolves to a prelude item (`print`, `abs`,
+   *  `round`, …). With a name resolution the answer is the symbol the binding names, so a local
+   *  `fn round` — a symbol of kind `fn` — is not one. Without one the lowering has nothing but
+   *  the spelling, so it answers from the prelude's own names, which is what every caller that
+   *  lowers without a resolution got before (the emitter applied the same spelling test). */
+  private isPreludeCallee(callee: Expr): boolean {
+    if (callee.kind !== "ident") return false;
+    if (this.resolution === null) return PRELUDE_ITEMS.includes(callee.name);
+    const binding = bindingAt(this.resolution, callee.span);
+    if (binding === null) return false;
+    return this.resolution.symbols.symbol(binding.symbol).kind === "preludeItem";
   }
 
   private arg(node: Arg): HirArg {
@@ -991,9 +1010,19 @@ class Lowerer {
  *
  * Pure: no module state, no mutation of `ast`, and the same AST always gives a deep-equal `hir`
  * and the same `diagnostics` (in source order). The `diagnostics` are the pass's own — the
- * parser's and the CST→AST lowering's diagnostics are theirs, and are not re-reported here. */
-export function lowerAst(ast: SourceFile, options: { readonly types?: TypedView } = {}): HirLowerResult {
-  const lowerer = new Lowerer(ast, options.types ?? null);
+ * parser's and the CST→AST lowering's diagnostics are theirs, and are not re-reported here.
+ *
+ * Both options are the results of the passes after this one's place in the pipeline, and both
+ * are optional so that a caller with only an AST still gets a HIR:
+ *   - `types` is the type checker's view, which marks `int / int` as integer division;
+ *   - `resolution` is PASS-006's name resolution, which marks a call to a prelude item
+ *     (`HirCall.preludeCall`), so a user function that shadows a prelude name is not mistaken
+ *     for the builtin (audit finding B-01). */
+export function lowerAst(
+  ast: SourceFile,
+  options: { readonly types?: TypedView; readonly resolution?: ResolveResult } = {},
+): HirLowerResult {
+  const lowerer = new Lowerer(ast, options.types ?? null, options.resolution ?? null);
   const hir = lowerer.module();
   return { hir, diagnostics: lowerer.diagnostics };
 }
