@@ -54,19 +54,20 @@ const BACKENDS = ["java", "go", "rust", "cs", "php", "ruby", "cpp", "swift", "lu
 /** One backend the script covers. */
 type Backend = (typeof BACKENDS)[number];
 
-/** The probe fixture the script emits for each backend — the same mapping as its `probe_fixture`. */
-const PROBE_FIXTURES: Readonly<Record<Backend, string>> = {
-  java: "tests/fixtures/java/01-arithmetic.setu",
-  go: "tests/fixtures/go/01-arithmetic.setu",
-  rust: "tests/fixtures/rust/01-arithmetic.setu",
-  cs: "tests/fixtures/cs/01-arithmetic.setu",
-  php: "tests/fixtures/php/01-arithmetic.setu",
-  ruby: "tests/fixtures/ruby/01-arithmetic.setu",
-  cpp: "tests/fixtures/cpp/01-basics.setu",
-  swift: "tests/fixtures/swift/01-functions.setu",
-  lua: "tests/fixtures/lua/01-arithmetic.setu",
-  wasm: "tests/fixtures/wasm/01-arithmetic.setu",
-  sql: "tests/fixtures/backend-toolchain/sql/probe.setu",
+/** The probe fixtures the script emits for each backend — the same mapping as its
+ *  `probe_fixtures` (three probes per backend since audit backlog A-08). */
+const PROBE_SETS: Readonly<Record<Backend, readonly string[]>> = {
+  java: ["01-arithmetic.setu", "02-expressions.setu", "03-option-result.setu"],
+  go: ["01-arithmetic.setu", "02-expressions.setu", "03-option-result.setu"],
+  rust: ["01-arithmetic.setu", "02-expressions.setu", "03-option-result.setu"],
+  cs: ["01-arithmetic.setu", "02-expressions.setu", "03-option-result.setu"],
+  php: ["01-arithmetic.setu", "02-expressions.setu", "03-option-result.setu"],
+  ruby: ["01-arithmetic.setu", "02-expressions.setu", "03-option-result.setu"],
+  cpp: ["01-basics.setu", "02-option-result.setu", "03-types.setu"],
+  swift: ["01-functions.setu", "02-expressions.setu", "03-option-result.setu"],
+  lua: ["01-arithmetic.setu", "02-expressions.setu", "03-option-result.setu"],
+  wasm: ["01-arithmetic.setu", "02-expressions.setu", "03-struct.setu"],
+  sql: ["01-schema.setu", "02-query.setu", "03-query-filters.setu"],
 };
 
 /** The backends that need more than the runner image's default toolchain, and their probe. */
@@ -93,10 +94,10 @@ test("backends: the toolchain check skips cleanly and the script is in the gate 
       `tools/check-backends.sh must have a run_${name} function that compiles and runs the ` +
         `emitted ${name}`,
     );
-    assert.ok(
-      existsSync(join(ROOT, PROBE_FIXTURES[name])),
-      `the probe fixture ${PROBE_FIXTURES[name]} for '${name}' must exist`,
-    );
+    for (const stem of PROBE_SETS[name]) {
+      const path = `tests/fixtures/${name}/${stem}`;
+      assert.ok(existsSync(join(ROOT, path)), `the probe fixture ${path} for '${name}' must exist`);
+    }
     assert.match(
       script,
       new RegExp(`^\\s*${name}\\) (?:have_tool [^\n]*|for t in )`, "m"),
@@ -148,8 +149,8 @@ test("backends: the toolchain check skips cleanly and the script is in the gate 
     if (parts[1] === "ok") {
       assert.match(
         line,
-        /^ok [a-z]+$/,
-        `an ok line carries no reason: '${line}'`,
+        /^ok [a-z]+ \(\d+\/\d+ probes\)$/,
+        `an ok line carries only its probe count: '${line}'`,
       );
     }
     assert.notEqual(parts[1], "FAIL", `'${name}' must not fail here: '${line}'`);
@@ -195,15 +196,17 @@ test("backends: cpp, swift, lua, wasm and sql are named by the script and the wo
     // The backend is in the list the script iterates.
     assert.match(listLine, new RegExp(`\\b${name}\\b`), `ALL_BACKENDS must list '${name}'`);
 
-    // The script emits its probe fixture, and the fixture is a file in the repository.
+    // The script emits its probe fixtures, and each fixture is a file in the repository.
+    const stems = PROBE_SETS[name];
     assert.ok(
-      script.includes(`${name}) echo "${PROBE_FIXTURES[name]}" ;;`),
-      `probe_fixture must return ${PROBE_FIXTURES[name]} for '${name}'`,
+      script.includes(`${name}) echo "${stems.join(" ")}" ;;`),
+      `probe_fixtures must return "${stems.join(" ")}" for '${name}'`,
     );
-    assert.ok(
-      existsSync(join(ROOT, PROBE_FIXTURES[name])),
-      `the probe fixture ${PROBE_FIXTURES[name]} for '${name}' must exist`,
-    );
+    assert.equal(stems.length, 3, `${name} has three probes (audit backlog A-08)`);
+    for (const stem of stems) {
+      const path = `tests/fixtures/${name}/${stem}`;
+      assert.ok(existsSync(join(ROOT, path)), `the probe fixture ${path} for '${name}' must exist`);
+    }
 
     // The emitted text is written to a file the toolchain can take, and the emitter is registered
     // in the emit helper the script writes.

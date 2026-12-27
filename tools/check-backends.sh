@@ -26,11 +26,12 @@
 #   sql    sqlite3        (`apt-get install -y sqlite3`; the check is that sqlite3 accepts the
 #                          emitted file, see below)
 #
-# For each one the check is the same three steps:
+# For each one the check is the same three steps, run over THREE probe fixtures per backend
+# (audit backlog A-08 — `probe_fixtures` below names them per backend; they are the first three
+# fixtures of each backend's own emit test, so one probe cannot stand in for the emitter's
+# ordinary paths):
 #
-#   1. emit that backend's probe fixture with its emitter (the same fixture its acceptance test
-#      uses; `probe_fixture` below names it per backend) and fail if the emitter reports an
-#      error;
+#   1. emit each probe fixture with its emitter and fail if the emitter reports an error;
 #   2. compile and run the emitted program with the real toolchain;
 #   3. compare its standard output, byte for byte, with the JavaScript backend's run of the
 #      same fixture — the JavaScript output is the reference, and every backend's runtime shim
@@ -358,14 +359,18 @@ emitted_path() {
 # acceptance test uses; the others use the first runnable fixture of their own package, except
 # sql, which needs a module carrying both statement shapes and so has its own probe under
 # tests/fixtures/backend-toolchain/. tests/backend/toolchain-check.test.ts asserts the same paths.
-probe_fixture() {
+# Three probes per backend (audit backlog A-08). The first three fixtures of each backend are
+# the ones its own emit test expects to emit cleanly: arithmetic, expressions and Option/Result
+# (the names differ where the backend's fixtures do — cpp, swift, wasm, sql). One probe proves
+# the toolchain takes the file; three prove the emitter's ordinary paths, not just the simplest.
+probe_fixtures() {
   case "$1" in
-    cpp) echo "tests/fixtures/cpp/01-basics.setu" ;;
-    swift) echo "tests/fixtures/swift/01-functions.setu" ;;
-    lua) echo "tests/fixtures/lua/01-arithmetic.setu" ;;
-    wasm) echo "tests/fixtures/wasm/01-arithmetic.setu" ;;
-    sql) echo "tests/fixtures/backend-toolchain/sql/probe.setu" ;;
-    *) echo "tests/fixtures/$1/01-arithmetic.setu" ;;
+    cpp) echo "01-basics.setu 02-option-result.setu 03-types.setu" ;;
+    swift) echo "01-functions.setu 02-expressions.setu 03-option-result.setu" ;;
+    wasm) echo "01-arithmetic.setu 02-expressions.setu 03-struct.setu" ;;
+    sql) echo "01-schema.setu 02-query.setu 03-query-filters.setu" ;;
+    java | go | rust | cs | php | ruby | lua) echo "01-arithmetic.setu 02-expressions.setu 03-option-result.setu" ;;
+    *) echo "01-arithmetic.setu" ;;
   esac
 }
 
@@ -379,60 +384,70 @@ for name in "${BACKENDS[@]}"; do
     continue
   fi
 
-  dir="$WORK/$name"
-  mkdir -p "$dir"
-  fixture="$(probe_fixture "$name")"
-  if [ ! -f "$fixture" ]; then
-    echo "FAIL $name: no probe fixture at $fixture"
-    fail=1
-    continue
-  fi
+  probes="$(probe_fixtures "$name")"
+  count=0
+  ok_count=0
+  for stem in $probes; do
+    count=$((count + 1))
+    fixture="tests/fixtures/$name/$stem"
+    dir="$WORK/$name/probe-$count"
+    mkdir -p "$dir"
+    if [ ! -f "$fixture" ]; then
+      echo "FAIL $name: no probe fixture at $fixture"
+      fail=1
+      continue
+    fi
 
-  emitted="$(emitted_path "$name" "$dir")"
-  if ! node "$WORK/emit.mjs" "$name" "$fixture" "$emitted" >"$dir/emit.log" 2>&1; then
-    echo "FAIL $name: the emitter refused the fixture: $(grep -m1 -v '^[[:space:]]*$' "$dir/emit.log" | cut -c1-160)"
-    fail=1
-    continue
-  fi
+    emitted="$(emitted_path "$name" "$dir")"
+    if ! node "$WORK/emit.mjs" "$name" "$fixture" "$emitted" >"$dir/emit.log" 2>&1; then
+      echo "FAIL $name ($stem): the emitter refused the fixture: $(grep -m1 -v '^[[:space:]]*$' "$dir/emit.log" | cut -c1-160)"
+      fail=1
+      continue
+    fi
 
-  # sql emits no program and prints nothing to compare: the check for it is that sqlite3 accepted
-  # every statement of the emitted file (see run_sql).
-  if [ "$name" = "sql" ]; then
-    if run_sql "$emitted" "$dir"; then
-      echo "ok sql"
+    # sql emits no program and prints nothing to compare: the check for it is that sqlite3
+    # accepted every statement of the emitted file (see run_sql).
+    if [ "$name" = "sql" ]; then
+      if run_sql "$emitted" "$dir"; then
+        ok_count=$((ok_count + 1))
+      else
+        echo "FAIL $name ($stem): $(failure_reason "$dir")"
+        fail=1
+      fi
+      continue
+    fi
+
+    # The JavaScript backend's run of the same fixture is the reference output.
+    if ! node "$WORK/emit.mjs" js "$fixture" "$dir/reference.mjs" >"$dir/emit-js.log" 2>&1; then
+      echo "FAIL $name ($stem): the JavaScript emitter refused the fixture: $(grep -m1 -v '^[[:space:]]*$' "$dir/emit-js.log" | cut -c1-160)"
+      fail=1
+      continue
+    fi
+    if ! node "$dir/reference.mjs" >"$dir/expected.txt" 2>"$dir/reference.log"; then
+      echo "FAIL $name ($stem): the JavaScript run of the fixture failed: $(grep -m1 -v '^[[:space:]]*$' "$dir/reference.log" | cut -c1-160)"
+      fail=1
+      continue
+    fi
+
+    if ! "run_$name" "$emitted" "$dir"; then
+      echo "FAIL $name ($stem): $(failure_reason "$dir")"
+      fail=1
+      continue
+    fi
+
+    # Trailing whitespace is not a difference in what the program printed.
+    expected="$(sed -e 's/[[:space:]]*$//' "$dir/expected.txt")"
+    got="$(sed -e 's/[[:space:]]*$//' "$dir/stdout.txt")"
+    if [ "$expected" = "$got" ]; then
+      ok_count=$((ok_count + 1))
     else
-      echo "FAIL sql: $(failure_reason "$dir")"
+      echo "FAIL $name ($stem): stdout differs from the JavaScript run of $fixture (expected '$(echo "$expected" | tr '\n' '|')', got '$(echo "$got" | tr '\n' '|')')"
       fail=1
     fi
-    continue
-  fi
+  done
 
-  # The JavaScript backend's run of the same fixture is the reference output.
-  if ! node "$WORK/emit.mjs" js "$fixture" "$dir/reference.mjs" >"$dir/emit-js.log" 2>&1; then
-    echo "FAIL $name: the JavaScript emitter refused the fixture: $(grep -m1 -v '^[[:space:]]*$' "$dir/emit-js.log" | cut -c1-160)"
-    fail=1
-    continue
-  fi
-  if ! node "$dir/reference.mjs" >"$dir/expected.txt" 2>"$dir/reference.log"; then
-    echo "FAIL $name: the JavaScript run of the fixture failed: $(grep -m1 -v '^[[:space:]]*$' "$dir/reference.log" | cut -c1-160)"
-    fail=1
-    continue
-  fi
-
-  if ! "run_$name" "$emitted" "$dir"; then
-    echo "FAIL $name: $(failure_reason "$dir")"
-    fail=1
-    continue
-  fi
-
-  # Trailing whitespace is not a difference in what the program printed.
-  expected="$(sed -e 's/[[:space:]]*$//' "$dir/expected.txt")"
-  got="$(sed -e 's/[[:space:]]*$//' "$dir/stdout.txt")"
-  if [ "$expected" = "$got" ]; then
-    echo "ok $name"
-  else
-    echo "FAIL $name: stdout differs from the JavaScript run of $fixture (expected '$(echo "$expected" | tr '\n' '|')', got '$(echo "$got" | tr '\n' '|')')"
-    fail=1
+  if [ "$ok_count" = "$count" ] && [ "$count" -gt 0 ]; then
+    echo "ok $name ($ok_count/$count probes)"
   fi
 done
 
