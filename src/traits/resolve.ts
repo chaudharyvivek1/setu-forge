@@ -16,7 +16,11 @@
  *
  * `checkImpls` adds the two impl-level codes the plan gives for an impl block that does not
  * match its trait: E3011 "Missing required method for trait" and E3012 "Extra method in an impl
- * block".
+ * block". A method the impl declares with a different signature is also E3011 (audit finding
+ * B-03): the plan's catalogue has no code for a signature that does not match, and E3011's fix —
+ * "Add the method with the exact signature" — is the requirement a mismatched method breaks. The
+ * comparison is arity, then each parameter's written type, then the return type (see
+ * `signatureDetails`).
  *
  * The records are the plan's, verbatim, from the "Compiler record" blocks of
  * `docs/setu-plan/02-compiler/diagnostics/E3xxx.md` and `E4011.md`: `code`, `severity`, `title`,
@@ -41,6 +45,8 @@ import type { Diagnostic, Span } from "../frontend/token.js";
 import {
   type ImplInfo,
   type TraitGenericInfo,
+  type TraitMethodInfo,
+  type TraitParamInfo,
   type TraitTable,
   type TypeArgument,
 } from "./table.js";
@@ -392,6 +398,98 @@ export function checkBounds(table: TraitTable, requests: readonly BoundRequest[]
   return { results, diagnostics };
 }
 
+/** The name a trait may write for the type an impl is for, in a place where the impl writes the
+ *  type itself: `fn clone(self: Self) -> Self`. */
+const SELF_TYPE = "Self";
+
+/** True when a parameter is the receiver: the parameter named `self` (LANG-035, `env.ts`). */
+function isReceiver(param: TraitParamInfo): boolean {
+  return param.name === "self";
+}
+
+/** The type texts a trait method writes for the type being implemented: the literal `Self`, and
+ *  the type the trait writes on its receiver. The fixtures write the receiver's placeholder type
+ *  there (`fn cmp(self: int, other: int) -> int` for `impl Ord for Point`), so a parameter the
+ *  trait gives that same type is a `Self` parameter too, and the impl supplies its own type. */
+function selfTypeTexts(traitMethod: TraitMethodInfo): ReadonlySet<string> {
+  const texts = new Set<string>([SELF_TYPE]);
+  for (const param of traitMethod.params) {
+    if (isReceiver(param) && param.type !== null) texts.add(param.type);
+  }
+  return texts;
+}
+
+/** "1 parameter" / "2 parameters" / "0 parameters" for a diagnostic detail. */
+function parameterCount(count: number): string {
+  return count === 1 ? "1 parameter" : `${count} parameters`;
+}
+
+/** Compare the signature of one impl method with the signature of the trait method it implements
+ *  (LANG-025; audit finding B-03), and return one detail text per difference: the arity, then
+ *  each parameter's type in order, then the return type. No difference, no detail.
+ *
+ * The rules, and why:
+ *
+ *   - the arity is the number of parameters written, the receiver included. An arity difference
+ *     is reported alone: with a different count the parameters have no counterpart to compare;
+ *   - the receiver's type is never compared: the trait writes `self: Self` or a placeholder and
+ *     the impl writes the concrete type (`fn show(self: int)` / `fn show(self: Bar)`);
+ *   - any other parameter is compared by its written type. A trait parameter whose type is
+ *     `Self`, or the type the trait wrote on its receiver, stands for the type the impl is for:
+ *     the impl may write that type's name, `Self`, or — because the corpus writes a plain
+ *     placeholder there (`fn cmp(self: int, other: int)`) — the type the trait wrote itself;
+ *   - the return type is compared by its written type, `Self` resolving to the impl's type. The
+ *     receiver's placeholder type does *not* stand for the impl's type in return position: the
+ *     fixtures write `fn cmp(self: int, other: int) -> int` and the impl returns `int`.
+ *
+ * The types are the written spellings (`./table.ts:typeText`), so an alias is not resolved to
+ * the type it stands for: `type P = Point` does not make `P` equal `Point` here (see summary.md). */
+function signatureDetails(
+  traitMethod: TraitMethodInfo,
+  implMethod: TraitMethodInfo,
+  trait: string,
+  target: string,
+): string[] {
+  const where = `\`${implMethod.name}\` in the impl of \`${trait}\` for \`${target}\``;
+  const details: string[] = [];
+
+  if (traitMethod.params.length !== implMethod.params.length) {
+    details.push(
+      `${where} takes ${parameterCount(implMethod.params.length)}; the trait requires ${parameterCount(traitMethod.params.length)}.`,
+    );
+    return details;
+  }
+
+  const selfTexts = selfTypeTexts(traitMethod);
+  traitMethod.params.forEach((declared, index) => {
+    const written = implMethod.params[index];
+    if (written === undefined) return;
+    if (isReceiver(declared)) return;
+    if (declared.type === null || written.type === null) return;
+    const selfTyped = selfTexts.has(declared.type);
+    const required = selfTyped ? target : declared.type;
+    const ok = selfTyped
+      ? written.type === target || written.type === SELF_TYPE || written.type === declared.type
+      : written.type === declared.type;
+    if (ok) return;
+    details.push(
+      `${where} declares parameter ${index + 1} as \`${written.type}\`; the trait requires \`${required}\`.`,
+    );
+  });
+
+  const requiredReturn = traitMethod.returnType === SELF_TYPE ? target : traitMethod.returnType;
+  const returnOk =
+    implMethod.returnType === requiredReturn ||
+    (traitMethod.returnType === SELF_TYPE && implMethod.returnType === SELF_TYPE);
+  if (!returnOk) {
+    details.push(
+      `${where} returns \`${implMethod.returnType}\`; the trait requires \`${requiredReturn}\`.`,
+    );
+  }
+
+  return details;
+}
+
 // ---- checking the impl blocks of a file --------------------------------------------------------
 
 /** What one impl block was checked for: the impl and the diagnostics it produced. */
@@ -416,6 +514,9 @@ export interface ImplCheckResult {
  *     rest of the block is not checked (the first block is the one that gets checked);
  *   - the block does not declare a method the trait requires: E3011 at the block, one per
  *     missing method, in trait declaration order;
+ *   - the block declares a method whose signature is not the trait's — a different arity, a
+ *     parameter of a different type, or a different return type: E3011 at the method, one per
+ *     difference (`signatureDetails`);
  *   - the block declares a method the trait does not: E3012 at the method.
  *
  * An inherent impl (`impl Point { ... }`) is not in the table and is not checked here. */
@@ -444,17 +545,24 @@ export function checkImpls(table: TraitTable): ImplCheckResult {
           traitDiagnostic("E3026", impl.span, ambiguousDetail(impl.trait, impl.target, count)),
         );
       } else {
-        const provided = new Set<string>(impl.methods.map((one) => one.name));
         const declared = new Set<string>(trait.methods.map((one) => one.name));
         for (const method of trait.methods) {
-          if (provided.has(method.name)) continue;
-          diagnostics.push(
-            traitDiagnostic(
-              "E3011",
-              impl.span,
-              `The impl of \`${impl.trait}\` for \`${impl.target}\` does not declare \`${method.name}\`.`,
-            ),
-          );
+          const written = impl.methods.filter((one) => one.name === method.name);
+          if (written.length === 0) {
+            diagnostics.push(
+              traitDiagnostic(
+                "E3011",
+                impl.span,
+                `The impl of \`${impl.trait}\` for \`${impl.target}\` does not declare \`${method.name}\`.`,
+              ),
+            );
+            continue;
+          }
+          for (const one of written) {
+            for (const detail of signatureDetails(method, one, impl.trait, impl.target)) {
+              diagnostics.push(traitDiagnostic("E3011", one.span, detail));
+            }
+          }
         }
         for (const method of impl.methods) {
           if (declared.has(method.name)) continue;
