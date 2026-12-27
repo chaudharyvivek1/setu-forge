@@ -35,7 +35,7 @@
 </div>
 <div class="group" data-group="benchmark">
   <p class="group-title">benchmark</p>
-  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v2.html" data-slug="benchmark-token-benchmark-v2">Token benchmark report v2</a></li></ul>
+  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report</a></li><li><a href="benchmark-token-benchmark-real-program.html" data-slug="benchmark-token-benchmark-real-program">Token benchmark — a real Setu program</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v2.html" data-slug="benchmark-token-benchmark-v2">Token benchmark report v2</a></li></ul>
 </div>
 <div class="group" data-group="diagnostics">
   <p class="group-title">diagnostics</p>
@@ -183,7 +183,7 @@ verified against the original — and it exposed four compiler gaps that are now
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/runs/fix-setu-port-findings.md"><code>ops/runs/fix-setu-port-findings.md</code></a>).</p>
 <h2>Honest status — what is real today</h2>
 <ul>
-<li><strong>Tests:</strong> 2,247 (2,241 pass, 6 skipped); the gate is <code>bash tools/verify.sh</code>.</li>
+<li><strong>Tests:</strong> 2,255 (2,249 pass, 6 skipped); the gate is <code>bash tools/verify.sh</code>.</li>
 <li><strong>Works today:</strong> the conformance corpus runs on the JavaScript and Python targets (both
 200/200; TypeScript is compile-only on Node 20); the core language above compiles and runs.
 Eleven backends — java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql — are compiled and
@@ -202,8 +202,11 @@ plan&#39;s 30%) and the repeats save 19.2% of the pack tokens — 714 of 3,719 �
 rule that a repeated hash costs nothing. The compact grammar is measured against the grammar
 reference: the compact summary of <code>grammar/setu.ebnf</code> is <strong>52.5%</strong> fewer tokens (2,479 → 1,178).
 Four of the five mechanisms are measured outright and the deterministic diff in part; none of
-the five numbers is the claim&#39;s own measurement. See
-<a href="benchmark-token-benchmark-v2.html">the v2 report</a> and <a href="benchmark-token-benchmark-v1.html">v1</a>.</li>
+the five numbers is the claim&#39;s own measurement. A sixth measurement is on a real program:
+the module summary of <code>bootstrap/lexer.setu</code> (650 lines) saves <strong>61.3%</strong> (3,421 → 1,323
+tokens), above the claim. See <a href="benchmark-token-benchmark-v2.html">the v2 report</a>,
+<a href="benchmark-token-benchmark-v1.html">v1</a> and
+<a href="benchmark-token-benchmark-real-program.html">the real-program page</a>.</li>
 <li><strong>Known gaps</strong> listed in the <a href="index.html">README</a>: 3 backends structural-only, 185 plan
 codes with a page marked not implemented, the standard library missing, and the token
 benchmark&#39;s five mechanisms measured separately rather than as the one 40-turn task of the

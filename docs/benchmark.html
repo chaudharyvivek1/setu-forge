@@ -35,7 +35,7 @@
 </div>
 <div class="group" data-group="benchmark">
   <p class="group-title">benchmark</p>
-  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v2.html" data-slug="benchmark-token-benchmark-v2">Token benchmark report v2</a></li></ul>
+  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report</a></li><li><a href="benchmark-token-benchmark-real-program.html" data-slug="benchmark-token-benchmark-real-program">Token benchmark — a real Setu program</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v2.html" data-slug="benchmark-token-benchmark-v2">Token benchmark report v2</a></li></ul>
 </div>
 <div class="group" data-group="diagnostics">
   <p class="group-title">diagnostics</p>
@@ -61,8 +61,8 @@
     <p class="crumbs"><a href="index.html">Setu Forge</a> / benchmark</p>
 <article class="md"><h1>Token benchmark report</h1>
 <p><strong>Work package:</strong> WP-043 | <strong>Plan:</strong> OVR-009 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/00-overview/token-economy.md">token-economy.md</a>), SUCCESS-METRICS (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/00-overview/success-metrics.md">success-metrics.md</a>) | <strong>Audit:</strong> <a href="audit-repository-audit.html">REPOSITORY_AUDIT.md</a>, finding P2</p>
-<p>This directory holds the generated token benchmark reports, v1 and v2. All four files are output
-— do not edit them by hand:</p>
+<p>This directory holds the generated token benchmark reports — v1, v2 and the real-program page.
+All of the files are output — do not edit them by hand:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -85,6 +85,14 @@
 <tr>
 <td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/benchmark/token-benchmark-v2.json"><code>token-benchmark-v2.json</code></a></td>
 <td>The same report as JSON.</td>
+</tr>
+<tr>
+<td><a href="benchmark-token-benchmark-real-program.html"><code>token-benchmark-real-program.md</code></a></td>
+<td>The module summary on a real program: <code>bootstrap/lexer.setu</code>, the Setu-written lexer (650 lines) — <strong>61.3 %</strong> fewer tokens (3,421 → 1,323).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/benchmark/token-benchmark-real-program.json"><code>token-benchmark-real-program.json</code></a></td>
+<td>The same measurement as JSON.</td>
 </tr>
 </tbody></table></div>
 <h2>The five numbers</h2>
