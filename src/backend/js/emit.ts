@@ -1338,6 +1338,13 @@ class JsEmitter {
       this.report("E8904", node.span, `operator '${node.op}'`);
       return { text: "undefined", prec: PREC.primary };
     }
+    // `int / int` is integer division: the type checker types it `int` and the SIR has a separate
+    // `div` (audit finding A-12). JavaScript's `/` is a float division, so truncate.
+    if (node.op === "/" && node.intDivision === true) {
+      const left = this.expr(node.left, PREC.mul);
+      const right = this.expr(node.right, PREC.mul + 1);
+      return { text: `Math.trunc(${left} / ${right})`, prec: PREC.primary };
+    }
     const left = this.expr(node.left, op.prec);
     const right = this.expr(node.right, op.prec + 1);
     return { text: `${left} ${op.js} ${right}`, prec: op.prec };

@@ -129,11 +129,11 @@ const TABLE = [
     diagnostics: [],
   },
   {
-    id: "arith-04-divide-yields-float",
+    id: "arith-04-divide-truncates",
     topic: "arithmetic",
-    prompt: "Divide 7 by 2 and print the result. In Setu the operator / on two ints gives a float, so the answer is 3.5.",
+    prompt: "Divide 7 by 2 and print the result. In Setu the operator / on two ints is integer division, so the answer is 3.",
     code: `print(7 / 2)`,
-    expectedOutput: "3.5\n",
+    expectedOutput: "3\n",
     diagnostics: [],
   },
   {

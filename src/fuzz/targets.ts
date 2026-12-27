@@ -34,7 +34,9 @@ import { emitPyModule } from "../backend/py/emit.js";
 import { compileToJs, runNodeModule } from "../conformance/runner.js";
 import { lower as lowerCstToAst } from "../frontend/cst-to-ast.js";
 import { lex } from "../frontend/lexer.js";
+import { resolveNames } from "../frontend/name-resolution.js";
 import { parse } from "../frontend/parser.js";
+import { checkExpressions } from "../typecheck/check.js";
 import type { Diagnostic } from "../frontend/token.js";
 import { lowerAst } from "../hir/lower.js";
 
@@ -149,7 +151,11 @@ function compileToPy(source: string): { code: string; errorCodes: string[]; code
   const lexed = lex(source);
   const parsed = parse(lexed.tokens);
   const ast = lowerCstToAst(parsed.tree);
-  const hir = lowerAst(ast.ast);
+  // The types the expression check computes: the lowering marks `int / int` as integer division
+  // (audit finding A-12) — the same as the CLI path, so the two targets stay comparable.
+  const resolution = resolveNames(ast.ast);
+  const expressions = checkExpressions(resolution.ast, resolution);
+  const hir = lowerAst(resolution.ast, { types: expressions.types });
   const emitted = emitPyModule(hir.hir);
   const emission: Diagnostic[] = [
     ...lexed.diagnostics,

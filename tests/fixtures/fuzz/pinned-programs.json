@@ -4,7 +4,7 @@
     {
       "seed": 11,
       "source": "// setu-fuzz program, seed 11\nfn f0(a: int, b: int) -> int {\n  let mut t0 = (a * b)\n  return (t0 * 0)\n}\n\nlet v1 = ((((0 + 7) / 10) - 0.5) / 2.5)\nlet v2 = (((8 + 4) / 3) * (v1 + 4.5))\nprint(0.25)\nif ((-3 * 5) <= 2) {\n  print(((-5 + f0(-3, 7)) / 4))\n  print(((3 - 6) * (-3 * 12)))\n  print((6 >= (1 + 4)))\n}\nelse {\n  print(!(((2.25 + 7.25) >= 10.5)))\n}\n",
-      "stdout": "0.25\n-1.25\n108\ntrue\n"
+      "stdout": "0.25\n-1\n108\ntrue\n"
     },
     {
       "seed": 29,
@@ -14,7 +14,7 @@
     {
       "seed": 47,
       "source": "// setu-fuzz program, seed 47\nfn f0(a: int, b: int) -> int {\n  return ((4 - -3) - 4)\n}\n\nif ((9 % 7) >= (f0(-5, -3) + 1)) {\n  print((-1 - (1 * f0(3, 4))))\n  print((0.25 <= ((12 / 3) + ((5 - 1) / 10))))\n}\nelse {\n  print(f0(3, 2))\n  print((-(-3) == 7))\n  print(-1)\n}\nif ((0 + f0(f0(8, 6), f0(3, f0(0, 5)))) == (6 * 1)) {\n  print(((4 * f0(6, 0)) >= (0 + 1)))\n}\nelse {\n  print(((4.5 - (f0(f0(1, 5), 9) / 2)) / 1.5))\n  print(((0.25 + ((f0(4, 1) - 9) / 2)) - 2.25))\n  print(7)\n}\nprint((\"x\" + \" \" + \"x\"))\nlet v0 = 5\n",
-      "stdout": "3\nfalse\n-1\n2\n-5\n7\nx x\n"
+      "stdout": "3\nfalse\n-1\n2.3333333333333335\n-5\n7\nx x\n"
     }
   ]
 }

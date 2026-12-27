@@ -79,7 +79,7 @@ export function compileGateResult(source: string): CompileGateResult {
     compareTypeCheckDiagnostics,
   );
   const effects = checkEffects(resolution.ast, { resolution });
-  const hir = lowerAst(lowered.ast);
+  const hir = lowerAst(resolution.ast, { types: expressions.types });
 
   const diagnostics: readonly Diagnostic[] = [
     ...lexed.diagnostics,

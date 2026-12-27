@@ -159,7 +159,9 @@ function compileThroughFrontEnd(source: string, emit: BackendEmit): TargetCompil
     compareTypeCheckDiagnostics,
   );
 
-  const hir = lowerAst(ast.ast);
+  // The types the expression check computed: the lowering marks `int / int` as integer division
+  // exactly as the CLI path does (audit finding A-12).
+  const hir = lowerAst(resolution.ast, { types: expressions.types });
   const emitted = emit(hir.hir);
 
   const emissionDiagnostics: Diagnostic[] = [
