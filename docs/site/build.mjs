@@ -34,6 +34,7 @@ import {
   playgroundPage,
   packagesPage,
   cliPage,
+  agentsPage,
   updatesPage,
   targetList,
   targetExtensions,
@@ -278,6 +279,7 @@ const SITE_TITLES = {
   goals: 'Goals',
   playground: 'Playground',
   cli: 'Command-line reference',
+  agents: 'AI and agents',
   packages: 'Packages',
   updates: 'Updates',
   docs: 'Documentation',
@@ -290,6 +292,7 @@ const SIDEBAR_GROUPS = [
   { title: 'Compiler', slugs: ['compiler', 'guides-structure', 'guides-stdlib-effects'] },
   { title: 'Backends', slugs: ['languages', 'backends', 'backends-feature-matrix'], targets: true },
   { title: 'Tools', slugs: ['cli', 'playground', 'packages', 'guides-build-apps', 'guides-convert-code', 'guides-migration', 'guides-recovery-runbook', 'guides'] },
+  { title: 'AI and agents', slugs: ['agents'] },
   { title: 'Diagnostics', slugs: ['diagnostics'], diagnostics: true },
   { title: 'Examples', slugs: ['teaching'] },
   { title: 'Project', slugs: ['goals', 'updates', 'benchmark', 'benchmark-token-benchmark-v1', 'benchmark-token-benchmark-v2', 'benchmark-token-benchmark-real-program', 'fleet', 'fleet-metrics', 'audit-repository-audit', 'setu-plan', 'setu-plan-index', 'docs-index', 'readme-2', 'readme'] },
@@ -853,7 +856,7 @@ function changelogHtml() {
   const file = path.join(ROOT, 'CHANGELOG.md');
   if (!fs.existsSync(file)) return '';
   const md = fs.readFileSync(file, 'utf8');
-  return rewrite(marked.parse(md), { abs: file });
+  return rewrite(marked.parse(md), { abs: file }).replace(/<h1>/g, '<h2>').replace(/<\/h1>/g, '</h2>');
 }
 
 const siteCtx = {
@@ -964,6 +967,12 @@ const generated = [
     title: 'Playground',
     description: 'Write a Setu program, check it and run it in the browser: the compiler is bundled into the page.',
     body: playgroundPage(siteCtx),
+  },
+  {
+    slug: 'agents',
+    title: 'AI and agents',
+    description: 'What the compiler has for AI-agent programs today: agent blocks, tools, context packs, budgets, guardrails and the runtime — all library-only.',
+    body: agentsPage(siteCtx),
   },
   {
     slug: 'cli',

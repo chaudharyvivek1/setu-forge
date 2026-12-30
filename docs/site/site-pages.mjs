@@ -509,6 +509,70 @@ export function languagePage(ctx, target) {
 /* the packages page                                                    */
 /* ------------------------------------------------------------------ */
 
+export function agentsPage(ctx) {
+  const row = (name, where, status, what) =>
+    `<tr><td><b>${esc(name)}</b></td><td><code>${esc(where)}</code></td><td>${esc(status)}</td><td>${inline(what)}</td></tr>`;
+  return `<article class="md">
+<h1>AI and agents</h1>
+<p class="lead">What the compiler has for AI-agent programs today, and what it does not. Every
+  module below exists as TypeScript with tests; none of it is reached from the <code>setuc</code>
+  command yet, so the status is <b>library-only</b>, not implemented.</p>
+
+<div class="callout note"><p><strong>Note:</strong> a library-only module is code with tests that the
+  compiler CLI does not call. Do not treat it as a working feature.</p></div>
+
+<h2>Agent blocks</h2>
+<p>An <code>agent</code> block declares tools, a budget, tasks and a model. The checker lives in
+  <code>src/agents/check.ts</code> and reports the E90xx family; the task lowering is
+  <code>src/tasks/lower.ts</code>. Both have acceptance tests and neither is called by
+  <code>setuc check</code>.</p>
+
+<h2>Tools</h2>
+<p><code>src/agents/tools.ts</code> and <code>src/agents/registry.ts</code> hold the tool table the
+  agent block is checked against: a declared tool must exist in the registry.</p>
+
+<h2>Context packs</h2>
+<p><code>process/contextpack/pack.ts</code> builds a named, budgeted bundle of inputs passed to a
+  model call, hashed so two calls with the same hash reuse the cached pack;
+  <code>budget.ts</code> splits the context window into four buckets.</p>
+
+<h2>Budgets</h2>
+<p><code>process/budget/mistake-budget.ts</code> is the mistake budget: the number of failed gates a
+  long task may spend before it stops and asks for help (three by default).</p>
+
+<h2>Guardrails</h2>
+<p><code>src/runtime/policy.ts</code> reads a <code>policy { deny_tools: [shell], ... }</code>
+  declaration. It is a library check, not a runtime enforcement layer.</p>
+
+<h2>Runtime</h2>
+<p><code>src/runtime/</code> holds the trace (spans for model calls, tool calls and handoffs), the
+  scheduler (<code>spawn</code>), the handoff queue with a 6,000-byte payload cap and the memory
+  store used by replay.</p>
+
+<h2>Status</h2>
+<div class="table-wrap"><table>
+<tr><th>Area</th><th>Module</th><th>Status</th><th>What it does</th></tr>
+${row('Agent blocks', 'src/agents/check.ts', 'library-only', 'Checks an <code>agent</code> block: tools exist in the registry, the budget is well formed, tasks are named and referenced. E90xx codes.')}
+${row('Tools', 'src/agents/tools.ts', 'library-only', 'The tool registry the agent block is checked against.')}
+${row('Prompts', 'src/agents/prompt.ts', 'library-only', 'Typed prompt templates with named inputs.')}
+${row('LLM call', 'src/agents/llm.ts', 'library-only', 'The <code>llm[T](model, prompt)</code> construct.')}
+${row('Task lowering', 'src/tasks/lower.ts', 'library-only', 'Lowers an agent declaration to tasks.')}
+${row('Context packs', 'process/contextpack/pack.ts', 'library-only', 'A named, budgeted, hashed bundle of inputs for a model call.')}
+${row('Mistake budget', 'process/budget/mistake-budget.ts', 'library-only', 'Failed gates a long task may spend before it stops.')}
+${row('Guardrails', 'src/runtime/policy.ts', 'library-only', 'A policy declaration that denies tools.')}
+${row('Trace', 'src/runtime/trace.ts', 'library-only', 'Spans for model calls, tool calls and handoffs.')}
+${row('Scheduler', 'src/runtime/scheduler.ts', 'library-only', 'The <code>spawn</code> task scheduler.')}
+${row('Handoff queue', 'src/runtime/handoff-queue.ts', 'library-only', 'Queues handoff payloads with a 6,000-byte cap.')}
+</table></div>
+
+<h2>What the CLI does with them</h2>
+<p>Nothing. An import walk from <code>src/cli.ts</code> reaches 18 of the 52 areas of
+  <code>src/</code>; <code>src/agents</code>, <code>src/tasks</code>, <code>src/runtime</code>,
+  <code>process/contextpack</code> and <code>process/budget</code> are not among them. The
+  <code>ledger</code> subcommand is the one process module the CLI exposes.</p>
+</article>`;
+}
+
 export function cliPage(ctx) {
   const { targets } = ctx;
   const row = (cmd, flags, what) =>
