@@ -48,6 +48,12 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .toc a{display:block;padding:3px 0;color:var(--muted)}
 .toc a:hover{color:var(--text);text-decoration:none}
 .toc-inline{display:none}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:34px 0 0}
+.pager a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+.pager a:hover{border-color:var(--accent);text-decoration:none}
+.pager a span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.pager a b{font-size:13.5px;font-weight:600}
+.pager a.next{text-align:right}
 .codeblock{margin:1em 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
 .code-head{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 14px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .code-copy{cursor:pointer;padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:11px}

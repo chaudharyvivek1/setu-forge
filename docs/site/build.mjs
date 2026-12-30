@@ -262,10 +262,103 @@ function targetsNav(page) {
   return `<details class="fam"${on ? ' open' : ''}><summary>Targets <span class="count">${targets.length}</span></summary><ul>${items}</ul></details>`;
 }
 
-const nav = (page) =>
-  [siteNavHtml(page), targetNav(page), targetsNav(page), ...groups.map(groupHtml)]
-    .filter(Boolean)
-    .join('\n');
+/* ---- the sidebar: nine groups, a collapse for the long ones, a prev/next pager ---- */
+
+const SITE_TITLES = {
+  index: 'Home',
+  learn: 'Learn Setu',
+  language: 'The Setu language',
+  compiler: 'How the compiler works',
+  languages: 'Targets',
+  goals: 'Goals',
+  playground: 'Playground',
+  packages: 'Packages',
+  updates: 'Updates',
+  docs: 'Documentation',
+  'docs-index': 'All pages',
+};
+
+const SIDEBAR_GROUPS = [
+  { title: 'Start', slugs: ['index', 'guides-setup', 'learn', 'guides-overview'] },
+  { title: 'Language', slugs: ['language', 'guides-errors', 'guides-pitfalls'] },
+  { title: 'Compiler', slugs: ['compiler', 'guides-structure', 'guides-stdlib-effects'] },
+  { title: 'Backends', slugs: ['languages', 'backends', 'backends-feature-matrix'], targets: true },
+  { title: 'Tools', slugs: ['playground', 'packages', 'guides-build-apps', 'guides-convert-code', 'guides-migration', 'guides-recovery-runbook', 'guides'] },
+  { title: 'Diagnostics', slugs: ['diagnostics'], diagnostics: true },
+  { title: 'Examples', slugs: ['teaching'] },
+  { title: 'Project', slugs: ['goals', 'updates', 'benchmark', 'benchmark-token-benchmark-v1', 'benchmark-token-benchmark-v2', 'benchmark-token-benchmark-real-program', 'fleet', 'fleet-metrics', 'audit-repository-audit', 'setu-plan', 'setu-plan-index', 'docs-index', 'readme-2', 'readme'] },
+];
+
+const pageBySlug = new Map(pages.map((p) => [p.slug, p]));
+const titleOfSlug = (slug) => pageBySlug.get(slug)?.title ?? SITE_TITLES[slug] ?? slug;
+const existsSlug = (slug) => pageBySlug.has(slug) || slug in SITE_TITLES;
+const groupOfSlug = (slug) => SIDEBAR_GROUPS.find((g) => g.slugs.includes(slug))?.title ?? 'Docs';
+
+/** Every slug in sidebar order, for the prev/next pager. */
+const FLAT_SLUGS = SIDEBAR_GROUPS.flatMap((g) => g.slugs.filter(existsSlug));
+
+function diagnosticsFamilies() {
+  const diag = groups.find((g) => g.name === 'diagnostics');
+  if (!diag) return '';
+  const fams = new Map();
+  for (const p of diag.items) {
+    const f = familyOf(p);
+    if (!fams.has(f)) fams.set(f, []);
+    fams.get(f).push(p);
+  }
+  return [...fams.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(
+      ([f, items]) =>
+        `<details class="fam"><summary>${esc(f)} <span class="count">${items.length}</span></summary><ul>${items.map(navItem).join('')}</ul></details>`,
+    )
+    .join('\n  ');
+}
+
+function sidebarNav(page) {
+  const listed = new Set(SIDEBAR_GROUPS.flatMap((g) => g.slugs));
+  for (const p of pages) if (p.group === 'diagnostics') listed.add(p.slug);
+  const parts = SIDEBAR_GROUPS.map((g) => {
+    const items = g.slugs.filter(existsSlug).map((slug) => navItem({ slug, title: titleOfSlug(slug) }));
+    const extra = g.diagnostics ? diagnosticsFamilies() : g.targets ? targetsNav(page) : '';
+    const count = g.diagnostics ? (groups.find((x) => x.name === 'diagnostics')?.items.length ?? 0) : g.slugs.length;
+    if (g.diagnostics) {
+      return `<div class="group" data-group="${esc(g.title)}">
+  <details class="fam"><summary>${esc(g.title)} <span class="count">${count}</span></summary>
+  <ul>${items.join('')}</ul>
+  ${extra}
+  </details>
+</div>`;
+    }
+    return `<div class="group" data-group="${esc(g.title)}">
+  <p class="group-title">${esc(g.title)}</p>
+  <ul>${items.join('')}</ul>
+  ${extra}
+</div>`;
+  });
+  const extraPages = pages.filter((p) => !listed.has(p.slug)).map(navItem);
+  if (extraPages.length) {
+    parts.push(`<div class="group" data-group="More">
+  <p class="group-title">More</p>
+  <ul>${extraPages.join('')}</ul>
+</div>`);
+  }
+  return parts.join('\n');
+}
+
+const nav = (page) => sidebarNav(page);
+
+/** Previous / next in sidebar order. */
+function pager(page) {
+  const i = FLAT_SLUGS.indexOf(page.slug);
+  if (i < 0) return '';
+  const prev = FLAT_SLUGS[i - 1];
+  const next = FLAT_SLUGS[i + 1];
+  if (!prev && !next) return '';
+  const link = (slug, label) =>
+    `<a class="${label === 'Previous' ? 'prev' : 'next'}" href="${slug}.html"><span>${label}</span><b>${esc(titleOfSlug(slug))}</b></a>`;
+  return `<nav class="pager" aria-label="Previous and next">${prev ? link(prev, 'Previous') : '<span></span>'}${next ? link(next, 'Next') : ''}</nav>`;
+}
 
 const PRIMARY_NAV = [
   { key: 'index', label: 'Home', href: 'index.html' },
@@ -415,6 +508,7 @@ function shell(page, body) {
   <main class="content" id="main">
     ${tocItems.length ? `<details class="toc-inline"><summary>On this page</summary>${tocList(tocItems)}</details>` : ''}
     ${body}
+    ${pager(page)}
     <footer class="foot">
       <a href="${repoUrl}/blob/main/${page.rel}">Edit ${esc(page.rel)} on GitHub</a>
       <span>·</span>
@@ -478,6 +572,12 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .toc a{display:block;padding:3px 0;color:var(--muted)}
 .toc a:hover{color:var(--text);text-decoration:none}
 .toc-inline{display:none}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:34px 0 0}
+.pager a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+.pager a:hover{border-color:var(--accent);text-decoration:none}
+.pager a span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.pager a b{font-size:13.5px;font-weight:600}
+.pager a.next{text-align:right}
 .codeblock{margin:1em 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
 .code-head{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 14px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .code-copy{cursor:pointer;padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:11px}
@@ -695,7 +795,7 @@ const indexPage = { slug: 'docs-index', title: 'All pages', rel: 'docs', group: 
 groups.find((g) => g.name === 'readme')?.items.unshift({ slug: 'docs-index', title: 'All pages' });
 
 for (const page of pages) {
-  const body = `<p class="crumbs"><a href="index.html">${esc(cfg.name)}</a> / ${esc(page.group)}</p>
+  const body = `<p class="crumbs"><a href="index.html">${esc(cfg.name)}</a> / ${esc(groupOfSlug(page.slug))} / ${esc(page.title)}</p>
 <article class="md">${page.html}</article>`;
   fs.writeFileSync(path.join(DOCS, `${page.slug}.html`), shell(page, body));
 }
