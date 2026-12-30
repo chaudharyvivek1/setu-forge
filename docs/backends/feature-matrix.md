@@ -34,6 +34,30 @@ The probes run the emitters with their default options, which is what `emit<Name
 | Effects | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | E9602, E9604 | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped |
 | async | emits, async function | emits, async function | emits, async function | emits, virtual thread (SetuRuntime.spawn) | E8992 | E9102 | emits, async function | E9302 | E9402 | emits, suspend function | emits, async form dropped | E9602, E9604 | E9702 | E9802 | E9902 | E8963 | E8802 |
 
+## Support level per target
+
+From `src/build/capabilities.ts` — the same record `setuc targets` prints: the conformance level, the toolchain that runs the emitted code and the known limit.
+
+| Target | Level | Toolchain | Limit |
+|---|---|---|---|
+| js | runtime-verified | node | the conformance runner compiles and runs the corpus under node |
+| py | runtime-verified | python3 | the conformance runner runs it when python3 is on PATH |
+| ts | compile-only | none | compiled and judged, never executed (node 20 cannot run TypeScript) |
+| java | emits-only | jdk | no conformance-corpus run; a probe test compiles and runs the emitted code when jdk is on PATH |
+| go | emits-only | go | no conformance-corpus run; a probe test compiles and runs the emitted code when go is on PATH |
+| rust | emits-only | rustc | no conformance-corpus run; a probe test compiles and runs the emitted code when rustc is on PATH |
+| cs | emits-only | dotnet | no conformance-corpus run; a probe test compiles and runs the emitted code when dotnet is on PATH |
+| cpp | emits-only | clang++ or g++ | no conformance-corpus run; a probe test compiles and runs the emitted code when clang++ or g++ is on PATH |
+| swift | emits-only | swiftc | no conformance-corpus run; a probe test compiles and runs the emitted code when swiftc is on PATH |
+| kotlin | emits-only | kotlinc | no conformance-corpus run; a probe test compiles and runs the emitted code when kotlinc is on PATH |
+| wasm | emits-only | wasm-ld | emits 5 of 12 probe features; structural check of the .wat text only |
+| sql | emits-only | none | emits 0 of 12 probe features (E9602 / E9604); structural check of the SQL text only |
+| php | emits-only | php | no conformance-corpus run; a probe test compiles and runs the emitted code when php is on PATH |
+| ruby | emits-only | ruby | no conformance-corpus run; a probe test compiles and runs the emitted code when ruby is on PATH |
+| lua | emits-only | lua | no conformance-corpus run; a probe test compiles and runs the emitted code when lua is on PATH |
+| dart | emits-only | dart | no conformance-corpus run; a probe test compiles and runs the emitted code when dart is on PATH |
+| zig | emits-only | zig | no conformance-corpus run; a probe test compiles and runs the emitted code when zig is on PATH |
+
 ### What each feature's probe is
 
 | Feature | Probe |

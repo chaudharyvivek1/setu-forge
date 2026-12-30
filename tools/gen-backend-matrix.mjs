@@ -574,7 +574,7 @@ function cell(text) {
 }
 
 /** The markdown page. Every list is sorted or fixed-order, so the text is deterministic. */
-function render({ backends, cells, gaps, modes, targets }) {
+function render({ backends, cells, gaps, modes, targets, capabilities }) {
   const out = [];
 
   out.push("# Backend feature matrix");
@@ -643,6 +643,19 @@ function render({ backends, cells, gaps, modes, targets }) {
   for (const feature of FEATURES) {
     const row = backends.map((b) => cell(cellText(cells[feature.id][b.id])));
     out.push(`| ${cell(feature.name)} | ${row.join(" | ")} |`);
+  }
+  out.push("");
+  out.push("## Support level per target");
+  out.push("");
+  out.push(
+    "From `src/build/capabilities.ts` — the same record `setuc targets` prints: the conformance " +
+      "level, the toolchain that runs the emitted code and the known limit.",
+  );
+  out.push("");
+  out.push("| Target | Level | Toolchain | Limit |");
+  out.push("|---|---|---|---|");
+  for (const cap of capabilities) {
+    out.push(`| ${cap.id} | ${cap.level} | ${cell(cap.toolchain)} | ${cell(cap.notes)} |`);
   }
   out.push("");
   out.push("### What each feature's probe is");
@@ -800,8 +813,10 @@ async function main() {
 
   const targetsMod = await load(["build", "targets.js"]);
   const targets = [...targetsMod.BUILD_TARGETS];
+  const capsMod = await load(["build", "capabilities.js"]);
+  const capabilities = capsMod.orderedCapabilities();
 
-  const text = render({ backends, cells, gaps, modes, targets });
+  const text = render({ backends, cells, gaps, modes, targets, capabilities });
 
   if (check) {
     if (!existsSync(OUT)) {
