@@ -545,6 +545,8 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .results a b{display:block;font-size:13.5px}
 .results a span{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .results .empty{margin:0;padding:10px;font-size:13px;color:var(--muted)}
+.results .res-kind{margin:8px 10px 2px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.results mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:var(--text);border-radius:3px}
 .skip{position:absolute;left:-9999px;top:0;background:var(--card);padding:8px 12px;z-index:30}
 .skip:focus{left:8px;top:8px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -694,22 +696,41 @@ const JS = `(function(){
   }
   if(q)q.addEventListener('focus',ensureIndex);
   function esc(t){return String(t).replace(/[&<>]/g,function(c){return c==='&'?'&amp;':c==='<'?'&lt;':'&gt;';});}
+  var KINDS=[['code','Error codes'],['command','CLI commands'],['target','Targets'],['page','Pages']];
+  function hl(text,v){
+    var t=String(text||''),i=t.toLowerCase().indexOf(v);
+    if(i<0)return esc(t.slice(0,160));
+    var s=Math.max(0,i-40),e=Math.min(t.length,i+120);
+    return (s>0?'…':'')+esc(t.slice(s,i))+'<mark>'+esc(t.slice(i,i+v.length))+'</mark>'+esc(t.slice(i+v.length,e))+(e<t.length?'…':'');
+  }
   function render(v){
     if(!box)return;
     if(!v){box.hidden=true;box.innerHTML='';return;}
-    var hits=[];
-    for(var i=0;i<index.length&&hits.length<30;i++){
+    var scored=[];
+    for(var i=0;i<index.length;i++){
       var row=index[i];
-      var hay=(row.t+' '+(row.d||'')).toLowerCase();
-      if(hay.indexOf(v)>=0)hits.push(row);
+      var title=(row.t||'').toLowerCase(),kw=(row.k||'').toLowerCase(),desc=(row.d||'').toLowerCase();
+      var sc=0;
+      if(title.indexOf(v)>=0)sc+=3;
+      if(kw.indexOf(v)>=0)sc+=2;
+      if(desc.indexOf(v)>=0)sc+=1;
+      if(sc>0)scored.push({row:row,sc:sc});
     }
-    if(hits.length===0){box.innerHTML='<p class="empty">No results for "'+esc(v)+'"</p>';}
+    scored.sort(function(a,b){return b.sc-a.sc;});
+    scored=scored.slice(0,30);
+    if(scored.length===0){box.innerHTML='<p class="empty">No results for "'+esc(v)+'"</p>';}
     else{
-      box.innerHTML=hits.map(function(r){
-        var d=r.d||'',p=d.toLowerCase().indexOf(v);
-        var ex=p>40?d.slice(p-40,p+120):d.slice(0,160);
-        return '<a href="'+r.s+'.html" role="option"><b>'+esc(r.t)+'</b><span>'+esc(ex)+'</span></a>';
-      }).join('');
+      var byKind={};
+      scored.forEach(function(x){(byKind[x.row.kind||'page']=byKind[x.row.kind||'page']||[]).push(x.row);});
+      var html='';
+      KINDS.forEach(function(k){
+        var rows=byKind[k[0]];if(!rows||!rows.length)return;
+        html+='<p class="res-kind">'+esc(k[1])+'</p>';
+        html+=rows.map(function(r){
+          return '<a href="'+r.s+'.html" role="option"><b>'+hl(r.t,v)+'</b><span>'+hl(r.d||r.k||'',v)+'</span></a>';
+        }).join('');
+      });
+      box.innerHTML=html;
     }
     box.hidden=false;
   }
@@ -735,7 +756,7 @@ const JS = `(function(){
       render(v);
     });
     document.addEventListener('keydown',function(e){
-      if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}
+      if((e.key==='/'&&document.activeElement!==q)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();q.focus();q.select();}
       if(e.key==='Escape'){ if(document.activeElement===q){q.value='';q.dispatchEvent(new Event('input'));q.blur();} if(box)box.hidden=true; }
       if(box&&!box.hidden&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
         var items=[].slice.call(box.querySelectorAll('a'));
@@ -967,6 +988,8 @@ fs.writeFileSync(
 );
 
 /** The search index: one row per page, the title and the first words of the body. */
+const CLI_COMMANDS = ['setuc check', 'setuc build', 'setuc run', 'setuc explain', 'setuc duplicates', 'setuc fmt', 'setuc sir', 'setuc ledger'];
+
 const searchIndex = allSlugs.map((p) => {
   const md = pages.find((x) => x.slug === p.slug);
   const gen = generated.find((g) => g.slug === p.slug);
@@ -978,8 +1001,22 @@ const searchIndex = allSlugs.map((p) => {
         .trim()
         .slice(0, 2000)
     : (gen?.description ?? '').slice(0, 2000);
-  return { s: p.slug, t: p.title, g: p.group, d: text };
+  const headings = md
+    ? md.md
+        .split('\n')
+        .filter((l) => /^#{1,4} /.test(l))
+        .map((l) => l.replace(/^#+ /, '').trim())
+        .join(' ')
+        .slice(0, 400)
+    : '';
+  const codeMatch = /^diagnostics-([ew]\d+)$/i.exec(p.slug);
+  const kind = codeMatch ? 'code' : /^languages-/.test(p.slug) ? 'target' : 'page';
+  const keywords = codeMatch ? `${codeMatch[1].toUpperCase()} ${headings}`.trim() : headings;
+  return { s: p.slug, t: p.title, g: p.group, d: text, k: keywords, kind };
 });
+for (const cmd of CLI_COMMANDS) {
+  searchIndex.push({ s: 'compiler', t: cmd, g: 'docs', d: `${cmd} — CLI command`, k: cmd, kind: 'command' });
+}
 fs.writeFileSync(path.join(DOCS, 'site', 'search.json'), JSON.stringify(searchIndex));
 
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b0f16"/><rect x="14" y="14" width="36" height="36" rx="9" fill="${cfg.accent ?? '#22d3ee'}"/><text x="32" y="43" font-family="ui-sans-serif,system-ui,sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#0b0f16">S</text></svg>
