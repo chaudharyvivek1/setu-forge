@@ -51,14 +51,14 @@ import {
   renderFleetBudgetReport,
   type BudgetAmounts,
   type FleetBudgetReport,
-} from "../../src/fleet/budget.js";
+} from "../../process/fleet/budget.js";
 import {
   createFleet,
   loadRegistry,
   parseRegistry,
   type FleetAgent,
   type FleetRegistry,
-} from "../../src/fleet/registry.js";
+} from "../../process/fleet/registry.js";
 
 /** The compiled test runs from dist/tests/fleet, so the repository root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

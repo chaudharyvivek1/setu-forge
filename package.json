@@ -41,6 +41,7 @@
   "homepage": "https://chaudharyvivek1.github.io/setu-forge/",
   "files": [
     "dist/src",
+    "dist/process",
     "grammar",
     "README.md",
     "LICENSE",

@@ -4,7 +4,7 @@
  * token benchmark and the performance benchmark and their reports"), PROC-023 /
  * benchmark-method.md ("How the token and performance benchmarks are run and reported").
  *
- * The module under test is `src/benchmark/perf.ts`. Its three fixed programs live in
+ * The module under test is `process/benchmark/perf.ts`. Its three fixed programs live in
  * `tests/fixtures/benchmark-perf/` as readable Setu files and a manifest (`expected.json`), and
  * the same three sources are held as text in `PERF_PROGRAMS`; the test holds the two copies to
  * the same bytes.
@@ -61,7 +61,7 @@ import {
   type PerfProbe,
   type TargetPerformance,
   type ToolchainAvailability,
-} from "../../src/benchmark/perf.js";
+} from "../../process/benchmark/perf.js";
 import { runFrontEnd } from "../../src/build/pipeline.js";
 
 /** The compiled test runs from dist/tests/benchmark, so the fixtures are three levels up. */

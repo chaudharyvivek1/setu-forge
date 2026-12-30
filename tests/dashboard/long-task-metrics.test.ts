@@ -1,5 +1,5 @@
 /** WP-149 acceptance test — the long-task metrics dashboard from traces
- *  (`src/dashboard/long-task-metrics.ts`).
+ *  (`process/dashboard/long-task-metrics.ts`).
  *
  * Plan: WP-149 (`07-engineering/workpackages/WP-149.md` — "Long-task metrics dashboard from
  * traces"), AGT-0111 / `05-agents/long-task-metrics-agent.md` ("Builds the long-task dashboard
@@ -50,7 +50,7 @@ import {
   type MetricsDashboard,
   type MetricsDelta,
   type RunMetrics,
-} from "../../src/dashboard/long-task-metrics.js";
+} from "../../process/dashboard/long-task-metrics.js";
 import {
   TRACE_SCHEMA_VERSION,
   closeSpan,

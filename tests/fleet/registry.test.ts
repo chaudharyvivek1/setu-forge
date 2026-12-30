@@ -39,7 +39,7 @@ import {
   loadAgentDocuments,
   parseAgentDocument,
   renderFleetDriftReport,
-} from "../../src/fleet/documents.js";
+} from "../../process/fleet/documents.js";
 import {
   FLEET_ISSUE,
   FLEET_LEVELS,
@@ -50,7 +50,7 @@ import {
   parseRegistry,
   validateRegistry,
   type FleetRegistry,
-} from "../../src/fleet/registry.js";
+} from "../../process/fleet/registry.js";
 
 /** The compiled test runs from dist/tests/fleet, so the repository root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

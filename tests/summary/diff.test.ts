@@ -61,15 +61,15 @@ import {
   tryParseSummaryText,
   type SummaryDiff,
   type SummaryItemRef,
-} from "../../src/summary/diff.js";
-import { emitModuleSummary } from "../../src/summary/emit.js";
+} from "../../process/summary/diff.js";
+import { emitModuleSummary } from "../../process/summary/emit.js";
 import {
   renderSummary,
   type Summary,
   type SummaryFn,
   type SummaryImpl,
   type SummaryItem,
-} from "../../src/summary/format.js";
+} from "../../process/summary/format.js";
 
 /** The compiled test runs from dist/tests/summary, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

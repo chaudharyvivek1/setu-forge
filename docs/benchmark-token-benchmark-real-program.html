@@ -164,7 +164,7 @@ report adds the 40-turn agent task (78.6 %). Those are synthetic. This is the re
 real Setu program: the number is higher than the claim because a real module is mostly
 implementation, and the summary keeps only the signatures and the types.</p>
 <p>The estimator is the compiler&#39;s one estimator, <code>estimateTokens</code> (<code>ceil(codePoints / 4)</code>) from
-<code>src/benchmark/taskset.ts</code> — a character-based approximation, not a model tokenizer.</p>
+<code>process/benchmark/taskset.ts</code> — a character-based approximation, not a model tokenizer.</p>
 <h2>Reproduce</h2>
 <pre><code class="language-bash">npm run build
 node dist/src/cli.js explain bootstrap/lexer.setu | wc -c

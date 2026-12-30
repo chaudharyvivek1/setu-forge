@@ -27,9 +27,9 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { AssumptionEntry } from "../../src/assumptions/log.js";
-import { runGates, type Gate } from "../../src/gates/runner.js";
-import { parseLedger } from "../../src/ledger/writer.js";
+import type { AssumptionEntry } from "../../process/assumptions/log.js";
+import { runGates, type Gate } from "../../process/gates/runner.js";
+import { parseLedger } from "../../process/ledger/writer.js";
 import {
   PLAN_PAGE_PATH,
   PLAN_QUESTIONS,
@@ -44,8 +44,8 @@ import {
   type SelfCheckQuestionId,
   type SelfCheckResult,
   type SelfCheckState,
-} from "../../src/selfcheck/check.js";
-import { SELF_CHECK_USAGE, main } from "../../src/selfcheck/cli.js";
+} from "../../process/selfcheck/check.js";
+import { SELF_CHECK_USAGE, main } from "../../process/selfcheck/cli.js";
 
 /** The compiled test runs from dist/tests/selfcheck, so the repo root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -82,7 +82,7 @@ function goodState(): SelfCheckState {
     ledger: [
       {
         id: "L1",
-        file: "src/selfcheck/check.ts",
+        file: "process/selfcheck/check.ts",
         span: "1-200",
         expectedCheck: "npm run build",
         status: "verified",
@@ -94,8 +94,8 @@ function goodState(): SelfCheckState {
       { name: "affected-tests", status: "pass", evidence: [] },
       { name: "signature-freeze", status: "pass", evidence: [] },
     ],
-    checkpoint: { step: 3, files: [{ path: "src/selfcheck/check.ts" }] },
-    changedFiles: ["src/selfcheck/check.ts"],
+    checkpoint: { step: 3, files: [{ path: "process/selfcheck/check.ts" }] },
+    changedFiles: ["process/selfcheck/check.ts"],
     assumptions: [],
     signatureChangeIntended: false,
     planPage: { path: PLAN_PAGE_PATH, updated: true },
@@ -250,10 +250,10 @@ test("self-check: the ledger question counts the statuses and names the open lin
     [
       "# setu-ledger v1",
       "# id | file | span | check | status | note",
-      "L1 | src/selfcheck/check.ts | 1-200 | npm run build | verified | the five questions",
+      "L1 | process/selfcheck/check.ts | 1-200 | npm run build | verified | the five questions",
       "L2 | tests/selfcheck/check.test.ts | * | npm test | applied | the test",
-      "L3 | src/selfcheck/cli.ts | 1-80 | npm run build | planned | the command",
-      "L4 | src/selfcheck/index.ts | 1-40 | npm run build | failed | the barrel",
+      "L3 | process/selfcheck/cli.ts | 1-80 | npm run build | planned | the command",
+      "L4 | process/selfcheck/index.ts | 1-40 | npm run build | failed | the barrel",
     ].join("\n"),
   );
   const result = runSelfCheck({ ...goodState(), ledger: ledger.entries });
@@ -426,7 +426,7 @@ test("self-check: advisories report the plan page, the checkpoint and the remain
     ledger: [
       {
         id: "L1",
-        file: "src/selfcheck/check.ts",
+        file: "process/selfcheck/check.ts",
         span: "1-200",
         expectedCheck: "npm run build",
         status: "verified",

@@ -81,8 +81,8 @@ import {
   type AgentTurn,
   type AgentTurnRecord,
   type ScriptedAgent,
-} from "../../src/benchmark/agent-task.js";
-import { estimateTokens } from "../../src/benchmark/taskset.js";
+} from "../../process/benchmark/agent-task.js";
+import { estimateTokens } from "../../process/benchmark/taskset.js";
 
 /** The compiled test runs from dist/tests/benchmark, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

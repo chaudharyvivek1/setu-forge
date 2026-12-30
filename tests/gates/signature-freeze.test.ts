@@ -33,8 +33,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { createCompileGate } from "../../src/gates/compile-gate.js";
-import { formatGateReport, runGates, type Gate, type GateOutcome } from "../../src/gates/runner.js";
+import { createCompileGate } from "../../process/gates/compile-gate.js";
+import { formatGateReport, runGates, type Gate, type GateOutcome } from "../../process/gates/runner.js";
 import {
   SIGNATURE_FREEZE_GATE_NAME,
   buildSignatureBaseline,
@@ -43,7 +43,7 @@ import {
   scanPublicSignatures,
   signatureFreezeGateResult,
   type SignatureBaseline,
-} from "../../src/gates/signature-freeze.js";
+} from "../../process/gates/signature-freeze.js";
 
 /** The compiled test runs from dist/tests/gates, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

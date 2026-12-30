@@ -42,7 +42,7 @@ import {
   type LongTask,
   type LongTaskGrade,
   type LongTaskRun,
-} from "../../src/benchmark/long-task.js";
+} from "../../process/benchmark/long-task.js";
 import {
   LONG_BASELINE_AGENT_NAME,
   LONG_BASELINE_READ_STEPS_BEFORE_EDITS,
@@ -63,7 +63,7 @@ import {
   runLongBaselineReport,
   type LongBaselineReport,
   type LongBenchmarkSide,
-} from "../../src/benchmark/long-task-report.js";
+} from "../../process/benchmark/long-task-report.js";
 
 /** The compiled test runs from dist/tests/benchmark, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

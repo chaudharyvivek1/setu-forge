@@ -27,7 +27,7 @@
  *                       "exported-signatures"). Two pins that encode the same rule carry the same
  *                       string, so the rule is what a lookup can group on.
  *   - `enforcement`   — where the constraint is enforced: a `check` (a named check or command,
- *                       `npm run typecheck`), a `gate` (a gate in `src/gates/`, `compile-gate`) or a
+ *                       `npm run typecheck`), a `gate` (a gate in `process/gates/`, `compile-gate`) or a
  *                       `test` (a test file, optionally one test in it). Absent when no check exists:
  *                       the pin is then a review item, and `unenforcedPins` reports it.
  *   - `status`        — `pinned` | `violated` | `waived`.
@@ -135,7 +135,7 @@ export type ObservationOutcome = (typeof OBSERVATION_OUTCOMES)[number];
 /** Where a constraint is enforced: a named check, a gate, or a test file.
  *
  *  `check` is a named check or command (`npm run typecheck`), the same way an assumption's check
- *  evidence names it. `gate` is a gate of `src/gates/` (`compile-gate`). `test` is a test file and,
+ *  evidence names it. `gate` is a gate of `process/gates/` (`compile-gate`). `test` is a test file and,
  *  optionally, one test in it (`name` is `null` for the whole file) — the file is what the pin
  *  links to, so a deleted test file is a missing enforcement. */
 export type ConstraintEnforcement =

@@ -239,11 +239,11 @@ test("docs: recovery runbook", () => {
   // The tooling the work package asks the page to be grounded in is named, and exists.
   for (const required of [
     "tools/verify.sh",
-    "src/gates/",
-    "src/budget/mistake-budget.ts",
-    "src/checkpoint/",
-    "src/ledger/",
-    "src/assumptions/",
+    "process/gates/",
+    "process/budget/mistake-budget.ts",
+    "process/checkpoint/",
+    "process/ledger/",
+    "process/assumptions/",
   ] as const) {
     assert.ok(
       paths.some((path) => path === required || path.startsWith(required)),

@@ -54,7 +54,7 @@ import {
   type FailureRecord,
   type MistakeBudget,
   type MistakeBudgetJson,
-} from "../../src/budget/mistake-budget.js";
+} from "../../process/budget/mistake-budget.js";
 
 /** The compiled test runs from dist/tests/budget, so the repo root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

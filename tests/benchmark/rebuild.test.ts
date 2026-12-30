@@ -5,7 +5,7 @@
  * affected queries"), ADR-040 ("passes are queries keyed by content hash"), LONG-011 / stale-cache
  * ("the hash is computed from the content, not from a timestamp or a path"). Work package: WP-067.
  *
- * The benchmark (`src/benchmark/rebuild.ts`) generates a synthetic project of N modules, drives
+ * The benchmark (`process/benchmark/rebuild.ts`) generates a synthetic project of N modules, drives
  * the real `IncrementalSession` over it — a `parse` query and a `summary` query per module, one
  * `index` query for the project — and times three phases: the cold build, a rebuild with nothing
  * changed, and the rebuild after a one-line edit to one module. The gate is the edit phase against
@@ -66,7 +66,7 @@ import {
   type RebuildClock,
   type RebuildPhaseTiming,
   type RebuildSanity,
-} from "../../src/benchmark/rebuild.js";
+} from "../../process/benchmark/rebuild.js";
 
 /** The compiled test runs from dist/tests/benchmark, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

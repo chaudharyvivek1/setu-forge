@@ -33,8 +33,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { HANDOFF_MAX_BYTES, type HandoffPayload } from "../../src/handoff/schema.js";
-import { handoffBytes } from "../../src/handoff/payload.js";
+import { HANDOFF_MAX_BYTES, type HandoffPayload } from "../../process/handoff/schema.js";
+import { handoffBytes } from "../../process/handoff/payload.js";
 import {
   HANDOFF_QUEUE_DEFAULT_CAPACITY,
   HANDOFF_QUEUE_DEFAULT_PRIORITY,

@@ -241,10 +241,10 @@ run&#39;s 40 packs repeat 9 times (22.5%) and would save 7,716 of 17,382 tokens 
 None of the five measurements reproduces that baseline — the agent task&#39;s baseline writes one
 target, in the same language — so no number is reported as meeting the claim. v2 says so in its
 verdict and its scope note, and lists the mechanisms measured in part by name.</p>
-<p>The reports are built by <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/benchmark/report.ts"><code>src/benchmark/report.ts</code></a> on top of the
-benchmark runner from WP-042 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/benchmark/run.ts"><code>src/benchmark/run.ts</code></a>). v1 measures
+<p>The reports are built by <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/process/benchmark/report.ts"><code>process/benchmark/report.ts</code></a> on top of the
+benchmark runner from WP-042 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/process/benchmark/run.ts"><code>process/benchmark/run.ts</code></a>). v1 measures
 the fixture task set in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/tests/fixtures/benchmark"><code>tests/fixtures/benchmark</code></a>; v2 adds the
-40-turn agent task of WP-085 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/benchmark/agent-task.ts"><code>src/benchmark/agent-task.ts</code></a>)
+40-turn agent task of WP-085 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/process/benchmark/agent-task.ts"><code>process/benchmark/agent-task.ts</code></a>)
 over the workspace in
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/tests/fixtures/benchmark-agent-task"><code>tests/fixtures/benchmark-agent-task</code></a>.</p>
 <h2>Regenerate</h2>
@@ -278,11 +278,11 @@ full source, together with the lowest and highest task saving.</p>
 <p>v2 is an addition, not a rewrite: <code>token-benchmark-v1.md</code> is unchanged. On top of the v1 report it
 carries the 40-turn agent task — the scripted Setu agent&#39;s 40 turns against the baseline agent&#39;s
 40 turns on the same task, both graded by the same grader on the final state, measured by
-<code>measureAgentTaskBenchmark</code> in <code>src/benchmark/report.ts</code> — the structured-diagnostics measurement
+<code>measureAgentTaskBenchmark</code> in <code>process/benchmark/report.ts</code> — the structured-diagnostics measurement
 (see below), the pack hash cache of that task&#39;s 40 model calls, the compact grammar, and the
 table of the plan&#39;s five mechanisms with the coverage each measurement gives them.</p>
 <h3>The structured-diagnostics measurement</h3>
-<p><code>measureStructuredDiagnostics</code> in <code>src/benchmark/report.ts</code> runs the CLI itself over the error
+<p><code>measureStructuredDiagnostics</code> in <code>process/benchmark/report.ts</code> runs the CLI itself over the error
 corpus in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/tests/fixtures/corpus/errors"><code>tests/fixtures/corpus/errors</code></a> (224 failing
 programs) and counts two documents with the same estimator:</p>
 <ul>
@@ -299,7 +299,7 @@ source line and caret for each).</p>
 <h3>The pack hash cache measurement</h3>
 <p><code>measurePackHashCache</code> builds the context pack of each of the 40 model calls of the agent task —
 one call per turn — with the compiler&#39;s own <code>createContextPack</code> from
-<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/contextpack/pack.ts"><code>src/contextpack/pack.ts</code></a>, and counts the hashes. A pack&#39;s items
+<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/process/contextpack/pack.ts"><code>process/contextpack/pack.ts</code></a>, and counts the hashes. A pack&#39;s items
 are the content the turn is charged for in <code>agent-task.ts</code>: a <code>read</code> turn&#39;s files as the
 workspace holds them at that turn, an <code>edit</code> turn&#39;s <code>find</code> and <code>replace</code> text (or the rewritten
 file), a <code>check</code> turn&#39;s output, an <code>ask</code> turn&#39;s question and answer. The packs therefore hold
@@ -342,7 +342,7 @@ WP-042&#39;s fixture set; WP-043 does not own it), then rebuild and regenerate:<
 needs no hand edit. <code>docs/setu-plan/**</code> is read for the claim, never written.</p>
 <h2>Files</h2>
 <ul>
-<li><code>src/benchmark/report.ts</code> — <code>buildBenchmarkReport</code>, <code>renderBenchmarkReportMarkdown</code>,
+<li><code>process/benchmark/report.ts</code> — <code>buildBenchmarkReport</code>, <code>renderBenchmarkReportMarkdown</code>,
 <code>renderBenchmarkReportJson</code>, <code>aggregateRows</code>, <code>verdictFor</code>; and for v2
 <code>measureAgentTaskBenchmark</code>, <code>agentTaskMeasurement</code>, <code>measureStructuredDiagnostics</code>,
 <code>diagnosticsDirection</code>, <code>measurePackHashCache</code>, <code>packCacheTotals</code>, <code>shortPackHash</code>,

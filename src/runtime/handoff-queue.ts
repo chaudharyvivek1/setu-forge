@@ -13,8 +13,8 @@
  *
  * What this module is
  * -------------------
- * The record a handoff is (WP-124, `src/handoff/payload.ts`) and the fleet's check of it
- * (WP-137, `src/fleet/handoff-validation.ts`) are about one payload at a time, and the fleet
+ * The record a handoff is (WP-124, `process/handoff/payload.ts`) and the fleet's check of it
+ * (WP-137, `process/fleet/handoff-validation.ts`) are about one payload at a time, and the fleet
  * check reads the filesystem. This module is the queue a running session keeps in memory: the
  * handoffs that have been produced and not yet picked up, each addressed to one agent, held in a
  * bounded queue that serves the highest priority first and the oldest first among equals, and a
@@ -49,7 +49,7 @@
  *
  * A registry is the known agent ids, passed in: either the ids themselves
  * (`["AGT-0103", "AGT-0104"]`) or anything shaped like the fleet registry
- * (`{ agents: [{ id, … }, …] }`, `src/fleet/registry.ts`). This module never loads one: the
+ * (`{ agents: [{ id, … }, …] }`, `process/fleet/registry.ts`). This module never loads one: the
  * caller decides which registry is authoritative, which is what keeps the runtime pure.
  *
  * Push checks, in this order
@@ -93,8 +93,8 @@
  * disk, shrink an over-cap payload (`shrinkHandoff`, WP-124) or wait for anything: a rejected
  * push hands the caller the problems and the caller decides what to do about them.
  */
-import { HANDOFF_MAX_BYTES, type HandoffPayload, type HandoffProblem } from "../handoff/schema.js";
-import { handoffBytes, validate } from "../handoff/payload.js";
+import { HANDOFF_MAX_BYTES, type HandoffPayload, type HandoffProblem } from "../../process/handoff/schema.js";
+import { handoffBytes, validate } from "../../process/handoff/payload.js";
 
 /** The capacity a queue gets when the caller names none: eight pending handoffs. The plan gives
  *  no figure; a small queue is the point — a handoff waits for the agent that reads it, and a
@@ -138,7 +138,7 @@ export interface HandoffQueueProblem extends HandoffProblem {
 }
 
 /** The known agent ids the queue accepts handoffs for: the ids themselves, or anything shaped
- *  like the fleet registry (`{ agents: [{ id, … }] }`, `src/fleet/registry.ts`). Passed in — the
+ *  like the fleet registry (`{ agents: [{ id, … }] }`, `process/fleet/registry.ts`). Passed in — the
  *  queue never loads a registry. */
 export type HandoffAgentRegistry =
   | readonly string[]

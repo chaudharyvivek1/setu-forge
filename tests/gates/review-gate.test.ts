@@ -50,16 +50,16 @@ import {
   reviewGateResult,
   validateReviewVerdict,
   type ReviewVerdictRecord,
-} from "../../src/gates/review-gate.js";
-import { formatGateReport, runGates, type Gate, type GateOutcome } from "../../src/gates/runner.js";
-import type { ProgressLedger } from "../../src/ledger/format.js";
+} from "../../process/gates/review-gate.js";
+import { formatGateReport, runGates, type Gate, type GateOutcome } from "../../process/gates/runner.js";
+import type { ProgressLedger } from "../../process/ledger/format.js";
 import {
   reviewLedger,
   type ChangedFile,
   type ReviewFinding,
   type ReviewReport,
-} from "../../src/ledger/review-gate.js";
-import { parseLedger } from "../../src/ledger/writer.js";
+} from "../../process/ledger/review-gate.js";
+import { parseLedger } from "../../process/ledger/writer.js";
 
 /** The compiled test runs from dist/tests/gates, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -205,10 +205,10 @@ test("gates: the review gate applies the ledger rule and adds none of its own", 
   const range = reviewGateResult({ ledger: LEDGER, diff: UNPLANNED_RANGE_DIFF, at: AT });
   assert.equal(range.ok, false);
   assert.deepEqual(range.record.findings, ruleFindings(UNPLANNED_RANGE_DIFF));
-  assert.equal(range.record.findings[0]?.file, "src/gates/review-gate.ts");
+  assert.equal(range.record.findings[0]?.file, "process/gates/review-gate.ts");
   assert.equal(range.record.findings[0]?.span, "600-620");
   assert.deepEqual(range.evidence, [
-    "unplanned-change: src/gates/review-gate.ts 600-620",
+    "unplanned-change: process/gates/review-gate.ts 600-620",
     "verdict: review-required (1 finding: 0 unmatched ledger lines, 1 unplanned change)",
   ]);
   assert.equal(validateReviewVerdict(range.record).ok, true);

@@ -60,13 +60,13 @@ import {
   type SummaryCacheEntry,
   type SummaryCacheStore,
   type StaleSummaryVerdict,
-} from "../../src/summary/cache.js";
-import { emitModuleSummary, hashSource } from "../../src/summary/emit.js";
+} from "../../process/summary/cache.js";
+import { emitModuleSummary, hashSource } from "../../process/summary/emit.js";
 import {
   SUMMARY_HASH_PREFIX,
   SUMMARY_SCHEMA_VERSION,
   type Summary,
-} from "../../src/summary/format.js";
+} from "../../process/summary/format.js";
 
 /** The compiled test runs from dist/tests/summary, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

@@ -1,5 +1,5 @@
 /** WP-076 acceptance test — the context pack: items, content hashes and budget trimming
- * (`src/contextpack/pack.ts`).
+ * (`process/contextpack/pack.ts`).
  *
  * WP-076 asks for a context pack: an ordered list of items (source file, summary, diagnostic,
  * tool result, note), each with its text, a token estimate and a content hash, and a pack hash;
@@ -36,7 +36,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { estimateTokens } from "../../src/benchmark/taskset.js";
+import { estimateTokens } from "../../process/benchmark/taskset.js";
 import {
   CONTEXT_HASH_PREFIX,
   CONTEXT_ITEM_KINDS,
@@ -59,7 +59,7 @@ import {
   type ContextItemKind,
   type ContextPack,
   type TrimPolicy,
-} from "../../src/contextpack/pack.js";
+} from "../../process/contextpack/pack.js";
 
 /** The compiled test runs from dist/tests/contextpack, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

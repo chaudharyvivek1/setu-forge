@@ -5,7 +5,7 @@
  * targets by hand — token counter on the benchmark task set"). Work package: WP-043.
  *
  * The report is built from the fixture task set (tests/fixtures/benchmark, WP-042) by
- * `src/benchmark/report.ts`, rendered to markdown and JSON, and committed as
+ * `process/benchmark/report.ts`, rendered to markdown and JSON, and committed as
  * docs/benchmark/token-benchmark-v1.{md,json} by tools/gen-benchmark-report.mjs.
  *
  * Sections:
@@ -50,13 +50,13 @@ import {
   verdictFor,
   type BenchmarkReport,
   type BenchmarkReportRow,
-} from "../../src/benchmark/report.js";
-import { measureTaskSet } from "../../src/benchmark/run.js";
+} from "../../process/benchmark/report.js";
+import { measureTaskSet } from "../../process/benchmark/run.js";
 import {
   CHARS_PER_TOKEN,
   loadTaskSet,
   type BenchmarkTaskSet,
-} from "../../src/benchmark/taskset.js";
+} from "../../process/benchmark/taskset.js";
 
 /** The compiled test runs from dist/tests/benchmark, so the repository root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

@@ -26,8 +26,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { LedgerEntry, ProgressLedger } from "../../src/ledger/format.js";
-import { parseLedger } from "../../src/ledger/writer.js";
+import type { LedgerEntry, ProgressLedger } from "../../process/ledger/format.js";
+import { parseLedger } from "../../process/ledger/writer.js";
 import {
   REVIEW_FINDING_KINDS,
   REVIEW_VERDICTS,
@@ -42,7 +42,7 @@ import {
   type ChangedFile,
   type ChangedRange,
   type ReviewReport,
-} from "../../src/ledger/review-gate.js";
+} from "../../process/ledger/review-gate.js";
 
 /** The compiled test runs from dist/tests/ledger, so the repo root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -122,11 +122,11 @@ test("ledger: review gate for unmatched changes", () => {
   const extraRange = findingsOfKind(unplanned, "unplanned-change")[0];
   assert.deepEqual(extraRange, {
     kind: "unplanned-change",
-    file: "src/ledger/review-gate.ts",
+    file: "process/ledger/review-gate.ts",
     ledgerId: null,
     span: "426-450",
     reason:
-      "src/ledger/review-gate.ts lines 426-450 are changed but no ledger line covers them. " +
+      "process/ledger/review-gate.ts lines 426-450 are changed but no ledger line covers them. " +
       "Add a ledger line for the range or widen the span of the line that owns the file.",
   });
   const extraFile = findingsOfKind(unplanned, "unplanned-change")[1];
@@ -311,7 +311,7 @@ test("ledger review gate: paths are compared normalized and reported as written"
   assert.equal(missing.findings[0]?.file, "./src/a.ts");
 
   assert.equal(normalizeRepoPath("./src//a.ts"), "src/a.ts");
-  assert.equal(normalizeRepoPath("src\\ledger\\a.ts"), "src/ledger/a.ts");
+  assert.equal(normalizeRepoPath("src\\ledger\\a.ts"), "process/ledger/a.ts");
   assert.equal(normalizeRepoPath("/src/a.ts"), "src/a.ts");
   assert.equal(normalizeRepoPath("src/a.ts"), "src/a.ts");
   // `..` is not resolved: the gate compares paths, it does not resolve them.
