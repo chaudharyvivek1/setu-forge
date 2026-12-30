@@ -15,6 +15,7 @@ import {
   renderCapabilitiesJson,
   renderCapabilitiesText,
 } from "../../src/build/capabilities.js";
+import { MULTI_TARGET_BACKENDS } from "../../src/conformance/multi-target.js";
 import { run } from "../../src/cli.js";
 
 /** A CliIo the targets command never touches. */
@@ -95,4 +96,24 @@ test("targets: the CLI prints the text and JSON forms and rejects a bad option",
   const extra = run(["targets", "js"], io);
   assert.equal(extra.code, 2);
   assert.match(extra.stderr, /unexpected argument/);
+});
+
+test("targets: the capability level agrees with what the conformance runner registers", () => {
+  for (const cap of TARGET_CAPABILITIES) {
+    const backend = MULTI_TARGET_BACKENDS[cap.id];
+    const expected = backend === undefined ? "emits-only" : backend.mode === "run" ? "runtime-verified" : "compile-only";
+    assert.equal(
+      cap.level,
+      expected,
+      `${cap.id}: the capability level and the conformance runner disagree (runner mode: ${backend?.mode ?? "none"})`,
+    );
+  }
+  assert.deepEqual(
+    TARGET_CAPABILITIES.filter((cap) => cap.level === "runtime-verified").map((cap) => cap.id),
+    ["js", "py"],
+  );
+  assert.deepEqual(
+    TARGET_CAPABILITIES.filter((cap) => cap.level === "compile-only").map((cap) => cap.id),
+    ["ts"],
+  );
 });
