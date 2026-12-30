@@ -125,6 +125,11 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .badge{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--line)}
 .badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
 .badge.dim{color:var(--dim)}
+.badge.gen{color:var(--muted);border-style:dashed}
+.badge.plan{color:#f5a524;border-color:color-mix(in srgb,#f5a524 45%,var(--line))}
+.callout.note{border-left-color:var(--accent)}
+.callout.warn{border-left-color:#f5a524;background:color-mix(in srgb,#f5a524 8%,transparent)}
+.callout.danger{border-left-color:#ef4444;background:color-mix(in srgb,#ef4444 8%,transparent)}
 .hub{columns:2;column-gap:26px;padding-left:1.2em}
 .hub li{break-inside:avoid;margin:.2em 0;font-size:13.5px}
 .hub-top{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px}
