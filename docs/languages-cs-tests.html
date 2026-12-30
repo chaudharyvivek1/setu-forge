@@ -128,7 +128,7 @@
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-cs.html">C#</a> / Tests</p>
 <h1>How the C# backend is tested</h1>
-<p class="lead">Probe tested — 3 probe programs compiled and run in CI.</p>
+<p class="lead">Probe tested — a probe test compiles and runs the emitted code when dotnet is on PATH.</p>
 
 <div class="kv">
   <div><span>Status</span><b>Probe tested</b></div>
@@ -138,7 +138,7 @@
 </div>
 
 <h2 id="what-the-level-means">What the level means</h2>
-<p>3 probe programs are compiled and run in CI and compared with the JavaScript output.</p>
+<p>a probe test compiles and runs the emitted code when the target toolchain is on PATH, and is skipped when it is not.</p>
 
 <h2 id="where-the-tests-are">Where the tests are</h2>
 <ul>

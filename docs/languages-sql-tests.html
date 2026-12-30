@@ -128,17 +128,17 @@
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-sql.html">SQL</a> / Tests</p>
 <h1>How the SQL backend is tested</h1>
-<p class="lead">Probe tested — 3 probe programs executed by sqlite3 in CI.</p>
+<p class="lead">Structurally tested — structural check of the SQL text only: no database engine is run.</p>
 
 <div class="kv">
-  <div><span>Status</span><b>Probe tested</b></div>
+  <div><span>Status</span><b>Structurally tested</b></div>
   <div><span>Fixtures</span><b>4</b></div>
   <div><span>Probe programs in CI</span><b>3</b></div>
   <div><span>Emitter tests</span><b>579 lines</b></div>
 </div>
 
 <h2 id="what-the-level-means">What the level means</h2>
-<p>3 probe programs are compiled and run in CI and compared with the JavaScript output.</p>
+<p>the emitted text is inspected by tests; no toolchain step runs it.</p>
 
 <h2 id="where-the-tests-are">Where the tests are</h2>
 <ul>

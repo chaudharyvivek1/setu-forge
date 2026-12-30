@@ -112,20 +112,20 @@ export function gitLog(root, limit = 40) {
 
 /** How a target is checked in CI, by the level of proof it has today. */
 const CI_STATUS = {
-  js: { level: 'full', text: 'the 200-case core corpus runs on it in CI' },
-  py: { level: 'full', text: 'the 200-case core corpus runs on it in CI' },
-  ts: { level: 'compile', text: 'compile-only in CI: the emitted TypeScript is type-checked' },
-  java: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  go: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  rust: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  cs: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  php: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  ruby: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  cpp: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  swift: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  lua: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  wasm: { level: 'probe', text: '3 probe programs assembled with wat2wasm and run in CI' },
-  sql: { level: 'probe', text: '3 probe programs executed by sqlite3 in CI' },
+  js: { level: 'full', text: 'the conformance corpus is compiled and run under node in CI' },
+  py: { level: 'full', text: 'the conformance corpus is compiled and run under python3 in CI' },
+  ts: { level: 'compile', text: 'the emitted TypeScript is type-checked with tsc in CI; it is not executed' },
+  java: { level: 'probe', text: 'a probe test compiles and runs the emitted code when the jdk is on PATH' },
+  go: { level: 'probe', text: 'a probe test compiles and runs the emitted code when the go toolchain is on PATH' },
+  rust: { level: 'probe', text: 'a probe test compiles and runs the emitted code when rustc is on PATH' },
+  cs: { level: 'probe', text: 'a probe test compiles and runs the emitted code when dotnet is on PATH' },
+  php: { level: 'probe', text: 'a probe test runs the emitted code when php is on PATH' },
+  ruby: { level: 'probe', text: 'a probe test runs the emitted code when ruby is on PATH' },
+  cpp: { level: 'probe', text: 'a probe test compiles and runs the emitted code when clang++ or g++ is on PATH' },
+  swift: { level: 'probe', text: 'a probe test compiles and runs the emitted code when swiftc is on PATH' },
+  lua: { level: 'probe', text: 'a probe test runs the emitted code when lua is on PATH' },
+  wasm: { level: 'structural', text: 'structural check of the .wat text only: no WebAssembly text compiler is bundled' },
+  sql: { level: 'structural', text: 'structural check of the SQL text only: no database engine is run' },
   kotlin: { level: 'structural', text: 'structural check only: no toolchain in the runner image yet' },
   dart: { level: 'structural', text: 'structural check only: no toolchain in the runner image yet' },
   zig: { level: 'structural', text: 'structural check only: no toolchain in the runner image yet' },
@@ -202,10 +202,10 @@ const LEVEL_LABEL = {
   structural: 'Structurally tested',
 };
 const LEVEL_MEANING = {
-  full: 'the 200-case conformance corpus is checked and run against this target in CI',
-  compile: 'the emitted TypeScript is type-checked in CI; it is not run',
-  probe: '3 probe programs are compiled and run in CI and compared with the JavaScript output',
-  structural: 'the emitted text is inspected by tests; no toolchain in the CI runner image yet',
+  full: 'the conformance corpus is compiled and run against this target in CI',
+  compile: 'the emitted TypeScript is type-checked with tsc in CI; it is not run',
+  probe: 'a probe test compiles and runs the emitted code when the target toolchain is on PATH, and is skipped when it is not',
+  structural: 'the emitted text is inspected by tests; no toolchain step runs it',
 };
 
 /** The file name the target's toolchain requires, where it is fixed. */
@@ -328,7 +328,7 @@ print(area(Shape.Circle(2.0)))</code></pre>
   <div class="card"><h3>One source, ${targets.length} targets</h3><p>JavaScript, Python, TypeScript, Java, Go, Rust, C#, C++, Swift, Kotlin, WebAssembly, SQL, PHP, Ruby, Lua, Dart and Zig — each backend with its own diagnostics and runtime shim. Support and verification differ by target: see the <a href="languages.html">target matrix</a>.</p></div>
   <div class="card"><h3>A compiler that checks</h3><p>${diagnostics} diagnostic pages, each with a code, a cause and a fix. Exhaustiveness, ownership, concurrency and trait impl checks all run in <code>setuc check</code>. An emission error stops <code>build</code>; an analysis diagnostic is printed beside the output.</p></div>
   <div class="card"><h3>Built for AI agents</h3><p>An agent block, tasks, effects, and a module summary (<code>setuc explain</code>). On the repository's own 632-line lexer the summary reads <strong>62.8 % fewer estimated tokens</strong> than the full source — one program, counted with the project's character-based token approximation. <a href="benchmark-token-benchmark-real-program.html">View benchmark methodology</a>.</p></div>
-  <div class="card"><h3>Verification in the repo</h3><p>A 200-case conformance corpus on two targets, a differential fuzzer, 3 probes per backend in CI, and a gate (<code>bash tools/verify.sh</code>) that runs on every change.</p></div>
+  <div class="card"><h3>Verification in the repo</h3><p>A 200-case conformance corpus on two targets, a differential fuzzer, 3 probes per backend (compiled and run when the target toolchain is on PATH, skipped when it is not), and a gate (<code>bash tools/verify.sh</code>) that runs on every change.</p></div>
 </section>
 
 <h2 class="section">The pipeline</h2>
