@@ -136,7 +136,11 @@ function rewrite(html, page) {
       return `${attr}="${repoUrl}/blob/main/${rel}${hash ? '#' + hash : ''}"`;
     })
     .replace(/<table>/g, '<div class="table-wrap"><table>')
-    .replace(/<\/table>/g, '</table></div>');
+    .replace(/<\/table>/g, '</table></div>')
+    .replace(/<pre><code class="language-([\w-]+)">/g, (m, lang) =>
+      `<div class="codeblock"><div class="code-head"><span>${lang}</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-${lang}">`)
+    .replace(/<pre><code>/g, '<div class="codeblock"><div class="code-head"><span>text</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code>')
+    .replace(/<\/code><\/pre>/g, '</code></pre></div>');
 }
 
 marked.setOptions({ gfm: true, breaks: false });
@@ -289,7 +293,29 @@ function describePage(page, body) {
   return text.length > 158 ? `${text.slice(0, 155).trimEnd()}…` : text;
 }
 
+/** Give every h2/h3 an id and collect the table of contents for the page. */
+function withToc(html) {
+  const items = [];
+  const used = new Map();
+  const out = html.replace(/<h([23])>(.*?)<\/h\1>/g, (m, level, inner) => {
+    const text = inner.replace(/<[^>]+>/g, '').trim();
+    const base = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
+    const n = used.get(base) ?? 0;
+    used.set(base, n + 1);
+    const id = n === 0 ? base : `${base}-${n + 1}`;
+    items.push({ level: Number(level), id, text });
+    return `<h${level} id="${id}">${inner}</h${level}>`;
+  });
+  return { html: out, toc: items };
+}
+
+const tocList = (items) =>
+  '<ul>' + items.map((i) => `<li class="l${i.level}"><a href="#${i.id}">${esc(i.text)}</a></li>`).join('') + '</ul>';
+
 function shell(page, body) {
+  const { html: bodyHtml, toc } = withToc(body);
+  body = bodyHtml;
+  const tocItems = toc.filter((i) => i.level === 2).length >= 3 ? toc : [];
   const title = page.slug === 'index' ? `${cfg.name} — ${cfg.tagline}` : `${page.title} · ${cfg.name}`;
   const description = describePage(page, body);
   const canonical = `${SITE_URL}${page.slug}.html`;
@@ -384,9 +410,10 @@ function shell(page, body) {
 <nav class="mainnav" aria-label="Site">
   ${PRIMARY_NAV.map((n) => `<a href="${n.href}"${page.slug === n.key ? ' class="on"' : ''}>${esc(n.label)}</a>`).join('\n  ')}
 </nav>
-<div class="layout">
+<div class="layout${tocItems.length ? ' has-toc' : ''}">
   <nav class="side" id="side">${nav(page)}</nav>
   <main class="content" id="main">
+    ${tocItems.length ? `<details class="toc-inline"><summary>On this page</summary>${tocList(tocItems)}</details>` : ''}
     ${body}
     <footer class="foot">
       <a href="${repoUrl}/blob/main/${page.rel}">Edit ${esc(page.rel)} on GitHub</a>
@@ -394,6 +421,7 @@ function shell(page, body) {
       <a href="${repoUrl}/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  ${tocItems.length ? `<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p>${tocList(tocItems)}</aside>` : ''}
 </div>
 <script src="site/site.js" defer></script>
 </body>
@@ -402,7 +430,7 @@ function shell(page, body) {
 
 const CSS = `:root{color-scheme:dark;--bg:#0b0f16;--panel:#0f141d;--card:#121a26;--line:#1e2836;--text:#e6edf5;--muted:#93a3b6;--dim:#6b7a8d;--accent:${cfg.accent ?? '#4f8cff'};--ok:#3ecf8e}
 [data-theme="light"]{color-scheme:light;--bg:#ffffff;--panel:#f7f9fc;--card:#f2f5fa;--line:#dbe3ec;--text:#0f172a;--muted:#516173;--dim:#7a8796}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 18px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text);font-size:15px}
@@ -430,18 +458,32 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 #q:focus{border-color:var(--accent)}
 .gh{font-size:13px;color:var(--muted)}.gh:hover{color:var(--text)}
 #theme{cursor:pointer;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px}
-.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:0;max-width:1240px;margin:0 auto}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:0 32px;max-width:1360px;margin:0 auto}
+.layout.has-toc{grid-template-columns:260px minmax(0,1fr) 200px}
 .side{position:sticky;top:53px;align-self:start;max-height:calc(100vh - 53px);overflow:auto;padding:18px 14px 40px;border-right:1px solid var(--line)}
 .group{margin-bottom:18px}
 .group-title{margin:0 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.side ul{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
+.side ul{list-style:none;margin:0;padding:0;max-height:none;overflow:visible}
 .side li a{display:block;padding:5px 8px;border-radius:7px;font-size:13px;color:var(--muted)}
 .side li a:hover{background:var(--card);color:var(--text);text-decoration:none}
 .side li a.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--text)}
 .side li a .count{font-size:10px;color:var(--dim);margin-left:4px}
 .side li.hide{display:none}
 .content{padding:28px 34px 80px;min-width:0}
-.hero{border:1px solid var(--line);border-radius:16px;padding:26px 28px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 10%,var(--panel)),var(--panel));margin-bottom:26px}
+.toc{position:sticky;top:97px;align-self:start;max-height:calc(100vh - 97px);overflow:auto;padding:28px 0 40px;font-size:12.5px}
+.toc-title{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc li{margin:2px 0}
+.toc li.l3{padding-left:12px}
+.toc a{display:block;padding:3px 0;color:var(--muted)}
+.toc a:hover{color:var(--text);text-decoration:none}
+.toc-inline{display:none}
+.codeblock{margin:1em 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 14px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.code-copy{cursor:pointer;padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:11px}
+.code-copy:hover{color:var(--text);border-color:var(--accent)}
+.codeblock pre{margin:0;border:0;border-radius:0}
+.hero{border:1px solid var(--line);border-radius:16px;padding:26px 28px;background:var(--panel);margin-bottom:26px}
 .eyebrow{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 .hero h1{margin:0 0 8px;font-size:34px;letter-spacing:-.02em}
 .lead{margin:0 0 18px;color:var(--muted);font-size:16px;max-width:62ch}
@@ -513,7 +555,8 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .md td.ok{color:var(--ok)}.md td.no{color:#f59e0b}.md td.dim{color:var(--dim)}
 @media (max-width:1100px){.cards4{grid-template-columns:repeat(2,minmax(0,1fr))}.targets{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:860px){.cards2,.cards3,.cards4,.cols2,.kv,.stats{grid-template-columns:1fr}.targets{grid-template-columns:repeat(2,minmax(0,1fr))}.hub{columns:1}.mainnav{top:53px;overflow:auto}}
-@media (max-width:860px){.layout{grid-template-columns:1fr}.side{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}body.menu-open .side{display:block}.content{padding:20px 18px 60px}.tagline{display:none}#menu{display:inline-block}}
+@media (max-width:1279px){.layout.has-toc{grid-template-columns:260px minmax(0,1fr)}.toc{display:none}.toc-inline{display:block;margin:0 0 18px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.toc-inline summary{cursor:pointer;font-size:12px;color:var(--muted)}.toc-inline ul{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.toc-inline li{margin:3px 0}}
+@media (max-width:860px){.layout,.layout.has-toc{grid-template-columns:1fr}.side{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}body.menu-open .side{display:block}.content{padding:20px 18px 60px}.tagline{display:none}#menu{display:inline-block}}
 .bars{display:grid;gap:6px;margin:14px 0}
 .bar-row{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;font-size:12.5px}
 .bar-label{color:var(--muted)}
@@ -619,6 +662,17 @@ const JS = `(function(){
     var next=document.documentElement.dataset.theme==='dark'?'light':'dark';
     document.documentElement.dataset.theme=next;
     try{localStorage.setItem('docs-theme',next);}catch(e){}
+  });
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.code-copy'):null;
+    if(!b)return;
+    var block=b.closest('.codeblock'),pre=block?block.querySelector('pre'):null;
+    if(!pre)return;
+    var text=pre.innerText||pre.textContent||'';
+    function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback(text);done();});}
+    else{fallback(text);done();}
+    function fallback(t){var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='absolute';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(err){}document.body.removeChild(ta);}
   });
 })();`;
 

@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language" class="on">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,13 +123,14 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#what-the-language-gives-you">What the language gives you</a></li><li class="l2"><a href="#how-it-works">How it works</a></li><li class="l2"><a href="#what-it-does-not-have-yet">What it does not have yet</a></li><li class="l2"><a href="#how-to-use-it">How to use it</a></li><li class="l2"><a href="#what-it-is-for">What it is for</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="index.html">Setu Forge</a> / Language</p>
 <h1>The Setu language</h1>
 <p class="lead">A small typed language built for AI agents that write code: one source, and a compiler
   that can emit it for 17 targets.</p>
 
-<h2>What the language gives you</h2>
+<h2 id="what-the-language-gives-you">What the language gives you</h2>
 <div class="table-wrap"><table><thead><tr><th>It has</th><th>What that means</th></tr></thead><tbody>
 <tr><td><b>Bindings and types</b></td><td><code>let</code> (immutable) and <code>let mut</code>; <code>int</code>, <code>float</code>, <code>bool</code>, <code>string</code>, <code>list[T]</code>; <code>struct</code> with <code>Point(1, 2)</code> constructors; <code>enum</code>; <code>Option</code> / <code>Result</code>. There is no null — an absent value is an <code>Option</code>.</td></tr>
 <tr><td><b>Expressions</b></td><td><code>if</code> / <code>else</code> as an expression, <code>match</code>, pipes (<code>5 |&gt; inc</code>), closures, the bitwise operators <code>&amp; | ^ &lt;&lt; &gt;&gt; &gt;&gt;&gt;</code>, <code>std.math</code> (<code>abs</code>, <code>min</code>, <code>max</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>sqrt</code>, <code>ln</code>, <code>cos</code>, <code>sin</code>).</td></tr>
@@ -141,7 +142,7 @@
 <tr><td><b>Diagnostics</b></td><td>every diagnostic carries a code, a cause and a fix; <code>--format json</code> and <code>--format sarif</code> print the same diagnostics for a tool.</td></tr>
 </tbody></table></div>
 
-<h2>How it works</h2>
+<h2 id="how-it-works">How it works</h2>
 <p>A Setu file is checked first and emitted second. <code>setuc check</code> runs the whole front end
   and prints every diagnostic, and exits 1 when any of them is an error. <code>setuc build</code> and
   <code>setuc run</code> stop only on an <em>emission</em> error (lexer, parser, lowering, the backend);
@@ -161,7 +162,7 @@ print(describe(Colour.Green))   // green</code></pre>
 <p>Leave a variant out and <code>setuc check</code> reports <code>E4031</code> before the program runs;
   an arm no value can reach is the warning <code>W1006</code>.</p>
 
-<h2>What it does not have yet</h2>
+<h2 id="what-it-does-not-have-yet">What it does not have yet</h2>
 <ul>
   <li>the standard library is specified in the plan and not implemented — only the <code>std.math</code>
     prelude functions are built in;</li>
@@ -173,7 +174,7 @@ print(describe(Colour.Green))   // green</code></pre>
     each marked so.</li>
 </ul>
 
-<h2>How to use it</h2>
+<h2 id="how-to-use-it">How to use it</h2>
 <pre class="code"><code>npm install -g setuc
 setuc check hello.setu       # the front end, every diagnostic
 setuc run hello.setu         # build JavaScript and run it with node
@@ -185,7 +186,7 @@ setuc fmt hello.setu --check # the canonical layout</code></pre>
   <a href="languages.html">the target matrix</a>.</p>
 <p class="muted">Try a program without installing anything in the <a href="playground.html">playground</a>.</p>
 
-<h2>What it is for</h2>
+<h2 id="what-it-is-for">What it is for</h2>
 <p>An agent that writes code for three targets writes the same logic three times and debugs each
   copy separately. Setu is one typed source the compiler can emit for 17 targets, with
   diagnostics that name the fix — <a href="goals.html">the problem, the goals and what has been
@@ -197,6 +198,7 @@ setuc fmt hello.setu --check # the canonical layout</code></pre>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#what-the-language-gives-you">What the language gives you</a></li><li class="l2"><a href="#how-it-works">How it works</a></li><li class="l2"><a href="#what-it-does-not-have-yet">What it does not have yet</a></li><li class="l2"><a href="#how-to-use-it">How to use it</a></li><li class="l2"><a href="#what-it-is-for">What it is for</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

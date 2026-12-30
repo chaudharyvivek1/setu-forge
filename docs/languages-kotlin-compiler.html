@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-kotlin-source">The path from a .setu file to Kotlin source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#the-shape-of-the-emitted-file">The shape of the emitted file</a></li><li class="l2"><a href="#the-value-model-any-with-a-sealed-class-for-the-tagged-values">The value model: Any?, with a sealed class for the tagged values</a></li><li class="l2"><a href="#val-and-var">val and var</a></li><li class="l2"><a href="#blocks-run-and-the-two-places-kotlin-needs-one">Blocks, run and the two places Kotlin needs one</a></li><li class="l2"><a href="#match-as-a-when">match as a when</a></li><li class="l2"><a href="#the-coroutine-mapping-back-010">The coroutine mapping (BACK-010)</a></li><li class="l2"><a href="#what-this-backend-does-not-emit-e95xx">What this backend does not emit (E95xx)</a></li><li class="l2"><a href="#gaps-of-the-value-model">Gaps of the value model</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-kotlin.html">Kotlin</a> / How it compiles</p>
 <h1>How setuc compiles to Kotlin</h1>
 <p class="lead">Emitted as text; the toolchain is not in the CI runner image yet.</p>
 
-<h2>The path from a .setu file to Kotlin source</h2>
+<h2 id="the-path-from-a-setu-file-to-kotlin-source">The path from a .setu file to Kotlin source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,7 +153,7 @@
     <a href="languages-kotlin-usage.html">Using Setu with Kotlin</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p>(WP-092).</p>
 <p><code>emitKotlinModule(hir)</code> lowers one HIR module to Kotlin source text. The input is the same
 <code>HirModule</code> the JavaScript (<code>src/backend/js/emit.ts</code>), Python (<code>src/backend/py/emit.ts</code>),
@@ -172,7 +173,7 @@ coroutines&quot;, so the backend also emits:</p>
   <code>match s { Shape.Circle =&gt; .. }</code>  <code>run { val __setu_subject0: Any? = s; when { ... } }</code>
   <code>async fn total(n: int) -&gt; int</code>   <code>suspend fun total(n: Any?): Any? { ... }</code>
   <code>total(10)</code> from a blocking site  <code>SetuRuntime.blocking { total(10L) }</code></p>
-<h2>The shape of the emitted file</h2>
+<h2 id="the-shape-of-the-emitted-file">The shape of the emitted file</h2>
 <p>Kotlin allows top-level functions and top-level properties, so a module becomes one <code>.kt</code> file
 (<code>KOTLIN_FILE_NAME</code>) in five parts:</p>
 <ol>
@@ -186,7 +187,7 @@ coroutines&quot;, so the backend also emits:</p>
 initialiser (the top-level statements of the Setu file).</li>
 </ol>
 <p>A Kotlin file has no name requirement, so the caller writes the text to <code>SetuModule.kt</code>.</p>
-<h2>The value model: <code>Any?</code>, with a sealed class for the tagged values</h2>
+<h2 id="the-value-model-any-with-a-sealed-class-for-the-tagged-values">The value model: <code>Any?</code>, with a sealed class for the tagged values</h2>
 <p>Every Setu value is a Kotlin <code>Any?</code> and every operation on a value is a member of the
 <code>SetuRuntime</code> object, so no expression&#39;s Kotlin type depends on a type the emitter would have to
 infer. The one exception is the tagged value: an Option and a Result are <code>SetuValue</code>, a
@@ -205,17 +206,17 @@ through <code>SetuStruct</code>, an enum through <code>SetuEnum</code> and a rec
   <code>x[i]</code>            <code>SetuRuntime.index(x, i)</code>
   <code>p.x</code>             <code>SetuRuntime.member(p, &quot;x&quot;)</code>
   <code>f(x)</code>            a direct call when <code>f</code> is a function of the module, else <code>SetuRuntime.call(f, x)</code></p>
-<h2><code>val</code> and <code>var</code></h2>
+<h2 id="val-and-var"><code>val</code> and <code>var</code></h2>
 <p>A Setu <code>let</code> is a Kotlin <code>val</code>; a <code>let mut</code> is a <code>var</code>. Both are declared <code>: Any?</code>, the one
 value type. An assignment is a statement in Kotlin, not an expression, so the statement form is
 <code>x = v</code> and the expression form is <code>run { x = v; x }</code> — the same value the Java backend&#39;s
 parenthesised assignment gives.</p>
-<h2>Blocks, <code>run</code> and the two places Kotlin needs one</h2>
+<h2 id="blocks-run-and-the-two-places-kotlin-needs-one">Blocks, <code>run</code> and the two places Kotlin needs one</h2>
 <p>A bare <code>{ ... }</code> in Kotlin is a lambda literal, not a block, so a Setu block statement and the
 branch of an <code>if</code> expression are emitted as <code>run { ... }</code>, whose value is the block&#39;s value. A
 <code>while</code>, <code>for</code> or <code>if</code> statement body stays a plain brace block, where Kotlin reads it as a
 block.</p>
-<h2><code>match</code> as a <code>when</code></h2>
+<h2 id="match-as-a-when"><code>match</code> as a <code>when</code></h2>
 <p>A Setu <code>match</code> becomes one subject-less Kotlin <code>when</code> whose branches are boolean conditions over
 a bound subject:</p>
 <p>  match n { 0 =&gt; &quot;zero&quot;, _ if n &gt; 10 =&gt; &quot;big&quot;, _ =&gt; &quot;small&quot; }
@@ -238,7 +239,7 @@ it does in Setu. A guard that mentions a bound name is emitted with the same ren
 E9502 and is dropped (Kotlin rejects a branch after <code>else</code>), and a <code>when</code> with no catch-all arm
 gets a trailing <code>else -&gt; SetuRuntime.noMatch()</code>, because a <code>when</code> in expression position must
 be exhaustive.</p>
-<h2>The coroutine mapping (BACK-010)</h2>
+<h2 id="the-coroutine-mapping-back-010">The coroutine mapping (BACK-010)</h2>
 <p>The plan maps <code>async</code> to coroutines. The HIR of this commit carries one concurrency signal,
 <code>HirFunction.async</code>, so that is the construct the emitter maps — see
 <code>src/backend/kotlin/concurrency.ts</code> for the mapping table:</p>
@@ -251,7 +252,7 @@ is not a suspend function), and a call to an async function from a non-suspend s
 in <code>SetuRuntime.blocking</code>, which is <code>kotlinx.coroutines.runBlocking</code>. The <code>coroutines</code> option
 turns the mapping off: <code>&quot;erased&quot;</code> emits an async fn as a plain <code>fun</code> and a call to it as a plain
 call, so the text a caller of the option gets does not change under it.</p>
-<h2>What this backend does not emit (E95xx)</h2>
+<h2 id="what-this-backend-does-not-emit-e95xx">What this backend does not emit (E95xx)</h2>
 <p>The diagnostic records are <code>src/backend/kotlin/diagnostics.ts</code> (E9501-E9509):</p>
 <p>  E9501  a declaration kind outside functions, constants, type aliases, structs and enums
          (a trait, an impl, an agent)
@@ -266,7 +267,7 @@ call, so the text a caller of the option gets does not change under it.</p>
   E9508  a match pattern with no Kotlin <code>when</code> condition, a nested pattern inside a struct
          pattern, a field the struct does not have, an enum pattern whose enum is not declared
   E9509  a <code>let</code> that rebinds a name the same block already bound (a parameter included)</p>
-<h2>Gaps of the value model</h2>
+<h2 id="gaps-of-the-value-model">Gaps of the value model</h2>
 <ul>
 <li>types, generics and effects are erased: every parameter, field and result is <code>Any?</code>, so a
 Setu <code>int</code> is a <code>Long</code> at run time and nothing checks it at compile time;</li>
@@ -286,7 +287,7 @@ the text names is in the shim) rather than compiling it.</li>
 <p>Plan: BACK-010 (Kotlin 1.9 backend), WP-092.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>concurrency.ts</code></td><td>141</td><td>the Kotlin backend: the coroutine mapping (WP-092).</td></tr>
 <tr><td><code>diagnostics.ts</code></td><td>110</td><td>the Kotlin backend's diagnostic records (WP-092).</td></tr>
@@ -294,7 +295,7 @@ the text names is in the shim) rather than compiling it.</li>
 <tr><td><code>runtime.ts</code></td><td>404</td><td>the Kotlin runtime shim (WP-092).</td></tr>
 </tbody></table></div>
 
-<h2>The diagnostics this backend reports</h2>
+<h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
 <tr><td><code>E9501</code></td><td>Declaration not emitted by the Kotlin backend yet</td></tr>
 <tr><td><code>E9502</code></td><td>Construct not emitted by the Kotlin backend yet</td></tr>
@@ -319,6 +320,7 @@ the text names is in the shim) rather than compiling it.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-kotlin-source">The path from a .setu file to Kotlin source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#the-shape-of-the-emitted-file">The shape of the emitted file</a></li><li class="l2"><a href="#the-value-model-any-with-a-sealed-class-for-the-tagged-values">The value model: Any?, with a sealed class for the tagged values</a></li><li class="l2"><a href="#val-and-var">val and var</a></li><li class="l2"><a href="#blocks-run-and-the-two-places-kotlin-needs-one">Blocks, run and the two places Kotlin needs one</a></li><li class="l2"><a href="#match-as-a-when">match as a when</a></li><li class="l2"><a href="#the-coroutine-mapping-back-010">The coroutine mapping (BACK-010)</a></li><li class="l2"><a href="#what-this-backend-does-not-emit-e95xx">What this backend does not emit (E95xx)</a></li><li class="l2"><a href="#gaps-of-the-value-model">Gaps of the value model</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

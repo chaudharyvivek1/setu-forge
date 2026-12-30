@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,6 +127,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#what-the-level-means">What the level means</a></li><li class="l2"><a href="#where-the-tests-are">Where the tests are</a></li><li class="l2"><a href="#the-probe-programs-ci-compiles-and-runs">The probe programs CI compiles and runs</a></li><li class="l2"><a href="#run-the-checks-yourself">Run the checks yourself</a></li><li class="l2"><a href="#the-fixture-files">The fixture files</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-php.html">PHP</a> / Tests</p>
 <h1>How the PHP backend is tested</h1>
@@ -139,10 +140,10 @@
   <div><span>Emitter tests</span><b>604 lines</b></div>
 </div>
 
-<h2>What the level means</h2>
+<h2 id="what-the-level-means">What the level means</h2>
 <p>3 probe programs are compiled and run in CI and compared with the JavaScript output.</p>
 
-<h2>Where the tests are</h2>
+<h2 id="where-the-tests-are">Where the tests are</h2>
 <ul>
   <li><code>tests/backend/php-emit.test.ts</code> — the emitter's own tests (604 lines)</li>
   <li><code>tests/fixtures/php/</code> — 7 fixture programs</li>
@@ -151,18 +152,18 @@
   <li><a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/src/backend/php" target="_blank" rel="noreferrer">the backend on GitHub ↗</a></li>
 </ul>
 
-<h2>The probe programs CI compiles and runs</h2>
+<h2 id="the-probe-programs-ci-compiles-and-runs">The probe programs CI compiles and runs</h2>
 <ul><li><code>tests/fixtures/php/01-arithmetic.setu</code></li><li><code>tests/fixtures/php/02-expressions.setu</code></li><li><code>tests/fixtures/php/03-option-result.setu</code></li></ul>
 <p class="muted">Each is emitted, compiled and run with the real toolchain, and its standard output is
   compared byte for byte with the JavaScript backend's run of the same program.</p>
 
-<h2>Run the checks yourself</h2>
+<h2 id="run-the-checks-yourself">Run the checks yourself</h2>
 <pre class="code"><code>npm run build
 node --test dist/tests/backend/php-emit.test.js
 bash tools/check-backends.sh php</code></pre>
 <p class="muted"><code>check-backends.sh</code> skips a backend whose toolchain is not on PATH.</p>
 
-<h2>The fixture files</h2>
+<h2 id="the-fixture-files">The fixture files</h2>
 <p class="muted"><code>01-arithmetic.setu</code>, <code>02-expressions.setu</code>, <code>03-option-result.setu</code>, <code>04-statements.setu</code>, <code>05-structs-enums.setu</code>, <code>06-strings.setu</code>, <code>07-unsupported.setu</code></p>
 <p class="muted">Next: <a href="languages-php-compiler.html">how setuc compiles to PHP</a> ·
   <a href="languages-php-features.html">what it emits today</a> ·
@@ -174,6 +175,7 @@ bash tools/check-backends.sh php</code></pre>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#what-the-level-means">What the level means</a></li><li class="l2"><a href="#where-the-tests-are">Where the tests are</a></li><li class="l2"><a href="#the-probe-programs-ci-compiles-and-runs">The probe programs CI compiles and runs</a></li><li class="l2"><a href="#run-the-checks-yourself">Run the checks yourself</a></li><li class="l2"><a href="#the-fixture-files">The fixture files</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

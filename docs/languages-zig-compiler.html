@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-zig-source">The path from a .setu file to Zig source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-one-tagged-union-setuvalue">The value model: one tagged union, SetuValue</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-reported-never-dropped-silently">What is reported, never dropped silently</a></li><li class="l2"><a href="#not-in-this-package">Not in this package</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-zig.html">Zig</a> / How it compiles</p>
 <h1>How setuc compiles to Zig</h1>
 <p class="lead">Emitted as text; the toolchain is not in the CI runner image yet.</p>
 
-<h2>The path from a .setu file to Zig source</h2>
+<h2 id="the-path-from-a-setu-file-to-zig-source">The path from a .setu file to Zig source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,18 +153,18 @@
     <a href="languages-zig-usage.html">Using Setu with Zig</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p><code>emitZigModule(hir)</code> lowers one HIR module to Zig source text. The input is the same
 <code>HirModule</code> the other backends take from <code>src/hir/lower.ts</code>, and the set of constructs is the
 one the Dart backend (<code>src/backend/dart/emit.ts</code>) and the Go backend
 (<code>src/backend/go/emit.ts</code>) emit. Zig adds three things the plan&#39;s Zig page
 (<code>docs/setu-plan/04-backends/zig.md</code>) names for this target: a struct as a record builder, a
 <code>match</code> over enum variants as a Zig <code>switch</code>, and <code>defer</code> as Zig&#39;s own <code>defer</code>.</p>
-<h2>Determinism</h2>
+<h2 id="determinism">Determinism</h2>
 <p>The emitter holds no state outside one instance, reads no clock, no environment and no
 filesystem, and iterates only arrays in their given order. The same HIR module always yields
 byte-identical text (the acceptance test asserts it by emitting twice and comparing).</p>
-<h2>The value model: one tagged union, <code>SetuValue</code></h2>
+<h2 id="the-value-model-one-tagged-union-setuvalue">The value model: one tagged union, <code>SetuValue</code></h2>
 <p>Zig is statically typed and the Setu type checker has not fed the backend yet (the HIR&#39;s type
 slots hold the annotations as written, and a lambda parameter&#39;s slot is <code>null</code>), so WP-099
 gives every Setu value one Zig type, <code>SetuValue</code>: a <code>union(enum)</code> of the runtime shim
@@ -173,7 +174,7 @@ a <code>SetuValue</code>, every Setu function is <code>fn f(a: SetuValue) SetuVa
 helper that switches on the shape of its operands. Typed emission — a Zig <code>i64</code> per Setu <code>int</code>,
 a Zig struct per Setu struct that travels as itself — is the package that maps Setu types, and
 it replaces this erasure rather than adding to it.</p>
-<h2>What is emitted</h2>
+<h2 id="what-is-emitted">What is emitted</h2>
 <ul>
 <li>the header comment, <code>const std = @import(&quot;std&quot;);</code> and the runtime shim
 (<code>runtime: &quot;inline&quot;</code>, the default), so <code>zig build-exe module.zig</code> builds the module on its
@@ -252,7 +253,7 @@ module-level declaration, is renamed with a numeric suffix (<code>x_1</code>) at
 scope, because Zig rejects a shadowing local. The rule is applied consistently, so the
 rename never changes what a program means.</li>
 </ul>
-<h2>What is reported, never dropped silently</h2>
+<h2 id="what-is-reported-never-dropped-silently">What is reported, never dropped silently</h2>
 <p>Imports (E8805), declarations this package does not emit — a trait, an impl, an agent (E8801) —,
 an enum variant with a payload (E8809), constructs without a Zig form in this package —
 <code>try</code>/<code>catch</code>, <code>throw</code>, <code>guard</code>, <code>async fn</code>, an assignment used as an expression, a compound
@@ -264,7 +265,7 @@ a struct, not a local (E8804) —, a named argument (E8806, passed positionally)
 number of arguments for a struct (E8807) and an arm after a catch-all arm (E8808). Every code
 is a record of <code>ZIG_BACKEND_DIAGNOSTIC_RECORDS</code> (<code>src/backend/zig/diagnostics.ts</code>), and the
 E88xx block is this backend&#39;s own.</p>
-<h2>Not in this package</h2>
+<h2 id="not-in-this-package">Not in this package</h2>
 <p><code>async</code>/<code>await</code> and threads (the plan&#39;s mapping for Setu&#39;s <code>async</code> and <code>threads</code>), error unions
 for <code>Result</code> (the plan&#39;s <code>exceptions</code>), generics monomorphisation through <code>comptime</code>, typed
 emission and a source map are later packages. A closure cannot assign to a value it captured:
@@ -277,14 +278,14 @@ the emitted text is checked structurally by <code>tests/backend/zig-emit.test.ts
 <p>Plan: BACK-017 (Zig 0.13 backend), WP-099.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>diagnostics.ts</code></td><td>115</td><td>the Zig backend's diagnostic records (WP-099).</td></tr>
 <tr><td><code>emit.ts</code></td><td>2254</td><td>the Zig 0.13 backend: expressions, statements and declarations (WP-099).</td></tr>
 <tr><td><code>runtime.ts</code></td><td>895</td><td>the Zig runtime shim (WP-099).</td></tr>
 </tbody></table></div>
 
-<h2>The diagnostics this backend reports</h2>
+<h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
 <tr><td><code>E8801</code></td><td>Declaration not emitted by the Zig backend yet</td></tr>
 <tr><td><code>E8802</code></td><td>Construct not emitted by the Zig backend yet</td></tr>
@@ -309,6 +310,7 @@ the emitted text is checked structurally by <code>tests/backend/zig-emit.test.ts
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-zig-source">The path from a .setu file to Zig source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-one-tagged-union-setuvalue">The value model: one tagged union, SetuValue</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-reported-never-dropped-silently">What is reported, never dropped silently</a></li><li class="l2"><a href="#not-in-this-package">Not in this package</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

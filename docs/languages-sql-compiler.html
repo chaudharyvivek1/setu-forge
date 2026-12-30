@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-sql-source">The path from a .setu file to SQL source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#what-a-schema-module-is">What a schema module is</a></li><li class="l2"><a href="#what-a-query-module-is">What a query module is</a></li><li class="l2"><a href="#the-dialect-and-the-runtime-contract">The dialect and the runtime contract</a></li><li class="l2"><a href="#what-is-not-emitted">What is not emitted</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-sql.html">SQL</a> / How it compiles</p>
 <h1>How setuc compiles to SQL</h1>
 <p class="lead">A schema (CREATE TABLE per struct) and queries (SELECT per fn), executed by sqlite3.</p>
 
-<h2>The path from a .setu file to SQL source</h2>
+<h2 id="the-path-from-a-setu-file-to-sql-source">The path from a .setu file to SQL source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,13 +153,13 @@
     <a href="languages-sql-usage.html">Using Setu with SQL</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p><code>emitSqlModule(hir, options?)</code> lowers one HIR module to sql text. The input is the same
 <code>HirModule</code> the other backends take from <code>src/hir/lower.ts</code>. The output is not a program: the
 plan page BACK-014 gives this target two things only — a <strong>schema module</strong> (DDL) and a <strong>query
 module</strong> (DML) — and says it &quot;emits parameterised statements and migrations; not a general
 backend&quot;. Everything else is a diagnostic naming the target, never a silent change.</p>
-<h2>What a schema module is</h2>
+<h2 id="what-a-schema-module-is">What a schema module is</h2>
 <p>A <code>struct</code> declaration is a table. For each struct, in source order, the emitter writes:</p>
 <pre><code>CREATE TABLE IF NOT EXISTS &quot;User&quot; (
   &quot;id&quot; INTEGER NOT NULL,
@@ -176,7 +177,7 @@ no field is E9610, because sql has no zero-column table.</p>
 <p>The table name is the struct&#39;s own name, double-quoted; the column name is the field&#39;s own
 name, double-quoted. Nothing is case-folded or pluralised, so the mapping is lossless and a
 name that is a sql keyword stays a plain identifier.</p>
-<h2>What a query module is</h2>
+<h2 id="what-a-query-module-is">What a query module is</h2>
 <p>A <code>fn</code> declaration is a query. The plan names no syntax for one, so this package defines the
 smallest shape that reads a table, and documents it here: <strong>a query function is one <code>for</code> loop
 over a table whose body is guarded returns of one row.</strong> In Setu:</p>
@@ -219,14 +220,14 @@ use, in binding order.</li>
 </ul>
 <p>The <code>-- query</code> and <code>-- bind:</code> comment lines above the statement are the driver&#39;s metadata:
 sql has no parameter names, so the comment is where a caller reads what to bind, in order.</p>
-<h2>The dialect and the runtime contract</h2>
+<h2 id="the-dialect-and-the-runtime-contract">The dialect and the runtime contract</h2>
 <p><code>options.dialect</code> is <code>&quot;postgres&quot;</code> (the default: PostgreSQL 16, the first runtime BACK-014
 names) or <code>&quot;sqlite&quot;</code> (SQLite 3.45). It changes the placeholder (<code>$1</code> or <code>?</code>) and the boolean
 literal (<code>TRUE</code>/<code>FALSE</code> or <code>1</code>/<code>0</code>); the column types, the quoting and the statement shapes are
 the same for both. <code>options.runtime</code> is <code>&quot;inline&quot;</code> (the default), which writes the runtime
 contract of <code>src/backend/sql/runtime.ts</code> into the file as a comment block, or <code>&quot;none&quot;</code>, which
 leaves it out for a caller that supplies the contract itself.</p>
-<h2>What is not emitted</h2>
+<h2 id="what-is-not-emitted">What is not emitted</h2>
 <p>Every construct outside the two shapes above is reported, never dropped silently:</p>
 <p>  E9601  a declaration that is not a struct or a function (enum, trait, impl, agent, task,
          type alias, const), or an import
@@ -243,7 +244,7 @@ leaves it out for a caller that supplies the contract itself.</p>
 in the <code>not emitted</code> section at the end, so the output never contains a statement the backend
 could not map. A table that is left out still counts as declared: a query over it is emitted,
 and the E9603 or E9610 that dropped it is what the reader sees.</p>
-<h2>Determinism</h2>
+<h2 id="determinism">Determinism</h2>
 <p>The emitter holds no state outside one instance, reads no clock, no environment and no
 filesystem, and iterates only arrays in their given order. The same HIR module and options
 always yield byte-identical text, and the diagnostics are sorted by source position (stable),
@@ -251,14 +252,14 @@ so their order is the source order. The acceptance test asserts both by emitting
 <p>Plan: BACK-014 (sql backend), WP-094.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>diagnostics.ts</code></td><td>124</td><td>the sql backend's diagnostic records (WP-094).</td></tr>
 <tr><td><code>emit.ts</code></td><td>701</td><td>the sql backend: query and schema modules (WP-094).</td></tr>
 <tr><td><code>runtime.ts</code></td><td>278</td><td>the sql backend's runtime shim (WP-094).</td></tr>
 </tbody></table></div>
 
-<h2>The diagnostics this backend reports</h2>
+<h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
 <tr><td><code>E9601</code></td><td>Declaration not emitted by the sql backend</td></tr>
 <tr><td><code>E9602</code></td><td>Module statement not emitted by the sql backend</td></tr>
@@ -284,6 +285,7 @@ so their order is the source order. The acceptance test asserts both by emitting
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-sql-source">The path from a .setu file to SQL source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#what-a-schema-module-is">What a schema module is</a></li><li class="l2"><a href="#what-a-query-module-is">What a query module is</a></li><li class="l2"><a href="#the-dialect-and-the-runtime-contract">The dialect and the runtime contract</a></li><li class="l2"><a href="#what-is-not-emitted">What is not emitted</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

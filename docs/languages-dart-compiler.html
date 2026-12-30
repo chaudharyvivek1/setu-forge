@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-dart-source">The path from a .setu file to Dart source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-one-dart-type-setuvalue">The value model: one Dart type, SetuValue</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-reported-never-dropped-silently">What is reported, never dropped silently</a></li><li class="l2"><a href="#not-in-this-package">Not in this package</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-dart.html">Dart</a> / How it compiles</p>
 <h1>How setuc compiles to Dart</h1>
 <p class="lead">Emitted as text; the toolchain is not in the CI runner image yet.</p>
 
-<h2>The path from a .setu file to Dart source</h2>
+<h2 id="the-path-from-a-setu-file-to-dart-source">The path from a .setu file to Dart source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,18 +153,18 @@
     <a href="languages-dart-usage.html">Using Setu with Dart</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p><code>emitDartModule(hir)</code> lowers one HIR module to Dart source text. The input is the same
 <code>HirModule</code> the other backends take from <code>src/hir/lower.ts</code>, and the set of constructs is the
 one the Go backend (<code>src/backend/go/emit.ts</code>) and the Swift backend
 (<code>src/backend/swift/emit.ts</code>) emit, plus the two the plan&#39;s Dart page
 (<code>docs/setu-plan/04-backends/dart.md</code>) names for this target: a struct emitted as a class and
 <code>match</code> emitted as a Dart 3 switch expression.</p>
-<h2>Determinism</h2>
+<h2 id="determinism">Determinism</h2>
 <p>The emitter holds no state outside one instance, reads no clock, no environment and no
 filesystem, and iterates only arrays in their given order. The same HIR module always yields
 byte-identical text (the acceptance test asserts it by emitting twice and comparing).</p>
-<h2>The value model: one Dart type, <code>SetuValue</code></h2>
+<h2 id="the-value-model-one-dart-type-setuvalue">The value model: one Dart type, <code>SetuValue</code></h2>
 <p>Dart is statically typed and the Setu type checker has not fed the backend yet (the HIR&#39;s type
 slots hold the annotations as written, and a lambda parameter&#39;s slot is <code>null</code>), so WP-098 gives
 every Setu value one Dart type, <code>SetuValue</code>: a <code>sealed class</code> of the runtime shim
@@ -174,7 +175,7 @@ every Setu value one Dart type, <code>SetuValue</code>: a <code>sealed class</co
 operands. Typed emission — a Dart <code>int</code> per Setu <code>int</code>, a Dart class per Setu struct that
 travels as itself — is the package that maps Setu types, and it replaces this erasure rather
 than adding to it.</p>
-<h2>What is emitted</h2>
+<h2 id="what-is-emitted">What is emitted</h2>
 <ul>
 <li>the header comment, then the runtime shim (<code>runtime: &quot;inline&quot;</code>, the default), so
 <code>dart run module.dart</code> runs the module on its own — no pubspec, no package, no import;</li>
@@ -238,7 +239,7 @@ the runtime shim uses is emitted with one trailing underscore (<code>class</code
 every use: a declaration, a reference, a parameter and a <code>for</code> binding. The rule is applied
 consistently, so the rename never changes what a program means.</li>
 </ul>
-<h2>What is reported, never dropped silently</h2>
+<h2 id="what-is-reported-never-dropped-silently">What is reported, never dropped silently</h2>
 <p>Imports (E8966), declarations this package does not emit — a trait, an impl, an agent, a task
 (E8962) —, an enum variant with a payload (E8970), constructs without a Dart form in this
 package — <code>try</code>/<code>catch</code>, <code>throw</code>, <code>defer</code>, <code>guard</code>, <code>async fn</code>, a compound assignment to a
@@ -248,7 +249,7 @@ module, a lambda binding, a struct, a runtime helper or a builtin (E8965), a nam
 (E8967, passed positionally), the wrong number of arguments for a struct (E8968) and an arm
 after a catch-all arm (E8969). Every code is a record of <code>DART_BACKEND_DIAGNOSTIC_RECORDS</code>
 (<code>src/backend/dart/diagnostics.ts</code>), and the E96xx block is this backend&#39;s own.</p>
-<h2>Not in this package</h2>
+<h2 id="not-in-this-package">Not in this package</h2>
 <p><code>async</code>/<code>await</code> and isolates (the plan&#39;s mapping for Setu&#39;s <code>async</code> and <code>threads</code>), generics
 monomorphisation, typed emission and a source map are later packages. There is no Dart
 toolchain in the sandbox this package was written in, so the emitted text is checked
@@ -256,14 +257,14 @@ structurally by <code>tests/backend/dart-emit.test.ts</code> and not by <code>da
 <p>Plan: BACK-016 (Dart 3 backend), WP-098.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>diagnostics.ts</code></td><td>112</td><td>the Dart backend's diagnostic records (WP-098).</td></tr>
 <tr><td><code>emit.ts</code></td><td>1448</td><td>the Dart 3 backend: expressions, statements and declarations (WP-098).</td></tr>
 <tr><td><code>runtime.ts</code></td><td>625</td><td>the Dart runtime shim (WP-098).</td></tr>
 </tbody></table></div>
 
-<h2>The diagnostics this backend reports</h2>
+<h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
 <tr><td><code>E8962</code></td><td>Declaration not emitted by the Dart backend yet</td></tr>
 <tr><td><code>E8963</code></td><td>Construct not emitted by the Dart backend yet</td></tr>
@@ -288,6 +289,7 @@ structurally by <code>tests/backend/dart-emit.test.ts</code> and not by <code>da
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-dart-source">The path from a .setu file to Dart source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-one-dart-type-setuvalue">The value model: one Dart type, SetuValue</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-reported-never-dropped-silently">What is reported, never dropped silently</a></li><li class="l2"><a href="#not-in-this-package">Not in this package</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

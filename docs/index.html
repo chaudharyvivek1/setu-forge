@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    
     <section class="hero">
   <p class="eyebrow">Setu language · MIT · 17 targets · v0.0.4</p>
   <h1>One typed source.<br />17 targets.<br />Built for AI agents.</h1>
@@ -159,7 +160,7 @@
 
 <section class="cols2">
   <div class="card">
-    <h2>Install</h2>
+    <h2 id="install">Install</h2>
     <pre class="code"><code>npm install -g setuc
 setuc --version
 setuc check hello.setu
@@ -168,7 +169,7 @@ setuc run hello.setu</code></pre>
       No runtime dependency. Node 20 or newer.</p>
   </div>
   <div class="card">
-    <h2>Hello, Setu</h2>
+    <h2 id="hello-setu">Hello, Setu</h2>
     <pre class="code"><code>enum Shape {
   Circle(r: float),
   Square(s: float)
@@ -189,10 +190,10 @@ print(area(Shape.Circle(2.0)))</code></pre>
 
 <h2 class="section">Why Setu</h2>
 <section class="cards4">
-  <div class="card"><h3>One source, 17 targets</h3><p>JavaScript, Python, TypeScript, Java, Go, Rust, C#, C++, Swift, Kotlin, WebAssembly, SQL, PHP, Ruby, Lua, Dart and Zig — each backend with its own diagnostics and runtime shim. Support and verification differ by target: see the <a href="languages.html">target matrix</a>.</p></div>
-  <div class="card"><h3>A compiler that checks</h3><p>495 diagnostic pages, each with a code, a cause and a fix. Exhaustiveness, ownership, concurrency and trait impl checks all run in <code>setuc check</code>. An emission error stops <code>build</code>; an analysis diagnostic is printed beside the output.</p></div>
-  <div class="card"><h3>Built for AI agents</h3><p>An agent block, tasks, effects, and a module summary (<code>setuc explain</code>). On the repository's own 632-line lexer the summary reads <strong>62.8 % fewer estimated tokens</strong> than the full source — one program, counted with the project's character-based token approximation. <a href="benchmark-token-benchmark-real-program.html">View benchmark methodology</a>.</p></div>
-  <div class="card"><h3>Verification in the repo</h3><p>A 200-case conformance corpus on two targets, a differential fuzzer, 3 probes per backend in CI, and a gate (<code>bash tools/verify.sh</code>) that runs on every change.</p></div>
+  <div class="card"><h3 id="one-source-17-targets">One source, 17 targets</h3><p>JavaScript, Python, TypeScript, Java, Go, Rust, C#, C++, Swift, Kotlin, WebAssembly, SQL, PHP, Ruby, Lua, Dart and Zig — each backend with its own diagnostics and runtime shim. Support and verification differ by target: see the <a href="languages.html">target matrix</a>.</p></div>
+  <div class="card"><h3 id="a-compiler-that-checks">A compiler that checks</h3><p>495 diagnostic pages, each with a code, a cause and a fix. Exhaustiveness, ownership, concurrency and trait impl checks all run in <code>setuc check</code>. An emission error stops <code>build</code>; an analysis diagnostic is printed beside the output.</p></div>
+  <div class="card"><h3 id="built-for-ai-agents">Built for AI agents</h3><p>An agent block, tasks, effects, and a module summary (<code>setuc explain</code>). On the repository's own 632-line lexer the summary reads <strong>62.8 % fewer estimated tokens</strong> than the full source — one program, counted with the project's character-based token approximation. <a href="benchmark-token-benchmark-real-program.html">View benchmark methodology</a>.</p></div>
+  <div class="card"><h3 id="verification-in-the-repo">Verification in the repo</h3><p>A 200-case conformance corpus on two targets, a differential fuzzer, 3 probes per backend in CI, and a gate (<code>bash tools/verify.sh</code>) that runs on every change.</p></div>
 </section>
 
 <h2 class="section">The pipeline</h2>
@@ -229,13 +230,13 @@ print(area(Shape.Circle(2.0)))</code></pre>
 
 <h2 class="section">Explore</h2>
 <section class="cards3">
-  <a class="card link" href="learn.html"><h3>Learn Setu</h3><p>From install to a multi-module program in one page.</p></a>
-  <a class="card link" href="docs.html"><h3>Documentation</h3><p>Guides, the diagnostic catalogue, the backend matrix, the benchmarks and the audit reports.</p></a>
-  <a class="card link" href="packages.html"><h3>Packages</h3><p>The npm and PyPI packages, what each one does and how to install it.</p></a>
-  <a class="card link" href="updates.html"><h3>Updates</h3><p>What changed, release by release, and the recent commits.</p></a>
-  <a class="card link" href="backends-feature-matrix.html"><h3>Backend matrix</h3><p>12 features × 17 backends, every cell derived from the compiler.</p></a>
-  <a class="card link" href="guides-errors.html"><h3>Errors and warnings</h3><p>How to read a diagnostic, and where the catalogue is.</p></a>
-  <a class="card link" href="playground.html"><h3>Playground</h3><p>Write a Setu program, check it and run it in the browser — the compiler is bundled into the page.</p></a>
+  <a class="card link" href="learn.html"><h3 id="learn-setu">Learn Setu</h3><p>From install to a multi-module program in one page.</p></a>
+  <a class="card link" href="docs.html"><h3 id="documentation">Documentation</h3><p>Guides, the diagnostic catalogue, the backend matrix, the benchmarks and the audit reports.</p></a>
+  <a class="card link" href="packages.html"><h3 id="packages">Packages</h3><p>The npm and PyPI packages, what each one does and how to install it.</p></a>
+  <a class="card link" href="updates.html"><h3 id="updates">Updates</h3><p>What changed, release by release, and the recent commits.</p></a>
+  <a class="card link" href="backends-feature-matrix.html"><h3 id="backend-matrix">Backend matrix</h3><p>12 features × 17 backends, every cell derived from the compiler.</p></a>
+  <a class="card link" href="guides-errors.html"><h3 id="errors-and-warnings">Errors and warnings</h3><p>How to read a diagnostic, and where the catalogue is.</p></a>
+  <a class="card link" href="playground.html"><h3 id="playground">Playground</h3><p>Write a Setu program, check it and run it in the browser — the compiler is bundled into the page.</p></a>
 </section>
     <footer class="foot">
       <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs">Edit docs on GitHub</a>
@@ -243,6 +244,7 @@ print(area(Shape.Circle(2.0)))</code></pre>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  
 </div>
 <script src="site/site.js" defer></script>
 </body>

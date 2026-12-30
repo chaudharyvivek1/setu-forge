@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    
     <p class="crumbs"><a href="index.html">Setu Forge</a> / diagnostics</p>
 <article class="md"><h1>Diagnostics documentation</h1>
 <p><strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/owner.json">Vivek Chaudhary</a></p>
@@ -158,15 +159,15 @@ parts of E30xx, E40xx, E50xx, E60xx, E90xx and W10xx it has no record for. A pag
 kind says <strong>Not implemented in this compiler.</strong> at the top and <code>Implemented | no</code> in its
 at-a-glance table: the cause and the fix on it are the plan&#39;s wording, and <code>setuc check</code> cannot
 print the code. Every code the plan defines has a page here.</p>
-<h2>Regenerating</h2>
+<h2 id="regenerating">Regenerating</h2>
 <p>The catalogue pages and the messages catalogue are generated from the compiler&#39;s own record
 tables. Run the build first; the tools read <code>dist/</code>.</p>
-<pre><code>npm run build
+<div class="codeblock"><div class="code-head"><span>text</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code>npm run build
 node tools/check-diagnostic-style.mjs --write        # writes messages.md
 node tools/gen-diagnostic-catalogue.mjs              # writes the E10xx and E20xx pages
 node tools/gen-diagnostic-catalogue-e3-e4.mjs        # writes the E30xx and E40xx pages
 node tools/gen-diagnostic-catalogue-new.mjs          # writes the E29xx, E40xx (E4027, E4032), E50xx, E60xx, E88xx, E89xx, E9xxx and W10xx pages, and the plan-only pages
-</code></pre>
+</code></pre></div>
 <p>The last of the three also writes the 185 plan-only pages — one for every code the plan defines
 and no record table does — from the plan pages, marked not implemented. Its <code>--out &lt;dir&gt;</code> form
 writes the record pages only.</p>
@@ -183,6 +184,7 @@ folder; <code>tests/docs/catalogue-plan-codes.test.ts</code> pins that.</p>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  
 </div>
 <script src="site/site.js" defer></script>
 </body>

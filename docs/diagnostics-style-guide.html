@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#what-a-message-is">What a message is</a></li><li class="l2"><a href="#the-rules">The rules</a></li><li class="l3"><a href="#the-title">The title</a></li><li class="l3"><a href="#the-cause">The cause</a></li><li class="l3"><a href="#the-fix">The fix</a></li><li class="l3"><a href="#the-example">The example</a></li><li class="l3"><a href="#words-that-may-carry-a-capital">Words that may carry a capital</a></li><li class="l3"><a href="#plain-text">Plain text</a></li><li class="l2"><a href="#deviations">Deviations</a></li><li class="l2"><a href="#duplicate-codes">Duplicate codes</a></li><li class="l2"><a href="#running-the-check">Running the check</a></li><li class="l2"><a href="#adding-a-message">Adding a message</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / diagnostics</p>
 <article class="md"><h1>Diagnostic message style guide</h1>
 <p><strong>Doc ID:</strong> DIAG-STYLE | <strong>Owner:</strong> docs owner | <strong>Work package:</strong> WP-019</p>
@@ -136,7 +137,7 @@ rule itself: what each field says, what it may not say, and how a machine checks
 <p>Everything here is checked against the compiler&#39;s own tables, not against a copy. The rules are
 enforced by <code>tools/check-diagnostic-style.mjs</code> and by the acceptance test
 <code>tests/diagnostics/style.test.ts</code> (<code>diagnostics: message style guide</code>).</p>
-<h2>What a message is</h2>
+<h2 id="what-a-message-is">What a message is</h2>
 <p>One record per diagnostic code, the shape <code>DiagnosticSpec</code> in <code>src/diagnostics/record.ts</code>:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -182,7 +183,7 @@ records join the catalogue the same day.</p>
 <p>The generated catalogue of every message the compiler has today is
 <a href="diagnostics-messages.html">messages.md</a>. The plan&#39;s per-code pages (320 of them, with the authoritative
 <code>Compiler record</code> JSON block) are in <code>docs/setu-plan/02-compiler/diagnostics/</code>.</p>
-<h2>The rules</h2>
+<h2 id="the-rules">The rules</h2>
 <p><code>DS-01</code> … <code>DS-10</code> are machine-checked: the checker reports a violation and the test fails.
 <code>DS-11</code> and <code>DS-12</code> are reviewed rules — no program can decide them, so the reviewer of the pull
 request does.</p>
@@ -255,7 +256,7 @@ request does.</p>
 <td>The wording matches the plan&#39;s <code>Compiler record</code> for the same code; a record the plan does not carry is reported as a gap.</td>
 </tr>
 </tbody></table></div>
-<h3>The title</h3>
+<h3 id="the-title">The title</h3>
 <ul>
 <li><strong>Name the failure, not the repair.</strong> &quot;Unterminated string literal&quot;, not &quot;Close the quote&quot;.
 The title is what a reader sees in a list of diagnostics, with no fix beside it.</li>
@@ -266,7 +267,7 @@ everything else lower case except proper nouns and the language&#39;s own names.
 keywords a title may open with are listed in <code>TITLE_KEYWORDS</code> in the checker.</li>
 <li><strong>At most 60 characters.</strong> The longest title today is 54.</li>
 </ul>
-<h3>The cause</h3>
+<h3 id="the-cause">The cause</h3>
 <ul>
 <li><strong>Say what the compiler saw</strong>, in the present tense, about the source in front of it. &quot;The
 lexer reached the end of the line before the closing quote.&quot; — not &quot;This is invalid&quot;, not &quot;The
@@ -281,7 +282,7 @@ appends the concrete token, path or name at render time (<code>buildDiagnostic</
 <code>src/diagnostics/record.ts</code> appends <code>detail</code> to the cause). The template says &quot;the literal&quot;,
 the detail says which.</li>
 </ul>
-<h3>The fix</h3>
+<h3 id="the-fix">The fix</h3>
 <ul>
 <li><strong>An imperative sentence.</strong> It opens with a verb and ends with a period: &quot;Close the quote, or
 write a raw string r&#39;...&#39; when the text contains quotes.&quot; Never &quot;The quote should be closed&quot;,
@@ -293,7 +294,7 @@ not &quot;Report this as a compiler defect&quot; except for the one record that 
 (<code>unknownDiagnosticRecord</code>).</li>
 <li><strong>At most 160 characters</strong>, one line, plain text.</li>
 </ul>
-<h3>The example</h3>
+<h3 id="the-example">The example</h3>
 <p>PROC-017 names four fields: title, cause, fix <strong>and example</strong>. The record shape has three text
 fields. The example is not part of the record — it lives beside it, in the plan:</p>
 <ul>
@@ -307,7 +308,7 @@ produces that code and that code only. <strong>This is a conflict inside the pla
 asks for four fields, and the plan&#39;s own <code>Compiler record</code> JSON block on every diagnostic page
 carries three (<code>title</code>, <code>cause</code>, <code>fix</code>). It is recorded in <code>summary.md</code> for WP-019; the plan
 (<code>docs/setu-plan/**</code>) is the spec and is not edited.</p>
-<h3>Words that may carry a capital</h3>
+<h3 id="words-that-may-carry-a-capital">Words that may carry a capital</h3>
 <p>A capital letter inside a word is allowed only for a proper noun, the language&#39;s own names, an
 acronym, or a code token. The checker accepts the words in <code>IDENTIFIER_WORDS</code>:</p>
 <p><code>API</code>, <code>AST</code>, <code>BOM</code>, <code>CR</code>, <code>CRLF</code>, <code>FFFF</code>, <code>HIR</code>, <code>JavaScript</code>, <code>LF</code>, <code>Option</code>, <code>PascalCase</code>,
@@ -315,13 +316,13 @@ acronym, or a code token. The checker accepts the words in <code>IDENTIFIER_WORD
 <p>A token that contains a digit or a hyphen (<code>0-9a-fA-F</code>, <code>UTF-8</code>) is a code token and is skipped.
 A new proper noun or a new type name is added to that list in the same pull request that needs
 it — never by loosening the rule.</p>
-<h3>Plain text</h3>
+<h3 id="plain-text">Plain text</h3>
 <p>The record is rendered by the text renderer and serialised by the JSON and SARIF renderers, in a
 terminal, in an editor and in CI. It carries no markdown: no <code>**emphasis**</code>, no
 <code>[link](target)</code>, no HTML tag, no tab, and no exclamation mark for emphasis. A code token is
 written in backticks (<code>`pub`</code>) or in plain ASCII quotes (<code>&#39;...&#39;</code>), both of which the existing
 messages use.</p>
-<h2>Deviations</h2>
+<h2 id="deviations">Deviations</h2>
 <p>A record that breaks a rule is a defect. It is fixed in the work package that owns the message,
 not by weakening the rule. Where a record breaks a rule today and WP-019 does not own the file
 (<code>src/**</code> and <code>docs/setu-plan/**</code> are outside it), the deviation is listed here and in
@@ -369,22 +370,22 @@ not by weakening the rule. Where a record breaks a rule today and WP-019 does no
 <p>An entry is valid only while the record still breaks the rule: the test fails if a listed
 deviation has been fixed and the entry left behind, and it fails if a record outside the list
 breaks a rule. The list is five codes long today (E8901 and the four SUM-W records).</p>
-<h2>Duplicate codes</h2>
+<h2 id="duplicate-codes">Duplicate codes</h2>
 <p>Five codes are defined in two tables — <code>E4004</code>, <code>E4011</code>, <code>E4016</code>, <code>E4017</code> and <code>E4021</code> appear in
 <code>src/typecheck/diagnostics.ts</code> and again in <code>src/option-result/ergonomics.ts</code> (or
 <code>src/traits/resolve.ts</code>). The copies carry identical text, so the reader sees the same message
 whichever table answers; the checker reports a duplicate whose copies differ. The tables are
 owned by other work packages, so WP-019 records the overlap rather than merging it.</p>
-<h2>Running the check</h2>
-<pre><code class="language-bash">npm run build                                   # the checker reads dist/src
+<h2 id="running-the-check">Running the check</h2>
+<div class="codeblock"><div class="code-head"><span>bash</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">npm run build                                   # the checker reads dist/src
 node tools/check-diagnostic-style.mjs           # check every record; exit 1 on a violation
 node tools/check-diagnostic-style.mjs --write   # regenerate docs/diagnostics/messages.md, then check
 node --test dist/tests/                         # the acceptance test, with the rest of the suite
-</code></pre>
+</code></pre></div>
 <p>The tool is plain Node 20 ESM with no dependency, so it runs in CI without a build step of its
 own. It also fails when <code>docs/diagnostics/messages.md</code> is out of date: the catalogue is a
 generated file, and a message that changes without the catalogue changing fails the check.</p>
-<h2>Adding a message</h2>
+<h2 id="adding-a-message">Adding a message</h2>
 <ol>
 <li>Take the wording from the plan page for the code (the <code>Compiler record</code> JSON block). If the
 page does not exist, the code is a gap — record it, do not invent the page.</li>
@@ -401,6 +402,7 @@ page does not exist, the code is a gap — record it, do not invent the page.</l
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#what-a-message-is">What a message is</a></li><li class="l2"><a href="#the-rules">The rules</a></li><li class="l3"><a href="#the-title">The title</a></li><li class="l3"><a href="#the-cause">The cause</a></li><li class="l3"><a href="#the-fix">The fix</a></li><li class="l3"><a href="#the-example">The example</a></li><li class="l3"><a href="#words-that-may-carry-a-capital">Words that may carry a capital</a></li><li class="l3"><a href="#plain-text">Plain text</a></li><li class="l2"><a href="#deviations">Deviations</a></li><li class="l2"><a href="#duplicate-codes">Duplicate codes</a></li><li class="l2"><a href="#running-the-check">Running the check</a></li><li class="l2"><a href="#adding-a-message">Adding a message</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

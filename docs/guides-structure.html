@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,11 +123,12 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#top-level">Top level</a></li><li class="l2"><a href="#inside-src">Inside src/</a></li><li class="l2"><a href="#inside-tests">Inside tests/</a></li><li class="l2"><a href="#inside-docs">Inside docs/</a></li><li class="l2"><a href="#the-generated-pages">The generated pages</a></li><li class="l2"><a href="#next">Next</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
 <article class="md"><h1>The repository layout</h1>
 <p><strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/owner.json">Vivek Chaudhary</a></p>
 <p>What lives where, in the order you meet it.</p>
-<h2>Top level</h2>
+<h2 id="top-level">Top level</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -176,7 +177,7 @@
 <td>the repository audit and its backlog</td>
 </tr>
 </tbody></table></div>
-<h2>Inside <code>src/</code></h2>
+<h2 id="inside-src">Inside <code>src/</code></h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -241,7 +242,7 @@
 <td>the diagnostic record shape, the JSON and SARIF renderers and the text renderer</td>
 </tr>
 </tbody></table></div>
-<h2>Inside <code>tests/</code></h2>
+<h2 id="inside-tests">Inside <code>tests/</code></h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -278,7 +279,7 @@
 <td>the inputs: per-backend fixtures, the corpora, the bootstrap sample</td>
 </tr>
 </tbody></table></div>
-<h2>Inside <code>docs/</code></h2>
+<h2 id="inside-docs">Inside <code>docs/</code></h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -315,7 +316,7 @@
 <td>the specification set — 2,210 linked pages, read-only</td>
 </tr>
 </tbody></table></div>
-<h2>The generated pages</h2>
+<h2 id="the-generated-pages">The generated pages</h2>
 <p>These are output. Change the generator, then run it:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -349,7 +350,7 @@
 <td><code>node tools/gen-fleet-metrics.mjs</code></td>
 </tr>
 </tbody></table></div>
-<h2>Next</h2>
+<h2 id="next">Next</h2>
 <ul>
 <li><a href="guides-setup.html">Set up the compiler</a></li>
 <li><a href="guides-build-apps.html">Build an application</a></li>
@@ -362,6 +363,7 @@
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#top-level">Top level</a></li><li class="l2"><a href="#inside-src">Inside src/</a></li><li class="l2"><a href="#inside-tests">Inside tests/</a></li><li class="l2"><a href="#inside-docs">Inside docs/</a></li><li class="l2"><a href="#the-generated-pages">The generated pages</a></li><li class="l2"><a href="#next">Next</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

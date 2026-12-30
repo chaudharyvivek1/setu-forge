@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-typescript-source">The path from a .setu file to TypeScript source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-ts.html">TypeScript</a> / How it compiles</p>
 <h1>How setuc compiles to TypeScript</h1>
 <p class="lead">Typed JavaScript output; the emitted file is type-checked in CI.</p>
 
-<h2>The path from a .setu file to TypeScript source</h2>
+<h2 id="the-path-from-a-setu-file-to-typescript-source">The path from a .setu file to TypeScript source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,20 +153,20 @@
     <a href="languages-ts-usage.html">Using Setu with TypeScript</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p>(WP-038, WP-039).</p>
 <p><code>emitTsModule(hir)</code> lowers one HIR module to TypeScript source text. The TypeScript target is
 the JavaScript target with the types kept: the emitted code is the JavaScript the JS backend
 emits (WP-026, WP-027) — same value model, same runtime shim shape, same operator mapping —
 with a type annotation wherever the HIR carries a type. A reader of the emitted file, and
 their editor, get the types; the TypeScript compiler re-checks them.</p>
-<h2>Input: the HIR</h2>
+<h2 id="input-the-hir">Input: the HIR</h2>
 <p>The input is a <code>HirModule</code> from <code>src/hir/lower.ts</code>, not a SIR module: the SIR instruction set
 (<code>src/sir/instructions.ts</code>) is a flat, register-based form and there is no <code>hir-to-sir</code> pass
 yet, so SIR cannot be built from a source file today. The HIR is the lowest representation the
 pipeline actually produces. The lowering is a pure function of its input: the same module and
 options always give the same text and the same diagnostics, and the text ends in one newline.</p>
-<h2>What is emitted</h2>
+<h2 id="what-is-emitted">What is emitted</h2>
 <ul>
 <li>declarations: functions, module constants, structs, enums and type aliases. A struct is an
 <code>interface</code> plus the factory the runtime&#39;s <code>structType</code> returns, cast to a typed
@@ -203,7 +204,7 @@ shim&#39;s <code>__setu.len(&quot;abc&quot;)</code> — the same lowerings the J
 rounds halfway up, as on the JavaScript target (the Python target&#39;s <code>round</code> rounds
 halfway to even: audit finding B-05);</li>
 </ul>
-<h2>What is not emitted (each reported, never silent)</h2>
+<h2 id="what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</h2>
 <p>A construct outside this work package&#39;s scope is left out of the TypeScript and reported with
 a stable E89xx diagnostic, so the caller can see that the output is incomplete. The codes are
 this backend&#39;s own: the JS backend&#39;s E8901-E8911 are a different table.</p>
@@ -232,7 +233,7 @@ this backend&#39;s own: the JS backend&#39;s E8901-E8911 are a different table.<
 <p>An expression the emitter cannot write out is replaced by <code>(undefined as never)</code>, which
 type-checks in every position, so one unsupported expression does not produce a cascade of
 TypeScript errors.</p>
-<h2>Gaps (what a reader of the emitted file should know)</h2>
+<h2 id="gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</h2>
 <ul>
 <li><code>match</code> is still E8952, so an enum payload can be built and compared but not destructured;</li>
 <li>imports are comments (E8956): there is no <code>emitTsProgram</code> yet, so a multi-module program
@@ -256,7 +257,7 @@ the compiler&#39;s diagnostics in the compiler&#39;s own shape.</p>
 <p>Plan: BACK-002 (TypeScript backend), PASS-036 (code emitter), WP-038, WP-039.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>diagnostics.ts</code></td><td>124</td><td>the TypeScript backend's diagnostic records (WP-038, WP-039).</td></tr>
 <tr><td><code>emit.ts</code></td><td>1144</td><td>the TypeScript backend: expressions, statements, types and declarations</td></tr>
@@ -265,7 +266,7 @@ the compiler&#39;s diagnostics in the compiler&#39;s own shape.</p>
 <tr><td><code>types.ts</code></td><td>174</td><td>the TypeScript backend's type emission (WP-039).</td></tr>
 </tbody></table></div>
 
-<h2>The diagnostics this backend reports</h2>
+<h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
 <tr><td><code>E8951</code></td><td>Declaration not emitted by the TypeScript backend yet</td></tr>
 <tr><td><code>E8952</code></td><td>Construct not emitted by the TypeScript backend yet</td></tr>
@@ -292,6 +293,7 @@ the compiler&#39;s diagnostics in the compiler&#39;s own shape.</p>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-typescript-source">The path from a .setu file to TypeScript source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

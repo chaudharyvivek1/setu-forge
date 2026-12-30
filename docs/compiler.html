@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler" class="on">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-stages">The stages</a></li><li class="l2"><a href="#emission-errors-and-analysis-diagnostics">Emission errors and analysis diagnostics</a></li><li class="l2"><a href="#the-commands">The commands</a></li><li class="l2"><a href="#the-backends">The backends</a></li><li class="l2"><a href="#how-the-compiler-is-checked">How the compiler is checked</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="index.html">Setu Forge</a> / Compiler</p>
 <h1>How the compiler works</h1>
@@ -135,7 +136,7 @@
 </svg><figcaption class="muted">The path <code>setuc build</code> takes: the front end, then the HIR, then the
   emitter for the chosen target. <code>setuc sir</code> lowers the HIR to SIR separately.</figcaption></figure>
 
-<h2>The stages</h2>
+<h2 id="the-stages">The stages</h2>
 <div class="table-wrap"><table><thead><tr><th>Stage</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody>
 <tr><td><b>Lexer</b></td><td>source → tokens with spans</td><td><code>src/frontend/</code></td></tr>
 <tr><td><b>Parser</b></td><td>tokens → CST, with error recovery</td><td><code>src/frontend/</code></td></tr>
@@ -152,7 +153,7 @@
   target's emitter, and no backend reads SIR today. <code>setuc sir</code> lowers the HIR to SIR and
   prints it, with the passes named by <code>--passes</code>.</p>
 
-<h2>Emission errors and analysis diagnostics</h2>
+<h2 id="emission-errors-and-analysis-diagnostics">Emission errors and analysis diagnostics</h2>
 <div class="table-wrap"><table><thead><tr><th>Group</th><th>Passes</th><th>What <code>build</code> does</th></tr></thead><tbody>
 <tr><td><b>Emission</b></td><td>lex, parse, CST → AST, HIR lowering, the backend</td><td>an error means there is no module: <code>build</code> exits 1</td></tr>
 <tr><td><b>Analysis</b></td><td>name resolution, the type checker, the effect check</td><td>the error is printed and counted, and the output is still produced</td></tr>
@@ -163,7 +164,7 @@
   <code>Ok</code> / <code>Err</code>), which is why an analysis error does not stop the build. Run
   <code>setuc check</code> before building.</p>
 
-<h2>The commands</h2>
+<h2 id="the-commands">The commands</h2>
 <div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
 <tr><td><code>setuc check &lt;file&gt;</code></td><td>the whole front end; every diagnostic; exit 1 on any error</td></tr>
 <tr><td><code>setuc build &lt;file&gt; --target &lt;t&gt;</code></td><td>emit a target's source (<code>--out</code> to a file, else stdout); accepts all 17 targets</td></tr>
@@ -177,7 +178,7 @@
 <p class="muted">Exit codes: 0 success · 1 the command failed (error diagnostics, or a program that
   exited non-zero) · 2 a usage error (unknown command or option, missing argument, unreadable file).</p>
 
-<h2>The backends</h2>
+<h2 id="the-backends">The backends</h2>
 <p>17 emitters, one directory each under <code>src/backend/</code>. Every emitter is a
   pure function <code>HirModule → { code, diagnostics }</code> with its own diagnostic codes and its own
   runtime shim, emitted into the same file so the output runs on its own.</p>
@@ -202,7 +203,7 @@
   matrix</a> each backend emits. What each level of proof means is in
   <a href="languages.html">the target matrix</a>.</p>
 
-<h2>How the compiler is checked</h2>
+<h2 id="how-the-compiler-is-checked">How the compiler is checked</h2>
 <ul>
   <li><b>The conformance corpus</b> — 200 programs, checked and run on JavaScript and Python in CI;
     TypeScript is compile-only.</li>
@@ -222,6 +223,7 @@
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-stages">The stages</a></li><li class="l2"><a href="#emission-errors-and-analysis-diagnostics">Emission errors and analysis diagnostics</a></li><li class="l2"><a href="#the-commands">The commands</a></li><li class="l2"><a href="#the-backends">The backends</a></li><li class="l2"><a href="#how-the-compiler-is-checked">How the compiler is checked</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

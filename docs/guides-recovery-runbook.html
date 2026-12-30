@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-playbook-in-five-steps">The playbook in five steps</a></li><li class="l2"><a href="#how-to-read-an-entry">How to read an entry</a></li><li class="l2"><a href="#the-gates-and-what-a-gate-result-looks-like">The gates, and what a gate result looks like</a></li><li class="l2"><a href="#the-stop-rule-the-mistake-budget">The stop rule: the mistake budget</a></li><li class="l2"><a href="#context-drift">Context drift</a></li><li class="l2"><a href="#stale-assumption">Stale assumption</a></li><li class="l2"><a href="#half-done-edit">Half-done edit</a></li><li class="l2"><a href="#duplicate-helper">Duplicate helper</a></li><li class="l2"><a href="#forgotten-constraint">Forgotten constraint</a></li><li class="l2"><a href="#scope-creep">Scope creep</a></li><li class="l2"><a href="#hallucinated-api">Hallucinated API</a></li><li class="l2"><a href="#silent-behaviour-change">Silent behaviour change</a></li><li class="l2"><a href="#stale-cache">Stale cache</a></li><li class="l2"><a href="#wrong-file">Wrong file</a></li><li class="l2"><a href="#missed-edge-case">Missed edge case</a></li><li class="l2"><a href="#budget-overrun">Budget overrun</a></li><li class="l2"><a href="#known-gaps-failure-modes-with-no-tooling-yet">Known gaps: failure modes with no tooling yet</a></li><li class="l2"><a href="#related">Related</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
 <article class="md"><h1>Setu recovery runbook: what to do when a gate fails</h1>
 <p><strong>Doc ID:</strong> GUIDE-002 | <strong>Type:</strong> guide | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-150.md">WP-150</a></p>
@@ -139,7 +140,7 @@ the playbook says <em>stop and read the gate result</em> but not <em>which gate,
 like in this repository</em>.</p>
 <p>It is not specification. The plan in <code>docs/setu-plan</code> is; where a guide and the plan disagree,
 the plan wins and this page says so.</p>
-<h2>The playbook in five steps</h2>
+<h2 id="the-playbook-in-five-steps">The playbook in five steps</h2>
 <p>Quoted from <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/recovery-playbook.md">the recovery playbook</a>:</p>
 <ol>
 <li>Stop. Do not continue to the next step.</li>
@@ -152,7 +153,7 @@ checkpoint, record the assumption that was wrong, and hand off with the ledger s
 <p>Step 3 is the one with a loop in it, and step 5 is the one with a limit on the loop. The two
 together are the whole of the recovery: a mechanical fix is retried, a decision is not retried
 but reverted, and a repeat of the same failure is escalated rather than attempted a third time.</p>
-<h2>How to read an entry</h2>
+<h2 id="how-to-read-an-entry">How to read an entry</h2>
 <p>Every entry below has the same four parts:</p>
 <ul>
 <li><strong>Symptom</strong> — what you see when this failure mode is the one you are in.</li>
@@ -163,7 +164,7 @@ but reverted, and a repeat of the same failure is escalated rather than attempte
 <p>Each entry also names the plan page it comes from, and the tooling is named by file so that a
 reader can open it. Where this repository has no tooling for the failure mode, the entry says so
 in <strong>Known gap</strong> and the gap is repeated in <a href="#known-gaps-failure-modes-with-no-tooling-yet">the list at the end</a>.</p>
-<h2>The gates, and what a gate result looks like</h2>
+<h2 id="the-gates-and-what-a-gate-result-looks-like">The gates, and what a gate result looks like</h2>
 <p>A gate is a named check that answers pass or fail with evidence
 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/verification-gates.md">LONG-019</a>). In this repository a gate is a
 <code>Gate</code> — <code>{ name, run }</code> — and <code>runGates(gates)</code> in <code>process/gates/runner.ts</code> runs them in order,
@@ -223,7 +224,7 @@ when every step passes. Its steps are: node version; registry in sync with the p
 docs (links, index counts, owners); commit identity (skipped when <code>GITHUB_ACTIONS=1</code>); the
 ledger covers all 150 work packages; typecheck; build; tests; fleet owner check; the diagnostic
 style guide and both generated catalogues; and a byte-identical rebuild.</p>
-<h2>The stop rule: the mistake budget</h2>
+<h2 id="the-stop-rule-the-mistake-budget">The stop rule: the mistake budget</h2>
 <p>The counter is <code>process/budget/mistake-budget.ts</code>. The defaults are the plan&#39;s: a limit of <strong>3</strong>
 failed attempts (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/mistake-budget.md">LONG-024</a>) and an escalation
 after <strong>2</strong> repeats of the same gate on the same cause
@@ -239,7 +240,7 @@ starts with.</li>
 </ul>
 <p>Three is not a target. It is a stop rule: when it is reached, the task stops with a report of
 the failed gates, the diff so far, the ledger state and the assumption log.</p>
-<h2>Context drift</h2>
+<h2 id="context-drift">Context drift</h2>
 <p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/drift.md">LONG-003</a>.</em></p>
 <p><strong>Symptom.</strong> You are editing against a version of the file that no longer exists: a summary
 quotes a signature the file no longer has, or the span you are about to patch does not read the
@@ -257,7 +258,7 @@ about to change. Never edit from a summary that answered <code>stale</code>.</p>
 <p><strong>Stop rule.</strong> If the file differs from what your plan assumed in a way that changes the edit,
 this is not drift any more — it is a broken assumption. Stop, and take the <em>Stale assumption</em>
 entry below: revert to the checkpoint and hand off with the ledger state.</p>
-<h2>Stale assumption</h2>
+<h2 id="stale-assumption">Stale assumption</h2>
 <p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/stale-assumptions.md">LONG-004</a>,
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/assumption-log.md">LONG-017</a>.</em></p>
 <p><strong>Symptom.</strong> A sentence you have been treating as true — &quot;this function is pure&quot;, &quot;this list is
@@ -273,7 +274,7 @@ refuted the fix is a decision, not a repair: revert to the checkpoint and record
 that was wrong.</p>
 <p><strong>Stop rule.</strong> An assumption you cannot re-check is a handoff, not a guess. Record it and stop —
 do not spend a second gate failure on the same belief.</p>
-<h2>Half-done edit</h2>
+<h2 id="half-done-edit">Half-done edit</h2>
 <p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/half-done-edits.md">LONG-005</a>,
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/progress-ledger.md">LONG-016</a>.</em></p>
 <p><strong>Symptom.</strong> A rename applied in two of three places; an import added but the use removed; a
@@ -296,7 +297,7 @@ exist in <code>process/ledger/writer.ts</code> but have no subcommand, so a line
 is verified&quot;) until the status is changed in the ledger file by hand.</p>
 <p><strong>Stop rule.</strong> A task does not report completion with a line in <code>applied</code>. If the same line
 fails its check twice on the same cause, spend the mistake-budget unit and escalate.</p>
-<h2>Duplicate helper</h2>
+<h2 id="duplicate-helper">Duplicate helper</h2>
 <p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/duplicate-helpers.md">LONG-006</a>.</em></p>
 <p><strong>Symptom.</strong> The same helper written twice — the two copies drift, and a later fix lands in only
 one of them. A reviewer sees two functions that look alike; the compiler is happy.</p>
@@ -312,7 +313,7 @@ report (<code>W1050</code>) has no page in the plan&#39;s diagnostic catalogue y
 directly over the lowered AST until the pass is wired in.</p>
 <p><strong>Stop rule.</strong> If collapsing the copies changes behaviour that no test covers, stop — that is a
 <em>Silent behaviour change</em>, not a cleanup. Record the test you need first.</p>
-<h2>Forgotten constraint</h2>
+<h2 id="forgotten-constraint">Forgotten constraint</h2>
 <p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/forgotten-constraints.md">LONG-007</a>.</em></p>
 <p><strong>Symptom.</strong> A constraint stated at the start of the task — &quot;do not change the public API&quot;, &quot;keep
 the function pure&quot;, &quot;this file is generated&quot; — was broken at step 30 and nobody noticed, because
@@ -334,7 +335,7 @@ still holds after the change.</p>
 <p><strong>Stop rule.</strong> A constraint with no check cannot be enforced by CI, only by a reviewer. If you
 cannot name a check for it, stop and hand off with the pin log; do not let a pin stay
 unenforced and claim the constraint was held.</p>
-<h2>Scope creep</h2>
+<h2 id="scope-creep">Scope creep</h2>
 <p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/scope-creep.md">LONG-008</a>,
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/patch-review-gate.md">LONG-020</a>.</em></p>
 <p><strong>Symptom.</strong> The diff contains a change nobody asked for: a reformatted block, a renamed
@@ -354,7 +355,7 @@ patch does more than it says&quot;. The gate reports the counts above and no rat
 <code>matchedLines / ledgerLines</code> and <code>matchedLines / changedFiles</code> off the counts yourself.</p>
 <p><strong>Stop rule.</strong> A change you cannot put a ledger line under is out of scope. If reverting it would
 break the build, stop and hand off — do not keep it and widen the ledger to cover it.</p>
-<h2>Hallucinated API</h2>
+<h2 id="hallucinated-api">Hallucinated API</h2>
 <p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/hallucinated-api.md">LONG-009</a>.</em></p>
 <p><strong>Symptom.</strong> A call to a function that does not exist, or that exists with another signature.
 This is the cheapest class to catch: the compiler is the detector.</p>
@@ -368,7 +369,7 @@ list and re-run the gate. Do not add a stub to make the name resolve.</p>
 <p><strong>Stop rule.</strong> The same gate failing twice on the same cause is a repeat — spend the budget unit
 and escalate (<code>canContinue</code> answers <code>repeated-failure</code>). A second guess at the name is not a
 second attempt worth the unit.</p>
-<h2>Silent behaviour change</h2>
+<h2 id="silent-behaviour-change">Silent behaviour change</h2>
 <p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/silent-behaviour-change.md">LONG-010</a>.</em></p>
 <p><strong>Symptom.</strong> A rewrite that compiles, passes the existing tests, and does something else on an
 input nobody tested — a condition reordered, a branch widened. The compiler cannot catch this
@@ -389,7 +390,7 @@ planned, not implemented, so the &quot;property test&quot; leg of the rule is a 
 conformance corpus by hand.</p>
 <p><strong>Stop rule.</strong> No contract, no property test, no review — the change is not accepted. Stop and
 revert rather than argue that the diff is obviously equivalent.</p>
-<h2>Stale cache</h2>
+<h2 id="stale-cache">Stale cache</h2>
 <p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/stale-cache.md">LONG-011</a>,
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/stale-summary-detector.md">LONG-027</a>.</em></p>
 <p><strong>Symptom.</strong> A cache hit on an entry that describes an older version of the file: a summary that
@@ -404,7 +405,7 @@ and do not silence a <code>schema-mismatch</code> by editing the cache file: tha
 a stale entry.</p>
 <p><strong>Stop rule.</strong> If the hash matched and the content is still wrong, the key is wrong — that is a
 bug in the cache, not a stale entry. Stop and report it instead of recomputing around it.</p>
-<h2>Wrong file</h2>
+<h2 id="wrong-file">Wrong file</h2>
 <p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/wrong-file.md">LONG-012</a>.</em></p>
 <p><strong>Symptom.</strong> An edit landed in a file with the same basename, in a generated copy instead of the
 source, or behind a symlink. The edit itself is fine; the path is not.</p>
@@ -422,7 +423,7 @@ against the ledger, and there is no path check that refuses a write before the e
 ledger and the diff are the only defence.</p>
 <p><strong>Stop rule.</strong> If you cannot tell which of two same-named files is the source, stop. Editing
 both is scope creep with a compile error attached.</p>
-<h2>Missed edge case</h2>
+<h2 id="missed-edge-case">Missed edge case</h2>
 <p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/missed-edge-case.md">LONG-013</a>.</em></p>
 <p><strong>Symptom.</strong> The code is right on the input you tested and wrong on the empty list, zero, the
 maximum value, a unicode string, a missing field.</p>
@@ -440,7 +441,7 @@ so a non-exhaustive <code>match</code> is not reported by the CLI. The corpus is
 not implemented (there is no property-test runner).</p>
 <p><strong>Stop rule.</strong> A case that fails and that you cannot fix inside the current step is a handoff,
 not a new case: stop and record it in the ledger, rather than narrowing the expectation.</p>
-<h2>Budget overrun</h2>
+<h2 id="budget-overrun">Budget overrun</h2>
 <p><em>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/budget-overrun.md">LONG-014</a>,
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/context-budget.md">LONG-023</a>.</em></p>
 <p><strong>Symptom.</strong> The task is running out of budget — tokens, calls or wall time — before it has a
@@ -468,7 +469,7 @@ tooling here — the checkpoint is what saves the work.</p>
 <p><strong>Stop rule.</strong> When <code>canContinue</code> answers <code>limit-reached</code> or <code>repeated-failure</code>, the task stops
 with the report — failed gates, diff so far, ledger state, assumption log — and a human reads
 it. Do not resume on the same budget.</p>
-<h2>Known gaps: failure modes with no tooling yet</h2>
+<h2 id="known-gaps-failure-modes-with-no-tooling-yet">Known gaps: failure modes with no tooling yet</h2>
 <p>Collected in one place, so a reader can see what this runbook can point at and what it cannot.
 Each of these is a plan page with a design and a module with tests, but no check a task can run
 today:</p>
@@ -524,7 +525,7 @@ today:</p>
 <p>The gates themselves — compile, affected tests, review, signature freeze — are in <code>process/gates/</code>
 and are not called by the CLI either: they are built by a caller, as <code>runGates([...])</code>. The
 whole-tree check this repository runs on itself is <code>bash tools/verify.sh</code>.</p>
-<h2>Related</h2>
+<h2 id="related">Related</h2>
 <ul>
 <li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/recovery-playbook.md">Recovery playbook</a> — the five steps this page expands</li>
 <li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/11-long-tasks/mistake-taxonomy.md">The twelve mistake classes of a long task</a></li>
@@ -543,6 +544,7 @@ whole-tree check this repository runs on itself is <code>bash tools/verify.sh</c
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-playbook-in-five-steps">The playbook in five steps</a></li><li class="l2"><a href="#how-to-read-an-entry">How to read an entry</a></li><li class="l2"><a href="#the-gates-and-what-a-gate-result-looks-like">The gates, and what a gate result looks like</a></li><li class="l2"><a href="#the-stop-rule-the-mistake-budget">The stop rule: the mistake budget</a></li><li class="l2"><a href="#context-drift">Context drift</a></li><li class="l2"><a href="#stale-assumption">Stale assumption</a></li><li class="l2"><a href="#half-done-edit">Half-done edit</a></li><li class="l2"><a href="#duplicate-helper">Duplicate helper</a></li><li class="l2"><a href="#forgotten-constraint">Forgotten constraint</a></li><li class="l2"><a href="#scope-creep">Scope creep</a></li><li class="l2"><a href="#hallucinated-api">Hallucinated API</a></li><li class="l2"><a href="#silent-behaviour-change">Silent behaviour change</a></li><li class="l2"><a href="#stale-cache">Stale cache</a></li><li class="l2"><a href="#wrong-file">Wrong file</a></li><li class="l2"><a href="#missed-edge-case">Missed edge case</a></li><li class="l2"><a href="#budget-overrun">Budget overrun</a></li><li class="l2"><a href="#known-gaps-failure-modes-with-no-tooling-yet">Known gaps: failure modes with no tooling yet</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

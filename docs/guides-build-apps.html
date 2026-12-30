@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,25 +123,26 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#an-application">An application</a></li><li class="l2"><a href="#a-library">A library</a></li><li class="l2"><a href="#a-framework">A framework</a></li><li class="l2"><a href="#scaling-a-program">Scaling a program</a></li><li class="l2"><a href="#next">Next</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
 <article class="md"><h1>Build an application, a library, a framework</h1>
 <p><strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/owner.json">Vivek Chaudhary</a></p>
 <p>Setu compiles a module to a target. How you lay a project out, and what you ship, decides whether
 it is an application, a library or a framework.</p>
-<h2>An application</h2>
+<h2 id="an-application">An application</h2>
 <p>An application is a program with an entry file — the file you run.</p>
-<pre><code class="language-setu">// app.setu
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">// app.setu
 fn main() -&gt; unit {
   print(&quot;hello from the app&quot;)
 }
 
 main()
-</code></pre>
-<pre><code class="language-bash">setuc check app.setu
+</code></pre></div>
+<div class="codeblock"><div class="code-head"><span>bash</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">setuc check app.setu
 setuc run app.setu                  # runs the JavaScript target with node
 setuc build app.setu --target py --out app.py
 python3 app.py
-</code></pre>
+</code></pre></div>
 <p>A program is a module plus the modules it imports. <code>import &quot;lib/util&quot; as u</code> reads
 <code>lib/util.setu</code> beside the importing file; the JavaScript target emits one file per module
 (<code>app.mjs</code> and <code>lib/util.mjs</code>), so <code>setuc build app.setu --target js --out out/app.mjs</code> writes
@@ -154,9 +155,9 @@ another module imports a private item);</li>
 <li>a <strong>check in CI</strong> — <code>setuc check</code> on the entry file checks the whole program;</li>
 <li>a <strong>target</strong> — build for the one you deploy to.</li>
 </ul>
-<h2>A library</h2>
+<h2 id="a-library">A library</h2>
 <p>A library is a module with <code>pub</code> items and no entry file.</p>
-<pre><code class="language-setu">// lib/math.setu
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">// lib/math.setu
 module math
 
 pub fn double(x: int) -&gt; int {
@@ -166,7 +167,7 @@ pub fn double(x: int) -&gt; int {
 pub fn triple(x: int) -&gt; int {
   return x * 3
 }
-</code></pre>
+</code></pre></div>
 <p>A program uses it with <code>import &quot;lib/math&quot; as m</code> and calls <code>m.double(21)</code>. The rules:</p>
 <ul>
 <li>an item is module-private unless it is marked <code>pub</code> (E3004 is &quot;private item imported&quot;);</li>
@@ -177,10 +178,10 @@ pub fn triple(x: int) -&gt; int {
 <p>What a library ships: the <code>.setu</code> sources (or the emitted target files) and its own tests. Test
 a library the way the compiler&#39;s own suites do: a small program that calls each public function
 and checks what it prints.</p>
-<h2>A framework</h2>
+<h2 id="a-framework">A framework</h2>
 <p>A framework is a library that calls your code: it fixes the shape of a program and you fill it
 in. In Setu that shape is a <code>task</code> or an <code>agent</code> block — the compiler knows their structure.</p>
-<pre><code class="language-setu">task summarise(text: string) -&gt; string {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">task summarise(text: string) -&gt; string {
   return &quot;summary: &quot; + text
 }
 
@@ -189,7 +190,7 @@ agent Writer {
     return &quot;a paragraph about &quot; + topic
   }
 }
-</code></pre>
+</code></pre></div>
 <p>Both emit on the JavaScript target: a method becomes a function on the struct&#39;s prototype and an
 agent block becomes a module-level descriptor. A framework built on them has:</p>
 <ul>
@@ -199,7 +200,7 @@ agent block becomes a module-level descriptor. A framework built on them has:</p
 <code>setuc check</code> (E3011 a method the trait requires is missing, E3012 a method the trait does not
 declare).</li>
 </ul>
-<h2>Scaling a program</h2>
+<h2 id="scaling-a-program">Scaling a program</h2>
 <ul>
 <li><strong>keep modules small</strong> — one concern per file, imported by name;</li>
 <li><strong>keep the checks on</strong> — <code>setuc check</code> on the entry file checks every module it imports;</li>
@@ -209,7 +210,7 @@ prints the SIR after the passes;</li>
 <li><strong>measure before you optimise</strong> — <code>setuc explain file.setu</code> is the module summary: what a model
 or a reader needs to know about a module without reading it.</li>
 </ul>
-<h2>Next</h2>
+<h2 id="next">Next</h2>
 <ul>
 <li><a href="learn.html">Learn Setu</a></li>
 <li><a href="guides-structure.html">The repository layout</a></li>
@@ -223,6 +224,7 @@ or a reader needs to know about a module without reading it.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#an-application">An application</a></li><li class="l2"><a href="#a-library">A library</a></li><li class="l2"><a href="#a-framework">A framework</a></li><li class="l2"><a href="#scaling-a-program">Scaling a program</a></li><li class="l2"><a href="#next">Next</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

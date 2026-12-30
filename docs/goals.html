@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals" class="on">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,12 +123,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-problem">The problem</a></li><li class="l2"><a href="#what-the-language-delivers">What the language delivers</a></li><li class="l2"><a href="#what-it-has-reached">What it has reached</a></li><li class="l2"><a href="#what-it-tries-to-achieve">What it tries to achieve</a></li><li class="l2"><a href="#future-scope-what-is-not-done-yet">Future scope — what is not done yet</a></li><li class="l2"><a href="#what-it-cannot-promise">What it cannot promise</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="index.html">Setu Forge</a> / Goals</p>
 <h1>Why Setu, what it has reached, and what is next</h1>
 <p class="lead">One language, one compiler, every target — for AI agents that write code.</p>
 
-<h2>The problem</h2>
+<h2 id="the-problem">The problem</h2>
 <p>An agent asked to change a feature that has JavaScript, Python and Java services writes three
   implementations, reads the same files again on every turn, and when a test fails it reads a stack
   trace and guesses. Three costs follow:</p>
@@ -141,7 +142,7 @@
   targets, diagnostics that carry a code, a cause and a fix, and a module summary a model reads
   instead of the source.</p>
 
-<h2>What the language delivers</h2>
+<h2 id="what-the-language-delivers">What the language delivers</h2>
 <ul>
   <li><b>One source, many targets</b> — 17 emitters from one typed source.</li>
   <li><b>Checks that name the fix</b> — 495 diagnostic catalogue pages; exhaustiveness,
@@ -154,7 +155,7 @@
     and compares.</li>
 </ul>
 
-<h2>What it has reached</h2>
+<h2 id="what-it-has-reached">What it has reached</h2>
 <div class="table-wrap"><table><thead><tr><th>Now</th><th>Number</th></tr></thead><tbody>
 <tr><td>Work packages merged</td><td><b>150 / 150</b> (<code>python3 tools/ledger.py status</code>)</td></tr>
 <tr><td>Tests in the suite</td><td><b>2,357</b></td></tr>
@@ -166,7 +167,7 @@
 <tr><td>Package</td><td><code>setuc@0.0.3</code> on npm, MIT, no runtime dependency</td></tr>
 </tbody></table></div>
 
-<h2>What it tries to achieve</h2>
+<h2 id="what-it-tries-to-achieve">What it tries to achieve</h2>
 <p>The plan's success metrics at 1.0 (<code>docs/setu-plan/00-overview/success-metrics.md</code>):</p>
 <div class="table-wrap"><table><thead><tr><th>Metric</th><th>Target</th></tr></thead><tbody>
 <tr><td>Conformance pass rate</td><td>100 % of the corpus on 6 stable targets</td></tr>
@@ -181,7 +182,7 @@
   TypeScript, Java and Go with the incremental engine and the LSP, the agent runtime, then Rust, C#,
   C++ and Swift with conformance at scale (<code>docs/setu-plan/00-overview/roadmap.md</code>).</p>
 
-<h2>Future scope — what is not done yet</h2>
+<h2 id="future-scope-what-is-not-done-yet">Future scope — what is not done yet</h2>
 <ul>
   <li><b>The standard library</b> — 63 modules are specified in the plan and none is implemented;
     only the <code>std.math</code> prelude functions are built in.</li>
@@ -197,7 +198,7 @@
     no single result yet.</li>
 </ul>
 
-<h2>What it cannot promise</h2>
+<h2 id="what-it-cannot-promise">What it cannot promise</h2>
 <p>Setu can guarantee that a program does not pass the compiler with a type error, an undeclared
   effect, a non-exhaustive match or a broken contract. It cannot guarantee that a program is correct.
   The plan states this limit in <code>docs/setu-plan/00-overview/non-goals.md</code>.</p>
@@ -211,6 +212,7 @@
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-problem">The problem</a></li><li class="l2"><a href="#what-the-language-delivers">What the language delivers</a></li><li class="l2"><a href="#what-it-has-reached">What it has reached</a></li><li class="l2"><a href="#what-it-tries-to-achieve">What it tries to achieve</a></li><li class="l2"><a href="#future-scope-what-is-not-done-yet">Future scope — what is not done yet</a></li><li class="l2"><a href="#what-it-cannot-promise">What it cannot promise</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

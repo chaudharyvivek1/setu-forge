@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-rust-source">The path from a .setu file to Rust source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-everything-is-v">The value model: everything is V</a></li><li class="l2"><a href="#ownership-and-shared-values-wp-088">Ownership and shared values (WP-088)</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-rust.html">Rust</a> / How it compiles</p>
 <h1>How setuc compiles to Rust</h1>
 <p class="lead">A probe.rs module with a runtime shim; built and run with rustc.</p>
 
-<h2>The path from a .setu file to Rust source</h2>
+<h2 id="the-path-from-a-setu-file-to-rust-source">The path from a .setu file to Rust source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,7 +153,7 @@
     <a href="languages-rust-usage.html">Using Setu with Rust</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p><code>emitRustModule(hir)</code> lowers one HIR module to Rust source text. The input is the same
 <code>HirModule</code> the JavaScript backend (<code>src/backend/js/emit.ts</code>), the Python backend
 (<code>src/backend/py/emit.ts</code>), the Java backend (<code>src/backend/java/emit.ts</code>) and the Go backend
@@ -164,16 +165,16 @@ and the Option/Result constructors and accessors of the runtime shim — plus th
 gives this target first (BACK-006, &quot;Emits enums, traits, Result&quot;): a struct declaration, an
 enum declaration and a <code>match</code> expression. Traits, impls, agents, tasks, <code>defer</code>, <code>guard</code>,
 <code>throw</code>, <code>try</code> and an <code>async fn</code> are reported with a stable E91xx diagnostic.</p>
-<h2>Input: the HIR</h2>
+<h2 id="input-the-hir">Input: the HIR</h2>
 <p>The input is a <code>HirModule</code>, not a SIR module: there is no <code>hir-to-sir</code> pass yet, so the HIR is
 the lowest representation the pipeline produces. The emitter is a pure function
 <code>HirModule -&gt; { code, diagnostics }</code>; the mapping below is the table the backend IR lowers
 into.</p>
-<h2>Determinism</h2>
+<h2 id="determinism">Determinism</h2>
 <p>The emitter holds no state outside one instance, reads no clock, no environment and no
 filesystem, and iterates only arrays in their given order. The same HIR module always yields
 byte-identical text (the acceptance test asserts it by emitting twice and comparing).</p>
-<h2>The value model: everything is <code>V</code></h2>
+<h2 id="the-value-model-everything-is-v">The value model: everything is <code>V</code></h2>
 <p>Rust is statically typed and the Setu type checker has not fed the backend yet (the HIR&#39;s type
 slots hold the annotations as written, and a lambda parameter&#39;s slot is <code>null</code>). WP-087
 therefore erases every Setu value to one Rust enum, <code>V</code>, declared by the runtime shim
@@ -187,7 +188,7 @@ rather than adding to it.</p>
 <p>A lambda is <code>V::Func(std::rc::Rc&lt;dyn Fn(&amp;[&amp;V]) -&gt; V&gt;)</code>: a closure taking its arguments as a
 slice of references. A call through a value is the shim&#39;s <code>setu_call(&amp;callee, &amp;[&amp;a, &amp;b])</code>, and
 a call of a function this module declares is a direct Rust call <code>f(&amp;a, &amp;b)</code>.</p>
-<h2>Ownership and shared values (WP-088)</h2>
+<h2 id="ownership-and-shared-values-wp-088">Ownership and shared values (WP-088)</h2>
 <p>The mapping table is <code>src/backend/rust/ownership.ts</code>. Two ownership signals reach the emitter,
 because the front end parses them as ordinary expressions and the ownership checker (PASS-012)
 reads the same two:</p>
@@ -213,7 +214,7 @@ emitted file, and the same table is exported as <code>RUST_OWNERSHIP_MAPPING</co
 <p>The option <code>ownership: false</code> turns the mapping off and leaves <code>Shared.new</code> and the borrows to
 the WP-087 E9104 report, so the WP-087 text is preserved byte for byte for a module that uses
 them.</p>
-<h2>What is emitted</h2>
+<h2 id="what-is-emitted">What is emitted</h2>
 <ul>
 <li>the header comment, then the crate attribute <code>#![allow(...)]</code> for the lints the erased
 shape would otherwise raise (<code>dead_code</code>, <code>unused_variables</code>, <code>unused_mut</code>, <code>unused_parens</code>,
@@ -287,7 +288,7 @@ the runtime shim uses is emitted with one trailing underscore (<code>fn</code> -
 struct field. The rule is applied consistently, so the rename never changes what a program
 means.</li>
 </ul>
-<h2>What is not emitted (each reported, never silent)</h2>
+<h2 id="what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</h2>
 <p>A construct outside this work package&#39;s scope is left out of the Rust and reported with a stable
 E91xx diagnostic, so the caller can see that the output is incomplete. E91xx is the block the
 Rust backend owns: the JavaScript backend holds E8901-E8911, the TypeScript backend
@@ -309,7 +310,7 @@ E8991-E8997, and no other module in the compiler uses a code in E9101-E9107.</p>
          modules yet; the import is kept as a comment)
   E9107  a named call argument (Rust has no named arguments; the value is emitted in positional
          order, the name is dropped)</p>
-<h2>Gaps (what a reader of the emitted file should know)</h2>
+<h2 id="gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</h2>
 <ul>
 <li><strong>No Rust toolchain has run on this text.</strong> The sandbox this package was written in has no
 <code>rustc</code> and <code>static.rust-lang.org</code> is not on its egress allowlist, so the acceptance test
@@ -366,7 +367,7 @@ struct-literal and variant nodes will call; no Setu source reaches them today.</
 <p>Plan: BACK-006 (Rust 1.80 backend), PASS-036 (code emitter), WP-087.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>diagnostics.ts</code></td><td>92</td><td>the Rust backend's diagnostic records (WP-087).</td></tr>
 <tr><td><code>emit.ts</code></td><td>1741</td><td>the Rust 1.80 backend: expressions, statements and declarations (WP-087).</td></tr>
@@ -374,7 +375,7 @@ struct-literal and variant nodes will call; no Setu source reaches them today.</
 <tr><td><code>runtime.ts</code></td><td>891</td><td>the Rust runtime shim (WP-087).</td></tr>
 </tbody></table></div>
 
-<h2>The diagnostics this backend reports</h2>
+<h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
 <tr><td><code>E9101</code></td><td>Declaration not emitted by the Rust backend yet</td></tr>
 <tr><td><code>E9102</code></td><td>Construct not emitted by the Rust backend yet</td></tr>
@@ -397,6 +398,7 @@ struct-literal and variant nodes will call; no Setu source reaches them today.</
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-rust-source">The path from a .setu file to Rust source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-everything-is-v">The value model: everything is V</a></li><li class="l2"><a href="#ownership-and-shared-values-wp-088">Ownership and shared values (WP-088)</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

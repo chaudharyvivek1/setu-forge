@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-go-source">The path from a .setu file to Go source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-everything-is-any">The value model: everything is any</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#error-returns-errors-quot-go-quot-wp-053">Error returns: errors: &amp;quot;go&amp;quot; (WP-053)</a></li><li class="l2"><a href="#goroutines-and-channels-goroutines-quot-go-quot-wp-054">Goroutines and channels (goroutines: &amp;quot;go&amp;quot;, WP-054)</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-go.html">Go</a> / How it compiles</p>
 <h1>How setuc compiles to Go</h1>
 <p class="lead">A main.go module with a runtime shim; built and run with the go toolchain.</p>
 
-<h2>The path from a .setu file to Go source</h2>
+<h2 id="the-path-from-a-setu-file-to-go-source">The path from a .setu file to Go source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,7 +153,7 @@
     <a href="languages-go-usage.html">Using Setu with Go</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p><code>emitGoModule(hir)</code> lowers one HIR module to Go source text. The input is the same <code>HirModule</code>
 the JavaScript backend (<code>src/backend/js/emit.ts</code>) and the Python backend
 (<code>src/backend/py/emit.ts</code>) take from <code>src/hir/lower.ts</code>, and the set of constructs is the one
@@ -166,16 +167,16 @@ enums, traits, impls and agents are a later package (E8991); <code>match</code>,
 and channels&quot; below); error returns are WP-053 and
 live behind the <code>errors</code> option (<code>&quot;shim&quot;</code> by default, <code>&quot;go&quot;</code> for the lowering described under
 &quot;Error returns&quot; below), so the text this file emitted for WP-052 is unchanged.</p>
-<h2>Input: the HIR</h2>
+<h2 id="input-the-hir">Input: the HIR</h2>
 <p>The input is a <code>HirModule</code>, not a SIR module: there is no <code>hir-to-sir</code> pass yet, so the HIR is
 the lowest representation the pipeline produces. The emitter is a pure function
 <code>HirModule -&gt; { code, diagnostics }</code>; the mapping below is the table the backend IR lowers
 into.</p>
-<h2>Determinism</h2>
+<h2 id="determinism">Determinism</h2>
 <p>The emitter holds no state outside one instance, reads no clock, no environment and no
 filesystem, and iterates only arrays in their given order. The same HIR module always yields
 byte-identical text (the acceptance test asserts it by emitting twice and comparing).</p>
-<h2>The value model: everything is <code>any</code></h2>
+<h2 id="the-value-model-everything-is-any">The value model: everything is <code>any</code></h2>
 <p>Go is statically typed and the Setu type checker has not fed the backend yet (the HIR&#39;s type
 slots hold the annotations as written, and a lambda parameter&#39;s slot is <code>null</code>). WP-052
 therefore erases every Setu value to Go&#39;s <code>any</code> and lowers every operator to a helper of the
@@ -185,7 +186,7 @@ operands. Every Setu binding is declared <code>var x any = ...</code>, every Set
 a call to it compiles. Typed emission — a Go struct per Setu struct, a Go <code>int</code> per Setu <code>int</code>,
 generics for monomorphised types (BACK-005) — is the package that maps Setu types, and it
 replaces this erasure rather than adding to it.</p>
-<h2>What is emitted</h2>
+<h2 id="what-is-emitted">What is emitted</h2>
 <ul>
 <li>the header comment, then <code>package main</code>;</li>
 <li>the import block (<code>fmt</code>, <code>reflect</code>, <code>sort</code>, <code>strconv</code>, <code>strings</code>), the five packages the
@@ -241,7 +242,7 @@ uses is emitted with one trailing underscore (<code>func</code> -&gt; <code>func
 declaration, a reference, a parameter and a <code>for</code> binding. The rule is applied
 consistently, so the rename never changes what a program means.</li>
 </ul>
-<h2>Error returns: <code>errors: &quot;go&quot;</code> (WP-053)</h2>
+<h2 id="error-returns-errors-quot-go-quot-wp-053">Error returns: <code>errors: &quot;go&quot;</code> (WP-053)</h2>
 <p>BACK-005 maps a Setu exception to a Go error return. Setu&#39;s errors are values, not exceptions:
 <code>Result[T, E]</code>. With <code>errors: &quot;go&quot;</code> the emitter lowers that one type at the function boundary,
 and leaves the rest of the WP-052 value model alone:</p>
@@ -279,7 +280,7 @@ When the HIR gains a node for it, the lowering is that same check at the place t
 where a Result is the shim&#39;s tag and a function returns <code>any</code>. <code>errors: &quot;go&quot;</code> changes the
 signature of a Result-returning function and its call sites, and nothing else: a function that
 returns <code>int</code> or <code>Option[T]</code> is emitted exactly as before.</p>
-<h2>Goroutines and channels (<code>goroutines: &quot;go&quot;</code>, WP-054)</h2>
+<h2 id="goroutines-and-channels-goroutines-quot-go-quot-wp-054">Goroutines and channels (<code>goroutines: &quot;go&quot;</code>, WP-054)</h2>
 <p>BACK-005&#39;s feature matrix maps Setu&#39;s <code>async</code> construct to a goroutine, and the language
 reference maps a channel to Go&#39;s <code>chan</code>: a channel is a <code>chan T</code>, a send is <code>ch &lt;- v</code> and a
 receive is <code>&lt;-ch</code>. The mapping itself lives in <code>src/backend/go/concurrency.ts</code> (the table
@@ -339,7 +340,7 @@ the body&#39;s value travels on the task channel, so the pair has nothing to car
 Result value in an async body is the shim&#39;s tag. A synchronous Result-returning function
 is unaffected by the mode.</li>
 </ul>
-<h2>What is not emitted (each reported, never silent)</h2>
+<h2 id="what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</h2>
 <p>A construct outside this work package&#39;s scope is left out of the Go and reported with a stable
 E89xx diagnostic, so the caller can see that the output is incomplete. E89xx is the range the
 backends own: the JavaScript backend holds E8901-E8911, the TypeScript backend E8951-E8960, the
@@ -361,7 +362,7 @@ Python backend E8971-E8975, and the Go backend takes the next free block, E8991-
          order, the name is dropped)
   E8997  a Result-returning function used as a value in <code>errors: &quot;go&quot;</code> mode (its Go type is
          <code>func(...) (any, error)</code>, so a call through the value cannot be checked)</p>
-<h2>Gaps (what a reader of the emitted file should know)</h2>
+<h2 id="gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</h2>
 <ul>
 <li>everything is <code>any</code>, so no Go type is checked at compile time: a Setu type error surfaces as
 a runtime panic from a helper, not as a Go compile error. Typed emission arrives with the
@@ -429,7 +430,7 @@ the two signatures differ, so a caller of the emitted Go must pick one.</li>
 <p>Plan: BACK-005 (Go backend), PASS-036 (code emitter), WP-052, WP-053, WP-054.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>concurrency.ts</code></td><td>232</td><td>the Go backend: the goroutine and channel mapping (WP-054).</td></tr>
 <tr><td><code>emit.ts</code></td><td>1866</td><td>the Go 1.22 backend: expressions, statements and declarations (WP-052).</td></tr>
@@ -448,6 +449,7 @@ the two signatures differ, so a caller of the emitted Go must pick one.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-go-source">The path from a .setu file to Go source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-everything-is-any">The value model: everything is any</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#error-returns-errors-quot-go-quot-wp-053">Error returns: errors: &amp;quot;go&amp;quot; (WP-053)</a></li><li class="l2"><a href="#goroutines-and-channels-goroutines-quot-go-quot-wp-054">Goroutines and channels (goroutines: &amp;quot;go&amp;quot;, WP-054)</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#what-is-in-this-folder">What is in this folder</a></li><li class="l2"><a href="#how-to-read-a-diagnostic">How to read a diagnostic</a></li><li class="l2"><a href="#the-families-at-a-glance">The families at a glance</a></li><li class="l2"><a href="#e10xx-lexical-errors">E10xx — Lexical errors</a></li><li class="l2"><a href="#e20xx-syntax-errors">E20xx — Syntax errors</a></li><li class="l2"><a href="#e29xx-ast-lowering">E29xx — AST lowering</a></li><li class="l2"><a href="#e30xx-name-resolution-errors">E30xx — Name resolution errors</a></li><li class="l2"><a href="#e40xx-type-errors">E40xx — Type errors</a></li><li class="l2"><a href="#e41xx-type-errors-the-e41xx-range">E41xx — Type errors, the E41xx range</a></li><li class="l2"><a href="#e50xx-effect-errors">E50xx — Effect errors</a></li><li class="l2"><a href="#e60xx-ownership-and-concurrency-errors">E60xx — Ownership and concurrency errors</a></li><li class="l2"><a href="#e70xx-module-and-package-errors">E70xx — Module and package errors</a></li><li class="l2"><a href="#e80xx-backend-and-lowering-errors">E80xx — Backend and lowering errors</a></li><li class="l2"><a href="#e88xx-zig-backend-errors">E88xx — Zig backend errors</a></li><li class="l2"><a href="#e89xx-backend-emitter-errors">E89xx — Backend emitter errors</a></li><li class="l2"><a href="#e90xx-agent-primitive-errors">E90xx — Agent primitive errors</a></li><li class="l2"><a href="#e91xx-rust-backend-errors">E91xx — Rust backend errors</a></li><li class="l2"><a href="#e92xx-c-cs-backend-errors">E92xx — C# (cs) backend errors</a></li><li class="l2"><a href="#e93xx-c-cpp-backend-errors">E93xx — C++ (cpp) backend errors</a></li><li class="l2"><a href="#e94xx-swift-backend-errors">E94xx — Swift backend errors</a></li><li class="l2"><a href="#e95xx-kotlin-backend-errors">E95xx — Kotlin backend errors</a></li><li class="l2"><a href="#e96xx-sql-backend-errors">E96xx — SQL backend errors</a></li><li class="l2"><a href="#e97xx-php-backend-errors">E97xx — PHP backend errors</a></li><li class="l2"><a href="#e98xx-ruby-backend-errors">E98xx — Ruby backend errors</a></li><li class="l2"><a href="#e99xx-lua-backend-errors">E99xx — Lua backend errors</a></li><li class="l2"><a href="#w10xx-warnings">W10xx — Warnings</a></li><li class="l2"><a href="#families-the-plan-defines-that-the-compiler-does-not-report-yet">Families the plan defines that the compiler does not report yet</a></li><li class="l2"><a href="#gaps-in-this-guide">Gaps in this guide</a></li><li class="l2"><a href="#related">Related</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / diagnostics</p>
 <article class="md"><h1>Diagnostic family guide</h1>
 <p><strong>Doc ID:</strong> DIAG-FAMILIES | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-141.md">WP-141</a> | <strong>Work package:</strong> WP-141</p>
@@ -135,7 +136,7 @@ one for every code the compiler&#39;s record tables define. This page is the lay
 groups the codes into families, says which pass of the compiler reports each family, and tells you
 what the first thing to try is. Read this page to orient, then open the <code>&lt;CODE&gt;.md</code> page for the
 code you were given.</p>
-<h2>What is in this folder</h2>
+<h2 id="what-is-in-this-folder">What is in this folder</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -174,15 +175,15 @@ code you were given.</p>
 <code>docs/setu-plan/02-compiler/diagnostics/</code>, and those pages are read, never edited. A code the
 compiler reports but the plan does not describe is a gap in the plan, not a licence to invent
 wording.</p>
-<h2>How to read a diagnostic</h2>
+<h2 id="how-to-read-a-diagnostic">How to read a diagnostic</h2>
 <p><code>setuc check</code> prints every diagnostic through one renderer
 (<code>src/diagnostics/text.ts</code>), which looks like this:</p>
-<pre><code>path/to/file.setu:2:9: error[E2001]: Unexpected token
+<div class="codeblock"><div class="code-head"><span>text</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code>path/to/file.setu:2:9: error[E2001]: Unexpected token
  2 |     let x = @
    |             ^
    cause: The parser found a token that cannot appear at this point.
    fix: Remove the token or check the previous line for a missing operator.
-</code></pre>
+</code></pre></div>
 <p>Four things are on the screen, and they mean the same in every family:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -219,7 +220,7 @@ have said, and a single mistake early in the file can be the cause of the ten af
 <li><strong>The code is the stable thing.</strong> The wording of a title, cause or fix may be improved; the code
 in <code>error[E2001]</code> will not change. Quote the code when you ask for help, and look it up here.</li>
 </ul>
-<h2>The families at a glance</h2>
+<h2 id="the-families-at-a-glance">The families at a glance</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -438,7 +439,7 @@ and the 185 the plan defines and the compiler does not (<code>Implemented | no</
 implemented in this compiler.</strong> at the top). The 185 are the whole E41xx range, the E70xx and
 E80xx families, and the parts of E30xx, E40xx, E50xx, E60xx, E90xx and W10xx the compiler has no
 record for yet.</p>
-<h2>E10xx — Lexical errors</h2>
+<h2 id="e10xx-lexical-errors">E10xx — Lexical errors</h2>
 <p><strong>The pass:</strong> the lexer. <strong>Pages:</strong> 30, all implemented. <strong>Plan codes:</strong> 30.</p>
 <p>These are the cheapest errors in the compiler: the text could not be turned into tokens, so
 nothing after the lexer runs. They almost always come from a copy-paste that brought a smart
@@ -491,7 +492,7 @@ most&quot;, not as a prediction about your file.</p>
 <p><strong>The typical fix.</strong> Delete or retype the character the message names, save the file as UTF-8 with
 LF line endings, and re-run. Nothing else in the file needs to change: an E10xx error never means
 your program&#39;s logic is wrong.</p>
-<h2>E20xx — Syntax errors</h2>
+<h2 id="e20xx-syntax-errors">E20xx — Syntax errors</h2>
 <p><strong>The pass:</strong> the parser. <strong>Pages:</strong> 40 — 14 implemented, 26 marked &quot;not implemented&quot;.
 <strong>Plan codes:</strong> 40.</p>
 <p>A syntax error means the parser could not build a tree, so every later check is skipped. Fix the
@@ -549,7 +550,7 @@ a message you can receive.</p>
 before reading anything else. If the fix is not obvious, read the line <em>above</em>: an unclosed
 delimiter is reported where the parser gave up, which is often several lines after the real
 mistake.</p>
-<h2>E29xx — AST lowering</h2>
+<h2 id="e29xx-ast-lowering">E29xx — AST lowering</h2>
 <p><strong>The pass:</strong> lowering the concrete syntax tree to the AST, and the AST to the HIR.
 <strong>Pages:</strong> 3, all implemented. <strong>Plan codes:</strong> none — the plan has no page for any of the three.</p>
 <p>The parser recovers from a syntax error by keeping a node it cannot fully explain, and the
@@ -569,7 +570,7 @@ names, or report it.</p>
 (<code>AST_DIAGNOSTIC_RECORDS</code> in <code>src/frontend/cst-to-ast.ts</code>, <code>HIR_DIAGNOSTIC_RECORDS</code> in
 <code>src/hir/lower.ts</code>) and writes the three pages. They are pinned by
 <code>tests/docs/catalogue-remaining.test.ts</code>.</p>
-<h2>E30xx — Name resolution errors</h2>
+<h2 id="e30xx-name-resolution-errors">E30xx — Name resolution errors</h2>
 <p><strong>The pass:</strong> name resolution, the import resolver and trait resolution. <strong>Pages:</strong> 26 — 16 the
 compiler&#39;s records define and 10 plan codes it does not define yet. <strong>Plan codes:</strong> 25 — the 10
 unimplemented codes have a page here marked &quot;not implemented&quot;, and one page (E3026) is a code the
@@ -626,7 +627,7 @@ type signature.</p>
 <p><strong>The typical fix.</strong> Add the missing import first: it is the cause of most E3001 and E3008 reports,
 and one import can clear a dozen of them. If the name is imported and still unresolved, check that
 it is <code>pub</code> in its module (E3004), then check the scope you are in.</p>
-<h2>E40xx — Type errors</h2>
+<h2 id="e40xx-type-errors">E40xx — Type errors</h2>
 <p><strong>The pass:</strong> the type checker, plus the exhaustiveness check and the option/result ergonomics
 table, which the style checker registers as their own tables under this family; two E40xx codes
 come from other passes — E4027 from the ownership check and E4032 from the monomorphiser.
@@ -705,7 +706,7 @@ and the position is wrong, change the annotation or the signature; if the positi
 convert the value. &quot;Convert&quot; means a real conversion the language provides — the <code>?</code> operator,
 <code>.map_err</code>, or a constructor — not a cast. If the report is E4031, list the cases of the type you
 are matching on and add the one the message names.</p>
-<h2>E41xx — Type errors, the E41xx range</h2>
+<h2 id="e41xx-type-errors-the-e41xx-range">E41xx — Type errors, the E41xx range</h2>
 <p><strong>The pass:</strong> none — no compiler pass reports an E41xx code yet. <strong>Pages:</strong> 30, all marked &quot;not
 implemented&quot;. <strong>Plan codes:</strong> 30.</p>
 <p>The plan files the E41xx range under the same family as the E40xx codes — &quot;Type errors (E40xx)&quot; —
@@ -724,7 +725,7 @@ failure is an E40xx code — read the E40xx section above.</p>
 the same three fixes as the E40xx family.</p>
 <p>The 30 pages are written from the plan pages by <code>tools/gen-diagnostic-catalogue-new.mjs</code> and pinned
 by <code>tests/docs/catalogue-plan-codes.test.ts</code>.</p>
-<h2>E50xx — Effect errors</h2>
+<h2 id="e50xx-effect-errors">E50xx — Effect errors</h2>
 <p><strong>The pass:</strong> the effect check, the capability check, the contract check and the handler lowering.
 <strong>Pages:</strong> 24 — 13 the compiler&#39;s records define and 11 plan codes it does not define yet.
 <strong>Plan codes:</strong> 20 — the 11 unimplemented codes have a page here marked &quot;not implemented&quot;, and
@@ -795,7 +796,7 @@ call chain. If it does not, move the effectful call out of the function. A capab
 <p>The four tables behind this family are not among the eleven <code>tools/check-diagnostic-style.mjs</code>
 registers, so the family has no rows in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet; the 13 pages here are
 generated from the records by <code>tools/gen-diagnostic-catalogue-new.mjs</code>.</p>
-<h2>E60xx — Ownership and concurrency errors</h2>
+<h2 id="e60xx-ownership-and-concurrency-errors">E60xx — Ownership and concurrency errors</h2>
 <p><strong>The pass:</strong> the ownership check and the concurrency check. <strong>Pages:</strong> 25 — 8 the compiler&#39;s
 records define and 17 plan codes it does not define yet. <strong>Plan codes:</strong> 25 — the 17 unimplemented
 codes have a page here marked &quot;not implemented&quot;.</p>
@@ -855,7 +856,7 @@ taken and released.</p>
 <p>The two tables behind this family are not among the eleven <code>tools/check-diagnostic-style.mjs</code>
 registers, so the family has no rows in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet; the 8 pages here are
 generated from the records by <code>tools/gen-diagnostic-catalogue-new.mjs</code>.</p>
-<h2>E70xx — Module and package errors</h2>
+<h2 id="e70xx-module-and-package-errors">E70xx — Module and package errors</h2>
 <p><strong>The pass:</strong> none — the compiler has no module or package pass yet. <strong>Pages:</strong> 20, all marked
 &quot;not implemented&quot;. <strong>Plan codes:</strong> 20.</p>
 <p>The plan&#39;s family for a module or a package that does not line up: a key the manifest schema does
@@ -874,7 +875,7 @@ the top and <code>Implemented | no</code>.</p>
 declare the target, or restore the module file.</p>
 <p>The 20 pages are written from the plan pages by <code>tools/gen-diagnostic-catalogue-new.mjs</code> and pinned
 by <code>tests/docs/catalogue-plan-codes.test.ts</code>.</p>
-<h2>E80xx — Backend and lowering errors</h2>
+<h2 id="e80xx-backend-and-lowering-errors">E80xx — Backend and lowering errors</h2>
 <p><strong>The pass:</strong> none — the compiler&#39;s emitters number their own codes E88xx, E89xx and E91xx to
 E99xx, which are the pages <code>setuc check</code> can print. <strong>Pages:</strong> 30, all marked &quot;not implemented&quot;.
 <strong>Plan codes:</strong> 30.</p>
@@ -892,7 +893,7 @@ Python, Java and Go emitters), E88xx (Zig) and E91xx to E99xx (the other ten bac
 <code>when target</code>.</p>
 <p>The 30 pages are written from the plan pages by <code>tools/gen-diagnostic-catalogue-new.mjs</code> and pinned
 by <code>tests/docs/catalogue-plan-codes.test.ts</code>.</p>
-<h2>E88xx — Zig backend errors</h2>
+<h2 id="e88xx-zig-backend-errors">E88xx — Zig backend errors</h2>
 <p><strong>The pass:</strong> the Zig emitter (<code>src/backend/zig/diagnostics.ts</code>). <strong>Pages:</strong> 9, all implemented.
 <strong>Plan codes:</strong> none — the plan has no page for a Zig backend code.</p>
 <p>The program is valid Setu and the Zig target cannot express it. The Zig emitter is the newest of
@@ -944,7 +945,7 @@ catch-all arm is E8808, and an enum variant that carries a payload has no Zig fo
 <code>tools/check-diagnostic-style.mjs</code> registers, so the family has no rows in
 <a href="diagnostics-messages.html"><code>messages.md</code></a> yet; the 9 pages here are generated from the records by
 <code>tools/gen-diagnostic-catalogue-new.mjs</code>.</p>
-<h2>E89xx — Backend emitter errors</h2>
+<h2 id="e89xx-backend-emitter-errors">E89xx — Backend emitter errors</h2>
 <p><strong>The pass:</strong> the seven backend emitters that number their codes E89xx — the JavaScript,
 WebAssembly, TypeScript, Dart, Python, Java and Go emitters. <strong>Pages:</strong> 60, all implemented.
 <strong>Compiler records:</strong> 12 in <code>messages.md</code>, which registers the JavaScript emitter&#39;s table only.
@@ -1059,7 +1060,7 @@ cover is fixed by rewriting it in a form the emitter handles, or by dropping tha
 <p>The 60 pages here are generated from the seven emitters&#39; record tables by
 <code>tools/gen-diagnostic-catalogue-new.mjs</code>; only the JavaScript emitter&#39;s 12 records are registered in
 <a href="diagnostics-messages.html"><code>messages.md</code></a>.</p>
-<h2>E90xx — Agent primitive errors</h2>
+<h2 id="e90xx-agent-primitive-errors">E90xx — Agent primitive errors</h2>
 <p><strong>The pass:</strong> the agent check, the prompt check and the task lowering. <strong>Pages:</strong> 36 — 17 the
 compiler&#39;s records define and 19 plan codes it does not define yet. <strong>Plan codes:</strong> 25 — the 19
 unimplemented codes have a page here marked &quot;not implemented&quot;, and 11 of the 17 implemented pages
@@ -1125,7 +1126,7 @@ the budget as a positive constant, declare the prompt input, or point at a model
 <p>The three tables behind this family are not among the eleven <code>tools/check-diagnostic-style.mjs</code>
 registers, so the family has no rows in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet; the 17 pages here are
 generated from the records by <code>tools/gen-diagnostic-catalogue-new.mjs</code>.</p>
-<h2>E91xx — Rust backend errors</h2>
+<h2 id="e91xx-rust-backend-errors">E91xx — Rust backend errors</h2>
 <p><strong>The pass:</strong> the Rust emitter (<code>src/backend/rust/diagnostics.ts</code>). <strong>Pages:</strong> 7, all implemented.
 <strong>Plan codes:</strong> none — the plan has no page for a Rust backend code.</p>
 <p>The program is valid Setu and the Rust target cannot express it: a declaration or a construct the
@@ -1163,7 +1164,7 @@ guard it with <code>when target</code>.</p>
 </tbody></table></div>
 <p>The Rust table is not among the eleven <code>tools/check-diagnostic-style.mjs</code> registers, so the family
 has no rows in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet.</p>
-<h2>E92xx — C# (cs) backend errors</h2>
+<h2 id="e92xx-c-cs-backend-errors">E92xx — C# (cs) backend errors</h2>
 <p><strong>The pass:</strong> the C# emitter (<code>src/backend/cs/diagnostics.ts</code>). <strong>Pages:</strong> 7, all implemented.
 <strong>Plan codes:</strong> none — the plan has no page for a C# backend code.</p>
 <p>The program is valid Setu and the C# target cannot express it. The C# emitter emits functions,
@@ -1200,7 +1201,7 @@ constants, type aliases, structs and enums; anything else is E9201. A named argu
 </tbody></table></div>
 <p>The C# table is not among the eleven <code>tools/check-diagnostic-style.mjs</code> registers, so the family
 has no rows in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet.</p>
-<h2>E93xx — C++ (cpp) backend errors</h2>
+<h2 id="e93xx-c-cpp-backend-errors">E93xx — C++ (cpp) backend errors</h2>
 <p><strong>The pass:</strong> the C++ emitter (<code>src/backend/cpp/diagnostics.ts</code>). <strong>Pages:</strong> 13, all implemented.
 <strong>Plan codes:</strong> none — the plan has no page for a C++ backend code.</p>
 <p>The program is valid Setu and the C++ target cannot express it. The C++ emitter is the strictest of
@@ -1238,7 +1239,7 @@ bound it cannot express (E9310), a struct that would contain itself by value (E9
 </tbody></table></div>
 <p>The C++ table is not among the eleven <code>tools/check-diagnostic-style.mjs</code> registers, so the family
 has no rows in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet.</p>
-<h2>E94xx — Swift backend errors</h2>
+<h2 id="e94xx-swift-backend-errors">E94xx — Swift backend errors</h2>
 <p><strong>The pass:</strong> the Swift emitter (<code>src/backend/swift/diagnostics.ts</code>). <strong>Pages:</strong> 8, all
 implemented. <strong>Plan codes:</strong> none — the plan has no page for a Swift backend code.</p>
 <p>The program is valid Setu and the Swift target cannot express it. Swift is strict about <code>switch</code>
@@ -1275,7 +1276,7 @@ constructed with one argument per field (E9407).</p>
 </tbody></table></div>
 <p>The Swift table is not among the eleven <code>tools/check-diagnostic-style.mjs</code> registers, so the family
 has no rows in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet.</p>
-<h2>E95xx — Kotlin backend errors</h2>
+<h2 id="e95xx-kotlin-backend-errors">E95xx — Kotlin backend errors</h2>
 <p><strong>The pass:</strong> the Kotlin emitter (<code>src/backend/kotlin/diagnostics.ts</code>). <strong>Pages:</strong> 9, all
 implemented. <strong>Plan codes:</strong> none — the plan has no page for a Kotlin backend code.</p>
 <p>The program is valid Setu and the Kotlin target cannot express it. A match arm becomes a <code>when</code>
@@ -1307,7 +1308,7 @@ name in the block is E9509.</p>
 </tbody></table></div>
 <p>The Kotlin table is not among the eleven <code>tools/check-diagnostic-style.mjs</code> registers, so the
 family has no rows in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet.</p>
-<h2>E96xx — SQL backend errors</h2>
+<h2 id="e96xx-sql-backend-errors">E96xx — SQL backend errors</h2>
 <p><strong>The pass:</strong> the SQL emitter (<code>src/backend/sql/diagnostics.ts</code>). <strong>Pages:</strong> 10, all implemented.
 <strong>Plan codes:</strong> none — the plan has no page for a SQL backend code.</p>
 <p>The program is valid Setu and the SQL target cannot express it. SQL is a schema target, not only a
@@ -1345,7 +1346,7 @@ field the struct does not declare (E9607), or reads a struct that declares no fi
 </tbody></table></div>
 <p>The SQL table is not among the eleven <code>tools/check-diagnostic-style.mjs</code> registers, so the family
 has no rows in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet.</p>
-<h2>E97xx — PHP backend errors</h2>
+<h2 id="e97xx-php-backend-errors">E97xx — PHP backend errors</h2>
 <p><strong>The pass:</strong> the PHP emitter (<code>src/backend/php/diagnostics.ts</code>). <strong>Pages:</strong> 8, all implemented.
 <strong>Plan codes:</strong> none — the plan has no page for a PHP backend code.</p>
 <p>The program is valid Setu and the PHP target cannot express it. A match arm becomes a PHP <code>match</code>
@@ -1382,7 +1383,7 @@ argument has no PHP form (E9706).</p>
 </tbody></table></div>
 <p>The PHP table is not among the eleven <code>tools/check-diagnostic-style.mjs</code> registers, so the family
 has no rows in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet.</p>
-<h2>E98xx — Ruby backend errors</h2>
+<h2 id="e98xx-ruby-backend-errors">E98xx — Ruby backend errors</h2>
 <p><strong>The pass:</strong> the Ruby emitter (<code>src/backend/ruby/diagnostics.ts</code>). <strong>Pages:</strong> 8, all implemented.
 <strong>Plan codes:</strong> none — the plan has no page for a Ruby backend code.</p>
 <p>The program is valid Setu and the Ruby target cannot express it. A match arm becomes a Ruby <code>case</code>
@@ -1418,7 +1419,7 @@ branch, so a pattern with no Ruby condition is E9808; a named argument has no Ru
 </tbody></table></div>
 <p>The Ruby table is not among the eleven <code>tools/check-diagnostic-style.mjs</code> registers, so the family
 has no rows in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet.</p>
-<h2>E99xx — Lua backend errors</h2>
+<h2 id="e99xx-lua-backend-errors">E99xx — Lua backend errors</h2>
 <p><strong>The pass:</strong> the Lua emitter (<code>src/backend/lua/diagnostics.ts</code>). <strong>Pages:</strong> 8, all implemented.
 <strong>Plan codes:</strong> none — the plan has no page for a Lua backend code.</p>
 <p>The program is valid Setu and the Lua target cannot express it. Lua is the smallest of the targets:
@@ -1450,7 +1451,7 @@ three forms only (E9907).</p>
 </tbody></table></div>
 <p>The Lua table is not among the eleven <code>tools/check-diagnostic-style.mjs</code> registers, so the family
 has no rows in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet.</p>
-<h2>W10xx — Warnings</h2>
+<h2 id="w10xx-warnings">W10xx — Warnings</h2>
 <p><strong>The pass:</strong> the exhaustiveness check, the contract check, the deprecation check, the closure
 conversion and the duplicate check. <strong>Plan codes:</strong> 45 — the 41 plan codes the compiler has no
 record for yet have a page here marked &quot;not implemented&quot;. <strong>Compiler records:</strong> 1 in
@@ -1516,7 +1517,7 @@ W1029 and W1046 come from the contract check, W1034 and W1035 from the deprecati
 from closure conversion, W1050 from the duplicate check and W1051 from the agent check — so they
 have no row in <a href="diagnostics-messages.html"><code>messages.md</code></a> yet; the 8 pages here are generated from the records by
 <code>tools/gen-diagnostic-catalogue-new.mjs</code>.</p>
-<h2>Families the plan defines that the compiler does not report yet</h2>
+<h2 id="families-the-plan-defines-that-the-compiler-does-not-report-yet">Families the plan defines that the compiler does not report yet</h2>
 <p>Two of the plan&#39;s families have no compiler table and no compiler record at all: the module and
 package errors (E70xx) and the backend and lowering errors (E80xx). Both have their catalogue
 pages here — 20 and 30 of them — and every one is marked <strong>Not implemented in this compiler.</strong>:
@@ -1544,7 +1545,7 @@ sections above carry the plan&#39;s family guide for each.</p>
 <td>The program is valid Setu, but this target cannot express it. Guard the code with <code>when target</code>, change the type, or drop that target.</td>
 </tr>
 </tbody></table></div>
-<h2>Gaps in this guide</h2>
+<h2 id="gaps-in-this-guide">Gaps in this guide</h2>
 <ul>
 <li><strong>Every code the plan defines has a page here, and the page says whether the compiler reports
 it.</strong> <code>docs/diagnostics</code> holds 495 code pages: E10xx (30), E20xx (40), E29xx (3), E30xx (26),
@@ -1587,7 +1588,7 @@ show what the corpus exercises and nothing about your codebase.</li>
 <li><strong>The plan&#39;s E40xx family is two code ranges.</strong> The plan files E40xx and E41xx under one family
 name, &quot;Type errors (E40xx)&quot;; this guide follows the plan&#39;s family and notes the two ranges.</li>
 </ul>
-<h2>Related</h2>
+<h2 id="related">Related</h2>
 <ul>
 <li><a href="diagnostics.html">Folder index</a> — everything in this directory.</li>
 <li><a href="diagnostics-style-guide.html">Diagnostic message style guide</a> — the wording rules every message follows.</li>
@@ -1611,6 +1612,7 @@ name, &quot;Type errors (E40xx)&quot;; this guide follows the plan&#39;s family 
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#what-is-in-this-folder">What is in this folder</a></li><li class="l2"><a href="#how-to-read-a-diagnostic">How to read a diagnostic</a></li><li class="l2"><a href="#the-families-at-a-glance">The families at a glance</a></li><li class="l2"><a href="#e10xx-lexical-errors">E10xx — Lexical errors</a></li><li class="l2"><a href="#e20xx-syntax-errors">E20xx — Syntax errors</a></li><li class="l2"><a href="#e29xx-ast-lowering">E29xx — AST lowering</a></li><li class="l2"><a href="#e30xx-name-resolution-errors">E30xx — Name resolution errors</a></li><li class="l2"><a href="#e40xx-type-errors">E40xx — Type errors</a></li><li class="l2"><a href="#e41xx-type-errors-the-e41xx-range">E41xx — Type errors, the E41xx range</a></li><li class="l2"><a href="#e50xx-effect-errors">E50xx — Effect errors</a></li><li class="l2"><a href="#e60xx-ownership-and-concurrency-errors">E60xx — Ownership and concurrency errors</a></li><li class="l2"><a href="#e70xx-module-and-package-errors">E70xx — Module and package errors</a></li><li class="l2"><a href="#e80xx-backend-and-lowering-errors">E80xx — Backend and lowering errors</a></li><li class="l2"><a href="#e88xx-zig-backend-errors">E88xx — Zig backend errors</a></li><li class="l2"><a href="#e89xx-backend-emitter-errors">E89xx — Backend emitter errors</a></li><li class="l2"><a href="#e90xx-agent-primitive-errors">E90xx — Agent primitive errors</a></li><li class="l2"><a href="#e91xx-rust-backend-errors">E91xx — Rust backend errors</a></li><li class="l2"><a href="#e92xx-c-cs-backend-errors">E92xx — C# (cs) backend errors</a></li><li class="l2"><a href="#e93xx-c-cpp-backend-errors">E93xx — C++ (cpp) backend errors</a></li><li class="l2"><a href="#e94xx-swift-backend-errors">E94xx — Swift backend errors</a></li><li class="l2"><a href="#e95xx-kotlin-backend-errors">E95xx — Kotlin backend errors</a></li><li class="l2"><a href="#e96xx-sql-backend-errors">E96xx — SQL backend errors</a></li><li class="l2"><a href="#e97xx-php-backend-errors">E97xx — PHP backend errors</a></li><li class="l2"><a href="#e98xx-ruby-backend-errors">E98xx — Ruby backend errors</a></li><li class="l2"><a href="#e99xx-lua-backend-errors">E99xx — Lua backend errors</a></li><li class="l2"><a href="#w10xx-warnings">W10xx — Warnings</a></li><li class="l2"><a href="#families-the-plan-defines-that-the-compiler-does-not-report-yet">Families the plan defines that the compiler does not report yet</a></li><li class="l2"><a href="#gaps-in-this-guide">Gaps in this guide</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

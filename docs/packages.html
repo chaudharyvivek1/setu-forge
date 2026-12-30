@@ -53,7 +53,7 @@
   <a href="packages.html" class="on">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages" class="on">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#published">Published</a></li><li class="l3"><a href="#setuc-live">setuc live</a></li><li class="l3"><a href="#ragforge-db-live-related-project">ragforge-db live related project</a></li><li class="l3"><a href="#forge3d-mcp-live-related-project">forge3d-mcp live related project</a></li><li class="l3"><a href="#dubforge-live-related-project">dubforge live related project</a></li><li class="l3"><a href="#folderhost-live-related-project">folderhost live related project</a></li><li class="l2"><a href="#coming">Coming</a></li><li class="l3"><a href="#forge3d-studio-upcoming-related-project">forge3d-studio upcoming related project</a></li><li class="l2"><a href="#install-the-compiler">Install the compiler</a></li></ul></details>
     <article class="md">
 <h1>Packages</h1>
 <p class="lead">What is published from these repositories and what is coming. Every install command
@@ -137,53 +138,53 @@
 <p class="muted"><code>setuc</code> is this repository — the compiler. The other packages are related
   projects in their own repositories: their install commands do not install Setu.</p>
 
-<h2>Published</h2>
+<h2 id="published">Published</h2>
 <section class="cards2"><div class="card pkg">
-  <h3>setuc <span class="badge ok">live</span></h3>
+  <h3 id="setuc-live">setuc <span class="badge ok">live</span></h3>
   <p class="muted">npm · v0.0.4 · 2026-12-27</p>
   <p>The Setu compiler: <strong>this repository</strong>. <code>setuc check</code>, <code>build</code>, <code>run</code>, <code>explain</code>, <code>duplicates</code>, <code>fmt</code>, <code>sir</code> and <code>ledger</code> — 17 build targets, 495 diagnostic catalogue pages, no runtime dependency.</p>
   <pre class="code"><code>npm install -g setuc</code></pre>
   <p><a href="https://www.npmjs.com/package/setuc" target="_blank" rel="noreferrer">npm ↗</a> · <a href="https://github.com/chaudharyvivek1/setu-forge" target="_blank" rel="noreferrer">source ↗</a></p>
 </div>
 <div class="card pkg">
-  <h3>ragforge-db <span class="badge ok">live</span> <span class="badge dim">related project</span></h3>
+  <h3 id="ragforge-db-live-related-project">ragforge-db <span class="badge ok">live</span> <span class="badge dim">related project</span></h3>
   <p class="muted">npm · v1.2.0 · 2026-12-25</p>
   <p>RagForge — a segmented vector database for RAG: JSON segments, an IVF router, API keys, rate limits, probes and metrics, behind a sharded router.</p>
   <pre class="code"><code>npm install ragforge-db</code></pre>
   <p><a href="https://www.npmjs.com/package/ragforge-db" target="_blank" rel="noreferrer">npm ↗</a> · <a href="https://github.com/chaudharyvivek1/RagForge" target="_blank" rel="noreferrer">source ↗</a></p>
 </div>
 <div class="card pkg">
-  <h3>forge3d-mcp <span class="badge ok">live</span> <span class="badge dim">related project</span></h3>
+  <h3 id="forge3d-mcp-live-related-project">forge3d-mcp <span class="badge ok">live</span> <span class="badge dim">related project</span></h3>
   <p class="muted">PyPI · v0.7.1</p>
   <p>One MCP server and agent skill that lets any AI agent design, validate and export 3D models.</p>
   <pre class="code"><code>pip install forge3d-mcp</code></pre>
   <p><a href="https://pypi.org/project/forge3d-mcp/" target="_blank" rel="noreferrer">PyPI ↗</a> · <a href="https://github.com/chaudharyvivek1/forge3d" target="_blank" rel="noreferrer">source ↗</a></p>
 </div>
 <div class="card pkg">
-  <h3>dubforge <span class="badge ok">live</span> <span class="badge dim">related project</span></h3>
+  <h3 id="dubforge-live-related-project">dubforge <span class="badge ok">live</span> <span class="badge dim">related project</span></h3>
   <p class="muted">PyPI · v0.9.3</p>
   <p>One MCP server and agent skill that dubs any video into any language using the model and voice the agent picks.</p>
   <pre class="code"><code>pip install dubforge</code></pre>
   <p><a href="https://pypi.org/project/dubforge/" target="_blank" rel="noreferrer">PyPI ↗</a> · <a href="https://github.com/chaudharyvivek1/dubforge" target="_blank" rel="noreferrer">source ↗</a></p>
 </div>
 <div class="card pkg">
-  <h3>folderhost <span class="badge ok">live</span> <span class="badge dim">related project</span></h3>
+  <h3 id="folderhost-live-related-project">folderhost <span class="badge ok">live</span> <span class="badge dim">related project</span></h3>
   <p class="muted">PyPI · v1.19.1</p>
   <p>A token-protected terminal and file API for exactly one folder, made for remote agents.</p>
   <pre class="code"><code>pip install folderhost</code></pre>
   <p><a href="https://pypi.org/project/folderhost/" target="_blank" rel="noreferrer">PyPI ↗</a> · <a href="https://github.com/chaudharyvivek1/folderhost" target="_blank" rel="noreferrer">source ↗</a></p>
 </div></section>
 
-<h2>Coming</h2>
+<h2 id="coming">Coming</h2>
 <section class="cards2"><div class="card pkg">
-  <h3>forge3d-studio <span class="badge dim">upcoming</span> <span class="badge dim">related project</span></h3>
+  <h3 id="forge3d-studio-upcoming-related-project">forge3d-studio <span class="badge dim">upcoming</span> <span class="badge dim">related project</span></h3>
   <p class="muted">PyPI</p>
   <p>The desktop studio for forge3d. The release is waiting on a PyPI trusted publisher; the package is not on the registry yet.</p>
   
   <p><a href="https://github.com/chaudharyvivek1/forge3d" target="_blank" rel="noreferrer">source ↗</a></p>
 </div></section>
 
-<h2>Install the compiler</h2>
+<h2 id="install-the-compiler">Install the compiler</h2>
 <pre class="code"><code>npm install -g setuc
 setuc --version
 setuc check hello.setu</code></pre>
@@ -197,6 +198,7 @@ setuc check hello.setu</code></pre>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#published">Published</a></li><li class="l3"><a href="#setuc-live">setuc live</a></li><li class="l3"><a href="#ragforge-db-live-related-project">ragforge-db live related project</a></li><li class="l3"><a href="#forge3d-mcp-live-related-project">forge3d-mcp live related project</a></li><li class="l3"><a href="#dubforge-live-related-project">dubforge live related project</a></li><li class="l3"><a href="#folderhost-live-related-project">folderhost live related project</a></li><li class="l2"><a href="#coming">Coming</a></li><li class="l3"><a href="#forge3d-studio-upcoming-related-project">forge3d-studio upcoming related project</a></li><li class="l2"><a href="#install-the-compiler">Install the compiler</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

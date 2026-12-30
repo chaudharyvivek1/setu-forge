@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-rules-a-migration-follows">The rules a migration follows</a></li><li class="l2"><a href="#the-register-of-deprecated-forms">The register of deprecated forms</a></li><li class="l2"><a href="#moving-a-program-to-the-next-language-version">Moving a program to the next language version</a></li><li class="l2"><a href="#the-mechanical-rewrites">The mechanical rewrites</a></li><li class="l2"><a href="#what-the-tool-does-not-do-yet">What the tool does not do yet</a></li><li class="l2"><a href="#related">Related</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
 <article class="md"><h1>Migrating between Setu language versions</h1>
 <p><strong>Doc ID:</strong> GUIDE-003 | <strong>Type:</strong> guide | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-108.md">WP-108</a></p>
@@ -139,7 +140,7 @@ reports and rewrites them.</p>
 <p>The plan is the specification. Where this guide and the plan disagree, the plan wins and the guide
 says so — the section <a href="#what-the-tool-does-not-do-yet">What the tool does not do yet</a> is the list
 of places where the tooling is behind the rules.</p>
-<h2>The rules a migration follows</h2>
+<h2 id="the-rules-a-migration-follows">The rules a migration follows</h2>
 <p>Three plan pages set them, and none of the three is this repository&#39;s invention:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -174,7 +175,7 @@ releases after the deprecation version.</p>
 changes nothing about the language; a language minor version that deprecates a form does not by
 itself change the standard library&#39;s version. A migration note therefore names the language
 version it is for, and the compiler version that first warns about it.</p>
-<h2>The register of deprecated forms</h2>
+<h2 id="the-register-of-deprecated-forms">The register of deprecated forms</h2>
 <p>The register is <code>DEPRECATION_TABLE</code> in <code>src/migrate/deprecation.ts</code>. One <code>DeprecationEntry</code> is one
 row: the form, the version it is deprecated in, the version it is due for removal, the replacement,
 the diagnostic code, and whether the replacement is mechanical or a person&#39;s call.</p>
@@ -241,20 +242,20 @@ and <code>fn f(x: Option[int]) -&gt; int</code> are both accepted.</li>
 rethrows is that, written out. The replacement is <strong>manual</strong> because it needs a <code>From</code> impl to
 convert the error into the caller&#39;s error type (E4023), and the tool cannot check that.</li>
 </ul>
-<h2>Moving a program to the next language version</h2>
+<h2 id="moving-a-program-to-the-next-language-version">Moving a program to the next language version</h2>
 <ol>
 <li><p><strong>Read the migration note for the release.</strong> It names the language version, the forms it
 deprecates and the before/after example. A release with no note deprecates nothing.</p>
 </li>
 <li><p><strong>Run the check.</strong> <code>checkDeprecations(source)</code> reports every use of a form in the register, in
 source order, with the replacement it names:</p>
-<pre><code class="language-js">import { checkDeprecations } from &quot;./dist/src/migrate/deprecation.js&quot;;
+<div class="codeblock"><div class="code-head"><span>js</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-js">import { checkDeprecations } from &quot;./dist/src/migrate/deprecation.js&quot;;
 
 for (const d of checkDeprecations(source)) {
   console.log(`${d.code} ${d.entry}: ${d.fix}`);
   // W1034 option-type-written-out: Switch to the optional type T?.
 }
-</code></pre>
+</code></pre></div>
 <p>Each diagnostic is the shared record shape (<code>src/diagnostics/record.ts</code>): <code>code</code>, <code>severity</code>,
 <code>title</code>, <code>cause</code>, <code>fix</code> and a <code>span</code> of UTF-8 byte offsets, which <code>positionAt</code> turns into a line
 and a column. The codes are the plan&#39;s own:
@@ -265,14 +266,14 @@ accepts every deprecated form, so neither stops a build.</p>
 </li>
 <li><p><strong>Rewrite what is mechanical.</strong> <code>migrate(source)</code> returns the rewritten text, the rewrites it
 made and the diagnostics that are left:</p>
-<pre><code class="language-js">import { migrate } from &quot;./dist/src/migrate/deprecation.js&quot;;
+<div class="codeblock"><div class="code-head"><span>js</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-js">import { migrate } from &quot;./dist/src/migrate/deprecation.js&quot;;
 
 const result = migrate(source);
 result.changed;      // true when something was rewritten
 result.source;       // the new text; the input itself when nothing was
 result.rewrites;     // [{ entry, span, before, after }, ...]
 result.remaining;    // what the rewritten text still reports: the manual replacements
-</code></pre>
+</code></pre></div>
 <p>A clean source comes back byte for byte: <code>changed</code> is <code>false</code>, <code>rewrites</code> and <code>diagnostics</code> are
 empty, and the source is the string you passed in.</p>
 </li>
@@ -284,11 +285,11 @@ register today.</p>
 anything but the spans it names, so a program that compiled before compiles after.</p>
 </li>
 </ol>
-<h2>The mechanical rewrites</h2>
+<h2 id="the-mechanical-rewrites">The mechanical rewrites</h2>
 <p><code>semicolon-terminator</code> turns a <code>;</code> between two statements into a line break. When a line break
 already follows the <code>;</code> the <code>;</code> is deleted; when the next statement is on the same line, the <code>;</code> and
 the spaces after it become a line break and the indentation of the line the <code>;</code> sat on.</p>
-<pre><code class="language-setu">// before
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">// before
 fn first(xs: list[Option[int]]) -&gt; int {
   let x: int = 1; return x
 }
@@ -298,27 +299,27 @@ fn first(xs: list[int?]) -&gt; int {
   let x: int = 1
   return x
 }
-</code></pre>
+</code></pre></div>
 <p><code>option-type-written-out</code> turns <code>Option[T]</code> into <code>T?</code>, in a type annotation, a parameter or a
 return type — wherever the tokens appear. Two shapes are <strong>reported and left for a person</strong>: a
 nested <code>Option[Option[int]]</code>, because <code>T?</code> cannot nest, and an argument that already ends in <code>?</code>.</p>
-<pre><code class="language-setu">// before
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">// before
 fn first(xs: list[Option[int]]) -&gt; int? { none }
 
 // after
 fn first(xs: list[int?]) -&gt; int? { none }
-</code></pre>
+</code></pre></div>
 <p>The rewrite is token-based, not text-based. The check lexes the source with the compiler&#39;s own
 lexer and matches tokens, so a spelling that appears in a comment, a doc comment or a string
 literal is not a use and is not touched:</p>
-<pre><code class="language-setu">// Option[int] and a ; in this comment are not a use.
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">// Option[int] and a ; in this comment are not a use.
 fn add(a: int, b: int) -&gt; int {
   let note = &quot;Option[int]; try { 1 } catch e { throw e }&quot;
   return a + b
 }
-</code></pre>
+</code></pre></div>
 <p>That source has no diagnostic and <code>migrate</code> returns it unchanged.</p>
-<h2>What the tool does not do yet</h2>
+<h2 id="what-the-tool-does-not-do-yet">What the tool does not do yet</h2>
 <ul>
 <li><strong>It is not wired into <code>setuc check</code>.</strong> <code>src/cli.ts</code> does not import the module, so the compiler
 reports no deprecation warning on its own today; W1034 and W1035 are reported only by
@@ -341,7 +342,7 @@ accepts a type annotation when one is present, so it works either way.</li>
 deprecated in source, with its replacement in the directive. The check reads the register, not
 the directives; a directive-declared deprecation is not reported by it.</li>
 </ul>
-<h2>Related</h2>
+<h2 id="related">Related</h2>
 <ul>
 <li><a href="guides.html">Guides index</a></li>
 <li><a href="guides-pitfalls.html">Pitfalls by construct</a></li>
@@ -358,6 +359,7 @@ the directives; a directive-declared deprecation is not reported by it.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-rules-a-migration-follows">The rules a migration follows</a></li><li class="l2"><a href="#the-register-of-deprecated-forms">The register of deprecated forms</a></li><li class="l2"><a href="#moving-a-program-to-the-next-language-version">Moving a program to the next language version</a></li><li class="l2"><a href="#the-mechanical-rewrites">The mechanical rewrites</a></li><li class="l2"><a href="#what-the-tool-does-not-do-yet">What the tool does not do yet</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

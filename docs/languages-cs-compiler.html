@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-c-source">The path from a .setu file to C# source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#the-shape-of-the-emitted-file">The shape of the emitted file</a></li><li class="l2"><a href="#the-value-model-everything-is-an-object">The value model: everything is an object?</a></li><li class="l2"><a href="#what-is-emitted-construct-by-construct">What is emitted, construct by construct</a></li><li class="l2"><a href="#the-type-declarations-only-with-types-quot-records-quot-the-default">The type declarations (only with types: &amp;quot;records&amp;quot;, the default)</a></li><li class="l2"><a href="#match">match</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-cs.html">C#</a> / How it compiles</p>
 <h1>How setuc compiles to C#</h1>
 <p class="lead">A Probe.cs module; built and run with dotnet.</p>
 
-<h2>The path from a .setu file to C# source</h2>
+<h2 id="the-path-from-a-setu-file-to-c-source">The path from a .setu file to C# source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,7 +153,7 @@
     <a href="languages-cs-usage.html">Using Setu with C#</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p><code>emitCsModule(hir)</code> lowers one HIR module to C# 12 source text (.NET 8). The input is the same
 <code>HirModule</code> the JavaScript, Python, Java and Go backends take from <code>src/hir/lower.ts</code>, and the
 set of constructs is the one those backends emit today: literals, identifiers, binary and unary
@@ -162,12 +163,12 @@ methods, lambdas, the pipe operator, string literals and the Option/Result const
 accessors of the runtime shim. On top of that it emits the C#-native shapes the plan page
 (BACK-007) names: a Setu struct as a C# <code>record</code>, a Setu enum as an abstract record with one
 nested record per variant, and a <code>match</code> as a C# <code>switch</code> expression over pattern labels.</p>
-<h2>Input: the HIR</h2>
+<h2 id="input-the-hir">Input: the HIR</h2>
 <p>The input is a <code>HirModule</code>, not a SIR module: there is no <code>hir-to-sir</code> pass yet, so the HIR is
 the lowest representation the pipeline produces. The emitter is a pure function
 <code>HirModule -&gt; { code, diagnostics }</code>; the mapping below is the table the backend IR will lower
 into.</p>
-<h2>The shape of the emitted file</h2>
+<h2 id="the-shape-of-the-emitted-file">The shape of the emitted file</h2>
 <p>C# has no top-level functions, so a module becomes one <code>.cs</code> file — one compilation unit — in
 this order:</p>
 <ol>
@@ -186,7 +187,7 @@ c. <code>public static class Program</code> (<code>CS_CLASS_NAME</code>), holdin
 </ol>
 <p>The emitted file is one C# file of any name; <code>Program.Main</code> is the entry point, so
 <code>dotnet run</code> on a console project that holds it runs the module.</p>
-<h2>The value model: everything is an <code>object?</code></h2>
+<h2 id="the-value-model-everything-is-an-object">The value model: everything is an <code>object?</code></h2>
 <p>A type annotation in the HIR is erased, as it is by the JavaScript, Python and Java backends:
 every Setu value is a C# <code>object?</code> and every operation on a value is a static helper of
 <code>SetuRuntime</code>. Keeping one C# type for every Setu type is what lets the emitted file compile
@@ -205,7 +206,7 @@ would have to infer.</p>
 <p>The representation of each value is in the header of <code>src/backend/cs/runtime.ts</code>: <code>long</code>,
 <code>double</code>, <code>bool</code>, <code>string</code>, <code>IList&lt;object?&gt;</code>, a <code>Tagged</code> for an Option or Result, an <code>Fn</code> for a
 lambda.</p>
-<h2>What is emitted, construct by construct</h2>
+<h2 id="what-is-emitted-construct-by-construct">What is emitted, construct by construct</h2>
 <ul>
 <li>a function becomes <code>public static object? name(object? p1, object? p2)</code> — the parameters in
 order, every type erased, and the method <code>public</code> so a second module in the same project
@@ -249,7 +250,7 @@ below), is emitted with one trailing underscore, at every use: a declaration, a 
 a parameter, a lambda parameter, a <code>foreach</code> binding and a catch binding. The rename is
 applied consistently, so it never changes what a program means.</li>
 </ul>
-<h2>The type declarations (only with <code>types: &quot;records&quot;</code>, the default)</h2>
+<h2 id="the-type-declarations-only-with-types-quot-records-quot-the-default">The type declarations (only with <code>types: &quot;records&quot;</code>, the default)</h2>
 <p><code>emitModule</code> writes the module&#39;s structs and enums, in source order, between the runtime shim
 and <code>Program</code>:</p>
 <ul>
@@ -267,7 +268,7 @@ and <code>new Shape.Empty()</code> for a unit variant; a member read of a unit v
 <li>a trait, an impl and an agent are E9201: a trait&#39;s methods have no bodies to emit yet, and
 an agent is a runtime object the backend has no shim for.</li>
 </ul>
-<h2><code>match</code></h2>
+<h2 id="match"><code>match</code></h2>
 <p>A <code>match</code> becomes one C# <code>switch</code> expression over pattern labels, the labels in the order the
 source wrote the arms:</p>
 <p>  <code>_</code>                 <code>_ =&gt; body</code>
@@ -284,7 +285,7 @@ compiles. An arm after a catch-all arm is E9202 and dropped, because C# rejects 
 arm before it dominates. When no arm is a catch-all the switch gets a trailing <code>_ =&gt; SetuRuntime.noMatch(),</code>, because a C# <code>switch</code> over <code>object?</code> cannot see that the Setu match
 was exhaustive; <code>noMatch</code> throws <code>SetuError</code> with &quot;match: no arm matched&quot;, so a fall-through is
 a run-time error, never a silently wrong value.</p>
-<h2>What is not emitted (each reported, never silent)</h2>
+<h2 id="what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</h2>
 <p>A construct outside this work package&#39;s scope is left out of the C# and reported with a stable
 E92xx diagnostic from <code>src/backend/cs/diagnostics.ts</code>, so the caller can see that the output is
 incomplete:</p>
@@ -300,7 +301,7 @@ incomplete:</p>
   E9206  a named argument (C# has no named arguments; the value is emitted in place, the name
          is dropped)
   E9207  a struct or enum-variant construction with the wrong number of arguments</p>
-<h2>Gaps (what a reader of the emitted file should know)</h2>
+<h2 id="gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</h2>
 <ul>
 <li>every value is an <code>object?</code> and every operator a runtime call, so the emitted C# is not the
 code a hand-written C# program would be: <code>a + b</code> is <code>SetuRuntime.add(a, b)</code>. The typed
@@ -339,14 +340,14 @@ shape of the file and the diagnostics, and does not compile it.</li>
 <p>Plan: BACK-007 (C# backend), PASS-036 (code emitter), WP-089.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>diagnostics.ts</code></td><td>106</td><td>the C# backend's diagnostic table (WP-089).</td></tr>
 <tr><td><code>emit.ts</code></td><td>1738</td><td>the C# backend: expressions, statements, records and `match` (WP-089).</td></tr>
 <tr><td><code>runtime.ts</code></td><td>565</td><td>the C# runtime shim (WP-089).</td></tr>
 </tbody></table></div>
 
-<h2>The diagnostics this backend reports</h2>
+<h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
 <tr><td><code>E9201</code></td><td>Declaration not emitted by the C# backend yet</td></tr>
 <tr><td><code>E9202</code></td><td>Construct not emitted by the C# backend yet</td></tr>
@@ -369,6 +370,7 @@ shape of the file and the diagnostics, and does not compile it.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-c-source">The path from a .setu file to C# source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#the-shape-of-the-emitted-file">The shape of the emitted file</a></li><li class="l2"><a href="#the-value-model-everything-is-an-object">The value model: everything is an object?</a></li><li class="l2"><a href="#what-is-emitted-construct-by-construct">What is emitted, construct by construct</a></li><li class="l2"><a href="#the-type-declarations-only-with-types-quot-records-quot-the-default">The type declarations (only with types: &amp;quot;records&amp;quot;, the default)</a></li><li class="l2"><a href="#match">match</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

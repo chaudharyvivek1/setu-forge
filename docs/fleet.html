@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#regenerating">Regenerating</a></li><li class="l2"><a href="#what-the-inputs-are">What the inputs are</a></li><li class="l2"><a href="#how-an-agent-is-attributed-and-what-is-counted">How an agent is attributed, and what is counted</a></li><li class="l2"><a href="#what-this-page-does-not-claim">What this page does not claim</a></li><li class="l2"><a href="#files">Files</a></li><li class="l2"><a href="#related">Related</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / fleet</p>
 <article class="md"><h1>Fleet — generated documentation</h1>
 <p><strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/owner.json">Vivek Chaudhary</a></p>
@@ -146,21 +147,21 @@ page generated from traces&quot; (<a href="https://github.com/chaudharyvivek1/se
 <p>The page in this folder today is generated from a <strong>recorded trace fixture</strong>
 (<code>tests/fixtures/fleet-metrics/sample-trace.json</code>), so it is labelled <strong>sample data</strong>: it shows the
 shape of the page and the arithmetic, not the fleet&#39;s real numbers.</p>
-<h2>Regenerating</h2>
+<h2 id="regenerating">Regenerating</h2>
 <p>The generator validates the trace with the compiler&#39;s own reader (<code>parseTrace</code> in
 <code>src/runtime/trace.ts</code>, WP-080), which it loads from <code>dist/</code>, so build first:</p>
-<pre><code class="language-sh">npm run build
+<div class="codeblock"><div class="code-head"><span>sh</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-sh">npm run build
 node tools/gen-fleet-metrics.mjs            # write docs/fleet/metrics.md
 node tools/gen-fleet-metrics.mjs --check    # exit 1 when the page is out of date
-</code></pre>
+</code></pre></div>
 <p>To generate the page from another trace:</p>
-<pre><code class="language-sh">node tools/gen-fleet-metrics.mjs --trace &lt;path-to-trace.json&gt; [--out &lt;path&gt;]
-</code></pre>
+<div class="codeblock"><div class="code-head"><span>sh</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-sh">node tools/gen-fleet-metrics.mjs --trace &lt;path-to-trace.json&gt; [--out &lt;path&gt;]
+</code></pre></div>
 <p><code>tests/fleet/metrics.test.ts</code> (test name <code>fleet: agent metrics page from traces</code>) runs the
 <code>--check</code> form, so a stale page fails <code>npm test</code>. <code>--trace</code>, <code>--registry</code> and <code>--out</code> are relative
 to the repository root, or absolute; the defaults are
 <code>tests/fixtures/fleet-metrics/sample-trace.json</code>, <code>agents/registry.json</code> and <code>docs/fleet/metrics.md</code>.</p>
-<h2>What the inputs are</h2>
+<h2 id="what-the-inputs-are">What the inputs are</h2>
 <ul>
 <li><strong>The trace</strong> — the JSON text <code>renderTrace</code> writes and <code>parseTrace</code> reads (<code>src/runtime/trace.ts</code>,
 WP-080): <code>{ &quot;schemaVersion&quot;: 1, &quot;spans&quot;: [ … ] }</code>, each span
@@ -172,7 +173,7 @@ inside it is recorded with its cost&quot;.</li>
 <li><strong>The registry</strong> — <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/agents/registry.json"><code>agents/registry.json</code></a> (WP-133), which supplies
 each agent&#39;s name, group and level. The generator reads the registry; it never writes it.</li>
 </ul>
-<h2>How an agent is attributed, and what is counted</h2>
+<h2 id="how-an-agent-is-attributed-and-what-is-counted">How an agent is attributed, and what is counted</h2>
 <p>A span names its agent in <code>attributes.agent</code>. A span without that attribute is the work of the
 agent whose span it runs inside, so the lookup walks <code>parentId</code> up until it finds an <code>agent</code> — a
 <code>tool-call</code> or <code>llm-call</code> inside an <code>agent-step</code> carries no <code>agent</code> of its own. A span with no
@@ -192,7 +193,7 @@ decimal.</li>
 error rate and the mean span length. When an agent has no closed span, both show <code>n/a</code>. A step is
 the caller&#39;s counter — the generator never reads a clock — so the page is the same bytes on every
 run: no timestamp, no absolute path, agents ordered most spans first then by id.</p>
-<h2>What this page does not claim</h2>
+<h2 id="what-this-page-does-not-claim">What this page does not claim</h2>
 <ul>
 <li><strong>It is not a fleet average.</strong> One trace is one run.</li>
 <li><strong>It has no cost.</strong> The trace may carry <code>tokens</code>, <code>model</code> or <code>tool</code> attributes; this page reads
@@ -200,7 +201,7 @@ only <code>agent</code>. A token report reads <code>spansOf(sink, &quot;llm-call
 <li><strong>It is not a gate on the fleet.</strong> No CI step compares a trace with the registry; the gate here
 is only that the committed page matches what the generator writes (<code>--check</code>).</li>
 </ul>
-<h2>Files</h2>
+<h2 id="files">Files</h2>
 <ul>
 <li><a href="fleet-metrics.html"><code>metrics.md</code></a> — the generated page.</li>
 <li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/tools/gen-fleet-metrics.mjs"><code>../../tools/gen-fleet-metrics.mjs</code></a> — the generator, with
@@ -210,7 +211,7 @@ is only that the committed page matches what the generator writes (<code>--check
 fixtures: <code>sample-trace.json</code> (the page&#39;s input) and <code>edge-trace.json</code> (open, unattributed and
 unknown-agent spans).</li>
 </ul>
-<h2>Related</h2>
+<h2 id="related">Related</h2>
 <ul>
 <li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/agents/registry.json">Fleet registry (generated)</a> — the 1,017 agents of WP-133.</li>
 <li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/src/runtime/trace.ts">Trace sink and span model</a> — WP-080, the format of the input.</li>
@@ -227,6 +228,7 @@ the page is built on.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#regenerating">Regenerating</a></li><li class="l2"><a href="#what-the-inputs-are">What the inputs are</a></li><li class="l2"><a href="#how-an-agent-is-attributed-and-what-is-counted">How an agent is attributed, and what is counted</a></li><li class="l2"><a href="#what-this-page-does-not-claim">What this page does not claim</a></li><li class="l2"><a href="#files">Files</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

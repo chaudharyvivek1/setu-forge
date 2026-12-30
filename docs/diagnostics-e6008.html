@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#status">Status</a></li><li class="l2"><a href="#cause">Cause</a></li><li class="l2"><a href="#fix">Fix</a></li><li class="l2"><a href="#plan-record">Plan record</a></li><li class="l2"><a href="#plan-cross-check">Plan cross-check</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / diagnostics</p>
 <article class="md"><h1>E6008 - Channel used after close</h1>
 <p><strong>Doc ID:</strong> E6008 | <strong>Type:</strong> diagnostic catalogue entry | <strong>Owner:</strong> docs owner</p>
@@ -171,24 +172,24 @@ they are the specification of the code, not a message you can receive today.</p>
 <td>not implemented — the compiler has no record to compare</td>
 </tr>
 </tbody></table></div>
-<h2>Status</h2>
+<h2 id="status">Status</h2>
 <p>The plan defines this code and no record table in the compiler does: no pass reports it, and
 <code>setuc check</code> cannot print it. The wording below is the plan&#39;s, read from the plan page, not
 the compiler&#39;s — see the plan cross-check for the page it was read from.</p>
-<h2>Cause</h2>
+<h2 id="cause">Cause</h2>
 <p>A send happens after the channel was closed.</p>
-<h2>Fix</h2>
+<h2 id="fix">Fix</h2>
 <p>Close the channel after the last send.</p>
-<h2>Plan record</h2>
-<pre><code class="language-json">{
+<h2 id="plan-record">Plan record</h2>
+<div class="codeblock"><div class="code-head"><span>json</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-json">{
   &quot;code&quot;: &quot;E6008&quot;,
   &quot;severity&quot;: &quot;error&quot;,
   &quot;title&quot;: &quot;Channel used after close&quot;,
   &quot;cause&quot;: &quot;A send happens after the channel was closed.&quot;,
   &quot;fix&quot;: &quot;Close the channel after the last send.&quot;
 }
-</code></pre>
-<h2>Plan cross-check</h2>
+</code></pre></div>
+<h2 id="plan-cross-check">Plan cross-check</h2>
 <p>Plan page: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/02-compiler/diagnostics/E6008.md">E6008 - Channel used after close</a>.</p>
 <p>The plan defines this code and the compiler does not, so there is nothing to agree or disagree
 with: the compiler has no record of its own to compare. The plan record above is the
@@ -204,6 +205,7 @@ specification the compiler would implement.</p>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#status">Status</a></li><li class="l2"><a href="#cause">Cause</a></li><li class="l2"><a href="#fix">Fix</a></li><li class="l2"><a href="#plan-record">Plan record</a></li><li class="l2"><a href="#plan-cross-check">Plan cross-check</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

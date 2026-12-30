@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-ruby-source">The path from a .setu file to Ruby source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#the-shape-of-the-emitted-file">The shape of the emitted file</a></li><li class="l2"><a href="#the-value-model-plain-ruby-objects-one-module-of-helpers">The value model: plain Ruby objects, one module of helpers</a></li><li class="l2"><a href="#if-unless-while-each-case">if, unless, while, each, case</a></li><li class="l2"><a href="#defer-is-ensure">defer is ensure</a></li><li class="l2"><a href="#what-this-backend-does-not-emit-e98xx">What this backend does not emit (E98xx)</a></li><li class="l2"><a href="#async-and-the-plan-39-s-feature-matrix">async and the plan&amp;#39;s feature matrix</a></li><li class="l2"><a href="#gaps-of-the-value-model">Gaps of the value model</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-ruby.html">Ruby</a> / How it compiles</p>
 <h1>How setuc compiles to Ruby</h1>
 <p class="lead">A probe.rb module; run with the ruby interpreter.</p>
 
-<h2>The path from a .setu file to Ruby source</h2>
+<h2 id="the-path-from-a-setu-file-to-ruby-source">The path from a .setu file to Ruby source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,7 +153,7 @@
     <a href="languages-ruby-usage.html">Using Setu with Ruby</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p><code>emitRubyModule(hir)</code> lowers one HIR module to Ruby source text. The input is the same
 <code>HirModule</code> the JavaScript (<code>src/backend/js/emit.ts</code>), Python (<code>src/backend/py/emit.ts</code>),
 TypeScript (<code>src/backend/ts/emit.ts</code>), Java (<code>src/backend/java/emit.ts</code>), Go
@@ -171,7 +172,7 @@ emits:</p>
   <code>guard c else { .. }</code>   <code>unless Setu.truthy(c)</code> ... <code>end</code>
   <code>defer cleanup()</code>   an <code>ensure</code> clause at the end of the enclosing function body
   <code>if !c { .. }</code>   <code>unless Setu.truthy(c)</code> ... <code>end</code></p>
-<h2>The shape of the emitted file</h2>
+<h2 id="the-shape-of-the-emitted-file">The shape of the emitted file</h2>
 <p>Ruby has modules and top-level constants, so a module becomes one <code>.rb</code> file (<code>RUBY_FILE_NAME</code>)
 in five parts:</p>
 <ol>
@@ -184,7 +185,7 @@ module functions — unless <code>runtime: &quot;none&quot;</code>;</li>
 the closing <code>end</code>; then <code>Setu.main if $PROGRAM_NAME == __FILE__</code>, so <code>ruby file.rb</code> runs
 the module and <code>require</code>ing the file does not.</li>
 </ol>
-<h2>The value model: plain Ruby objects, one module of helpers</h2>
+<h2 id="the-value-model-plain-ruby-objects-one-module-of-helpers">The value model: plain Ruby objects, one module of helpers</h2>
 <p>Every Setu value is a plain Ruby object and every operation on a value is a module function of
 <code>Setu</code>, so no expression&#39;s Ruby type depends on a type the emitter would have to infer:</p>
 <p>  <code>a + b</code>           <code>Setu.add(a, b)</code>
@@ -201,7 +202,7 @@ the module and <code>require</code>ing the file does not.</li>
 variant is a <code>SetuValue</code> whose tag is the qualified variant name (<code>&quot;Shape::Circle&quot;</code>), and a
 struct is a Ruby <code>Struct</code> — a plain class with one member per field. Nothing in the shim needs
 a type the emitter would have to know.</p>
-<h2><code>if</code>, <code>unless</code>, <code>while</code>, <code>each</code>, <code>case</code></h2>
+<h2 id="if-unless-while-each-case"><code>if</code>, <code>unless</code>, <code>while</code>, <code>each</code>, <code>case</code></h2>
 <p>Ruby&#39;s <code>if</code>, <code>case</code> and <code>begin</code> are expressions, so an if-expression is
 <code>(if &lt;cond&gt; ... else ... end)</code>, a block in value position is <code>(begin ... end)</code>, and a <code>match</code>
 is a <code>case</code> with no subject over a bound subject:</p>
@@ -231,13 +232,13 @@ because the emitter reads every <code>match</code> as a value.</p>
 <p><code>for</code> is <code>Setu.iterable(x).each do |v| ... end</code>; <code>while</code> is <code>while Setu.truthy(c) ... end</code>;
 <code>guard</code> and an <code>if</code> whose condition is a <code>!</code> with no else branch are <code>unless</code>; a bare block
 statement is <code>begin ... end</code>; <code>try</code>/<code>catch</code> is <code>begin ... rescue StandardError =&gt; e ... end</code>.</p>
-<h2><code>defer</code> is <code>ensure</code></h2>
+<h2 id="defer-is-ensure"><code>defer</code> is <code>ensure</code></h2>
 <p>The plan maps <code>defer</code> to <code>ensure</code>. A <code>defer</code> at the top level of a function body (or of the
 module initialiser) is collected and emitted as an <code>ensure</code> clause of a <code>begin</code> that wraps the
 rest of the body, in reverse source order, so it runs on a normal return and on a <code>throw</code>
 alike. A <code>defer</code> anywhere else — inside a loop, a branch, a block, a lambda or a match arm — has
 no Ruby form in this package and is E9802.</p>
-<h2>What this backend does not emit (E98xx)</h2>
+<h2 id="what-this-backend-does-not-emit-e98xx">What this backend does not emit (E98xx)</h2>
 <p>The diagnostic records are <code>src/backend/ruby/diagnostics.ts</code> (E9801-E9808):</p>
 <p>  E9801  a declaration kind outside functions, constants, type aliases, structs and enums
          (a trait, an impl, an agent), and a <code>const</code> whose name is not a Ruby constant name
@@ -253,12 +254,12 @@ no Ruby form in this package and is E9802.</p>
   E9807  a struct or variant construction with the wrong number of arguments
   E9808  a match pattern with no Ruby <code>case</code> branch, a nested pattern inside a struct pattern,
          a field the struct does not have, an enum pattern whose enum is not declared</p>
-<h2><code>async</code> and the plan&#39;s feature matrix</h2>
+<h2 id="async-and-the-plan-39-s-feature-matrix"><code>async</code> and the plan&#39;s feature matrix</h2>
 <p>BACK-012 maps <code>async</code> to fibers (shim). The HIR of this commit carries one concurrency signal,
 <code>HirFunction.async</code>, and no <code>await</code> node, so a fiber could never be resumed by emitted code;
 the emitter therefore reports E9802 for an <code>async fn</code> and emits it as a sequential function
 rather than inventing a semantics nothing can consume. A fiber mapping is a later package.</p>
-<h2>Gaps of the value model</h2>
+<h2 id="gaps-of-the-value-model">Gaps of the value model</h2>
 <ul>
 <li>types, generics and effects are erased: every value is a plain Ruby object and nothing
 checks a type at compile time;</li>
@@ -281,14 +282,14 @@ helper the text names is defined by the file) rather than running it.</li>
 <p>Plan: BACK-012 (Ruby 3.3 backend), WP-096.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>diagnostics.ts</code></td><td>102</td><td>the Ruby backend's diagnostic records (WP-096).</td></tr>
 <tr><td><code>emit.ts</code></td><td>1671</td><td>the Ruby 3.3 backend: expressions, statements and declarations (WP-096).</td></tr>
 <tr><td><code>runtime.ts</code></td><td>500</td><td>the Ruby runtime shim (WP-096).</td></tr>
 </tbody></table></div>
 
-<h2>The diagnostics this backend reports</h2>
+<h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
 <tr><td><code>E9801</code></td><td>Declaration not emitted by the Ruby backend yet</td></tr>
 <tr><td><code>E9802</code></td><td>Construct not emitted by the Ruby backend yet</td></tr>
@@ -312,6 +313,7 @@ helper the text names is defined by the file) rather than running it.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-ruby-source">The path from a .setu file to Ruby source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#the-shape-of-the-emitted-file">The shape of the emitted file</a></li><li class="l2"><a href="#the-value-model-plain-ruby-objects-one-module-of-helpers">The value model: plain Ruby objects, one module of helpers</a></li><li class="l2"><a href="#if-unless-while-each-case">if, unless, while, each, case</a></li><li class="l2"><a href="#defer-is-ensure">defer is ensure</a></li><li class="l2"><a href="#what-this-backend-does-not-emit-e98xx">What this backend does not emit (E98xx)</a></li><li class="l2"><a href="#async-and-the-plan-39-s-feature-matrix">async and the plan&amp;#39;s feature matrix</a></li><li class="l2"><a href="#gaps-of-the-value-model">Gaps of the value model</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

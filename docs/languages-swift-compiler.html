@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-swift-source">The path from a .setu file to Swift source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-one-swift-type-setuvalue">The value model: one Swift type, SetuValue</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-of-this-package">Gaps of this package</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-swift.html">Swift</a> / How it compiles</p>
 <h1>How setuc compiles to Swift</h1>
 <p class="lead">A probe.swift module; built and run with swiftc.</p>
 
-<h2>The path from a .setu file to Swift source</h2>
+<h2 id="the-path-from-a-setu-file-to-swift-source">The path from a .setu file to Swift source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,17 +153,17 @@
     <a href="languages-swift-usage.html">Using Setu with Swift</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p><code>emitSwiftModule(hir)</code> lowers one HIR module to Swift source text. The input is the same
 <code>HirModule</code> the other backends take from <code>src/hir/lower.ts</code>, and the set of constructs is the
 one the Go backend (<code>src/backend/go/emit.ts</code>) emits, plus the two the plan&#39;s Swift page
 (<code>docs/setu-plan/04-backends/swift.md</code>) names for this target: a struct and a <code>match</code> lowered to
 a Swift <code>switch</code>.</p>
-<h2>Determinism</h2>
+<h2 id="determinism">Determinism</h2>
 <p>The emitter holds no state outside one instance, reads no clock, no environment and no
 filesystem, and iterates only arrays in their given order. The same HIR module always yields
 byte-identical text (the acceptance test asserts it by emitting twice and comparing).</p>
-<h2>The value model: one Swift type, <code>SetuValue</code></h2>
+<h2 id="the-value-model-one-swift-type-setuvalue">The value model: one Swift type, <code>SetuValue</code></h2>
 <p>Swift is statically typed and the Setu type checker has not fed the backend yet (the HIR&#39;s type
 slots hold the annotations as written, and a lambda parameter&#39;s slot is <code>null</code>), so WP-091 gives
 every Setu value one Swift type, <code>SetuValue</code>: an <code>indirect enum</code> of the runtime shim
@@ -172,7 +173,7 @@ Setu function is <code>func f(_ a: SetuValue) -&gt; SetuValue</code>, and every 
 switches on the cases of its operands. Typed emission — a Swift <code>Int</code> per Setu <code>int</code>, a Swift
 <code>struct</code> that travels as itself — is the package that maps Setu types, and it replaces this
 erasure rather than adding to it.</p>
-<h2>What is emitted</h2>
+<h2 id="what-is-emitted">What is emitted</h2>
 <ul>
 <li>the header comment, then the import section (an import is a comment and an E9405
 diagnostic, because the standard library is not lowered to Swift modules yet);</li>
@@ -240,7 +241,7 @@ a name that starts with <code>setu</code> or <code>Setu</code> is emitted with o
 and a <code>for</code> binding. The rule is applied consistently, so the rename never changes what a
 program means.</li>
 </ul>
-<h2>What is not emitted (each reported, never silent)</h2>
+<h2 id="what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</h2>
 <p>A construct outside this work package&#39;s scope is left out of the Swift and reported with a
 stable E94xx diagnostic, so the caller can see that the output is incomplete. E9xxx is the
 range the backends own: the JavaScript backend holds E8901-E8912, the TypeScript backend
@@ -261,7 +262,7 @@ E8991-E8997, so the Swift backend takes the next free block, E9401-E9408.</p>
   E9406  a named argument, whose name is dropped (the emitted Swift takes unlabelled parameters)
   E9407  a struct construction with the wrong number of arguments
   E9408  a match arm after a catch-all arm (Swift rejects the case as dominated)</p>
-<h2>Gaps of this package</h2>
+<h2 id="gaps-of-this-package">Gaps of this package</h2>
 <ul>
 <li>no Swift toolchain runs in the package&#39;s sandbox, so the emitted text is checked
 structurally and not compiled: balanced braces and brackets, the <code>@main</code> entry point, the
@@ -285,14 +286,14 @@ no structural equality for a function value.</li>
 <p>Plan: BACK-009 (Swift 5.10 backend), WP-091.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>diagnostics.ts</code></td><td>98</td><td>the Swift backend's diagnostic records (WP-091).</td></tr>
 <tr><td><code>emit.ts</code></td><td>1434</td><td>the Swift 5.10 backend: expressions, statements and declarations (WP-091).</td></tr>
 <tr><td><code>runtime.ts</code></td><td>628</td><td>the Swift runtime shim (WP-091).</td></tr>
 </tbody></table></div>
 
-<h2>The diagnostics this backend reports</h2>
+<h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
 <tr><td><code>E9401</code></td><td>Declaration not emitted by the Swift backend yet</td></tr>
 <tr><td><code>E9402</code></td><td>Construct not emitted by the Swift backend yet</td></tr>
@@ -316,6 +317,7 @@ no structural equality for a function value.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-swift-source">The path from a .setu file to Swift source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-one-swift-type-setuvalue">The value model: one Swift type, SetuValue</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-of-this-package">Gaps of this package</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    
     <article class="md pgpage">
 <p class="crumbs"><a href="index.html">Setu Forge</a> / Playground</p>
 <h1>Playground</h1>
@@ -178,7 +179,7 @@ print(total([1, 2, 3, 4]))
 <script src="site/playground-ui.js" defer></script>
 <script type="application/json" id="pg-examples-json">{"hello":"print(\"Hello, Setu\")\n","match":"enum Colour { Red, Green, Blue }\n\nfn describe(c: Colour) -> string {\n  return match c {\n    Colour.Red => \"red\"\n    Colour.Green => \"green\"\n    Colour.Blue => \"blue\"\n  }\n}\n\nprint(describe(Colour.Green))\n","struct":"struct Point {\n  x: int,\n  y: int\n}\n\nlet p = Point(1, 2)\nprint(p.x + p.y)\n","recursion":"fn fact(n: int) -> int {\n  if n \u003c= 1 {\n    return 1\n  }\n  return n * fact(n - 1)\n}\n\nprint(fact(5))\n","loop":"let mut total = 0\nfor x in [1, 2, 3, 4] {\n  total += x\n}\n\nlet mut i = 0\nwhile i \u003c 3 {\n  print(i)\n  i += 1\n}\n\nprint(total)\n","missing-arm":"enum Colour { Red, Green, Blue }\n\nfn describe(c: Colour) -> string {\n  return match c {\n    Colour.Red => \"red\"\n    Colour.Green => \"green\"\n  }\n}\n\nprint(describe(Colour.Blue))\n"}</script>
 
-<h2>Why some things do not run here</h2>
+<h2 id="why-some-things-do-not-run-here">Why some things do not run here</h2>
 <ul>
   <li><b>Only the JavaScript target runs.</b> The other 16 targets need their own toolchain — a
     browser has no <code>lua5.4</code>, <code>javac</code>, <code>go</code> or <code>rustc</code>.
@@ -206,6 +207,7 @@ print(total([1, 2, 3, 4]))
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  
 </div>
 <script src="site/site.js" defer></script>
 </body>

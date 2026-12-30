@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,15 +123,16 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#from-setu-to-a-target">From Setu to a target</a></li><li class="l2"><a href="#from-another-language-to-setu">From another language to Setu</a></li><li class="l2"><a href="#checking-a-conversion">Checking a conversion</a></li><li class="l2"><a href="#next">Next</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
 <article class="md"><h1>Convert code: from another language to Setu, and from Setu to a target</h1>
 <p><strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/owner.json">Vivek Chaudhary</a></p>
 <p>Two directions, two different jobs. Setu emits to 17 targets today; the other direction — an
 existing program in another language rewritten as Setu — is done by hand, with the compiler
 checking each step.</p>
-<h2>From Setu to a target</h2>
+<h2 id="from-setu-to-a-target">From Setu to a target</h2>
 <p>One source, 17 outputs. <code>setuc build</code> picks the target:</p>
-<pre><code class="language-bash">setuc build app.setu --target js     --out out/app.mjs
+<div class="codeblock"><div class="code-head"><span>bash</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">setuc build app.setu --target js     --out out/app.mjs
 setuc build app.setu --target py     --out out/app.py
 setuc build app.setu --target ts     --out out/app.ts
 setuc build app.setu --target java   --out out/SetuModule.java
@@ -148,11 +149,11 @@ setuc build app.setu --target ruby   --out out/app.rb
 setuc build app.setu --target lua    --out out/app.lua
 setuc build app.setu --target dart   --out out/app.dart
 setuc build app.setu --target zig    --out out/app.zig
-</code></pre>
+</code></pre></div>
 <p>Each target has a page under <a href="backends-feature-matrix.html">the backend matrix</a> that says what it emits today and how
 it is checked in CI. A construct a target cannot express is a diagnostic from that backend&#39;s own
 family (<code>E89xx</code>, <code>E9xxx</code>) — the build stops and names the construct.</p>
-<h2>From another language to Setu</h2>
+<h2 id="from-another-language-to-setu">From another language to Setu</h2>
 <p>There is no automatic translator. The workflow that works:</p>
 <ol>
 <li><strong>Write the smallest program that does something.</strong> One function, one call, one <code>print</code>.</li>
@@ -206,7 +207,7 @@ name or a missing effect is reported with a code and a fix before anything runs.
 <td><code>while</code>, <code>for x in list</code>, <code>break</code>, <code>continue</code></td>
 </tr>
 </tbody></table></div>
-<h2>Checking a conversion</h2>
+<h2 id="checking-a-conversion">Checking a conversion</h2>
 <ul>
 <li><code>setuc check</code> must print <code>ok (0 diagnostics)</code> on the entry file — it checks every module the
 program imports.</li>
@@ -215,7 +216,7 @@ program imports.</li>
 targets on the same source is a compiler bug, and the differential fuzzer
 (<code>tests/fuzz/</code>) exists to find them.</li>
 </ul>
-<h2>Next</h2>
+<h2 id="next">Next</h2>
 <ul>
 <li><a href="learn.html">Learn Setu</a></li>
 <li><a href="guides-build-apps.html">Build an application</a></li>
@@ -229,6 +230,7 @@ targets on the same source is a compiler bug, and the differential fuzzer
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#from-setu-to-a-target">From Setu to a target</a></li><li class="l2"><a href="#from-another-language-to-setu">From another language to Setu</a></li><li class="l2"><a href="#checking-a-conversion">Checking a conversion</a></li><li class="l2"><a href="#next">Next</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-website">The website</a></li><li class="l2"><a href="#what-is-checked-and-where">What is checked, and where</a></li><li class="l2"><a href="#counts-today">Counts today</a></li><li class="l2"><a href="#the-documentation-site">The documentation site</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / docs</p>
 <article class="md"><h1>Documentation index</h1>
 <p>Everything under <code>docs/</code>, in one place. The specification is <code>docs/setu-plan</code> — read it, never
@@ -177,7 +178,7 @@ in this repository today.</p>
 <td><a href="audit-repository-audit.html">Repository audit</a></td>
 </tr>
 </tbody></table></div>
-<h2>The website</h2>
+<h2 id="the-website">The website</h2>
 <p><code>docs/*.html</code> is the published site — <a href="https://chaudharyvivek1.github.io/setu-forge/">https://chaudharyvivek1.github.io/setu-forge/</a> — built by
 <code>node docs/site/build.mjs</code> from this folder and from the repository&#39;s own data. The pages that
 are not a markdown file are built from the repository:</p>
@@ -221,7 +222,7 @@ are not a markdown file are built from the repository:</p>
 <a href="guides-structure.html">the repository layout</a>, <a href="guides-errors.html">errors and warnings</a>,
 <a href="guides-build-apps.html">build an application</a>, <a href="guides-convert-code.html">convert code</a> and
 <a href="learn.html">learn Setu</a>.</p>
-<h2>What is checked, and where</h2>
+<h2 id="what-is-checked-and-where">What is checked, and where</h2>
 <p><code>tools/verify.sh</code> is the gate; <code>.github/workflows/ci.yml</code> runs it on every push and pull request.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -270,7 +271,7 @@ are not a markdown file are built from the repository:</p>
 <p>A link that is shown as code — <code>[link](target)</code> in backticks, as
 <a href="diagnostics-style-guide.html"><code>diagnostics/style-guide.md</code></a> writes it — is not a link, and the
 checker skips it.</p>
-<h2>Counts today</h2>
+<h2 id="counts-today">Counts today</h2>
 <ul>
 <li><code>docs/diagnostics</code> holds <strong>495</strong> pages: 310 generated from the compiler&#39;s 40 record tables
 (E10xx, E20xx, E29xx, E30xx, E40xx, E50xx, E60xx, E88xx, E89xx, E9xxx and W10xx) and 185
@@ -283,12 +284,12 @@ pages for plan codes the compiler does not implement yet, each marked not implem
 <p><code>tools/check_docs_extra.py</code> checks every count a page in those folders states against the
 folder it counts, and reports <strong>0 wrong, 0 drift</strong>. Run it with <code>--strict</code> to make any future
 drift fail the gate.</p>
-<h2>The documentation site</h2>
+<h2 id="the-documentation-site">The documentation site</h2>
 <p><code>docs/site/build.mjs</code> renders <code>README.md</code> and <code>docs/**/*.md</code> into the static site that
 <code>.github/workflows/pages.yml</code> publishes at <a href="https://chaudharyvivek1.github.io/setu-forge/">https://chaudharyvivek1.github.io/setu-forge/</a>.
 After editing a markdown file, run:</p>
-<pre><code class="language-bash">node docs/site/build.mjs
-</code></pre>
+<div class="codeblock"><div class="code-head"><span>bash</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">node docs/site/build.mjs
+</code></pre></div>
 </article>
     <footer class="foot">
       <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/README.md">Edit docs/README.md on GitHub</a>
@@ -296,6 +297,7 @@ After editing a markdown file, run:</p>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-website">The website</a></li><li class="l2"><a href="#what-is-checked-and-where">What is checked, and where</a></li><li class="l2"><a href="#counts-today">Counts today</a></li><li class="l2"><a href="#the-documentation-site">The documentation site</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

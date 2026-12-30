@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#what-setu-forge-is">What Setu Forge is</a></li><li class="l2"><a href="#the-problem-it-solves">The problem it solves</a></li><li class="l2"><a href="#what-the-compiler-setuc-provides">What the compiler (setuc) provides</a></li><li class="l2"><a href="#what-the-language-provides">What the language provides</a></li><li class="l2"><a href="#real-world-example-the-ragforge-setu-port">Real-world example: the RagForge → Setu port</a></li><li class="l2"><a href="#honest-status-what-is-real-today">Honest status — what is real today</a></li><li class="l2"><a href="#why-someone-would-download-use-it">Why someone would download / use it</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
 <article class="md"><h1>What Setu Forge is</h1>
 <p><strong>Type:</strong> guide | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/owner.json">Vivek Chaudhary</a> | <strong>Status:</strong> overview of the compiler as it stands today</p>
@@ -131,11 +132,11 @@
 provides, the RagForge port that drove the latest fixes, and what is real today. Everything
 below was checked by building and running the compiler in this repository.</p>
 </blockquote>
-<h2>What Setu Forge is</h2>
+<h2 id="what-setu-forge-is">What Setu Forge is</h2>
 <p><strong>Setu</strong> is a programming language designed for <strong>AI agents writing code</strong>, and <strong><code>setuc</code></strong> is its
 compiler — ~126k lines of TypeScript on Node 20, no runtime dependencies, MIT licensed. The
 one-line pitch: <strong>&quot;One source. Eighteen targets. No silent mistakes.&quot;</strong></p>
-<h2>The problem it solves</h2>
+<h2 id="the-problem-it-solves">The problem it solves</h2>
 <p>An AI agent that writes code today has three problems:</p>
 <ol>
 <li><strong>It writes the same logic 3+ times</strong> (JS, Python, Java…) and the copies drift.</li>
@@ -146,7 +147,7 @@ the model never sees why.</li>
 <p>Setu attacks all three: one typed source that can be emitted for many targets, a compiler that
 reports a wrong program with a <em>code, cause and fix</em> per diagnostic, and a compiler-generated
 <strong>module summary</strong> the model reads instead of the source.</p>
-<h2>What the compiler (<code>setuc</code>) provides</h2>
+<h2 id="what-the-compiler-setuc-provides">What the compiler (<code>setuc</code>) provides</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -201,7 +202,7 @@ reports a wrong program with a <em>code, cause and fix</em> per diagnostic, and 
 <td><code>setuc ledger add/verify/status</code>; <code>src/ledger</code>, <code>src/checkpoint</code>, <code>src/gates</code></td>
 </tr>
 </tbody></table></div>
-<h2>What the language provides</h2>
+<h2 id="what-the-language-provides">What the language provides</h2>
 <p>From the language reference and what runs:</p>
 <ul>
 <li><code>let</code> / <code>let mut</code>, functions, recursion, generics, closures, <code>for</code> / <code>while</code> / <code>break</code> / <code>continue</code></li>
@@ -216,7 +217,7 @@ in its type</li>
 <li>a grammar file (<code>grammar/setu.ebnf</code>) the parser, formatter and highlighting are generated from</li>
 </ul>
 <p>Real code from <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/examples/hello.setu"><code>examples/hello.setu</code></a>:</p>
-<pre><code class="language-setu">enum Colour { Red, Green, Blue }
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">enum Colour { Red, Green, Blue }
 
 fn describe(c: Colour) -&gt; string {
   return match c {
@@ -234,8 +235,8 @@ fn total(xs: list[int]) -&gt; int {
 
 print(describe(Colour.Green)) // green
 print(total([1, 2, 3, 4])) // 10
-</code></pre>
-<h2>Real-world example: the RagForge → Setu port</h2>
+</code></pre></div>
+<h2 id="real-world-example-the-ragforge-setu-port">Real-world example: the RagForge → Setu port</h2>
 <p>The <strong>RagForge → Setu port</strong> (<code>RagForge</code> branch <code>setu/convert-core</code>, <code>setu/math.setu</code>): a
 hand-written Setu translation of RagForge&#39;s <code>src/math.ts</code> — dot product, L2 distance,
 normalisation, a bounded <code>TopK</code> heap, MMR selection, <code>mulberry32</code> PRNG, Gaussian noise, int8
@@ -251,7 +252,7 @@ bitwise operators <code>&amp; | ^ &lt;&lt; &gt;&gt; &gt;&gt;&gt;</code>, the <co
 <p>That is the concrete &quot;why this repo&quot;: a real numeric kernel, written in Setu, compiled to JS,
 verified against the original — and it exposed four compiler gaps that are now fixed (see
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/runs/fix-setu-port-findings.md"><code>ops/runs/fix-setu-port-findings.md</code></a>).</p>
-<h2>Honest status — what is real today</h2>
+<h2 id="honest-status-what-is-real-today">Honest status — what is real today</h2>
 <ul>
 <li><strong>Tests:</strong> 2,357 (2,351 pass, 6 skipped); the gate is <code>bash tools/verify.sh</code>.</li>
 <li><strong>Works today:</strong> the conformance corpus runs on the JavaScript and Python targets (both
@@ -282,7 +283,7 @@ codes with a page marked not implemented, the standard library missing, and the 
 benchmark&#39;s five mechanisms measured separately rather than as the one 40-turn task of the
 plan&#39;s claim.</li>
 </ul>
-<h2>Why someone would download / use it</h2>
+<h2 id="why-someone-would-download-use-it">Why someone would download / use it</h2>
 <ul>
 <li><strong>You&#39;re building an AI agent that writes code:</strong> structured diagnostics (code/cause/fix,
 JSON/SARIF), a module summary to cut tokens, deterministic diffs, a ledger/checkpoint for long
@@ -302,6 +303,7 @@ diagnostics catalogue, the token benchmark and the work-package ledger are all i
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#what-setu-forge-is">What Setu Forge is</a></li><li class="l2"><a href="#the-problem-it-solves">The problem it solves</a></li><li class="l2"><a href="#what-the-compiler-setuc-provides">What the compiler (setuc) provides</a></li><li class="l2"><a href="#what-the-language-provides">What the language provides</a></li><li class="l2"><a href="#real-world-example-the-ragforge-setu-port">Real-world example: the RagForge → Setu port</a></li><li class="l2"><a href="#honest-status-what-is-real-today">Honest status — what is real today</a></li><li class="l2"><a href="#why-someone-would-download-use-it">Why someone would download / use it</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

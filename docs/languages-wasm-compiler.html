@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-webassembly-source">The path from a .setu file to WebAssembly source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#why-wat-and-not-binary-wasm">Why .wat and not binary .wasm</a></li><li class="l2"><a href="#the-value-model">The value model</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#the-plan-39-s-feature-matrix-docs-setu-plan-04-backends-wasm-md">The plan&amp;#39;s feature matrix (docs/setu-plan/04-backends/wasm.md)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-module-should-know">Gaps (what a reader of the emitted module should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-wasm.html">WebAssembly</a> / How it compiles</p>
 <h1>How setuc compiles to WebAssembly</h1>
 <p class="lead">WebAssembly text (.wat), assembled with wat2wasm and run through a small host.</p>
 
-<h2>The path from a .setu file to WebAssembly source</h2>
+<h2 id="the-path-from-a-setu-file-to-webassembly-source">The path from a .setu file to WebAssembly source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,26 +153,26 @@
     <a href="languages-wasm-usage.html">Using Setu with WebAssembly</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p>format (WP-093).</p>
 <p><code>emitWasmModule(hir)</code> lowers one HIR module to a WebAssembly Text format (<code>.wat</code>) module: one
 linear memory, a bump allocator, one <code>(func ...)</code> per Setu function, and the string constants
 of the module in a data segment. It is the target <code>docs/setu-plan/04-backends/wasm.md</code>
 describes — &quot;Emits a linear-memory module with a small runtime for strings and lists&quot; — for
 sandboxed plugins and edge functions.</p>
-<h2>Input: the HIR</h2>
+<h2 id="input-the-hir">Input: the HIR</h2>
 <p>The input is a <code>HirModule</code> from <code>src/hir/lower.ts</code>, not a SIR module: there is no <code>hir-to-sir</code>
 pass yet, so the HIR is the lowest representation the pipeline actually produces. The lowering
 is a pure function of its input: the same module and options always give the same text and
 the same diagnostics, and the text ends in one newline.</p>
-<h2>Why <code>.wat</code> and not binary <code>.wasm</code></h2>
+<h2 id="why-wat-and-not-binary-wasm">Why <code>.wat</code> and not binary <code>.wasm</code></h2>
 <p>The plan asks for a module; it does not name an encoding. This work package emits the text
 format: it is readable, reviewable in a pull request, and needs no encoder in the compiler (no
 new dependency). Any assembler (<code>wat2wasm</code>, <code>wasm-tools parse</code>) turns the text into the binary
 module; the text and the binary are the same module. <code>src/backend/wasm/emit.ts</code> holds no
 assembler, and no test runs one: the test checks the text structurally (balanced parentheses, a
 module, a memory, a func per Setu function) — the gap is recorded in the work package summary.</p>
-<h2>The value model</h2>
+<h2 id="the-value-model">The value model</h2>
 <table>
 <thead>
 <tr>
@@ -215,7 +216,7 @@ module, a memory, a func per Setu function) — the gap is recorded in the work 
 mapping says. A struct&#39;s fields keep their natural alignment, so a field load is aligned and
 needs no <code>align=</code> override. The layout constants and the memory map live in
 <code>src/backend/wasm/runtime.ts</code>.</p>
-<h2>What is emitted</h2>
+<h2 id="what-is-emitted">What is emitted</h2>
 <ul>
 <li>the host imports the module uses: <code>print</code> lowers to one <code>env</code> import per value type
 (<code>print_i64</code>, <code>print_bool</code>, <code>print_f64</code>, <code>print_str</code>), declared only when the module calls
@@ -256,7 +257,7 @@ the field&#39;s offset and <code>p.x = v</code> a field store; a struct construc
 <li>types, generics and effect annotations are erased: a type alias is a comment, and a
 generic parameter is outside this package (E8945).</li>
 </ul>
-<h2>What is not emitted (each reported, never silent)</h2>
+<h2 id="what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</h2>
 <p>A construct outside this work package&#39;s scope is left out of the module and reported with a
 stable E894x diagnostic (the table is <code>src/backend/wasm/diagnostics.ts</code>), so the caller can see
 that the output is incomplete. The rest of the module is still emitted, with a placeholder
@@ -281,7 +282,7 @@ that the output is incomplete. The rest of the module is still emitted, with a p
          return value, a constant) and no conversion fits
   E8949  a member access the emitter cannot lower: the object is not a struct of this module,
          or the struct declares no such field</p>
-<h2>The plan&#39;s feature matrix (<code>docs/setu-plan/04-backends/wasm.md</code>)</h2>
+<h2 id="the-plan-39-s-feature-matrix-docs-setu-plan-04-backends-wasm-md">The plan&#39;s feature matrix (<code>docs/setu-plan/04-backends/wasm.md</code>)</h2>
 <table>
 <thead>
 <tr>
@@ -343,7 +344,7 @@ that the output is incomplete. The rest of the module is still emitted, with a p
 </tbody></table>
 <p>The plan&#39;s limits rule is the one this backend keeps: &quot;Any construct the target cannot express
 is a compile error naming the target (E8xxx), never a silent change.&quot;</p>
-<h2>Gaps (what a reader of the emitted module should know)</h2>
+<h2 id="gaps-what-a-reader-of-the-emitted-module-should-know">Gaps (what a reader of the emitted module should know)</h2>
 <ul>
 <li>the text is not assembled: there is no <code>.wasm</code> encoder here and no new dependency, so a
 consumer runs <code>wat2wasm</code> (or <code>wasm-tools parse</code>) first;</li>
@@ -370,14 +371,14 @@ the host calls it after instantiating the module.</li>
 <p>Plan: BACK-015 (WebAssembly backend), PASS-036 (code emitter), WP-093.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>diagnostics.ts</code></td><td>115</td><td>the WASM backend's diagnostic records (WP-093).</td></tr>
 <tr><td><code>emit.ts</code></td><td>1810</td><td>the WebAssembly backend: a linear-memory module in the WebAssembly Text</td></tr>
 <tr><td><code>runtime.ts</code></td><td>236</td><td>the WASM runtime: linear memory, the bump allocator and the helpers the</td></tr>
 </tbody></table></div>
 
-<h2>The diagnostics this backend reports</h2>
+<h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
 <tr><td><code>E8941</code></td><td>Declaration not emitted by the WASM backend yet</td></tr>
 <tr><td><code>E8942</code></td><td>Construct not emitted by the WASM backend yet</td></tr>
@@ -402,6 +403,7 @@ the host calls it after instantiating the module.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-webassembly-source">The path from a .setu file to WebAssembly source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#why-wat-and-not-binary-wasm">Why .wat and not binary .wasm</a></li><li class="l2"><a href="#the-value-model">The value model</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#the-plan-39-s-feature-matrix-docs-setu-plan-04-backends-wasm-md">The plan&amp;#39;s feature matrix (docs/setu-plan/04-backends/wasm.md)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-module-should-know">Gaps (what a reader of the emitted module should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#regenerating">Regenerating</a></li><li class="l2"><a href="#how-the-feature-matrix-is-derived">How the feature matrix is derived</a></li><li class="l2"><a href="#related">Related</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / backends</p>
 <article class="md"><h1>Backends — generated documentation</h1>
 <p><strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/owner.json">Vivek Chaudhary</a></p>
@@ -141,14 +142,14 @@
 <td>The seventeen backends (js, py, ts, java, go, rust, cs, cpp, swift, kotlin, wasm, sql, php, ruby, lua, dart, zig) against twelve language features: what each backend emits today and what it reports as a diagnostic.</td>
 </tr>
 </tbody></table></div>
-<h2>Regenerating</h2>
+<h2 id="regenerating">Regenerating</h2>
 <p>The page reads the build (<code>dist/</code>), so build first:</p>
-<pre><code class="language-sh">npm run build
+<div class="codeblock"><div class="code-head"><span>sh</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-sh">npm run build
 node tools/gen-backend-matrix.mjs            # write docs/backends/feature-matrix.md
 node tools/gen-backend-matrix.mjs --check    # exit 1 when the page is out of date
-</code></pre>
+</code></pre></div>
 <p><code>tests/docs/backend-matrix.test.ts</code> runs the <code>--check</code> form, so a stale page fails <code>npm test</code>.</p>
-<h2>How the feature matrix is derived</h2>
+<h2 id="how-the-feature-matrix-is-derived">How the feature matrix is derived</h2>
 <p>Each feature has a small Setu probe module inside the generator. The probe goes through the shared
 front end (<code>runFrontEnd</code> in <code>src/build/pipeline.ts</code>) and then through each backend&#39;s own emitter
 (<code>emitJsModule</code>, <code>emitPyModule</code>, <code>emitTsModule</code>, <code>emitJavaModule</code>, <code>emitGoModule</code>, <code>emitRustModule</code>,
@@ -168,7 +169,7 @@ emitter threw, or nothing was reported while the construct is absent from the em
 seventeen the compiler has an emitter for today. Every one of them is a selectable build target
 (<code>BUILD_TARGETS</code> in <code>src/build/targets.ts</code> — all seventeen since audit backlog A-05); the matrix
 says so in its &quot;Backends a build can select today&quot; section.</p>
-<h2>Related</h2>
+<h2 id="related">Related</h2>
 <ul>
 <li><a href="diagnostics-messages.html">Diagnostic catalogue</a> — the codes the matrix cells name.</li>
 <li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/04-backends/INDEX.md">Backends index (plan)</a> — the eighteen targets.</li>
@@ -180,6 +181,7 @@ says so in its &quot;Backends a build can select today&quot; section.</p>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#regenerating">Regenerating</a></li><li class="l2"><a href="#how-the-feature-matrix-is-derived">How the feature matrix is derived</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

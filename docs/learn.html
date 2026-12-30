@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn" class="on">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#1-install-the-compiler">1. Install the compiler</a></li><li class="l2"><a href="#2-hello-setu">2. Hello, Setu</a></li><li class="l2"><a href="#3-values-and-bindings">3. Values and bindings</a></li><li class="l2"><a href="#4-functions">4. Functions</a></li><li class="l2"><a href="#5-control-flow">5. Control flow</a></li><li class="l2"><a href="#6-structs-and-enums">6. Structs and enums</a></li><li class="l2"><a href="#7-option-and-result">7. Option and Result</a></li><li class="l2"><a href="#8-effects">8. Effects</a></li><li class="l2"><a href="#9-more-than-one-file">9. More than one file</a></li><li class="l2"><a href="#10-build-for-another-target">10. Build for another target</a></li><li class="l2"><a href="#11-read-the-diagnostics">11. Read the diagnostics</a></li><li class="l2"><a href="#12-tools-around-the-compiler">12. Tools around the compiler</a></li><li class="l2"><a href="#where-to-go-next">Where to go next</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / docs</p>
 <article class="md"><h1>Learn Setu</h1>
 <p>Setu is a small typed language with a compiler that checks a program and can emit it for 17
@@ -131,18 +132,18 @@ what each one has today. This page takes you from installing the compiler to
 a multi-module program you can run.</p>
 <p>Every snippet here is a working program: put it in a <code>.setu</code> file and run <code>setuc check</code> and
 <code>setuc run</code> on it.</p>
-<h2>1. Install the compiler</h2>
-<pre><code class="language-bash">npm install -g setuc
+<h2 id="1-install-the-compiler">1. Install the compiler</h2>
+<div class="codeblock"><div class="code-head"><span>bash</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">npm install -g setuc
 setuc --version
-</code></pre>
+</code></pre></div>
 <p>The compiler is one Node package with no runtime dependency (Node 20 or newer). From a clone of
 the repository you can also build it yourself — see <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/guides-setup.md">Set up the compiler</a>.</p>
-<h2>2. Hello, Setu</h2>
-<pre><code class="language-setu">print(&quot;hello, Setu&quot;)
-</code></pre>
-<pre><code class="language-bash">setuc check hello.setu     # ok (0 diagnostics)
+<h2 id="2-hello-setu">2. Hello, Setu</h2>
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">print(&quot;hello, Setu&quot;)
+</code></pre></div>
+<div class="codeblock"><div class="code-head"><span>bash</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">setuc check hello.setu     # ok (0 diagnostics)
 setuc run hello.setu       # hello, Setu
-</code></pre>
+</code></pre></div>
 <p><code>setuc check</code> runs the whole front end — lexer, parser, name resolution, type checker, effect
 checker, and the exhaustiveness, ownership, concurrency and trait checks — and prints the
 diagnostics. <code>setuc run</code> builds the JavaScript target and runs it with node.</p>
@@ -151,8 +152,8 @@ diagnostics. <code>setuc run</code> builds the JavaScript target and runs it wit
 backend) reports an error; an analysis diagnostic — name resolution, the type checker, the effect
 check — is printed beside the output and the code is still emitted. Run <code>setuc check</code> before
 building.</p>
-<h2>3. Values and bindings</h2>
-<pre><code class="language-setu">let answer = 42             // immutable: assigning to it is E4026
+<h2 id="3-values-and-bindings">3. Values and bindings</h2>
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">let answer = 42             // immutable: assigning to it is E4026
 let mut count = 0           // mutable
 count += 1
 
@@ -160,14 +161,14 @@ let name = &quot;Setu&quot;
 let ratio = 1.5
 let ok = true
 let items = [1, 2, 3]
-</code></pre>
+</code></pre></div>
 <p>There is no implicit conversion between <code>int</code> and <code>float</code>: <code>1 + 1.5</code> is a type error (E4016).
 Write <code>1.0 + 1.5</code>. <code>int / int</code> is integer division: <code>9 / 2</code> is 4.</p>
 <p>Dividing an <code>int</code> by zero is a runtime error on every target — <code>1 / 0</code> and <code>1 % 0</code> throw
 <code>RangeError: division by zero</code> on JavaScript and TypeScript and raise <code>ZeroDivisionError: division by zero</code> on Python. Float division is not checked: <code>1.0 / 0.0</code> prints <code>Infinity</code>
 on JavaScript and TypeScript and raises on Python.</p>
-<h2>4. Functions</h2>
-<pre><code class="language-setu">fn add(a: int, b: int) -&gt; int {
+<h2 id="4-functions">4. Functions</h2>
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn add(a: int, b: int) -&gt; int {
   return a + b
 }
 
@@ -177,9 +178,9 @@ fn double(x: int) -&gt; int {
 
 print(add(2, 3))             // 5
 print(double(21))            // 42
-</code></pre>
-<h2>5. Control flow</h2>
-<pre><code class="language-setu">let mut i = 0
+</code></pre></div>
+<h2 id="5-control-flow">5. Control flow</h2>
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">let mut i = 0
 let mut total = 0
 while i &lt; 4 {
   total += i
@@ -198,11 +199,11 @@ for x in [1, 2, 3, 4] {
 
 let label = if total &gt; 5 { &quot;big&quot; } else { &quot;small&quot; }
 print(label)
-</code></pre>
+</code></pre></div>
 <p><code>if</code> is an expression when it has both branches; a <code>while</code> loop with <code>break</code> and <code>continue</code>
 works as in any C-family language.</p>
-<h2>6. Structs and enums</h2>
-<pre><code class="language-setu">struct Point {
+<h2 id="6-structs-and-enums">6. Structs and enums</h2>
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">struct Point {
   x: int,
   y: int
 }
@@ -220,11 +221,11 @@ fn describe(c: Colour) -&gt; string {
 let p = Point(1, 2)
 print(p.x + p.y)             // 3
 print(describe(Colour.Green)) // green
-</code></pre>
+</code></pre></div>
 <p>A <code>match</code> that leaves a variant out is <strong>E4031</strong> from <code>setuc check</code> — the compiler refuses the
 program before it runs. An arm that no value can reach is the warning <strong>W1006</strong>.</p>
-<h2>7. Option and Result</h2>
-<pre><code class="language-setu">fn divide(a: int, b: int) -&gt; Option[int] {
+<h2 id="7-option-and-result">7. Option and Result</h2>
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn divide(a: int, b: int) -&gt; Option[int] {
   if b == 0 {
     return None
   }
@@ -233,53 +234,53 @@ program before it runs. An arm that no value can reach is the warning <strong>W1
 
 let value = divide(9, 2)
 print(value.unwrapOr(0))     // 4
-</code></pre>
+</code></pre></div>
 <p><code>Option</code> and <code>Result</code> are built in; <code>Some</code>, <code>None</code>, <code>Ok</code> and <code>Err</code> are the constructors, and
 <code>unwrapOr</code>, <code>unwrap</code>, <code>isSome</code>, <code>isNone</code>, <code>map</code> and <code>andThen</code> are their methods.</p>
-<h2>8. Effects</h2>
-<pre><code class="language-setu">fn greet(name: string) -&gt; string effect[io] {
+<h2 id="8-effects">8. Effects</h2>
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn greet(name: string) -&gt; string effect[io] {
   print(&quot;hello, &quot; + name)
   return name
 }
 
 print(greet(&quot;Setu&quot;))
-</code></pre>
+</code></pre></div>
 <p>An <code>effect</code> declaration says what a function does. <code>setuc check</code> reports a call that needs an
 effect the caller does not declare (E5002).</p>
-<h2>9. More than one file</h2>
-<pre><code class="language-setu">// math.setu
+<h2 id="9-more-than-one-file">9. More than one file</h2>
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">// math.setu
 module math
 
 pub fn double(x: int) -&gt; int {
   return x * 2
 }
-</code></pre>
-<pre><code class="language-setu">// main.setu
+</code></pre></div>
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">// main.setu
 import &quot;math&quot; as m
 
 print(m.double(21))          // 42
-</code></pre>
+</code></pre></div>
 <p>An import path is a file beside the importing file (<code>&quot;math&quot;</code> → <code>math.setu</code>; <code>&quot;lib/triple&quot;</code> →
 <code>lib/triple.setu</code>). The JavaScript target emits one file per module. A missing module is E3005,
 an unknown item E3006, a private item E3004.</p>
-<h2>10. Build for another target</h2>
-<pre><code class="language-bash">setuc build hello.setu --target py     # Python source on stdout
+<h2 id="10-build-for-another-target">10. Build for another target</h2>
+<div class="codeblock"><div class="code-head"><span>bash</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">setuc build hello.setu --target py     # Python source on stdout
 setuc build hello.setu --target rust --out hello.rs
-</code></pre>
+</code></pre></div>
 <p><code>setuc build --target</code> accepts all 17 emitters: <code>js</code>, <code>py</code>, <code>ts</code>, <code>java</code>, <code>go</code>, <code>rust</code>, <code>cs</code>,
 <code>cpp</code>, <code>swift</code>, <code>kotlin</code>, <code>wasm</code>, <code>sql</code>, <code>php</code>, <code>ruby</code>, <code>lua</code>, <code>dart</code>, <code>zig</code>. Each target has its
 own page under <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/languages.md">Targets</a> that says what it emits today.</p>
-<h2>11. Read the diagnostics</h2>
+<h2 id="11-read-the-diagnostics">11. Read the diagnostics</h2>
 <p>Every diagnostic has a code, a title, a cause and a fix:</p>
-<pre><code class="language-text">hello.setu:3:10: error[E4031]: Non-exhaustive match
+<div class="codeblock"><div class="code-head"><span>text</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-text">hello.setu:3:10: error[E4031]: Non-exhaustive match
   cause: A match does not cover every case of the value it matches on.
   fix: Add an arm for the missing case, or add a wildcard arm.
-</code></pre>
+</code></pre></div>
 <p><code>setuc check --format json</code> prints the same diagnostics as a JSON document for a tool, and
 <code>--format sarif</code> prints a SARIF 2.1.0 log. The catalogue of every code is
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/diagnostics.md">the diagnostics index</a>; the family guide says how to read each family:
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/diagnostics-families.md">diagnostics families</a>.</p>
-<h2>12. Tools around the compiler</h2>
+<h2 id="12-tools-around-the-compiler">12. Tools around the compiler</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -320,7 +321,7 @@ own page under <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/
 <td>the work-package ledger</td>
 </tr>
 </tbody></table></div>
-<h2>Where to go next</h2>
+<h2 id="where-to-go-next">Where to go next</h2>
 <ul>
 <li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/docs.md">Documentation</a> — every page of the site in one index.</li>
 <li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/guides-errors.md">Errors and warnings</a> — how to read a diagnostic and fix the common ones.</li>
@@ -335,6 +336,7 @@ own page under <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#1-install-the-compiler">1. Install the compiler</a></li><li class="l2"><a href="#2-hello-setu">2. Hello, Setu</a></li><li class="l2"><a href="#3-values-and-bindings">3. Values and bindings</a></li><li class="l2"><a href="#4-functions">4. Functions</a></li><li class="l2"><a href="#5-control-flow">5. Control flow</a></li><li class="l2"><a href="#6-structs-and-enums">6. Structs and enums</a></li><li class="l2"><a href="#7-option-and-result">7. Option and Result</a></li><li class="l2"><a href="#8-effects">8. Effects</a></li><li class="l2"><a href="#9-more-than-one-file">9. More than one file</a></li><li class="l2"><a href="#10-build-for-another-target">10. Build for another target</a></li><li class="l2"><a href="#11-read-the-diagnostics">11. Read the diagnostics</a></li><li class="l2"><a href="#12-tools-around-the-compiler">12. Tools around the compiler</a></li><li class="l2"><a href="#where-to-go-next">Where to go next</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

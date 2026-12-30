@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-php-source">The path from a .setu file to PHP source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-everything-is-mixed">The value model: everything is mixed</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#the-capture-list">The capture list</a></li><li class="l2"><a href="#gaps">Gaps</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-php.html">PHP</a> / How it compiles</p>
 <h1>How setuc compiles to PHP</h1>
 <p class="lead">A probe.php module; run with the php CLI.</p>
 
-<h2>The path from a .setu file to PHP source</h2>
+<h2 id="the-path-from-a-setu-file-to-php-source">The path from a .setu file to PHP source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,7 +153,7 @@
     <a href="languages-php-usage.html">Using Setu with PHP</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p><code>emitPhpModule(hir)</code> lowers one HIR module to PHP source text. The input is the same
 <code>HirModule</code> the other backends take from <code>src/hir/lower.ts</code>, and the set of constructs is the
 one they cover: literals, identifiers, binary and unary operators, calls, member access and
@@ -161,22 +162,22 @@ function declarations, closures (a Setu lambda), the pipe operator, <code>match<
 classes, enums as backed enums or classes, and the Option/Result constructors and accessors of
 the runtime shim. Traits, impls, agents and type aliases with behaviour are not emitted
 (E9701); <code>defer</code>, <code>guard</code>, <code>try</code>, <code>throw</code> and <code>async fn</code> are E9702.</p>
-<h2>Input: the HIR</h2>
+<h2 id="input-the-hir">Input: the HIR</h2>
 <p>The input is a <code>HirModule</code>, not a SIR module: there is no <code>hir-to-sir</code> pass yet, so the HIR is
 the lowest representation the pipeline produces. The emitter is a pure function
 <code>HirModule -&gt; { code, diagnostics }</code>.</p>
-<h2>Determinism</h2>
+<h2 id="determinism">Determinism</h2>
 <p>The emitter holds no state outside one instance, reads no clock, no environment and no
 filesystem, and iterates only arrays in their given order. The same HIR module always yields
 byte-identical text (the acceptance test asserts it by emitting twice and comparing).</p>
-<h2>The value model: everything is <code>mixed</code></h2>
+<h2 id="the-value-model-everything-is-mixed">The value model: everything is <code>mixed</code></h2>
 <p>PHP is dynamically typed and the Setu type checker has not fed the backend yet (the HIR&#39;s type
 slots hold the annotations as written, and a lambda parameter&#39;s slot is <code>null</code>). WP-095
 therefore erases every Setu value to PHP&#39;s <code>mixed</code> and lowers every operator to a static method
 of the runtime shim (<code>src/backend/php/runtime.ts</code>) that dispatches on the dynamic type of its
 operands. Every Setu binding is a PHP variable, every Setu function is
 <code>function f(mixed $a): mixed</code>, and every expression is a PHP expression.</p>
-<h2>What is emitted</h2>
+<h2 id="what-is-emitted">What is emitted</h2>
 <ul>
 <li><p><code>&lt;?php</code>, then <code>declare(strict_types=1);</code>, then the header comment;</p>
 </li>
@@ -282,7 +283,7 @@ use: a declaration, a reference, a parameter and a <code>for</code> binding. The
 consistently, so the rename never changes what a program means.</p>
 </li>
 </ul>
-<h2>What is not emitted (each reported, never silent)</h2>
+<h2 id="what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</h2>
 <p>A construct outside this work package&#39;s scope is left out of the PHP and reported with a stable
 E97xx diagnostic, so the caller can see that the output is incomplete. E89xx is the range the
 backends own; the PHP backend takes the free block after the Kotlin backend&#39;s E9501-E9509,
@@ -298,7 +299,7 @@ E9701-E9708 (<code>src/backend/php/diagnostics.ts</code>):</p>
   E9706  a named argument (the value is emitted positionally and the name is dropped)
   E9707  a match arm pattern a PHP match cannot test
   E9708  a match arm after a catch-all arm</p>
-<h2>The capture list</h2>
+<h2 id="the-capture-list">The capture list</h2>
 <p>A PHP closure does not capture an enclosing variable unless the <code>use (...)</code> list names it, and
 PHP&#39;s arrow function (<code>fn</code>) captures every variable its body reads, by value, on its own. The
 emitter therefore emits an arrow function when a lambda&#39;s body is one expression, and for a
@@ -309,7 +310,7 @@ functions, structs and enums, minus the builtins. The analysis is deliberately s
 a heuristic: a binding of a nested lambda that shadows a name the outer body also reads is
 treated as bound, so the outer read is not captured. It is recorded as a gap rather than
 hidden.</p>
-<h2>Gaps</h2>
+<h2 id="gaps">Gaps</h2>
 <ul>
 <li>PHP has no block scope: a Setu <code>let</code> is a PHP assignment, so a <code>let</code> in a nested block
 overwrites a binding of the same name in the enclosing block instead of shadowing it;</li>
@@ -331,14 +332,14 @@ package, so <code>setuc --target php</code> is not wired up yet.</li>
 <p>Plan: BACK-011 (PHP 8.3 backend), WP-095.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>diagnostics.ts</code></td><td>108</td><td>the diagnostic records of the PHP backend (WP-095).</td></tr>
 <tr><td><code>emit.ts</code></td><td>1585</td><td>the PHP 8.3 backend: expressions, statements and declarations (WP-095).</td></tr>
 <tr><td><code>runtime.ts</code></td><td>706</td><td>the PHP runtime shim (WP-095).</td></tr>
 </tbody></table></div>
 
-<h2>The diagnostics this backend reports</h2>
+<h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
 <tr><td><code>E9701</code></td><td>Declaration not emitted by the PHP backend yet</td></tr>
 <tr><td><code>E9702</code></td><td>Construct not emitted by the PHP backend yet</td></tr>
@@ -362,6 +363,7 @@ package, so <code>setuc --target php</code> is not wired up yet.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-php-source">The path from a .setu file to PHP source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-everything-is-mixed">The value model: everything is mixed</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#the-capture-list">The capture list</a></li><li class="l2"><a href="#gaps">Gaps</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

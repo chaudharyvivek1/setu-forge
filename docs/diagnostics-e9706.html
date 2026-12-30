@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#cause">Cause</a></li><li class="l2"><a href="#fix">Fix</a></li><li class="l2"><a href="#compiler-record">Compiler record</a></li><li class="l2"><a href="#plan-cross-check">Plan cross-check</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / diagnostics</p>
 <article class="md"><h1>E9706 - Named argument has no PHP form</h1>
 <p><strong>Doc ID:</strong> E9706 | <strong>Type:</strong> diagnostic catalogue entry | <strong>Owner:</strong> docs owner</p>
@@ -165,20 +166,20 @@
 <td>no plan page</td>
 </tr>
 </tbody></table></div>
-<h2>Cause</h2>
+<h2 id="cause">Cause</h2>
 <p>PHP arguments are emitted in positional order, so the argument name is dropped and only the value is written.</p>
-<h2>Fix</h2>
+<h2 id="fix">Fix</h2>
 <p>Pass the argument positionally, or wait for the package that maps named arguments.</p>
-<h2>Compiler record</h2>
-<pre><code class="language-json">{
+<h2 id="compiler-record">Compiler record</h2>
+<div class="codeblock"><div class="code-head"><span>json</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-json">{
   &quot;code&quot;: &quot;E9706&quot;,
   &quot;severity&quot;: &quot;error&quot;,
   &quot;title&quot;: &quot;Named argument has no PHP form&quot;,
   &quot;cause&quot;: &quot;PHP arguments are emitted in positional order, so the argument name is dropped and only the value is written.&quot;,
   &quot;fix&quot;: &quot;Pass the argument positionally, or wait for the package that maps named arguments.&quot;
 }
-</code></pre>
-<h2>Plan cross-check</h2>
+</code></pre></div>
+<h2 id="plan-cross-check">Plan cross-check</h2>
 <p>Plan page: none — the plan has no page for this code.</p>
 <p>The plan has no page for this code, so there is nothing to agree or disagree with. The record above comes from the compiler alone.</p>
 <p>Record table: <code>src/backend/php/diagnostics.ts</code>.</p>
@@ -192,6 +193,7 @@
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#cause">Cause</a></li><li class="l2"><a href="#fix">Fix</a></li><li class="l2"><a href="#compiler-record">Compiler record</a></li><li class="l2"><a href="#plan-cross-check">Plan cross-check</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

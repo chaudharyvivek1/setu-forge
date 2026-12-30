@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-c-source">The path from a .setu file to C++ source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#the-mapping-back-008">The mapping (BACK-008)</a></li><li class="l2"><a href="#types-the-source-leaves-out">Types the source leaves out</a></li><li class="l2"><a href="#what-is-reported-e93xx">What is reported (E93xx)</a></li><li class="l2"><a href="#names">Names</a></li><li class="l2"><a href="#what-this-package-does-not-do">What this package does not do</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-cpp.html">C++</a> / How it compiles</p>
 <h1>How setuc compiles to C++</h1>
 <p class="lead">A probe.cpp module; built and run with g++ or clang++.</p>
 
-<h2>The path from a .setu file to C++ source</h2>
+<h2 id="the-path-from-a-setu-file-to-c-source">The path from a .setu file to C++ source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,14 +153,14 @@
     <a href="languages-cpp-usage.html">Using Setu with C++</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p><code>emitCppModule(hir)</code> lowers one HIR module to C++ source text. The input is the same
 <code>HirModule</code> the JavaScript backend (<code>src/backend/js/emit.ts</code>), the Python backend
 (<code>src/backend/py/emit.ts</code>), the Java backend (<code>src/backend/java/emit.ts</code>) and the Go backend
 (<code>src/backend/go/emit.ts</code>) take from <code>src/hir/lower.ts</code>. The emitter is a pure function
 <code>HirModule -&gt; { code, diagnostics }</code>: the same module always gives byte-identical text and the
 same diagnostics.</p>
-<h2>The mapping (BACK-008)</h2>
+<h2 id="the-mapping-back-008">The mapping (BACK-008)</h2>
 <p>The plan&#39;s mapping for this target is: value types, <code>std::variant</code>, <code>std::expected</code>, RAII for
 <code>defer</code>. This work package emits the type-directed part of it:</p>
 <p>  Setu                    C++</p>
@@ -220,7 +221,7 @@ same diagnostics.</p>
 module&#39;s structs and enums in dependency order, its type aliases, the prototypes of its
 functions, its constants, the function definitions and <code>setu_init()</code> / <code>setu_run()</code>, and
 finally <code>int main()</code> at global scope, which runs the module&#39;s top-level statements.</p>
-<h2>Types the source leaves out</h2>
+<h2 id="types-the-source-leaves-out">Types the source leaves out</h2>
 <p>The HIR carries the type annotations the programmer wrote; the type checker (PASS-010) has not
 fed the backend yet, so nothing here is inferred by the compiler. The emitter therefore does
 its own local inference for what C++ needs: a <code>let</code> without an annotation is <code>auto</code>, a lambda
@@ -229,7 +230,7 @@ E9309 (C++ has no such thing) and becomes the erased runtime value. The emitter 
 the type of every local, every struct field, every function result and every constructor so
 that it can tell <code>p.x</code> from an unmapped member access and <code>match</code> on an enum from <code>match</code> on
 an int. Where it cannot tell, it says so (E9308, E9313) rather than guessing.</p>
-<h2>What is reported (E93xx)</h2>
+<h2 id="what-is-reported-e93xx">What is reported (E93xx)</h2>
 <p>  E9301  a trait, an impl, an agent or a task: not emitted by this work package
   E9302  <code>try</code> / <code>catch</code> / <code>throw</code> (the plan maps Setu exceptions to std::expected) and
          <code>async fn</code> (the async mapping is a later work package)
@@ -248,12 +249,12 @@ an int. Where it cannot tell, it says so (E9308, E9313) rather than guessing.</p
 emitted, so one diagnostic never hides the others. The diagnostics of one run are in the order
 the emitter meets them and are deduplicated, so a type that is rendered twice (once for a
 prototype and once for the definition) is reported once.</p>
-<h2>Names</h2>
+<h2 id="names">Names</h2>
 <p>A Setu name is emitted as written, except a C++ keyword and the handful of names the emitted
 file reserves (<code>main</code>, <code>setu_rt</code>, <code>setu_init</code>, <code>setu_run</code>), which get one trailing underscore
 at every use. A generated temporary is <code>setu_&lt;what&gt;_&lt;n&gt;</code>, numbered from 0 in emission order
 and never one of the names the module itself uses.</p>
-<h2>What this package does not do</h2>
+<h2 id="what-this-package-does-not-do">What this package does not do</h2>
 <p>No C++ toolchain is assumed: the emitter is checked structurally, and a C++ compiler (when one
 happens to be on the PATH) is what would confirm the text compiles. Gaps: traits and impls are
 not emitted, so a method call is E9305; the standard library is not mapped, so a call to it is
@@ -262,14 +263,14 @@ is not lowered; a Setu <code>int</code> literal wider than 64 bits is emitted as
 <p>Plan: BACK-008 (C++20 backend), WP-090.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>diagnostics.ts</code></td><td>144</td><td>the C++ backend's diagnostic records (WP-090).</td></tr>
 <tr><td><code>emit.ts</code></td><td>2032</td><td>the C++20 backend: expressions, statements and declarations (WP-090).</td></tr>
 <tr><td><code>runtime.ts</code></td><td>377</td><td>the C++ runtime shim (WP-090).</td></tr>
 </tbody></table></div>
 
-<h2>The diagnostics this backend reports</h2>
+<h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
 <div class="table-wrap"><table><thead><tr><th>Code</th><th>Title</th></tr></thead><tbody>
 <tr><td><code>E9301</code></td><td>Declaration not emitted by the C++ backend yet</td></tr>
 <tr><td><code>E9302</code></td><td>Construct not emitted by the C++ backend yet</td></tr>
@@ -298,6 +299,7 @@ is not lowered; a Setu <code>int</code> literal wider than 64 bits is emitted as
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-c-source">The path from a .setu file to C++ source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#the-mapping-back-008">The mapping (BACK-008)</a></li><li class="l2"><a href="#types-the-source-leaves-out">Types the source leaves out</a></li><li class="l2"><a href="#what-is-reported-e93xx">What is reported (E93xx)</a></li><li class="l2"><a href="#names">Names</a></li><li class="l2"><a href="#what-this-package-does-not-do">What this package does not do</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#status">Status</a></li><li class="l2"><a href="#what-works-today">What works today</a></li><li class="l2"><a href="#the-compiler">The compiler</a></li><li class="l2"><a href="#install-and-run">Install and run</a></li><li class="l2"><a href="#documentation">Documentation</a></li><li class="l2"><a href="#repository-map">Repository map</a></li><li class="l2"><a href="#known-gaps">Known gaps</a></li><li class="l2"><a href="#how-the-project-moves">How the project moves</a></li><li class="l2"><a href="#contributing">Contributing</a></li><li class="l2"><a href="#licence">Licence</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / readme</p>
 <article class="md"><h1>Setu Forge</h1>
 <p><a href="https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml"><img src="https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
@@ -137,7 +138,7 @@ source, <strong>17 targets</strong>, and no silent mistakes.</p>
 <p>One typed source. 17 targets. No silent mistakes.</p>
 </blockquote>
 <p><strong>Website:</strong> <a href="https://chaudharyvivek1.github.io/setu-forge/">https://chaudharyvivek1.github.io/setu-forge/</a> — <a href="https://chaudharyvivek1.github.io/setu-forge/learn.html">Learn Setu</a>, <a href="https://chaudharyvivek1.github.io/setu-forge/docs.html">Documentation</a>, <a href="https://chaudharyvivek1.github.io/setu-forge/languages.html">Targets</a>, <a href="https://chaudharyvivek1.github.io/setu-forge/packages.html">Packages</a>, <a href="https://chaudharyvivek1.github.io/setu-forge/updates.html">Updates</a></p>
-<h2>Status</h2>
+<h2 id="status">Status</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -173,8 +174,8 @@ source, <strong>17 targets</strong>, and no silent mistakes.</p>
 <p>The ledger is the source of truth: <code>python3 tools/ledger.py status</code>. The closing report is
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/runs/final-report.md"><code>ops/runs/final-report.md</code></a>; the gap-closure reports are the
 <code>ops/runs/gap-closure-*.md</code> files.</p>
-<h2>What works today</h2>
-<pre><code class="language-setu">module hello
+<h2 id="what-works-today">What works today</h2>
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">module hello
 
 enum Colour { Red, Green, Blue }
 
@@ -197,7 +198,7 @@ fn total(xs: list[int]) -&gt; int {
 print(describe(Colour.Green))   // green
 print(total([1, 2, 3, 4]))      // 10
 print([1, 2, 3])                // [1, 2, 3]
-</code></pre>
+</code></pre></div>
 <p>That file is <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/examples/hello.setu"><code>examples/hello.setu</code></a> — run it with
 <code>node dist/src/cli.js run examples/hello.setu</code>.</p>
 <p>The front end and the JavaScript backend cover the core language: <code>let</code> / <code>let mut</code>, <code>if</code> /
@@ -213,13 +214,13 @@ Diagnostics carry a code, a cause and a fix;
 <code>E4026</code> for instance rejects an assignment to an immutable <code>let</code> at compile time instead of
 letting it crash at run time.</p>
 <p>What is <em>not</em> there yet is written down, not hidden: see <strong>Known gaps</strong> below.</p>
-<h2>The compiler</h2>
-<pre><code> source .setu
+<h2 id="the-compiler">The compiler</h2>
+<div class="codeblock"><div class="code-head"><span>text</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code> source .setu
     lexer → parser → CST → AST → name resolution → type check → effect check → HIR
     HIR → SIR (84 opcodes, textual form, verifier) → optimisation passes
     SIR/HIR → backends: JavaScript · Python · TypeScript · Java · Go · Rust · C# · C++ ·
                         Swift · Kotlin · WASM · SQL · PHP · Ruby · Lua · Dart · Zig
-</code></pre>
+</code></pre></div>
 <p>Modules marked <strong>library</strong> are tested and real, but no <code>setuc</code> command calls them yet — they
 are a library you import, not part of the compiler pipeline.</p>
 <div class="table-wrap"><table>
@@ -282,8 +283,8 @@ are a library you import, not part of the compiler pipeline.</p>
 <td><code>src/cli.ts</code> — <code>setuc check</code>, <code>build</code>, <code>run</code>, <code>explain</code>, <code>duplicates</code>, <code>fmt</code>, <code>sir</code>, <code>ledger</code></td>
 </tr>
 </tbody></table></div>
-<h2>Install and run</h2>
-<pre><code class="language-bash">npm install
+<h2 id="install-and-run">Install and run</h2>
+<div class="codeblock"><div class="code-head"><span>bash</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">npm install
 npm run build
 node dist/src/cli.js --version
 
@@ -291,13 +292,13 @@ node dist/src/cli.js check examples/hello.setu          # diagnostics: text, jso
 node dist/src/cli.js build examples/hello.setu --target js
 node dist/src/cli.js run examples/hello.setu            # build the JavaScript and run it
 node dist/src/cli.js sir examples/hello.setu            # HIR → SIR, with --passes const-fold,cse,dce
-</code></pre>
+</code></pre></div>
 <p><code>npm install -g .</code> puts <code>setuc</code> on your PATH.</p>
 <p>The gate, which is what CI runs:</p>
-<pre><code class="language-bash">bash tools/verify.sh             # typecheck, build, tests, docs, determinism — ~3 min
+<div class="codeblock"><div class="code-head"><span>bash</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">bash tools/verify.sh             # typecheck, build, tests, docs, determinism — ~3 min
 python3 tools/ledger.py status   # where the project is
-</code></pre>
-<h2>Documentation</h2>
+</code></pre></div>
+<h2 id="documentation">Documentation</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -342,7 +343,7 @@ python3 tools/ledger.py status   # where the project is
 <td>the index of all of the above, and what each check verifies</td>
 </tr>
 </tbody></table></div>
-<h2>Repository map</h2>
+<h2 id="repository-map">Repository map</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -391,7 +392,7 @@ python3 tools/ledger.py status   # where the project is
 <td>CI, release and Pages workflows, issue and pull-request templates</td>
 </tr>
 </tbody></table></div>
-<h2>Known gaps</h2>
+<h2 id="known-gaps">Known gaps</h2>
 <p>Recorded in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/runs/final-report.md"><code>ops/runs/final-report.md</code></a> and the gap-closure reports:</p>
 <ul>
 <li>11 of the 17 backends are compiled and run in CI (java, go, rust, cs, php, ruby, cpp, swift,
@@ -417,7 +418,7 @@ reproduces. A sixth, on a real program — the module summary of
 <a href="benchmark-token-benchmark-real-program.html"><code>docs/benchmark/token-benchmark-real-program.md</code></a>. See <a href="benchmark.html"><code>docs/benchmark/</code></a>. The 200-step long-task benchmark
 is in <code>process/benchmark/</code>.</li>
 </ul>
-<h2>How the project moves</h2>
+<h2 id="how-the-project-moves">How the project moves</h2>
 <ul>
 <li><strong>The ledger</strong> (<code>ops/ledger.json</code>) lists all 150 work packages and their status. A package
 moves <code>pending → briefed → implemented → verified → reviewed → merged</code>.</li>
@@ -427,11 +428,11 @@ exits 0 on the branch and again after the merge on <code>main</code>.</li>
 <li><strong>Commits</strong> are conventional, authored as the owner (<code>ops/owner.json</code>), with the work
 package id in the footer: <code>feat(frontend): lexer</code> + <code>WP: WP-002</code>.</li>
 </ul>
-<h2>Contributing</h2>
+<h2 id="contributing">Contributing</h2>
 <p>Read <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>. Issues and pull requests have templates in
 <code>.github/</code>. Please follow the <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a>; report security issues as
 described in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</p>
-<h2>Licence</h2>
+<h2 id="licence">Licence</h2>
 <p><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/LICENSE">MIT</a> © Vivek Chaudhary.</p>
 </article>
     <footer class="foot">
@@ -440,6 +441,7 @@ described in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/SE
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#status">Status</a></li><li class="l2"><a href="#what-works-today">What works today</a></li><li class="l2"><a href="#the-compiler">The compiler</a></li><li class="l2"><a href="#install-and-run">Install and run</a></li><li class="l2"><a href="#documentation">Documentation</a></li><li class="l2"><a href="#repository-map">Repository map</a></li><li class="l2"><a href="#known-gaps">Known gaps</a></li><li class="l2"><a href="#how-the-project-moves">How the project moves</a></li><li class="l2"><a href="#contributing">Contributing</a></li><li class="l2"><a href="#licence">Licence</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

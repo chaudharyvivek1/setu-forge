@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    
     <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
 <article class="md"><h1>Guides</h1>
 <p><strong>Doc ID:</strong> GUIDE-000 | <strong>Type:</strong> guide index | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/owner.json">Vivek Chaudhary</a></p>
@@ -160,7 +161,7 @@ wins and the guide says so.</p>
 <td>What to do when a gate fails, for each failure mode the plan&#39;s recovery playbook names: symptom, first check, action and stop rule, grounded in the gates (<code>src/gates</code>), the mistake budget (<code>src/budget</code>), the ledger, checkpoint and assumption modules, and <code>bash tools/verify.sh</code>. Says which failure modes have no tooling yet.</td>
 </tr>
 </tbody></table></div>
-<h2>Owner</h2>
+<h2 id="owner">Owner</h2>
 <p>Every page in this folder, and every page in <code>docs/diagnostics</code> and <code>docs/backends</code>, says who
 owns it. The owner is the <code>**Owner:**</code> field of the page&#39;s front matter — the block of
 <code>**Field:** value</code> lines under the title — and its value is a link, not a bare name, so a reader
@@ -184,7 +185,7 @@ that owns the generator.</p>
 <p><code>tests/docs/owner-links.test.ts</code> — the acceptance test <code>docs: owner links on every page</code> — holds
 the convention: it walks the three folders, requires an owner line whose link resolves on every
 page, and accepts a page with no owner line only when the page is marked generated.</p>
-<h2>Related</h2>
+<h2 id="related">Related</h2>
 <ul>
 <li><a href="diagnostics-messages.html">Diagnostic messages catalogue</a></li>
 <li><a href="diagnostics-style-guide.html">Diagnostic message style guide</a></li>
@@ -198,6 +199,7 @@ page, and accepts a page with no owner line only when the page is marked generat
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  
 </div>
 <script src="site/site.js" defer></script>
 </body>

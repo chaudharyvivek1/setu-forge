@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    
     <p class="crumbs"><a href="index.html">Setu Forge</a> / benchmark</p>
 <article class="md"><h1>Token benchmark — a real Setu program</h1>
 <blockquote>
@@ -158,18 +159,18 @@ that reads the summary instead of the source pays the tokens of <code>setuc expl
 </tbody></table></div>
 <p><strong>Saving: 62.8 %</strong> — the plan&#39;s claim is 55 %; this measurement
 meets it.</p>
-<h2>Why this page exists</h2>
+<h2 id="why-this-page-exists">Why this page exists</h2>
 <p>The v1 report measures the same mechanism on three small one-shot tasks (43.6 %) and the v2
 report adds the 40-turn agent task (78.6 %). Those are synthetic. This is the repository&#39;s own
 real Setu program: the number is higher than the claim because a real module is mostly
 implementation, and the summary keeps only the signatures and the types.</p>
 <p>The estimator is the compiler&#39;s one estimator, <code>estimateTokens</code> (<code>ceil(codePoints / 4)</code>) from
 <code>process/benchmark/taskset.ts</code> — a character-based approximation, not a model tokenizer.</p>
-<h2>Reproduce</h2>
-<pre><code class="language-bash">npm run build
+<h2 id="reproduce">Reproduce</h2>
+<div class="codeblock"><div class="code-head"><span>bash</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">npm run build
 node dist/src/cli.js explain bootstrap/lexer.setu | wc -c
 node tools/gen-real-program-benchmark.mjs --check
-</code></pre>
+</code></pre></div>
 </article>
     <footer class="foot">
       <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/benchmark/token-benchmark-real-program.md">Edit docs/benchmark/token-benchmark-real-program.md on GitHub</a>
@@ -177,6 +178,7 @@ node tools/gen-real-program-benchmark.mjs --check
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  
 </div>
 <script src="site/site.js" defer></script>
 </body>

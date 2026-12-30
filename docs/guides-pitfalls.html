@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#how-to-read-an-entry">How to read an entry</a></li><li class="l2"><a href="#let-and-const">let and const</a></li><li class="l2"><a href="#if-and-else">if and else</a></li><li class="l2"><a href="#match">match</a></li><li class="l2"><a href="#loops-for-and-while">Loops: for and while</a></li><li class="l2"><a href="#defer">defer</a></li><li class="l2"><a href="#functions">Functions</a></li><li class="l2"><a href="#closures">Closures</a></li><li class="l2"><a href="#option-and-result">Option and Result</a></li><li class="l2"><a href="#structs-and-enums">Structs and enums</a></li><li class="l2"><a href="#effects">Effects</a></li><li class="l2"><a href="#generics">Generics</a></li><li class="l2"><a href="#propagation">? propagation</a></li><li class="l2"><a href="#if-let">if let</a></li><li class="l2"><a href="#known-gaps-at-a-glance">Known gaps at a glance</a></li><li class="l2"><a href="#related">Related</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
 <article class="md"><h1>Setu pitfalls by construct</h1>
 <p><strong>Doc ID:</strong> GUIDE-001 | <strong>Type:</strong> guide | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-140.md">WP-140</a></p>
@@ -138,12 +139,12 @@ in three parts:</p>
 <li><strong>What happens</strong> — what <code>setuc check</code> prints for that program, with the diagnostic code.</li>
 <li><strong>What to do instead</strong> — the form that is accepted today.</li>
 </ul>
-<h2>How to read an entry</h2>
+<h2 id="how-to-read-an-entry">How to read an entry</h2>
 <p>Every program in this guide was run through this repository&#39;s compiler:</p>
-<pre><code>node dist/src/cli.js check &lt;file&gt;            # the diagnostics quoted under &quot;What happens&quot;
+<div class="codeblock"><div class="code-head"><span>text</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code>node dist/src/cli.js check &lt;file&gt;            # the diagnostics quoted under &quot;What happens&quot;
 node dist/src/cli.js build &lt;file&gt; --target js
 node dist/src/cli.js run &lt;file&gt;
-</code></pre>
+</code></pre></div>
 <p>The code and the exit status in &quot;What happens&quot; are what that command printed on the compiler in
 this repository (Node 20). They are not copied from the plan.</p>
 <p>Where the compiler and the language reference disagree, the entry says so and calls it a <strong>known
@@ -159,16 +160,16 @@ it.</li>
 </ul>
 <p>That split is why a struct constructor can print a type error and still build (see
 <a href="#structs-and-enums">Structs and enums</a>).</p>
-<h2><code>let</code> and <code>const</code></h2>
+<h2 id="let-and-const"><code>let</code> and <code>const</code></h2>
 <p><strong>Pitfall.</strong> Changing the value of a name bound with <code>let</code>, or of a <code>const</code>.</p>
-<pre><code class="language-setu">fn main() -&gt; int {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn main() -&gt; int {
   let x = 1
   x = 2
   return x
 }
 
 print(main())
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>setuc check</code> reports <strong><code>E4026</code> &quot;Cannot mutate an immutable binding&quot;</strong> at the
 target of the assignment and exits 1 — <code>let</code> introduces an immutable binding, and rebinding the
 name is a compile error (LANG-031). No module is emitted. The same code is reported for a <code>const</code>
@@ -181,13 +182,13 @@ name in an inner block is legal and is not reported either — the reference&#39
 implemented.</p>
 <p><strong>What to do instead.</strong> Write <code>let mut x = 1</code> when the value changes; the mutation is then
 intended, and a wrong-typed assignment is still <code>E4002</code>.</p>
-<h2><code>if</code> and <code>else</code></h2>
+<h2 id="if-and-else"><code>if</code> and <code>else</code></h2>
 <p><strong>Pitfall.</strong> Using <code>if</code> as a value with no <code>else</code>, or with two branches of different types.</p>
-<pre><code class="language-setu">fn pick(n: int) -&gt; int {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn pick(n: int) -&gt; int {
   let v = if n &gt; 0 { &quot;pos&quot; }
   return n
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E2005</code> — &quot;Missing else in an if-expression&quot; — on the <code>if</code>, plus <code>E4012</code> on the
 <code>let</code> for the binding it could not type, and the parser&#39;s recovery diagnostics for the same spot.
 With an <code>else</code> whose branch has another type — <code>if n &gt; 0 { &quot;pos&quot; } else { 0 }</code> — the report is
@@ -196,9 +197,9 @@ With an <code>else</code> whose branch has another type — <code>if n &gt; 0 { 
 <p><strong>What to do instead.</strong> Give the <code>if</code> an <code>else</code> and make both branches the same type. Use <code>if</code> as
 a statement when there is nothing to choose. Write the condition as a comparison (<code>if n &gt; 0</code>);
 the checker does not treat a number as a truth value.</p>
-<h2><code>match</code></h2>
+<h2 id="match"><code>match</code></h2>
 <p><strong>Pitfall.</strong> A <code>match</code> that does not cover every case of the value it matches on.</p>
-<pre><code class="language-setu">enum Colour {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">enum Colour {
   Red,
   Green,
   Blue
@@ -212,7 +213,7 @@ fn name(c: Colour) -&gt; string {
 }
 
 print(name(Colour.Red))
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>match</code> works: <code>setuc build --target js</code> emits the module and <code>setuc run</code>
 prints <code>red</code>. The missing <code>Blue</code> arm is a <strong>compile error</strong>: <code>setuc check</code> reports the
 exhaustiveness checker&#39;s <em>Non-exhaustive match</em> — cause &quot;A match does not cover every case of the
@@ -239,10 +240,10 @@ gap.</strong> An arm that calls something — <code>6 =&gt; print(&quot;weekend&
 <p><strong>What to do instead.</strong> Always write a <code>_</code> arm, or every case, so the program cannot fall through
 at run time. Case patterns may be written bare (<code>Red =&gt; …</code>) or qualified (<code>Colour.Red =&gt; …</code>);
 both check clean, and the qualified form is the one the reference shows.</p>
-<h2>Loops: <code>for</code> and <code>while</code></h2>
+<h2 id="loops-for-and-while">Loops: <code>for</code> and <code>while</code></h2>
 <p><strong>Pitfall.</strong> Using <code>break</code> or <code>continue</code> inside a loop body, labelling a loop, iterating a string,
 or a <code>while</code> condition that is not a <code>bool</code>.</p>
-<pre><code class="language-setu">fn total(xs: list[int]) -&gt; int {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn total(xs: list[int]) -&gt; int {
   let mut acc = 0
   for x in xs {
     if x &lt; 0 {
@@ -252,7 +253,7 @@ or a <code>while</code> condition that is not a <code>bool</code>.</p>
   }
   return acc
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>break</code> and <code>continue</code> parse, type-check and run: the snippet above is
 accepted, and <code>if x &lt; 0 { continue }</code> skips the iteration. A <code>break</code> or <code>continue</code> with no loop
 around it is <code>E2013</code> / <code>E2014</code>. Loops can be labelled too — <code>outer: for x in xs { … break outer }</code>
@@ -272,17 +273,17 @@ condition as a <code>bool</code>, and let the condition end the loop rather than
 return from the function, or fold the test into the condition (<code>while i &lt; n and not done</code>). Count
 the elements with a <code>for</code> loop and a counter rather than <code>len</code>, and build a list with a literal
 rather than <code>push</code>.</p>
-<h2><code>defer</code></h2>
+<h2 id="defer"><code>defer</code></h2>
 <p><strong>Pitfall.</strong> Expecting a <code>defer</code> to run where it is written, or writing one in a function that
 declares no effect.</p>
-<pre><code class="language-setu">fn greet() -&gt; int {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn greet() -&gt; int {
   defer print(&quot;bye&quot;)
   print(&quot;hi&quot;)
   return 0
 }
 
 print(greet())
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>setuc check</code> reports <code>E5002</code> &quot;Effect in a pure function&quot; on each of the two
 <code>print</code> calls — the deferred one and the plain one — because <code>print</code> is an effect and <code>greet</code>
 declares none. That is an <strong>analysis</strong> error: <code>setuc build --target js</code> still emits the module
@@ -295,15 +296,15 @@ runs at the end of the module.</p>
 deferred call needs, and put the deferred call in the same block as the code it is meant to run
 after. Do not use <code>defer</code> in place of a plain sequence of statements when the order is what you
 care about.</p>
-<h2>Functions</h2>
+<h2 id="functions">Functions</h2>
 <p><strong>Pitfall.</strong> Calling a function with the wrong number or type of arguments, or declaring one
 without a return type.</p>
-<pre><code class="language-setu">fn add(a: int, b: int) -&gt; int { a + b }
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn add(a: int, b: int) -&gt; int { a + b }
 
 fn main() -&gt; int {
   return add(1)
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E4005</code> &quot;Wrong number of arguments&quot;. A wrong argument type is <code>E4004</code>, a
 returned value of the wrong type <code>E4003</code>, a <code>fn</code> with no <code>-&gt; type</code> <code>E2006</code>, a parameter with no
 type <code>E2007</code>, two items with one name <code>E3003</code>, and a call of something that is not a function
@@ -311,10 +312,10 @@ type <code>E2007</code>, two items with one name <code>E3003</code>, and a call 
 <p><strong>What to do instead.</strong> Write the signature out in full — the reference says inference never
 crosses a function boundary, and the checker agrees — and pass exactly the arguments the
 signature names. Convert explicitly: the checker does not widen <code>int</code> to <code>float</code> for you.</p>
-<h2>Closures</h2>
+<h2 id="closures">Closures</h2>
 <p><strong>Pitfall.</strong> Expecting a closure to capture a <code>let mut</code> local and mutate it, and assuming closure
 parameters need annotations.</p>
-<pre><code class="language-setu">fn counter() -&gt; int {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn counter() -&gt; int {
   let mut total: int = 0
   let bump = fn(d: int) { total += d }
   bump(1)
@@ -322,7 +323,7 @@ parameters need annotations.</p>
 }
 
 print(counter())
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>setuc check</code> passes with 0 diagnostics, and <code>setuc run</code> prints <code>1</code>: on the
 JavaScript target the mutation of the captured local is visible in the enclosing function. The
 reference says a closure captures the locals around it by value; the checker has no capture
@@ -333,14 +334,14 @@ declarations, not for lambdas.</p>
 <p><strong>What to do instead.</strong> Prefer a closure that reads outer values and returns a result over one
 that mutates a captured local; pass the changing value in as an argument. Annotate closure
 parameters anyway, so the signature survives a change of checker.</p>
-<h2>Option and Result</h2>
+<h2 id="option-and-result">Option and Result</h2>
 <p><strong>Pitfall.</strong> Building an Option with <code>Some(x)</code> or a Result with <code>Ok(x)</code> / <code>Err(e)</code>, and calling
 <code>.unwrap()</code>.</p>
-<pre><code class="language-setu">fn main() -&gt; int {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn main() -&gt; int {
   let maybe: int? = none
   return maybe.unwrap()
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E4019</code> &quot;Field access on a non-struct&quot; on <code>maybe.unwrap()</code> — the type checker
 does not model the Option methods. <code>Some(5)</code>, <code>Ok(1)</code> and <code>Err(e)</code> are <code>E3001</code> (unresolved name)
 followed by <code>E4018</code>: the prelude&#39;s constructors are not in scope in this build. <code>let x: int? = 5</code>
@@ -351,10 +352,10 @@ on a value that is not optional is <code>E4021</code>), and <code>if let</code> 
 <p><strong>What to do instead.</strong> Annotate every <code>none</code> (<code>let x: int? = none</code>). Use <code>??</code> for a default and
 <code>if let</code> or <code>match</code> to unwrap. Do not write <code>.unwrap()</code> or <code>.unwrap_or()</code> until the Option methods
 are modelled; do not write <code>Some(…)</code>, <code>Ok(…)</code> or <code>Err(…)</code> in this build.</p>
-<h2>Structs and enums</h2>
+<h2 id="structs-and-enums">Structs and enums</h2>
 <p><strong>Pitfall.</strong> Writing a struct literal with field names, reading a field the struct does not have,
 and building an enum value.</p>
-<pre><code class="language-setu">struct Point {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">struct Point {
   x: int,
   y: int
 }
@@ -363,7 +364,7 @@ fn main() -&gt; int {
   let p = Point { x: 1, y: 2 }
   return p.x
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E2001</code> at the <code>{</code>: a struct is built positionally, <code>Point(1, 2)</code>, and the brace
 literal does not parse. The field name <code>x</code> inside the braces is <code>E3001</code>, and the <code>p.x</code> after it is
 <code>E4019</code> (the <code>let</code> it reads was never bound). Fields go one per line with a comma; the same goes
@@ -379,13 +380,13 @@ on a non-struct — is closed. <strong>Known gap</strong>: the named-field struc
 <p><strong>What to do instead.</strong> Declare fields and cases one per line with commas. Construct structs
 positionally and read fields by their declared names. Write enum values qualified
 (<code>Colour.Red</code>), which is the form the reference shows.</p>
-<h2>Effects</h2>
+<h2 id="effects">Effects</h2>
 <p><strong>Pitfall.</strong> Calling <code>print</code> from a function with no effect clause, and declaring an effect of your
 own.</p>
-<pre><code class="language-setu">fn shout(s: string) -&gt; unit {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn shout(s: string) -&gt; unit {
   print(s)
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E5002</code> &quot;Effect in a pure function&quot;. With a clause that does not list the
 effect the report is <code>E5001</code>; a pure function that calls a function declaring an effect is
 <code>E5008</code>. An effect name that is not one of the seven standard effects is <code>E2033</code> — today the
@@ -395,10 +396,10 @@ a user-declared effect cannot be written yet.</p>
 <p><strong>What to do instead.</strong> Add <code>effect[io]</code> — or the effect the call needs — to the signature of the
 function that makes the call, and to every caller up to the entry point. Use one of the seven
 standard names, and leave the declaration of a new effect for the work package that adds it.</p>
-<h2>Generics</h2>
+<h2 id="generics">Generics</h2>
 <p><strong>Pitfall.</strong> Expecting the bound to be checked where the generic is called, and writing a
 recursive generic type.</p>
-<pre><code class="language-setu">trait Ord {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">trait Ord {
   fn cmp(self: int, other: int) -&gt; int
 }
 
@@ -414,7 +415,7 @@ fn main() -&gt; int {
   let x = largest(1, 2)
   return 0
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>ok (0 diagnostics)</code>: <code>int</code> has no <code>Ord</code> impl, and the call passes. A bound is
 checked where the type is written out — <code>fn take(b: Box[Plain]) -&gt; int</code> with <code>struct Box[T: Ord]</code>
 is <code>E4011</code> — which is the rule the reference states as &quot;bounds are checked at the definition, not
@@ -423,9 +424,9 @@ generic such as <code>struct Node { next: Node? }</code> passes where the refere
 <strong>Known gap</strong> for the call-site bound and the recursion bound.</p>
 <p><strong>What to do instead.</strong> Satisfy the bound where you name the type, and add the impl for the type
 you pass. Check the bound at the call site by hand until the checker reports it.</p>
-<h2><code>?</code> propagation</h2>
+<h2 id="propagation"><code>?</code> propagation</h2>
 <p><strong>Pitfall.</strong> Using <code>?</code> on a <code>Result</code>.</p>
-<pre><code class="language-setu">fn parse(s: string) -&gt; Result[int, string] {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn parse(s: string) -&gt; Result[int, string] {
   return 0
 }
 
@@ -433,7 +434,7 @@ fn load(s: string) -&gt; Result[int, string] {
   let n = parse(s)?
   return n
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E4021</code> &quot;Cannot unwrap a non-optional&quot; on <code>parse(s)?</code>: the type checker knows
 <code>T?</code> as the optional type and does not model <code>Result</code>, so <code>?</code> on a Result is treated as unwrapping
 something that is not optional. The same gap makes <code>return 0</code> from a <code>-&gt; Result[int, string]</code>
@@ -444,12 +445,12 @@ that returns neither an Option nor a Result — <code>fn greet(name: string?) -&
 not run. <strong>Known gaps.</strong></p>
 <p><strong>What to do instead.</strong> For a <code>T?</code>, use <code>??</code> — <code>fn greet(name: string?) -&gt; string { return name ?? &quot;anonymous&quot; }</code> is clean — or <code>if let</code> / <code>match</code>. For a <code>Result</code>, do not use <code>?</code> in this
 build: write the success and error paths out with <code>match</code> and <code>return</code>.</p>
-<h2><code>if let</code></h2>
+<h2 id="if-let"><code>if let</code></h2>
 <p><strong>Pitfall.</strong> Writing <code>if let Some(n) = count</code>, and using <code>if let</code> with a <code>return</code> in each branch.</p>
-<pre><code class="language-setu">fn describe(count: int?) -&gt; string {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn describe(count: int?) -&gt; string {
   if let Some(n) = count { &quot;some&quot; } else { &quot;none&quot; }
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E2002</code> &quot;Expected &#39;=&#39; after the pattern of an &#39;if let&#39;&quot; and <code>E3001</code> on <code>Some</code>:
 the pattern grammar has no payload pattern, so <code>Some(n)</code> is not a pattern. The parser says so in
 its own source. <strong>Known gap.</strong></p>
@@ -462,7 +463,7 @@ branches each <code>return</code> is reported <code>E4003</code> on the whole ex
 <p><strong>What to do instead.</strong> Bind a plain name (<code>if let n = count</code>), use the block-value form and let
 the function return the <code>if let</code>, and keep both branches the same type. Pass an Option in rather
 than a plain value.</p>
-<h2>Known gaps at a glance</h2>
+<h2 id="known-gaps-at-a-glance">Known gaps at a glance</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -527,7 +528,7 @@ than a plain value.</p>
 <td><code>if let Some(n) = …</code></td>
 </tr>
 </tbody></table></div>
-<h2>Related</h2>
+<h2 id="related">Related</h2>
 <ul>
 <li><a href="guides.html">Guides index</a></li>
 <li><a href="diagnostics-messages.html">Diagnostic messages catalogue</a> — every message the compiler
@@ -556,6 +557,7 @@ defines today, including the codes whose plan pages do not exist yet</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#how-to-read-an-entry">How to read an entry</a></li><li class="l2"><a href="#let-and-const">let and const</a></li><li class="l2"><a href="#if-and-else">if and else</a></li><li class="l2"><a href="#match">match</a></li><li class="l2"><a href="#loops-for-and-while">Loops: for and while</a></li><li class="l2"><a href="#defer">defer</a></li><li class="l2"><a href="#functions">Functions</a></li><li class="l2"><a href="#closures">Closures</a></li><li class="l2"><a href="#option-and-result">Option and Result</a></li><li class="l2"><a href="#structs-and-enums">Structs and enums</a></li><li class="l2"><a href="#effects">Effects</a></li><li class="l2"><a href="#generics">Generics</a></li><li class="l2"><a href="#propagation">? propagation</a></li><li class="l2"><a href="#if-let">if let</a></li><li class="l2"><a href="#known-gaps-at-a-glance">Known gaps at a glance</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

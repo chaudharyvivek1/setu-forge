@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#status-of-the-standard-library">Status of the standard library</a></li><li class="l2"><a href="#how-to-read-the-tables">How to read the tables</a></li><li class="l2"><a href="#the-seven-standard-effects">The seven standard effects</a></li><li class="l2"><a href="#modules">Modules</a></li><li class="l2"><a href="#functions">Functions</a></li><li class="l2"><a href="#effects-outside-the-seven-standard-effects">Effects outside the seven standard effects</a></li><li class="l2"><a href="#gaps-what-the-plan-does-not-state">Gaps: what the plan does not state</a></li><li class="l2"><a href="#related">Related</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
 <article class="md"><h1>Stdlib effects and complexity</h1>
 <p><strong>Type:</strong> guide | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-143.md">WP-143</a> | <strong>Status:</strong> the standard library is planned, not implemented | <strong>Sources:</strong> the plan&#39;s stdlib pages (<code>docs/setu-plan/03-stdlib/</code>)</p>
@@ -131,17 +132,17 @@
 costs. <strong>The standard library is not implemented yet</strong> — no module in this guide exists in the
 compiler today. This guide documents the contract the plan states, not shipped behaviour.</p>
 </blockquote>
-<h2>Status of the standard library</h2>
+<h2 id="status-of-the-standard-library">Status of the standard library</h2>
 <p>The Setu compiler (<code>src/</code>) exists; the standard library does not. The plan defines 63 modules under <code>docs/setu-plan/03-stdlib/</code>, each as a specification page with a <em>Cost and effects</em> table. Nothing in <code>src/</code> implements any of them, so every module below carries the status <strong>planned</strong>.</p>
 <p>What does exist is the effect model the stdlib contract is written against: the effect checker (<code>src/effects/check.ts</code>, PASS-013, WP-033) and the effect set model (<code>src/effects/effects.ts</code>), which know the seven standard effects and the <code>effect[...]</code> clause on a function (GRAM-008). A module&#39;s effect set below is the set its functions must declare once it is implemented.</p>
-<h2>How to read the tables</h2>
+<h2 id="how-to-read-the-tables">How to read the tables</h2>
 <ul>
 <li><strong>Status</strong> — <code>planned</code> (specified in the plan, not implemented) or <code>implemented</code> (in <code>src/</code>). Today every row is <code>planned</code>.</li>
 <li><strong>Effect set</strong> — quoted from the module&#39;s <em>Cost and effects</em> table. <code>none</code> means the module is pure: no function in it may declare an effect.</li>
 <li><strong>Complexity note</strong> — the plan&#39;s <code>Complexity</code> row, quoted verbatim. The plan states one note per module, not per function.</li>
 <li><strong>Function rows</strong> — the module&#39;s <em>Key API</em> list. The plan states an effect set per module, so a function row repeats its module&#39;s set; it does not claim the plan states one per function. Where the plan&#39;s complexity note names the function, the row quotes that clause; otherwise it reads &quot;not stated in the plan&quot;.</li>
 </ul>
-<h2>The seven standard effects</h2>
+<h2 id="the-seven-standard-effects">The seven standard effects</h2>
 <p>The effect checker&#39;s standard set is fixed: <code>io</code>, <code>net</code>, <code>fs</code>, <code>db</code>, <code>time</code>, <code>random</code>, <code>async</code> (<code>STANDARD_EFFECTS</code> in <code>src/effects/effects.ts</code>). Each has a language reference page.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -195,7 +196,7 @@ compiler today. This guide documents the contract the plan states, not shipped b
 <td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/http.md">std.http</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/ws.md">std.ws</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/db.md">std.db</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/postgres.md">std.postgres</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/redis.md">std.redis</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/async.md">std.async</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/llm.md">std.llm</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/memory.md">std.memory</a>, <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/eval.md">std.eval</a></td>
 </tr>
 </tbody></table></div>
-<h2>Modules</h2>
+<h2 id="modules">Modules</h2>
 <p>All 63 modules the plan lists in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/INDEX.md">the stdlib index</a>, in that order.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -649,7 +650,7 @@ compiler today. This guide documents the contract the plan states, not shipped b
 <td>parse_args is O(n) in the argument count.</td>
 </tr>
 </tbody></table></div>
-<h2>Functions</h2>
+<h2 id="functions">Functions</h2>
 <p>The 264 names in the modules&#39; <em>Key API</em> lists. The effect set is the module&#39;s; the complexity note is the plan&#39;s clause for that name where the plan states one.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -2510,7 +2511,7 @@ compiler today. This guide documents the contract the plan states, not shipped b
 <td>not stated in the plan</td>
 </tr>
 </tbody></table></div>
-<h2>Effects outside the seven standard effects</h2>
+<h2 id="effects-outside-the-seven-standard-effects">Effects outside the seven standard effects</h2>
 <p>Two stdlib pages declare an effect name that is not one of the seven standard effects:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -2532,7 +2533,7 @@ compiler today. This guide documents the contract the plan states, not shipped b
 </tr>
 </tbody></table></div>
 <p>The plan&#39;s effect model has no <code>os</code> or <code>process</code> effect: <code>STANDARD_EFFECTS</code> lists the seven above, and an effect name outside the standard set is an unknown effect name (<a href="diagnostics-e2033.html">E2033</a>) at the declaration. Either the effect model gains these two names or the two stdlib pages change — the plan does not say which. Recorded here as an open inconsistency, not resolved in this guide.</p>
-<h2>Gaps: what the plan does not state</h2>
+<h2 id="gaps-what-the-plan-does-not-state">Gaps: what the plan does not state</h2>
 <ul>
 <li><strong>Per-function effect sets.</strong> The plan states one effect set per module. No page says which function in a module performs which effect.</li>
 <li><strong>Per-function error types.</strong> The plan states one error type per module; the per-function error is not stated.</li>
@@ -2541,7 +2542,7 @@ compiler today. This guide documents the contract the plan states, not shipped b
 <li><strong>The <code>os</code> and <code>process</code> effects</strong> described above.</li>
 <li><strong>Implementation status.</strong> No stdlib module is implemented; nothing here has been checked against a compiler.</li>
 </ul>
-<h2>Related</h2>
+<h2 id="related">Related</h2>
 <ul>
 <li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/INDEX.md">Standard library modules — the plan&#39;s index</a></li>
 <li><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/grammar/effects.md">Effect grammar (GRAM-008)</a></li>
@@ -2557,6 +2558,7 @@ compiler today. This guide documents the contract the plan states, not shipped b
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#status-of-the-standard-library">Status of the standard library</a></li><li class="l2"><a href="#how-to-read-the-tables">How to read the tables</a></li><li class="l2"><a href="#the-seven-standard-effects">The seven standard effects</a></li><li class="l2"><a href="#modules">Modules</a></li><li class="l2"><a href="#functions">Functions</a></li><li class="l2"><a href="#effects-outside-the-seven-standard-effects">Effects outside the seven standard effects</a></li><li class="l2"><a href="#gaps-what-the-plan-does-not-state">Gaps: what the plan does not state</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

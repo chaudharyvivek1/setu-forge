@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-python-source">The path from a .setu file to Python source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-py.html">Python</a> / How it compiles</p>
 <h1>How setuc compiles to Python</h1>
 <p class="lead">The second full target: the same 200-case corpus runs on Python.</p>
 
-<h2>The path from a .setu file to Python source</h2>
+<h2 id="the-path-from-a-setu-file-to-python-source">The path from a .setu file to Python source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,7 +153,7 @@
     <a href="languages-py-usage.html">Using Setu with Python</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p>extended by WP-037 with the Result/Option combinators).</p>
 <p><code>emitPyModule(hir)</code> lowers one HIR module to Python 3 source text. The input is the same
 <code>HirModule</code> the JavaScript backend (<code>src/backend/js/emit.ts</code>) takes from <code>src/hir/lower.ts</code>,
@@ -162,16 +163,16 @@ expression), <code>while</code>, <code>for</code>, blocks, <code>let</code>/<cod
 string literals, structs, enums, and the Option/Result constructors and accessors of the
 runtime shim. Traits, impls and agents are a later package (E8971); <code>match</code> and <code>defer</code> are
 E8972.</p>
-<h2>Input: the HIR</h2>
+<h2 id="input-the-hir">Input: the HIR</h2>
 <p>The input is a <code>HirModule</code>, not a SIR module: there is no <code>hir-to-sir</code> pass yet, so the HIR
 is the lowest representation the pipeline produces. The emitter is a pure function
 <code>HirModule -&gt; { code, diagnostics }</code>; the mapping below is the table the backend IR will
 lower into.</p>
-<h2>Determinism</h2>
+<h2 id="determinism">Determinism</h2>
 <p>The emitter holds no state outside one instance, reads no clock, no environment and no
 filesystem, and iterates only arrays in their given order. The same HIR module always yields
 byte-identical text (the acceptance test asserts it by emitting twice and comparing).</p>
-<h2>What is emitted</h2>
+<h2 id="what-is-emitted">What is emitted</h2>
 <ul>
 <li>the runtime shim (<code>src/backend/py/runtime.ts</code>) after the header, unless <code>runtime: &quot;none&quot;</code>;</li>
 <li>a header comment naming the backend and the Setu module;</li>
@@ -249,7 +250,7 @@ one trailing underscore (<code>class</code> -&gt; <code>class_</code>), at every
 parameter, a <code>for</code> binding, a catch binding and an attribute name. The rule is applied
 consistently, so the rename never changes what a program means.</li>
 </ul>
-<h2>What is not emitted (each reported, never silent)</h2>
+<h2 id="what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</h2>
 <p>A construct outside this work package&#39;s scope is left out of the Python and reported with a
 stable E89xx diagnostic, so the caller can see that the output is incomplete. E89xx is the
 range the backends own; the JavaScript backend holds E8901-E8911, and the Python backend
@@ -268,7 +269,7 @@ takes the next block:</p>
          every Setu clause at once; only the first clause is emitted)
   E8975  an import emitted without a module binding (the standard library is not mapped to
          Python modules yet)</p>
-<h2>Gaps (what a reader of the emitted file should know)</h2>
+<h2 id="gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</h2>
 <ul>
 <li>a trait, an impl and an agent are E8971: the Python target has no protocol or impl
 lowering yet, so a module that declares one is reported and the declaration is left out as
@@ -326,7 +327,7 @@ the shim imports nothing but <code>json</code> and <code>sys</code>.</li>
 <p>Plan: BACK-003 (Python backend), PASS-036 (code emitter), WP-036, WP-037, GAP-9.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>emit.ts</code></td><td>1451</td><td>the Python 3 backend: expressions, statements and declarations (WP-036,</td></tr>
 <tr><td><code>runtime.ts</code></td><td>713</td><td>the Python runtime shim (WP-036, extended by WP-037 and GAP-9).</td></tr>
@@ -344,6 +345,7 @@ the shim imports nothing but <code>json</code> and <code>sys</code>.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-python-source">The path from a .setu file to Python source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

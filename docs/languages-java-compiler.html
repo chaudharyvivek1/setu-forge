@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-java-source">The path from a .setu file to Java source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#the-two-modes-types-quot-erased-quot-default-and-types-quot-native-quot">The two modes: types: &amp;quot;erased&amp;quot; (default) and types: &amp;quot;native&amp;quot;</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#the-shape-of-the-emitted-file">The shape of the emitted file</a></li><li class="l2"><a href="#the-value-model-everything-is-an-object">The value model: everything is an Object</a></li><li class="l2"><a href="#the-virtual-thread-mapping-wp-051">The virtual-thread mapping (WP-051)</a></li><li class="l2"><a href="#what-is-emitted-construct-by-construct">What is emitted, construct by construct</a></li><li class="l2"><a href="#the-type-declarations-only-with-types-quot-native-quot">The type declarations (only with types: &amp;quot;native&amp;quot;)</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-java.html">Java</a> / How it compiles</p>
 <h1>How setuc compiles to Java</h1>
 <p class="lead">A single SetuModule.java with a runtime shim; compiled and run with javac and java.</p>
 
-<h2>The path from a .setu file to Java source</h2>
+<h2 id="the-path-from-a-setu-file-to-java-source">The path from a .setu file to Java source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,7 +153,7 @@
     <a href="languages-java-usage.html">Using Setu with Java</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p><code>emitJavaModule(hir)</code> lowers one HIR module to Java 21 source text. The input is the same
 <code>HirModule</code> the JavaScript backend (<code>src/backend/js/emit.ts</code>) and the Python backend
 (<code>src/backend/py/emit.ts</code>) take from <code>src/hir/lower.ts</code>, and the set of constructs is the one
@@ -166,7 +167,7 @@ nested <code>record</code> per variant, and a <code>match</code> as a Java <code
 Virtual threads are WP-051: an <code>async fn</code> is started on a Java virtual thread
 (<code>Thread.ofVirtual().start(...)</code>) and returns its task handle at once, and <code>await</code> is the join
 of that thread — see &quot;The virtual-thread mapping&quot; below.</p>
-<h2>The two modes: <code>types: &quot;erased&quot;</code> (default) and <code>types: &quot;native&quot;</code></h2>
+<h2 id="the-two-modes-types-quot-erased-quot-default-and-types-quot-native-quot">The two modes: <code>types: &quot;erased&quot;</code> (default) and <code>types: &quot;native&quot;</code></h2>
 <p><code>types: &quot;erased&quot;</code>, the default, is the WP-049 shape: a struct, an enum and a <code>match</code> are
 reported as E8981/E8982 and left out of the Java. It is the default so that the text a WP-049
 caller gets does not change under it.</p>
@@ -202,12 +203,12 @@ Java <code>switch</code> over <code>Object</code> cannot see that the Setu match
 silently wrong value. An arm after a catch-all arm, and a pattern with no Java label (<code>a | b</code>,
 a tuple or list pattern, a nested literal pattern, <code>name @ pat</code>), are E8982 and the arm is
 emitted inert (<code>when false</code>) or dropped, so the file still compiles.</p>
-<h2>Input: the HIR</h2>
+<h2 id="input-the-hir">Input: the HIR</h2>
 <p>The input is a <code>HirModule</code>, not a SIR module: there is no <code>hir-to-sir</code> pass yet, so the HIR
 is the lowest representation the pipeline produces. The emitter is a pure function
 <code>HirModule -&gt; { code, diagnostics }</code>; the mapping below is the table the backend IR will
 lower into.</p>
-<h2>The shape of the emitted file</h2>
+<h2 id="the-shape-of-the-emitted-file">The shape of the emitted file</h2>
 <p>Java has no top-level functions and no top-level statements, so a module becomes one
 compilation unit — one <code>.java</code> file — in four parts:</p>
 <ol>
@@ -223,7 +224,7 @@ initialiser — the top-level statements of the Setu file.</li>
 <p>A Java file must be named after its public class, so the emitted file is always
 <code>SetuModule.java</code>, whatever the Setu module is called. <code>emitJavaModule</code> therefore returns the
 text only; the caller writes it to that name.</p>
-<h2>The value model: everything is an <code>Object</code></h2>
+<h2 id="the-value-model-everything-is-an-object">The value model: everything is an <code>Object</code></h2>
 <p>WP-049 is the expression and statement package. The typed mapping — a Setu <code>int</code> to a Java
 <code>long</code>, a struct to a record, an enum to a sealed interface — is WP-050&#39;s, and a type
 annotation in the HIR is erased here, as it is by the JavaScript and Python backends. So
@@ -244,7 +245,7 @@ every Setu value is a Java <code>Object</code> and every operation on a value is
 <code>Fn</code> for a lambda. Keeping one Java type for every Setu type is what lets the emitted file
 compile without the type checker having run: no expression&#39;s Java type depends on a type the
 emitter would have to infer.</p>
-<h2>The virtual-thread mapping (WP-051)</h2>
+<h2 id="the-virtual-thread-mapping-wp-051">The virtual-thread mapping (WP-051)</h2>
 <p>The plan&#39;s matrix (BACK-004) maps an <code>async</code> construct to a virtual thread and <code>await</code> to a
 join. The HIR of this commit carries one concurrency signal — <code>HirFunction.async</code>, the keyword
 of <code>async fn</code> — so that is the construct the emitter maps:</p>
@@ -271,7 +272,7 @@ off and emits the WP-049 shape — an <code>async fn</code> as a plain static me
 <p>The shim&#39;s concurrency members need Java 21 (<code>Thread.ofVirtual</code>), so the emitter splices them
 into <code>SetuRuntime</code> — and adds the two <code>java.util.concurrent</code> imports — only when the module
 declares an async function. A module without one emits exactly the text it emitted before.</p>
-<h2>What is emitted, construct by construct</h2>
+<h2 id="what-is-emitted-construct-by-construct">What is emitted, construct by construct</h2>
 <ul>
 <li>a function becomes <code>static Object name(Object p1, Object p2)</code>, the parameters in order and
 every type erased; an <code>async fn</code> is the same method wrapped in <code>SetuRuntime.spawn(() -&gt; { ... })</code>, so calling it returns the task handle (WP-051);</li>
@@ -313,7 +314,7 @@ emitted with one trailing underscore, at every use: a declaration, a reference, 
 parameter, a lambda parameter, a <code>for</code> binding and a catch binding. The rename is applied
 consistently, so it never changes what a program means.</li>
 </ul>
-<h2>The type declarations (only with <code>types: &quot;native&quot;</code>)</h2>
+<h2 id="the-type-declarations-only-with-types-quot-native-quot">The type declarations (only with <code>types: &quot;native&quot;</code>)</h2>
 <p><code>emitModule</code> writes the module&#39;s structs and enums, in source order, between the runtime shim
 and the module class:</p>
 <ul>
@@ -330,7 +331,7 @@ payload components are positional: <code>v0</code>, <code>v1</code>, ...). A uni
 yet, and an agent is a runtime object the backend has no shim for.</li>
 </ul>
 <p>In the class body the declaration&#39;s own line becomes a comment pointing at the record above.</p>
-<h2>What is not emitted (each reported, never silent)</h2>
+<h2 id="what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</h2>
 <p>A construct outside this work package&#39;s scope is left out of the Java and reported with a
 stable E89xx diagnostic, so the caller can see that the output is incomplete. The JavaScript
 backend holds E8901-E8911 and the Python backend E8971-E8975; the Java backend takes the next
@@ -354,7 +355,7 @@ block:</p>
          the name is dropped)
   E8987  a struct or enum-variant construction with the wrong number of arguments (a record&#39;s
          canonical constructor takes exactly one argument per component)</p>
-<h2>Gaps (what a reader of the emitted file should know)</h2>
+<h2 id="gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</h2>
 <ul>
 <li>every value is an <code>Object</code> and every operator a runtime call, so the emitted Java is not
 the code a hand-written Java program would be: <code>a + b</code> is <code>SetuRuntime.add(a, b)</code> and not
@@ -403,7 +404,7 @@ analogue of <code>emitJsProgram</code>) is not part of WP-049.</li>
 <p>Plan: BACK-004 (Java backend), PASS-036 (code emitter), WP-049, WP-050, WP-051.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>concurrency.ts</code></td><td>152</td><td>the Java backend: the virtual-thread mapping (WP-051).</td></tr>
 <tr><td><code>emit.ts</code></td><td>1827</td><td>the Java backend: expressions and statements (WP-049).</td></tr>
@@ -422,6 +423,7 @@ analogue of <code>emitJsProgram</code>) is not part of WP-049.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-java-source">The path from a .setu file to Java source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#the-two-modes-types-quot-erased-quot-default-and-types-quot-native-quot">The two modes: types: &amp;quot;erased&amp;quot; (default) and types: &amp;quot;native&amp;quot;</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#the-shape-of-the-emitted-file">The shape of the emitted file</a></li><li class="l2"><a href="#the-value-model-everything-is-an-object">The value model: everything is an Object</a></li><li class="l2"><a href="#the-virtual-thread-mapping-wp-051">The virtual-thread mapping (WP-051)</a></li><li class="l2"><a href="#what-is-emitted-construct-by-construct">What is emitted, construct by construct</a></li><li class="l2"><a href="#the-type-declarations-only-with-types-quot-native-quot">The type declarations (only with types: &amp;quot;native&amp;quot;)</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

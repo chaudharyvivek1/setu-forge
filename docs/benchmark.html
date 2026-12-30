@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -123,6 +123,7 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-five-numbers">The five numbers</a></li><li class="l2"><a href="#what-is-measured-and-what-is-not">What is measured and what is not</a></li><li class="l2"><a href="#regenerate">Regenerate</a></li><li class="l2"><a href="#what-v1-measures">What v1 measures</a></li><li class="l2"><a href="#what-v2-adds">What v2 adds</a></li><li class="l3"><a href="#the-structured-diagnostics-measurement">The structured-diagnostics measurement</a></li><li class="l3"><a href="#the-pack-hash-cache-measurement">The pack hash cache measurement</a></li><li class="l3"><a href="#the-compact-grammar-measurement">The compact-grammar measurement</a></li><li class="l2"><a href="#the-verdict-and-what-it-is-worth">The verdict, and what it is worth</a></li><li class="l2"><a href="#changing-the-benchmark">Changing the benchmark</a></li><li class="l2"><a href="#files">Files</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / benchmark</p>
 <article class="md"><h1>Token benchmark report</h1>
 <p><strong>Work package:</strong> WP-043 | <strong>Plan:</strong> OVR-009 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/00-overview/token-economy.md">token-economy.md</a>), SUCCESS-METRICS (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/00-overview/success-metrics.md">success-metrics.md</a>) | <strong>Audit:</strong> <a href="audit-repository-audit.html">REPOSITORY_AUDIT.md</a>, finding P2</p>
@@ -160,7 +161,7 @@ All of the files are output — do not edit them by hand:</p>
 <td>The same measurement as JSON.</td>
 </tr>
 </tbody></table></div>
-<h2>The five numbers</h2>
+<h2 id="the-five-numbers">The five numbers</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -207,7 +208,7 @@ calls in a 40-turn task&quot;, and 10.0% of this task&#39;s 40 model calls repea
 the plan&#39;s own rule that a repeated hash reuses the previous answer — a repeat is counted at 0
 tokens, and that the reused answer would have been correct is assumed, not measured. The baseline
 run&#39;s 40 packs repeat 9 times (22.5%) and would save 7,716 of 17,382 tokens (44.4%).</p>
-<h2>What is measured and what is not</h2>
+<h2 id="what-is-measured-and-what-is-not">What is measured and what is not</h2>
 <p>The plan&#39;s five mechanisms (<code>token-economy.md</code>) and the coverage the five measurements give them:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -247,14 +248,14 @@ the fixture task set in <a href="https://github.com/chaudharyvivek1/setu-forge/b
 40-turn agent task of WP-085 (<a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/process/benchmark/agent-task.ts"><code>process/benchmark/agent-task.ts</code></a>)
 over the workspace in
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/tests/fixtures/benchmark-agent-task"><code>tests/fixtures/benchmark-agent-task</code></a>.</p>
-<h2>Regenerate</h2>
-<pre><code class="language-sh">npm run build
+<h2 id="regenerate">Regenerate</h2>
+<div class="codeblock"><div class="code-head"><span>sh</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-sh">npm run build
 node tools/gen-benchmark-report.mjs
-</code></pre>
+</code></pre></div>
 <p><code>--check</code> compares the four committed files with what the generator would write and exits non-zero
 if any of them differ:</p>
-<pre><code class="language-sh">node tools/gen-benchmark-report.mjs --check
-</code></pre>
+<div class="codeblock"><div class="code-head"><span>sh</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-sh">node tools/gen-benchmark-report.mjs --check
+</code></pre></div>
 <p>The reports are deterministic: no timestamp, no absolute path, no unordered iteration, so the same
 task set and the same agent task always render to the same bytes. Two acceptance tests fail when
 the committed files and the generated ones drift apart: <code>tests/benchmark/report.test.ts</code> (test
@@ -262,7 +263,7 @@ name <code>benchmark: token benchmark report v1</code>) for v1, and
 <code>tests/benchmark/token-claims.test.ts</code> (test name <code>benchmark: the token claims are measured</code>) for
 v2 — the second also checks that the numbers the page states are the numbers the two benchmarks
 compute and that the page states what is unmeasured.</p>
-<h2>What v1 measures</h2>
+<h2 id="what-v1-measures">What v1 measures</h2>
 <p>For each task of the set, on the same counter (<code>estimateTokens</code>, <code>ceil(codePoints / 4)</code>):</p>
 <ul>
 <li><strong>full source tokens</strong> — the task&#39;s input files as an agent reads them by hand, one estimate per
@@ -274,14 +275,14 @@ difference as a percentage of the full source, rounded to one decimal.</li>
 </ul>
 <p>The aggregate sums both sides over the set and reports the saving as a percentage of the aggregate
 full source, together with the lowest and highest task saving.</p>
-<h2>What v2 adds</h2>
+<h2 id="what-v2-adds">What v2 adds</h2>
 <p>v2 is an addition, not a rewrite: <code>token-benchmark-v1.md</code> is unchanged. On top of the v1 report it
 carries the 40-turn agent task — the scripted Setu agent&#39;s 40 turns against the baseline agent&#39;s
 40 turns on the same task, both graded by the same grader on the final state, measured by
 <code>measureAgentTaskBenchmark</code> in <code>process/benchmark/report.ts</code> — the structured-diagnostics measurement
 (see below), the pack hash cache of that task&#39;s 40 model calls, the compact grammar, and the
 table of the plan&#39;s five mechanisms with the coverage each measurement gives them.</p>
-<h3>The structured-diagnostics measurement</h3>
+<h3 id="the-structured-diagnostics-measurement">The structured-diagnostics measurement</h3>
 <p><code>measureStructuredDiagnostics</code> in <code>process/benchmark/report.ts</code> runs the CLI itself over the error
 corpus in <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/tests/fixtures/corpus/errors"><code>tests/fixtures/corpus/errors</code></a> (224 failing
 programs) and counts two documents with the same estimator:</p>
@@ -296,7 +297,7 @@ and excluded. The result: 28,946 text tokens against 56,922 JSON tokens over 204
 diagnostics, <strong>-96.6%</strong> — the structured document is the larger of the two, and only 3 of the 204
 files save tokens with it (the ones with several diagnostics, where the text render repeats the
 source line and caret for each).</p>
-<h3>The pack hash cache measurement</h3>
+<h3 id="the-pack-hash-cache-measurement">The pack hash cache measurement</h3>
 <p><code>measurePackHashCache</code> builds the context pack of each of the 40 model calls of the agent task —
 one call per turn — with the compiler&#39;s own <code>createContextPack</code> from
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/process/contextpack/pack.ts"><code>process/contextpack/pack.ts</code></a>, and counts the hashes. A pack&#39;s items
@@ -308,14 +309,14 @@ plan&#39;s rule that a repeated hash reuses the previous answer — and a new ha
 tokens. The result: 40 packs, 36 distinct hashes, 4 repeats (<strong>10.0%</strong> of the model calls) and 714
 of 3,719 tokens saved (<strong>19.2%</strong>). The baseline run&#39;s 40 packs repeat 9 times (22.5%) and save
 7,716 of 17,382 tokens (44.4%).</p>
-<h3>The compact-grammar measurement</h3>
+<h3 id="the-compact-grammar-measurement">The compact-grammar measurement</h3>
 <p><code>measureCompactGrammar</code> counts two documents with the same estimator: the grammar reference
 <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/grammar/setu.ebnf"><code>grammar/setu.ebnf</code></a> (229 lines, 2,479 tokens) and a compact summary
 derived from it in the same run — one line per production, no comments, page labels, verbatim
 notes or precedence table (107 productions, 1,178 tokens, <strong>52.5%</strong> fewer). The plan&#39;s grammar
 folder <code>docs/setu-plan/01-language/grammar</code> (20 Markdown files, 6,390 tokens) is counted beside it
 for scale, read-only.</p>
-<h2>The verdict, and what it is worth</h2>
+<h2 id="the-verdict-and-what-it-is-worth">The verdict, and what it is worth</h2>
 <p>The report ends with a verdict against the plan&#39;s claim in <code>success-metrics.md</code>: <em>&quot;Token saving on
 a 40-turn task: 55% fewer tokens than writing 3 targets by hand&quot;</em>.</p>
 <p>The verdict states the measured number as it is. v1 measures <strong>one</strong> of the five mechanisms of
@@ -333,14 +334,14 @@ the packs of that task&#39;s 40 model calls (under the plan&#39;s reuse rule, wi
 stated) and the compact grammar against the grammar reference — so all five mechanisms of OVR-009
 are now measured, four outright and the deterministic diff in part. The verdict says so and marks
 the claim met on the strength of none of the five numbers.</p>
-<h2>Changing the benchmark</h2>
+<h2 id="changing-the-benchmark">Changing the benchmark</h2>
 <p>To add or change a task, edit the manifest and modules under <code>tests/fixtures/benchmark/</code> (that is
 WP-042&#39;s fixture set; WP-043 does not own it), then rebuild and regenerate:</p>
-<pre><code class="language-sh">npm run build &amp;&amp; node tools/gen-benchmark-report.mjs
-</code></pre>
+<div class="codeblock"><div class="code-head"><span>sh</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-sh">npm run build &amp;&amp; node tools/gen-benchmark-report.mjs
+</code></pre></div>
 <p>The per-task rows, the aggregate and the verdict all follow from the measurements, so the page
 needs no hand edit. <code>docs/setu-plan/**</code> is read for the claim, never written.</p>
-<h2>Files</h2>
+<h2 id="files">Files</h2>
 <ul>
 <li><code>process/benchmark/report.ts</code> — <code>buildBenchmarkReport</code>, <code>renderBenchmarkReportMarkdown</code>,
 <code>renderBenchmarkReportJson</code>, <code>aggregateRows</code>, <code>verdictFor</code>; and for v2
@@ -364,6 +365,7 @@ compact-grammar acceptance test,
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-five-numbers">The five numbers</a></li><li class="l2"><a href="#what-is-measured-and-what-is-not">What is measured and what is not</a></li><li class="l2"><a href="#regenerate">Regenerate</a></li><li class="l2"><a href="#what-v1-measures">What v1 measures</a></li><li class="l2"><a href="#what-v2-adds">What v2 adds</a></li><li class="l3"><a href="#the-structured-diagnostics-measurement">The structured-diagnostics measurement</a></li><li class="l3"><a href="#the-pack-hash-cache-measurement">The pack hash cache measurement</a></li><li class="l3"><a href="#the-compact-grammar-measurement">The compact-grammar measurement</a></li><li class="l2"><a href="#the-verdict-and-what-it-is-worth">The verdict, and what it is worth</a></li><li class="l2"><a href="#changing-the-benchmark">Changing the benchmark</a></li><li class="l2"><a href="#files">Files</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

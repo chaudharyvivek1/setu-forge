@@ -53,7 +53,7 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
+<div class="layout has-toc">
   <nav class="side" id="side"><div class="group" data-group="site">
   <p class="group-title">Site</p>
   <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages" class="on">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
@@ -127,12 +127,13 @@
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
 </div></nav>
   <main class="content" id="main">
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-javascript-source">The path from a .setu file to JavaScript source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#match-gap-8">match (GAP-8)</a></li><li class="l2"><a href="#defer-gap-14">defer (GAP-14)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-js.html">JavaScript</a> / How it compiles</p>
 <h1>How setuc compiles to JavaScript</h1>
 <p class="lead">The reference target: the conformance corpus, the run command and the multi-module program emitter all use it.</p>
 
-<h2>The path from a .setu file to JavaScript source</h2>
+<h2 id="the-path-from-a-setu-file-to-javascript-source">The path from a .setu file to JavaScript source</h2>
 <ol class="steps">
   <li><b>Lex and parse</b> — <code>src/frontend/</code>: the lexer turns the source into tokens, the
     parser builds a CST with recovery. Every target uses this same front end.</li>
@@ -152,7 +153,7 @@
     <a href="languages-js-usage.html">Using Setu with JavaScript</a> for the command and the toolchain step.</li>
 </ol>
 
-<h2>The emitter's own notes</h2>
+<h2 id="the-emitter-s-own-notes">The emitter's own notes</h2>
 <p>WP-027, WP-028).</p>
 <p><code>emitJsModule(hir)</code> lowers one HIR module to JavaScript source text. WP-026 covers the
 expressions and statements: literals, identifiers, binary and unary operators, calls, member
@@ -163,18 +164,18 @@ literals) and the Option/Result basics (constructors and the accessor methods of
 shim). WP-027 adds the type-level constructs: structs, enums with payload variants, type
 aliases, erased generics, the <code>Option</code>/<code>Result</code> type forms, structural equality and the
 <code>??</code> default.</p>
-<h2>Input: the HIR</h2>
+<h2 id="input-the-hir">Input: the HIR</h2>
 <p>The input is a <code>HirModule</code> from <code>src/hir/lower.ts</code>, not a SIR module. The SIR instruction set
 (<code>src/sir/instructions.ts</code>) is a flat, register-based form and there is no <code>hir-to-sir</code> pass
 yet, so SIR cannot be built from a source file today; the HIR is the lowest representation the
 pipeline actually produces. Choosing the HIR also keeps this package independent of the
 passes that have not landed: the emitter is a pure function <code>HirModule -&gt; string</code>, and when
 <code>hir-to-sir</code> and the backend IR exist, the mapping below is the table they lower into.</p>
-<h2>Determinism</h2>
+<h2 id="determinism">Determinism</h2>
 <p>The emitter holds no state outside one instance, reads no clock, no environment and no
 filesystem, and iterates only arrays in their given order. The same HIR module always yields
 byte-identical text (the acceptance test asserts it by emitting twice and comparing).</p>
-<h2>What is emitted</h2>
+<h2 id="what-is-emitted">What is emitted</h2>
 <ul>
 <li>the runtime shim (<code>src/backend/js/runtime.ts</code>) at the top, unless <code>runtime: &quot;none&quot;</code>;</li>
 <li>every Setu import (WP-028). With <code>imports</code> given, each entry is the ES import statement of
@@ -220,7 +221,7 @@ deferred calls on the way out and the <code>break</code>/<code>continue</code> s
 <li>a triple-quoted string becomes a JS template literal; a raw string becomes a JS string
 with its raw escapes decoded.</li>
 </ul>
-<h2>What is not emitted (each reported, never silent)</h2>
+<h2 id="what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</h2>
 <p>A construct outside this work package&#39;s scope is left out of the JavaScript and reported with
 a stable E89xx diagnostic, so the caller can see that the output is incomplete:</p>
 <p>  E8901  a declaration this package does not emit (trait, impl, agent)
@@ -245,7 +246,7 @@ a stable E89xx diagnostic, so the caller can see that the output is incomplete:<
   E8911  a module id that names no file (reported by <code>emitJsProgram</code>)
   E8912  a local declaration shadows a parameter: the JavaScript target has one flat scope
          per function, so <code>let a = 5</code> inside <code>fn f(a: int)</code> would re-declare <code>a</code></p>
-<h2><code>match</code> (GAP-8)</h2>
+<h2 id="match-gap-8"><code>match</code> (GAP-8)</h2>
 <p><code>match subject { arms }</code> is an arrow IIFE that evaluates the subject once into one <code>const</code> and
 then tries the arms in order as <code>if</code> statements; the first arm whose pattern matches returns
 its body. A pattern is a condition over the value plus the <code>const</code> bindings it makes, and a
@@ -259,7 +260,7 @@ checked program.</p>
 <p>A variant in a value position needs no special lowering: <code>Shape.Circle(2.5)</code> and <code>Color.Red</code>
 are the member access and the call they look like, and the enum namespace <code>__setu.enumType</code>
 made above answers both.</p>
-<h2><code>defer</code> (GAP-14)</h2>
+<h2 id="defer-gap-14"><code>defer</code> (GAP-14)</h2>
 <p><code>defer</code> runs its body when the enclosing block exits, in reverse order of declaration
 (LANG-053), and the plan&#39;s lowering for this target is <code>try</code>/<code>finally</code>. The emitter therefore
 splits each block&#39;s statements into the ones that run in place and the ones that are deferred,
@@ -289,7 +290,7 @@ the initialiser still sees them.</li>
 </ul>
 <p>A <code>defer</code> inside a loop body runs once per iteration, because the loop body is the block it
 belongs to; a <code>defer</code> inside a defer&#39;s own block runs when that block exits, in the same way.</p>
-<h2>Gaps (what a reader of the emitted file should know)</h2>
+<h2 id="gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</h2>
 <ul>
 <li>an enum payload is not destructured by a pattern: <code>Shape.Circle =&gt; ...</code> matches the tag and
 the payload is still reached as <code>.payload</code> (GRAM-006 writes <code>enumPat = ident &#39;.&#39; ident</code>,
@@ -306,7 +307,7 @@ construct can build one yet).</li>
 WP-026, WP-027, WP-028.</p>
 
 
-<h2>The files of this backend</h2>
+<h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>emit.ts</code></td><td>1779</td><td>the JavaScript backend: expressions, statements, types and imports (WP-026,</td></tr>
 <tr><td><code>modules.ts</code></td><td>352</td><td>the JavaScript backend: module layout and imports (WP-028).</td></tr>
@@ -325,6 +326,7 @@ WP-026, WP-027, WP-028.</p>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-javascript-source">The path from a .setu file to JavaScript source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#match-gap-8">match (GAP-8)</a></li><li class="l2"><a href="#defer-gap-14">defer (GAP-14)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>
