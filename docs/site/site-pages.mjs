@@ -509,6 +509,54 @@ export function languagePage(ctx, target) {
 /* the packages page                                                    */
 /* ------------------------------------------------------------------ */
 
+export function cliPage(ctx) {
+  const { targets } = ctx;
+  const row = (cmd, flags, what) =>
+    `<tr><td><code>${esc(cmd)}</code></td><td><code>${esc(flags)}</code></td><td>${inline(what)}</td></tr>`;
+  return `<article class="md">
+<h1>Command-line reference</h1>
+<p class="lead">Everything <code>setuc</code> accepts today, read from the CLI's own usage text.
+  There is no <code>setuc test</code>, <code>init</code>, <code>new</code>, <code>pkg</code> or
+  <code>targets</code> command yet; those are listed at the bottom.</p>
+
+<div class="table-wrap"><table>
+<tr><th>Command</th><th>Options</th><th>What it does</th></tr>
+${row('setuc --version', '', 'Print the version read from <code>package.json</code>.')}
+${row('setuc --help', '', 'Print the usage text.')}
+${row('setuc check &lt;file.setu&gt;', '--format text|json|sarif', 'Run the front end — lex, parse, lower, name resolution, type check, effects, exhaustiveness — and print the diagnostics.')}
+${row('setuc build &lt;file.setu&gt;', '--target &lt;target&gt; [--out &lt;path&gt;]', 'Emit the target source to stdout or to <code>--out</code> and print a one-line summary. The target is required.')}
+${row('setuc run &lt;file.setu&gt;', '', 'Build JavaScript and run it with node; the program&#39;s exit code is the command&#39;s.')}
+${row('setuc explain &lt;file.setu&gt;', '', 'Print a compact JSON description of the module: its items and their types.')}
+${row('setuc duplicates &lt;file.setu&gt;', '', 'Print the duplicate-helper report: module-level functions with the same body or name shape.')}
+${row('setuc fmt &lt;file.setu&gt;', '--check | --write', 'Lay the file out in the canonical Setu style, print the result, or check/rewrite it in place.')}
+${row('setuc sir &lt;file.setu&gt;', '--passes &lt;a,b,c&gt; [--verify|--no-verify] [--format text|json]', 'Lower to SIR, run the named passes in order and verify the module.')}
+${row('setuc ledger add|verify|status', '--file --check [--span] [--note] [--id]', 'The progress ledger of a long task: append a planned line, move one to verified, print the status.')}
+</table></div>
+
+<h2>Targets</h2>
+<p><code>setuc build --target</code> accepts ${targets.length} targets: ${targets.map((t) => `<code>${esc(t)}</code>`).join(', ')}.</p>
+
+<h2>SIR passes</h2>
+<p><code>--passes</code> accepts, in order: <code>const-fold</code>, <code>cse</code>, <code>dce</code>,
+  <code>drop</code>, <code>match-lower</code>, <code>escape</code>, <code>loop-opt</code>, <code>inline</code>.</p>
+
+<h2>Exit codes</h2>
+<div class="table-wrap"><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>0</code></td><td>success</td></tr>
+<tr><td><code>1</code></td><td>the command failed: error diagnostics, a program that exited non-zero, or a ledger that cannot make the move asked of it</td></tr>
+<tr><td><code>2</code></td><td>usage error: unknown command or option, missing argument, unreadable file</td></tr>
+</table></div>
+
+<h2>What is not a command</h2>
+<p>These exist only as libraries or as npm scripts, not as <code>setuc</code> commands:
+  <code>test</code> (run <code>npm test</code>), <code>init</code>, <code>new</code>, <code>bench</code>,
+  <code>doc</code>, <code>lint</code>, <code>clean</code>, <code>pkg</code>, <code>env</code>,
+  <code>doctor</code>, <code>targets</code>, <code>capabilities</code>, <code>symbols</code>,
+  <code>outline</code>, <code>dependencies</code>, <code>context</code> and <code>lsp</code>.</p>
+</article>`;
+}
+
 export function packagesPage(ctx) {
   const { packages, repoUrl, version, packagesChecked } = ctx;
   const card = (p) => {
