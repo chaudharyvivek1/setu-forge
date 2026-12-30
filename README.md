@@ -73,6 +73,10 @@ Diagnostics carry a code, a cause and a fix;
 `E4026` for instance rejects an assignment to an immutable `let` at compile time instead of
 letting it crash at run time.
 
+`setuc conformance <corpus-directory>` runs the conformance corpus on the targets the runner
+registers (js and py run, ts is compile-only) and prints, per target, how many cases ran, passed,
+failed and were skipped, with the skip reason.
+
 `setuc targets` prints what each of the 17 build targets can do today — its conformance level
 (`runtime-verified`, `compile-only` or `emits-only`), the toolchain that runs its output and the
 known limit; `--format json` prints the same as a versioned document (`schemaVersion: 1`).
@@ -106,7 +110,7 @@ are a library you import, not part of the compiler pipeline.
 | fleet | `src/fleet/` — registry from the plan documents, delegation tree, budgets, owner check, handoff validation, duplicate-work detector **library** |
 | verification | `src/conformance/`, `src/fuzz/` (differential), `src/mutation/`, `src/proofs/`, `src/modelcheck/`, `src/costmodel/`, `src/benchmark/` **library** |
 | support | `src/diagnostics/`, `src/sourcemap/` **library**, `src/summary/` **library**, `src/incremental/` **library**, `src/build/` **library**, `src/lsp/` **library**, `src/migrate/` **library**, `src/release/` **library** |
-| CLI | `src/cli.ts` — `setuc check`, `build`, `run`, `explain`, `duplicates`, `fmt`, `sir`, `ledger`, `targets` |
+| CLI | `src/cli.ts` — `setuc check`, `build`, `run`, `explain`, `duplicates`, `fmt`, `sir`, `ledger`, `targets`, `conformance` |
 
 ## Install and run
 
