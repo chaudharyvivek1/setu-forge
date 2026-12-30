@@ -51,7 +51,7 @@ import { SELF_CHECK_USAGE, main } from "../../process/selfcheck/cli.js";
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(here, "..", "..", "..");
 const FIXTURES = join(REPO_ROOT, "tests", "fixtures", "selfcheck");
-const CLI = join(REPO_ROOT, "dist", "src", "selfcheck", "cli.js");
+const CLI = join(REPO_ROOT, "dist", "process", "selfcheck", "cli.js");
 
 /** Read one JSON state fixture as a state. */
 function stateFixture(name: string): SelfCheckState {

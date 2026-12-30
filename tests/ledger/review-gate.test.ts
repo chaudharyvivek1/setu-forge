@@ -311,7 +311,7 @@ test("ledger review gate: paths are compared normalized and reported as written"
   assert.equal(missing.findings[0]?.file, "./src/a.ts");
 
   assert.equal(normalizeRepoPath("./src//a.ts"), "src/a.ts");
-  assert.equal(normalizeRepoPath("src\\ledger\\a.ts"), "process/ledger/a.ts");
+  assert.equal(normalizeRepoPath("process\\ledger\\a.ts"), "process/ledger/a.ts");
   assert.equal(normalizeRepoPath("/src/a.ts"), "src/a.ts");
   assert.equal(normalizeRepoPath("src/a.ts"), "src/a.ts");
   // `..` is not resolved: the gate compares paths, it does not resolve them.

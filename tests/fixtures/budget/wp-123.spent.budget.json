@@ -18,7 +18,7 @@
   "failures": [
     {
       "step": "build",
-      "reason": "tsc reported 2 errors in src/ledger/writer.ts",
+      "reason": "tsc reported 2 errors in process/ledger/writer.ts",
       "gate": null,
       "cause": null,
       "attempt": 1,
@@ -26,7 +26,7 @@
     },
     {
       "step": "build",
-      "reason": "tsc reported 1 error in src/ledger/writer.ts",
+      "reason": "tsc reported 1 error in process/ledger/writer.ts",
       "gate": null,
       "cause": null,
       "attempt": 2,

@@ -293,7 +293,7 @@ test("assumptions: a file evidence normalises a missing line to null, and the in
   const entry = entryOf(log, "A1");
   assert.deepEqual(entry.evidence, { kind: "file", file: "src/a.ts", line: null });
   assert.deepEqual(entry.invalidatedBy, ["src/a.ts", "src/b.ts"], "normalised, first occurrence kept");
-  assert.equal(normalizeAssumptionPath("./src\\ledger//writer.ts/"), "process/ledger/writer.ts");
+  assert.equal(normalizeAssumptionPath("./process\\ledger//writer.ts/"), "process/ledger/writer.ts");
 });
 
 test("assumptions: recording refuses an id, a statement, a step, an expiry or an evidence it cannot use", () => {

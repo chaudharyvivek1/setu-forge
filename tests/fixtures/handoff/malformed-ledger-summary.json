@@ -18,15 +18,15 @@
   ],
   "keyFiles": [
     {
-      "path": "src/checkpoint/schema.ts",
+      "path": "process/checkpoint/schema.ts",
       "why": "the checkpoint record the handoff points at"
     },
     {
-      "path": "src/checkpoint/writer.ts",
+      "path": "process/checkpoint/writer.ts",
       "why": "validate, render, parse and the last-checkpoint lookup"
     },
     {
-      "path": "src/ledger/format.ts",
+      "path": "process/ledger/format.ts",
       "why": "the four ledger statuses the summary counts"
     },
     {

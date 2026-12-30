@@ -1,7 +1,7 @@
 # Fixtures — the 200-step long-task benchmark (WP-129)
 
 The workspace the benchmark's 200-step task starts from, and the files it expects to find at the
-end. `src/benchmark/long-task.ts` reads them; `tests/benchmark/long-task.test.ts` is the
+end. `process/benchmark/long-task.ts` reads them; `tests/benchmark/long-task.test.ts` is the
 acceptance test.
 
 ## The task
@@ -49,6 +49,6 @@ different fails the grade. They are the output of the script, not a hand-written
 truth: `expected/<path>` equals the workspace's `<path>` after the 200 steps, and the acceptance
 test asserts exactly that.
 
-The 200 steps themselves live in `src/benchmark/long-task.ts` (`longTaskScript`), one entry per
+The 200 steps themselves live in `process/benchmark/long-task.ts` (`longTaskScript`), one entry per
 step with the note that says what the agent is doing, so the script and these files are read
 together.

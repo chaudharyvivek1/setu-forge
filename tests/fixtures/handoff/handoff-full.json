@@ -3,8 +3,8 @@
   "taskId": "long-task-201",
   "goal": "Write the handoff payload schema and its size cap, with the acceptance test",
   "done": [
-    "the payload type and its closed field list written in src/handoff/schema.ts",
-    "validate, render, parse and the byte measurement written in src/handoff/payload.ts",
+    "the payload type and its closed field list written in process/handoff/schema.ts",
+    "validate, render, parse and the byte measurement written in process/handoff/payload.ts",
     "the shrink ladder written and ordered cheapest cut first",
     "tests/fixtures/handoff written from the writer's own output"
   ],
@@ -17,15 +17,15 @@
   ],
   "keyFiles": [
     {
-      "path": "src/handoff/schema.ts",
+      "path": "process/handoff/schema.ts",
       "why": "the payload record and the size cap constants"
     },
     {
-      "path": "src/handoff/payload.ts",
+      "path": "process/handoff/payload.ts",
       "why": "validate, render, parse, measure, shrink"
     },
     {
-      "path": "src/handoff/build.ts",
+      "path": "process/handoff/build.ts",
       "why": "the ledger summary and the checkpoint reference"
     },
     {
@@ -40,9 +40,9 @@
     "verified": 3,
     "failed": 1,
     "lines": [
-      "L1 verified src/handoff/schema.ts",
-      "L2 verified src/handoff/payload.ts",
-      "L3 verified src/handoff/build.ts",
+      "L1 verified process/handoff/schema.ts",
+      "L2 verified process/handoff/payload.ts",
+      "L3 verified process/handoff/build.ts",
       "L4 failed tests/handoff/payload.test.ts"
     ]
   },

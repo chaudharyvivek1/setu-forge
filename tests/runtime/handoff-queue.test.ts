@@ -209,7 +209,7 @@ test("runtime: handoff queue and payload checks", async (t) => {
   await t.test("rejects an oversized payload", () => {
     const state = queue();
     const oversized = fixturePayload("payload-oversized.json");
-    assert.equal(handoffBytes(oversized), 7141);
+    assert.equal(handoffBytes(oversized), 7145);
 
     const result = pushHandoff(state, { payload: oversized, agent: "AGT-0103" });
     assert.equal(result.ok, false);
@@ -217,7 +217,7 @@ test("runtime: handoff queue and payload checks", async (t) => {
       {
         code: HANDOFF_QUEUE_ISSUE.oversizedPayload,
         path: "$.payload",
-        message: `is 7141 bytes, over the ${HANDOFF_MAX_BYTES}-byte cap by 1141`,
+        message: `is 7145 bytes, over the ${HANDOFF_MAX_BYTES}-byte cap by 1145`,
       },
     ]);
     assert.equal(result.queue, state);
@@ -521,7 +521,7 @@ test("runtime: a queue that cannot be built throws with its problems", () => {
 test("runtime: the payload size is capped at the queue's cap, 6000 bytes by default", () => {
   const valid = fixturePayload("payload-valid.json");
   const bytes = handoffBytes(valid);
-  assert.equal(bytes, 709);
+  assert.equal(bytes, 713);
 
   // Exactly at the cap is accepted; one byte under the payload's size is refused.
   const atCap = createHandoffQueue({ agents: agentIds(), maxBytes: bytes });
@@ -534,7 +534,7 @@ test("runtime: the payload size is capped at the queue's cap, 6000 bytes by defa
     {
       code: HANDOFF_QUEUE_ISSUE.oversizedPayload,
       path: "$.payload",
-      message: "is 709 bytes, over the 708-byte cap by 1",
+      message: "is 713 bytes, over the 712-byte cap by 1",
     },
   ]);
 
@@ -764,7 +764,7 @@ test("runtime: the runtime-handoff fixtures queue, pop and report as recorded", 
 
   // The oversized fixture validates as a payload and is over the 6,000-byte cap.
   const oversized = fixturePayload("payload-oversized.json");
-  assert.equal(handoffBytes(oversized), 7141);
+  assert.equal(handoffBytes(oversized), 7145);
   assert.deepEqual(codes(pushHandoff(queue(), { payload: oversized, agent: "AGT-0103" }).problems), [
     HANDOFF_QUEUE_ISSUE.oversizedPayload,
   ]);

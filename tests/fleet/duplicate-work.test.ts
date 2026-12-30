@@ -331,7 +331,7 @@ test("duplicate work: three agents on one file, and one pair on two files", () =
   // One agent claiming the same file twice, under two spellings, is not duplicate work: the
   // same agent doing it twice is one agent.
   const alone = detectDuplicateWork(registry, [
-    { agentId: "AGT-2001", files: ["process/fleet/registry.ts", "./process/fleet/registry.ts", "src//fleet/registry.ts"] },
+    { agentId: "AGT-2001", files: ["process/fleet/registry.ts", "./process/fleet/registry.ts", "process//fleet/registry.ts"] },
   ]);
   assert.deepEqual(alone.overlaps, []);
   assert.deepEqual(alone.pairs, []);

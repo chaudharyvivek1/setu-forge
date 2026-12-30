@@ -11,14 +11,14 @@
   "ledger": [
     {
       "line": 1,
-      "file": "src/checkpoint/schema.ts",
+      "file": "process/checkpoint/schema.ts",
       "span": "1-120",
       "check": "npm test",
       "status": "verified"
     },
     {
       "line": 2,
-      "file": "src/checkpoint/writer.ts",
+      "file": "process/checkpoint/writer.ts",
       "span": "1-90",
       "check": "npm test",
       "status": "applied"
@@ -33,11 +33,11 @@
   ],
   "files": [
     {
-      "path": "src/checkpoint/writer.ts",
+      "path": "process/checkpoint/writer.ts",
       "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     },
     {
-      "path": "src/checkpoint/schema.ts",
+      "path": "process/checkpoint/schema.ts",
       "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     }
   ],

@@ -105,7 +105,7 @@ function diagnosticCodes(text: string): readonly string[] {
 /** Every repository path the text names in backticks under a top-level directory that is checked. */
 function repoPaths(text: string): readonly string[] {
   const found = new Set<string>();
-  const path = /(?:^|[^A-Za-z0-9_./-])((?:src|tools|tests|docs|agents)\/[A-Za-z0-9_./-]+)/g;
+  const path = /(?:^|[^A-Za-z0-9_./-])((?:src|process|tools|tests|docs|agents)\/[A-Za-z0-9_./-]+)/g;
   for (const span of stripFences(text).matchAll(/`([^`]+)`/g)) {
     const inside = span[1];
     if (inside === undefined) continue;
