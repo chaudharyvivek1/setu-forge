@@ -66,7 +66,7 @@ import {
   type AssumptionEntry,
   type AssumptionLog,
   type NewAssumption,
-} from "../../src/assumptions/log.js";
+} from "../../process/assumptions/log.js";
 
 /** The compiled test runs from dist/tests/assumptions, so the repo root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -222,7 +222,7 @@ test("assumptions: the fixture log reads, validates clean and re-renders to its 
 
   const a2 = entryOf(log, "A2");
   assert.deepEqual(a2.evidence, { kind: "check", check: "npm test" });
-  assert.deepEqual(a2.invalidatedBy, ["src/ledger/writer.ts"]);
+  assert.deepEqual(a2.invalidatedBy, ["process/ledger/writer.ts"]);
   assert.equal(a2.expiredAtStep, 5, "expired by the change at step 5, before its expiry step 7");
   assert.equal(a2.note, "887 tests at commit 1903d03");
 
@@ -293,7 +293,7 @@ test("assumptions: a file evidence normalises a missing line to null, and the in
   const entry = entryOf(log, "A1");
   assert.deepEqual(entry.evidence, { kind: "file", file: "src/a.ts", line: null });
   assert.deepEqual(entry.invalidatedBy, ["src/a.ts", "src/b.ts"], "normalised, first occurrence kept");
-  assert.equal(normalizeAssumptionPath("./src\\ledger//writer.ts/"), "src/ledger/writer.ts");
+  assert.equal(normalizeAssumptionPath("./process\\ledger//writer.ts/"), "process/ledger/writer.ts");
 });
 
 test("assumptions: recording refuses an id, a statement, a step, an expiry or an evidence it cannot use", () => {

@@ -33,6 +33,8 @@ import {
   goalsPage,
   playgroundPage,
   packagesPage,
+  cliPage,
+  agentsPage,
   updatesPage,
   targetList,
   targetExtensions,
@@ -136,7 +138,15 @@ function rewrite(html, page) {
       return `${attr}="${repoUrl}/blob/main/${rel}${hash ? '#' + hash : ''}"`;
     })
     .replace(/<table>/g, '<div class="table-wrap"><table>')
-    .replace(/<\/table>/g, '</table></div>');
+    .replace(/<\/table>/g, '</table></div>')
+    .replace(/<pre><code class="language-([\w-]+)">/g, (m, lang) =>
+      `<div class="codeblock"><div class="code-head"><span>${lang}</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-${lang}">`)
+    .replace(/<pre><code>/g, '<div class="codeblock"><div class="code-head"><span>text</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code>')
+    .replace(/<\/code><\/pre>/g, '</code></pre></div>')
+    .replace(/<blockquote>\s*<p><strong>(Note|Experimental|Not implemented):<\/strong>/g, (m, kind) => {
+      const cls = kind === 'Note' ? 'note' : kind === 'Experimental' ? 'warn' : 'danger';
+      return `<blockquote class="callout ${cls}"><p><strong>${kind}:</strong>`;
+    });
 }
 
 marked.setOptions({ gfm: true, breaks: false });
@@ -258,10 +268,106 @@ function targetsNav(page) {
   return `<details class="fam"${on ? ' open' : ''}><summary>Targets <span class="count">${targets.length}</span></summary><ul>${items}</ul></details>`;
 }
 
-const nav = (page) =>
-  [siteNavHtml(page), targetNav(page), targetsNav(page), ...groups.map(groupHtml)]
-    .filter(Boolean)
-    .join('\n');
+/* ---- the sidebar: nine groups, a collapse for the long ones, a prev/next pager ---- */
+
+const SITE_TITLES = {
+  index: 'Home',
+  learn: 'Learn Setu',
+  language: 'The Setu language',
+  compiler: 'How the compiler works',
+  languages: 'Targets',
+  goals: 'Goals',
+  playground: 'Playground',
+  cli: 'Command-line reference',
+  agents: 'AI and agents',
+  packages: 'Packages',
+  updates: 'Updates',
+  docs: 'Documentation',
+  'docs-index': 'All pages',
+};
+
+const SIDEBAR_GROUPS = [
+  { title: 'Start', slugs: ['index', 'guides-setup', 'learn', 'guides-overview'] },
+  { title: 'Language', slugs: ['language', 'guides-errors', 'guides-pitfalls'] },
+  { title: 'Compiler', slugs: ['compiler', 'guides-structure', 'guides-stdlib-effects'] },
+  { title: 'Backends', slugs: ['languages', 'backends', 'backends-feature-matrix'], targets: true },
+  { title: 'Tools', slugs: ['cli', 'playground', 'packages', 'guides-build-apps', 'guides-convert-code', 'guides-migration', 'guides-recovery-runbook', 'guides'] },
+  { title: 'AI and agents', slugs: ['agents'] },
+  { title: 'Diagnostics', slugs: ['diagnostics'], diagnostics: true },
+  { title: 'Examples', slugs: ['teaching'] },
+  { title: 'Project', slugs: ['goals', 'updates', 'benchmark', 'benchmark-token-benchmark-v1', 'benchmark-token-benchmark-v2', 'benchmark-token-benchmark-real-program', 'fleet', 'fleet-metrics', 'audit-repository-audit', 'setu-plan', 'setu-plan-index', 'docs-index', 'readme-2', 'readme'] },
+];
+
+const pageBySlug = new Map(pages.map((p) => [p.slug, p]));
+const titleOfSlug = (slug) => pageBySlug.get(slug)?.title ?? SITE_TITLES[slug] ?? slug;
+const existsSlug = (slug) => pageBySlug.has(slug) || slug in SITE_TITLES;
+const groupOfSlug = (slug) => SIDEBAR_GROUPS.find((g) => g.slugs.includes(slug))?.title ?? 'Docs';
+
+/** Every slug in sidebar order, for the prev/next pager. */
+const FLAT_SLUGS = SIDEBAR_GROUPS.flatMap((g) => g.slugs.filter(existsSlug));
+
+function diagnosticsFamilies() {
+  const diag = groups.find((g) => g.name === 'diagnostics');
+  if (!diag) return '';
+  const fams = new Map();
+  for (const p of diag.items) {
+    const f = familyOf(p);
+    if (!fams.has(f)) fams.set(f, []);
+    fams.get(f).push(p);
+  }
+  return [...fams.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(
+      ([f, items]) =>
+        `<details class="fam"><summary>${esc(f)} <span class="count">${items.length}</span></summary><ul>${items.map(navItem).join('')}</ul></details>`,
+    )
+    .join('\n  ');
+}
+
+function sidebarNav(page) {
+  const listed = new Set(SIDEBAR_GROUPS.flatMap((g) => g.slugs));
+  for (const p of pages) if (p.group === 'diagnostics') listed.add(p.slug);
+  const parts = SIDEBAR_GROUPS.map((g) => {
+    const items = g.slugs.filter(existsSlug).map((slug) => navItem({ slug, title: titleOfSlug(slug) }));
+    const extra = g.diagnostics ? diagnosticsFamilies() : g.targets ? targetsNav(page) : '';
+    const count = g.diagnostics ? (groups.find((x) => x.name === 'diagnostics')?.items.length ?? 0) : g.slugs.length;
+    if (g.diagnostics) {
+      return `<div class="group" data-group="${esc(g.title)}">
+  <details class="fam"><summary>${esc(g.title)} <span class="count">${count}</span></summary>
+  <ul>${items.join('')}</ul>
+  ${extra}
+  </details>
+</div>`;
+    }
+    return `<div class="group" data-group="${esc(g.title)}">
+  <p class="group-title">${esc(g.title)}</p>
+  <ul>${items.join('')}</ul>
+  ${extra}
+</div>`;
+  });
+  const extraPages = pages.filter((p) => !listed.has(p.slug)).map(navItem);
+  if (extraPages.length) {
+    parts.push(`<div class="group" data-group="More">
+  <p class="group-title">More</p>
+  <ul>${extraPages.join('')}</ul>
+</div>`);
+  }
+  return parts.join('\n');
+}
+
+const nav = (page) => sidebarNav(page);
+
+/** Previous / next in sidebar order. */
+function pager(page) {
+  const i = FLAT_SLUGS.indexOf(page.slug);
+  if (i < 0) return '';
+  const prev = FLAT_SLUGS[i - 1];
+  const next = FLAT_SLUGS[i + 1];
+  if (!prev && !next) return '';
+  const link = (slug, label) =>
+    `<a class="${label === 'Previous' ? 'prev' : 'next'}" href="${slug}.html"><span>${label}</span><b>${esc(titleOfSlug(slug))}</b></a>`;
+  return `<nav class="pager" aria-label="Previous and next">${prev ? link(prev, 'Previous') : '<span></span>'}${next ? link(next, 'Next') : ''}</nav>`;
+}
 
 const PRIMARY_NAV = [
   { key: 'index', label: 'Home', href: 'index.html' },
@@ -289,7 +395,35 @@ function describePage(page, body) {
   return text.length > 158 ? `${text.slice(0, 155).trimEnd()}…` : text;
 }
 
+/** Give every h2/h3 an id and collect the table of contents for the page. */
+function withToc(html) {
+  const items = [];
+  const used = new Map();
+  const out = html.replace(/<h([23])>(.*?)<\/h\1>/g, (m, level, inner) => {
+    const text = inner.replace(/<[^>]+>/g, '').trim();
+    const base = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
+    const n = used.get(base) ?? 0;
+    used.set(base, n + 1);
+    const id = n === 0 ? base : `${base}-${n + 1}`;
+    items.push({ level: Number(level), id, text });
+    return `<h${level} id="${id}">${inner}</h${level}>`;
+  });
+  return { html: out, toc: items };
+}
+
+const tocList = (items) =>
+  '<ul>' + items.map((i) => `<li class="l${i.level}"><a href="#${i.id}">${esc(i.text)}</a></li>`).join('') + '</ul>';
+
 function shell(page, body) {
+  const { html: bodyHtml, toc } = withToc(body);
+  body = bodyHtml;
+  const badge = /^diagnostics-/.test(page.slug) && /Not implemented/i.test(body)
+    ? '<span class="badge plan">Planned</span>'
+    : /Generated by/.test(body)
+      ? '<span class="badge gen">Generated</span>'
+      : '';
+  if (badge) body = body.replace(/<\/h1>/, `</h1>${badge}`);
+  const tocItems = toc.filter((i) => i.level === 2).length >= 3 ? toc : [];
   const title = page.slug === 'index' ? `${cfg.name} — ${cfg.tagline}` : `${page.title} · ${cfg.name}`;
   const description = describePage(page, body);
   const canonical = `${SITE_URL}${page.slug}.html`;
@@ -384,16 +518,19 @@ function shell(page, body) {
 <nav class="mainnav" aria-label="Site">
   ${PRIMARY_NAV.map((n) => `<a href="${n.href}"${page.slug === n.key ? ' class="on"' : ''}>${esc(n.label)}</a>`).join('\n  ')}
 </nav>
-<div class="layout">
+<div class="layout${tocItems.length ? ' has-toc' : ''}">
   <nav class="side" id="side">${nav(page)}</nav>
   <main class="content" id="main">
+    ${tocItems.length ? `<details class="toc-inline"><summary>On this page</summary>${tocList(tocItems)}</details>` : ''}
     ${body}
+    ${pager(page)}
     <footer class="foot">
       <a href="${repoUrl}/blob/main/${page.rel}">Edit ${esc(page.rel)} on GitHub</a>
       <span>·</span>
       <a href="${repoUrl}/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  ${tocItems.length ? `<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p>${tocList(tocItems)}</aside>` : ''}
 </div>
 <script src="site/site.js" defer></script>
 </body>
@@ -402,7 +539,7 @@ function shell(page, body) {
 
 const CSS = `:root{color-scheme:dark;--bg:#0b0f16;--panel:#0f141d;--card:#121a26;--line:#1e2836;--text:#e6edf5;--muted:#93a3b6;--dim:#6b7a8d;--accent:${cfg.accent ?? '#4f8cff'};--ok:#3ecf8e}
 [data-theme="light"]{color-scheme:light;--bg:#ffffff;--panel:#f7f9fc;--card:#f2f5fa;--line:#dbe3ec;--text:#0f172a;--muted:#516173;--dim:#7a8796}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 18px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text);font-size:15px}
@@ -423,6 +560,8 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .results a b{display:block;font-size:13.5px}
 .results a span{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .results .empty{margin:0;padding:10px;font-size:13px;color:var(--muted)}
+.results .res-kind{margin:8px 10px 2px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.results mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:var(--text);border-radius:3px}
 .skip{position:absolute;left:-9999px;top:0;background:var(--card);padding:8px 12px;z-index:30}
 .skip:focus{left:8px;top:8px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -430,18 +569,38 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 #q:focus{border-color:var(--accent)}
 .gh{font-size:13px;color:var(--muted)}.gh:hover{color:var(--text)}
 #theme{cursor:pointer;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px}
-.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:0;max-width:1240px;margin:0 auto}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:0 32px;max-width:1360px;margin:0 auto}
+.layout.has-toc{grid-template-columns:260px minmax(0,1fr) 200px}
 .side{position:sticky;top:53px;align-self:start;max-height:calc(100vh - 53px);overflow:auto;padding:18px 14px 40px;border-right:1px solid var(--line)}
 .group{margin-bottom:18px}
 .group-title{margin:0 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.side ul{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
+.side ul{list-style:none;margin:0;padding:0;max-height:none;overflow:visible}
 .side li a{display:block;padding:5px 8px;border-radius:7px;font-size:13px;color:var(--muted)}
 .side li a:hover{background:var(--card);color:var(--text);text-decoration:none}
 .side li a.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--text)}
 .side li a .count{font-size:10px;color:var(--dim);margin-left:4px}
 .side li.hide{display:none}
 .content{padding:28px 34px 80px;min-width:0}
-.hero{border:1px solid var(--line);border-radius:16px;padding:26px 28px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 10%,var(--panel)),var(--panel));margin-bottom:26px}
+.toc{position:sticky;top:97px;align-self:start;max-height:calc(100vh - 97px);overflow:auto;padding:28px 0 40px;font-size:12.5px}
+.toc-title{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc li{margin:2px 0}
+.toc li.l3{padding-left:12px}
+.toc a{display:block;padding:3px 0;color:var(--muted)}
+.toc a:hover{color:var(--text);text-decoration:none}
+.toc-inline{display:none}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:34px 0 0}
+.pager a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+.pager a:hover{border-color:var(--accent);text-decoration:none}
+.pager a span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.pager a b{font-size:13.5px;font-weight:600}
+.pager a.next{text-align:right}
+.codeblock{margin:1em 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 14px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.code-copy{cursor:pointer;padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:11px}
+.code-copy:hover{color:var(--text);border-color:var(--accent)}
+.codeblock pre{margin:0;border:0;border-radius:0}
+.hero{border:1px solid var(--line);border-radius:16px;padding:26px 28px;background:var(--panel);margin-bottom:26px}
 .eyebrow{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 .hero h1{margin:0 0 8px;font-size:34px;letter-spacing:-.02em}
 .lead{margin:0 0 18px;color:var(--muted);font-size:16px;max-width:62ch}
@@ -505,6 +664,11 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .badge{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--line)}
 .badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
 .badge.dim{color:var(--dim)}
+.badge.gen{color:var(--muted);border-style:dashed}
+.badge.plan{color:#f5a524;border-color:color-mix(in srgb,#f5a524 45%,var(--line))}
+.callout.note{border-left-color:var(--accent)}
+.callout.warn{border-left-color:#f5a524;background:color-mix(in srgb,#f5a524 8%,transparent)}
+.callout.danger{border-left-color:#ef4444;background:color-mix(in srgb,#ef4444 8%,transparent)}
 .hub{columns:2;column-gap:26px;padding-left:1.2em}
 .hub li{break-inside:avoid;margin:.2em 0;font-size:13.5px}
 .hub-top{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px}
@@ -513,7 +677,8 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .md td.ok{color:var(--ok)}.md td.no{color:#f59e0b}.md td.dim{color:var(--dim)}
 @media (max-width:1100px){.cards4{grid-template-columns:repeat(2,minmax(0,1fr))}.targets{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:860px){.cards2,.cards3,.cards4,.cols2,.kv,.stats{grid-template-columns:1fr}.targets{grid-template-columns:repeat(2,minmax(0,1fr))}.hub{columns:1}.mainnav{top:53px;overflow:auto}}
-@media (max-width:860px){.layout{grid-template-columns:1fr}.side{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}body.menu-open .side{display:block}.content{padding:20px 18px 60px}.tagline{display:none}#menu{display:inline-block}}
+@media (max-width:1279px){.layout.has-toc{grid-template-columns:260px minmax(0,1fr)}.toc{display:none}.toc-inline{display:block;margin:0 0 18px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.toc-inline summary{cursor:pointer;font-size:12px;color:var(--muted)}.toc-inline ul{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.toc-inline li{margin:3px 0}}
+@media (max-width:860px){.layout,.layout.has-toc{grid-template-columns:1fr}.side{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}body.menu-open .side{display:block}.content{padding:20px 18px 60px}.tagline{display:none}#menu{display:inline-block}}
 .bars{display:grid;gap:6px;margin:14px 0}
 .bar-row{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;font-size:12.5px}
 .bar-label{color:var(--muted)}
@@ -551,22 +716,41 @@ const JS = `(function(){
   }
   if(q)q.addEventListener('focus',ensureIndex);
   function esc(t){return String(t).replace(/[&<>]/g,function(c){return c==='&'?'&amp;':c==='<'?'&lt;':'&gt;';});}
+  var KINDS=[['code','Error codes'],['command','CLI commands'],['target','Targets'],['page','Pages']];
+  function hl(text,v){
+    var t=String(text||''),i=t.toLowerCase().indexOf(v);
+    if(i<0)return esc(t.slice(0,160));
+    var s=Math.max(0,i-40),e=Math.min(t.length,i+120);
+    return (s>0?'…':'')+esc(t.slice(s,i))+'<mark>'+esc(t.slice(i,i+v.length))+'</mark>'+esc(t.slice(i+v.length,e))+(e<t.length?'…':'');
+  }
   function render(v){
     if(!box)return;
     if(!v){box.hidden=true;box.innerHTML='';return;}
-    var hits=[];
-    for(var i=0;i<index.length&&hits.length<30;i++){
+    var scored=[];
+    for(var i=0;i<index.length;i++){
       var row=index[i];
-      var hay=(row.t+' '+(row.d||'')).toLowerCase();
-      if(hay.indexOf(v)>=0)hits.push(row);
+      var title=(row.t||'').toLowerCase(),kw=(row.k||'').toLowerCase(),desc=(row.d||'').toLowerCase();
+      var sc=0;
+      if(title.indexOf(v)>=0)sc+=3;
+      if(kw.indexOf(v)>=0)sc+=2;
+      if(desc.indexOf(v)>=0)sc+=1;
+      if(sc>0)scored.push({row:row,sc:sc});
     }
-    if(hits.length===0){box.innerHTML='<p class="empty">No results for "'+esc(v)+'"</p>';}
+    scored.sort(function(a,b){return b.sc-a.sc;});
+    scored=scored.slice(0,30);
+    if(scored.length===0){box.innerHTML='<p class="empty">No results for "'+esc(v)+'"</p>';}
     else{
-      box.innerHTML=hits.map(function(r){
-        var d=r.d||'',p=d.toLowerCase().indexOf(v);
-        var ex=p>40?d.slice(p-40,p+120):d.slice(0,160);
-        return '<a href="'+r.s+'.html" role="option"><b>'+esc(r.t)+'</b><span>'+esc(ex)+'</span></a>';
-      }).join('');
+      var byKind={};
+      scored.forEach(function(x){(byKind[x.row.kind||'page']=byKind[x.row.kind||'page']||[]).push(x.row);});
+      var html='';
+      KINDS.forEach(function(k){
+        var rows=byKind[k[0]];if(!rows||!rows.length)return;
+        html+='<p class="res-kind">'+esc(k[1])+'</p>';
+        html+=rows.map(function(r){
+          return '<a href="'+r.s+'.html" role="option"><b>'+hl(r.t,v)+'</b><span>'+hl(r.d||r.k||'',v)+'</span></a>';
+        }).join('');
+      });
+      box.innerHTML=html;
     }
     box.hidden=false;
   }
@@ -592,7 +776,7 @@ const JS = `(function(){
       render(v);
     });
     document.addEventListener('keydown',function(e){
-      if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}
+      if((e.key==='/'&&document.activeElement!==q)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();q.focus();q.select();}
       if(e.key==='Escape'){ if(document.activeElement===q){q.value='';q.dispatchEvent(new Event('input'));q.blur();} if(box)box.hidden=true; }
       if(box&&!box.hidden&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
         var items=[].slice.call(box.querySelectorAll('a'));
@@ -620,6 +804,17 @@ const JS = `(function(){
     document.documentElement.dataset.theme=next;
     try{localStorage.setItem('docs-theme',next);}catch(e){}
   });
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.code-copy'):null;
+    if(!b)return;
+    var block=b.closest('.codeblock'),pre=block?block.querySelector('pre'):null;
+    if(!pre)return;
+    var text=pre.innerText||pre.textContent||'';
+    function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback(text);done();});}
+    else{fallback(text);done();}
+    function fallback(t){var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='absolute';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(err){}document.body.removeChild(ta);}
+  });
 })();`;
 
 /* ------------------------------------------------------------------ */
@@ -641,7 +836,7 @@ const indexPage = { slug: 'docs-index', title: 'All pages', rel: 'docs', group: 
 groups.find((g) => g.name === 'readme')?.items.unshift({ slug: 'docs-index', title: 'All pages' });
 
 for (const page of pages) {
-  const body = `<p class="crumbs"><a href="index.html">${esc(cfg.name)}</a> / ${esc(page.group)}</p>
+  const body = `<p class="crumbs"><a href="index.html">${esc(cfg.name)}</a> / ${esc(groupOfSlug(page.slug))} / ${esc(page.title)}</p>
 <article class="md">${page.html}</article>`;
   fs.writeFileSync(path.join(DOCS, `${page.slug}.html`), shell(page, body));
 }
@@ -661,7 +856,7 @@ function changelogHtml() {
   const file = path.join(ROOT, 'CHANGELOG.md');
   if (!fs.existsSync(file)) return '';
   const md = fs.readFileSync(file, 'utf8');
-  return rewrite(marked.parse(md), { abs: file });
+  return rewrite(marked.parse(md), { abs: file }).replace(/<h1>/g, '<h2>').replace(/<\/h1>/g, '</h2>');
 }
 
 const siteCtx = {
@@ -773,6 +968,24 @@ const generated = [
     description: 'Write a Setu program, check it and run it in the browser: the compiler is bundled into the page.',
     body: playgroundPage(siteCtx),
   },
+  {
+    slug: 'agents',
+    title: 'AI and agents',
+    description: 'What the compiler has for AI-agent programs today: agent blocks, tools, context packs, budgets, guardrails and the runtime — all library-only.',
+    body: agentsPage(siteCtx),
+  },
+  {
+    slug: 'cli',
+    title: 'Command-line reference',
+    description: 'Every setuc command, its options, the 17 targets, the SIR passes and the exit codes.',
+    body: cliPage(siteCtx),
+  },
+  {
+    slug: '404',
+    title: 'Page not found',
+    description: 'The page you asked for is not in the Setu Forge documentation.',
+    body: `<article class="md"><h1>Page not found</h1><p>This address is not part of the documentation. Try <a href="index.html">the home page</a>, <a href="docs.html">the documentation hub</a> or <a href="docs-index.html">the list of every page</a>.</p><p>Search from the box at the top of the page, or press <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd>.</p></article>`,
+  },
 ];
 
 for (const page of generated) {
@@ -813,6 +1026,8 @@ fs.writeFileSync(
 );
 
 /** The search index: one row per page, the title and the first words of the body. */
+const CLI_COMMANDS = ['setuc check', 'setuc build', 'setuc run', 'setuc explain', 'setuc duplicates', 'setuc fmt', 'setuc sir', 'setuc ledger'];
+
 const searchIndex = allSlugs.map((p) => {
   const md = pages.find((x) => x.slug === p.slug);
   const gen = generated.find((g) => g.slug === p.slug);
@@ -824,8 +1039,22 @@ const searchIndex = allSlugs.map((p) => {
         .trim()
         .slice(0, 2000)
     : (gen?.description ?? '').slice(0, 2000);
-  return { s: p.slug, t: p.title, g: p.group, d: text };
+  const headings = md
+    ? md.md
+        .split('\n')
+        .filter((l) => /^#{1,4} /.test(l))
+        .map((l) => l.replace(/^#+ /, '').trim())
+        .join(' ')
+        .slice(0, 400)
+    : '';
+  const codeMatch = /^diagnostics-([ew]\d+)$/i.exec(p.slug);
+  const kind = codeMatch ? 'code' : /^languages-/.test(p.slug) ? 'target' : 'page';
+  const keywords = codeMatch ? `${codeMatch[1].toUpperCase()} ${headings}`.trim() : headings;
+  return { s: p.slug, t: p.title, g: p.group, d: text, k: keywords, kind };
 });
+for (const cmd of CLI_COMMANDS) {
+  searchIndex.push({ s: 'compiler', t: cmd, g: 'docs', d: `${cmd} — CLI command`, k: cmd, kind: 'command' });
+}
 fs.writeFileSync(path.join(DOCS, 'site', 'search.json'), JSON.stringify(searchIndex));
 
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b0f16"/><rect x="14" y="14" width="36" height="36" rx="9" fill="${cfg.accent ?? '#22d3ee'}"/><text x="32" y="43" font-family="ui-sans-serif,system-ui,sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#0b0f16">S</text></svg>

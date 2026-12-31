@@ -24,7 +24,7 @@ real Setu program: the number is higher than the claim because a real module is 
 implementation, and the summary keeps only the signatures and the types.
 
 The estimator is the compiler's one estimator, `estimateTokens` (`ceil(codePoints / 4)`) from
-`src/benchmark/taskset.ts` — a character-based approximation, not a model tokenizer.
+`process/benchmark/taskset.ts` — a character-based approximation, not a model tokenizer.
 
 ## Reproduce
 

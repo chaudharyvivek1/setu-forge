@@ -43,7 +43,7 @@ test("docs: the README marks which modules are a library", () => {
   );
 
   // Every row that mentions one of the library-only modules carries the mark.
-  for (const moduleName of ["src/runtime/", "src/contextpack/", "src/lsp/", "src/summary/"]) {
+  for (const moduleName of ["src/runtime/", "process/contextpack/", "src/lsp/", "process/summary/"]) {
     const row = rows.find((entry) => entry.row.includes(`\`${moduleName}\``));
     assert.ok(row !== undefined, `the map mentions ${moduleName}`);
     assert.ok(row?.row.includes("**library**"), `${moduleName} is marked library`);

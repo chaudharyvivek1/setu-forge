@@ -35,10 +35,10 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { HANDOFF_MAX_BYTES, HANDOFF_SCHEMA_VERSION, type HandoffPayload } from "../../src/handoff/schema.js";
-import { handoffBytes, parseHandoff, renderHandoff, validate } from "../../src/handoff/payload.js";
-import { parseCheckpointList } from "../../src/checkpoint/writer.js";
-import type { Checkpoint } from "../../src/checkpoint/schema.js";
+import { HANDOFF_MAX_BYTES, HANDOFF_SCHEMA_VERSION, type HandoffPayload } from "../../process/handoff/schema.js";
+import { handoffBytes, parseHandoff, renderHandoff, validate } from "../../process/handoff/payload.js";
+import { parseCheckpointList } from "../../process/checkpoint/writer.js";
+import type { Checkpoint } from "../../process/checkpoint/schema.js";
 import {
   RESUME_ERROR_CODES,
   RESUME_WARNING_CODES,
@@ -48,7 +48,7 @@ import {
   type ResumeContext,
   type ResumeResult,
   type ResumeWarning,
-} from "../../src/handoff/resume.js";
+} from "../../process/handoff/resume.js";
 
 /** The compiled test runs from dist/tests/handoff, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -180,7 +180,7 @@ test("resume: the context is the payload's state, copied field by field", () => 
   assert.deepEqual(context.warnings, []);
 
   // the optional detail is kept as the payload carries it
-  assert.deepEqual(context.keyFiles[0], { path: "src/handoff/resume.ts", why: "resumeSession and rebuildContext" });
+  assert.deepEqual(context.keyFiles[0], { path: "process/handoff/resume.ts", why: "resumeSession and rebuildContext" });
   assert.equal(context.ledgerSummary.lines?.length, 3);
   assert.equal(context.checkpoint.path, "ops/checkpoints/long-task-301-step5.json");
 });

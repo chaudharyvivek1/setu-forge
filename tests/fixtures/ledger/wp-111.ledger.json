@@ -4,7 +4,7 @@
   "entries": [
     {
       "id": "L1",
-      "file": "src/ledger/format.ts",
+      "file": "process/ledger/format.ts",
       "span": "1-176",
       "check": "npm run build",
       "status": "verified",
@@ -12,7 +12,7 @@
     },
     {
       "id": "L2",
-      "file": "src/ledger/writer.ts",
+      "file": "process/ledger/writer.ts",
       "span": "1-530",
       "check": "npm test",
       "status": "verified",

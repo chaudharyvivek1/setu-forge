@@ -24,8 +24,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** The repository root (this file lives in <root>/tools). */
 export const REPO_ROOT = path.resolve(HERE, "..");
 
-/** Where the compiled compiler lives (`npm run build` writes it). */
-const DIST_SRC = path.join(REPO_ROOT, "dist", "src");
+/** Where the build lives (`npm run build` writes it); `module` below is a path under it. */
+const DIST = path.join(REPO_ROOT, "dist");
 
 /** The catalogue this tool generates, relative to the repository root. */
 export const CATALOGUE_PATH = path.join("docs", "diagnostics", "messages.md");
@@ -37,50 +37,51 @@ export const STYLE_GUIDE_PATH = path.join("docs", "diagnostics", "style-guide.md
  * Every diagnostic table the compiler defines today, and where it is exported.
  *
  * `id` is the name the catalogue and the checker report the table under; `module` is the path
- * under `src/` (and so under `dist/src/` after a build); `exportName` is the exported const.
+ * under `dist/` after a build (`src/…` for the compiler, `process/…` for the process code);
+ * `exportName` is the exported const.
  * Adding a table here is what makes its records part of the catalogue and of the style check.
  */
 export const TABLE_SOURCES = Object.freeze([
-  { id: "lexer", module: "frontend/lexer.js", exportName: "DIAGNOSTIC_RECORDS", family: "E10xx lexical" },
-  { id: "parser", module: "frontend/parser.js", exportName: "DIAGNOSTIC_RECORDS", family: "E20xx syntax" },
-  { id: "cst-to-ast", module: "frontend/cst-to-ast.js", exportName: "AST_DIAGNOSTIC_RECORDS", family: "E29xx AST" },
-  { id: "name-resolution", module: "frontend/name-resolution.js", exportName: "DIAGNOSTIC_RECORDS", family: "E30xx names" },
-  { id: "import-resolver", module: "frontend/import-resolver.js", exportName: "DIAGNOSTIC_RECORDS", family: "E30xx modules" },
-  { id: "typecheck", module: "typecheck/diagnostics.js", exportName: "DIAGNOSTIC_RECORDS", family: "E40xx types" },
-  { id: "exhaustiveness", module: "exhaustiveness/diagnostics.js", exportName: "DIAGNOSTIC_RECORDS", family: "E4031 / W1006 match" },
-  { id: "traits", module: "traits/resolve.js", exportName: "TRAIT_DIAGNOSTIC_RECORDS", family: "E30xx traits" },
-  { id: "option-result", module: "option-result/ergonomics.js", exportName: "ERGONOMICS_RECORDS", family: "E40xx ergonomics" },
-  { id: "backend-js", module: "backend/js/emit.js", exportName: "JS_BACKEND_DIAGNOSTIC_RECORDS", family: "E89xx JavaScript backend" },
-  { id: "hir", module: "hir/lower.js", exportName: "HIR_DIAGNOSTIC_RECORDS", family: "E2903 HIR" },
-  { id: "mono", module: "mono/diagnostics.js", exportName: "MONO_DIAGNOSTIC_RECORDS", family: "E30xx / E40xx monomorphisation" },
-  { id: "effects", module: "effects/check.js", exportName: "DIAGNOSTIC_RECORDS", family: "E50xx effects" },
-  { id: "capabilities", module: "effects/capabilities.js", exportName: "CAPABILITY_DIAGNOSTIC_RECORDS", family: "E50xx capabilities" },
-  { id: "contracts", module: "contracts/check.js", exportName: "DIAGNOSTIC_RECORDS", family: "E50xx / W10xx contracts" },
-  { id: "handlers", module: "handlers/lower.js", exportName: "HANDLER_DIAGNOSTIC_RECORDS", family: "E50xx handlers" },
-  { id: "ownership", module: "ownership/check.js", exportName: "DIAGNOSTIC_RECORDS", family: "E60xx ownership" },
-  { id: "concurrency", module: "concurrency/check.js", exportName: "DIAGNOSTIC_RECORDS", family: "E60xx concurrency" },
-  { id: "closures", module: "closures/convert.js", exportName: "CLOSURE_DIAGNOSTIC_RECORDS", family: "W1047 closures" },
-  { id: "duplicates", module: "duplicates/check.js", exportName: "DUPLICATE_DIAGNOSTIC_RECORDS", family: "W1050 duplicates" },
-  { id: "migrate", module: "migrate/deprecation.js", exportName: "DEPRECATION_DIAGNOSTIC_RECORDS", family: "W10xx deprecation" },
-  { id: "agents", module: "agents/check.js", exportName: "AGENT_DIAGNOSTIC_RECORDS", family: "E90xx agents" },
-  { id: "prompt", module: "agents/prompt.js", exportName: "PROMPT_DIAGNOSTIC_RECORDS", family: "E90xx prompt" },
-  { id: "summary", module: "summary/emit.js", exportName: "SUMMARY_DIAGNOSTIC_RECORDS", family: "SUM-W0xx summary" },
-  { id: "backend-wasm", module: "backend/wasm/diagnostics.js", exportName: "WASM_BACKEND_DIAGNOSTIC_RECORDS", family: "E894x WASM backend" },
-  { id: "backend-ts", module: "backend/ts/diagnostics.js", exportName: "TS_BACKEND_DIAGNOSTIC_RECORDS", family: "E895x TypeScript backend" },
-  { id: "backend-dart", module: "backend/dart/diagnostics.js", exportName: "DART_BACKEND_DIAGNOSTIC_RECORDS", family: "E896x Dart backend" },
-  { id: "backend-py", module: "backend/py/emit.js", exportName: "PY_BACKEND_DIAGNOSTIC_RECORDS", family: "E897x Python backend" },
-  { id: "backend-java", module: "backend/java/emit.js", exportName: "JAVA_BACKEND_DIAGNOSTIC_RECORDS", family: "E898x Java backend" },
-  { id: "backend-go", module: "backend/go/emit.js", exportName: "GO_BACKEND_DIAGNOSTIC_RECORDS", family: "E899x Go backend" },
-  { id: "backend-zig", module: "backend/zig/diagnostics.js", exportName: "ZIG_BACKEND_DIAGNOSTIC_RECORDS", family: "E88xx Zig backend" },
-  { id: "backend-rust", module: "backend/rust/diagnostics.js", exportName: "RUST_BACKEND_DIAGNOSTIC_RECORDS", family: "E91xx Rust backend" },
-  { id: "backend-cs", module: "backend/cs/diagnostics.js", exportName: "CS_BACKEND_DIAGNOSTIC_RECORDS", family: "E92xx C# backend" },
-  { id: "backend-cpp", module: "backend/cpp/diagnostics.js", exportName: "CPP_BACKEND_DIAGNOSTIC_RECORDS", family: "E93xx C++ backend" },
-  { id: "backend-swift", module: "backend/swift/diagnostics.js", exportName: "SWIFT_BACKEND_DIAGNOSTIC_RECORDS", family: "E94xx Swift backend" },
-  { id: "backend-kotlin", module: "backend/kotlin/diagnostics.js", exportName: "KOTLIN_BACKEND_DIAGNOSTIC_RECORDS", family: "E95xx Kotlin backend" },
-  { id: "backend-sql", module: "backend/sql/diagnostics.js", exportName: "SQL_BACKEND_DIAGNOSTIC_RECORDS", family: "E96xx SQL backend" },
-  { id: "backend-php", module: "backend/php/diagnostics.js", exportName: "PHP_BACKEND_DIAGNOSTIC_RECORDS", family: "E97xx PHP backend" },
-  { id: "backend-ruby", module: "backend/ruby/diagnostics.js", exportName: "RUBY_BACKEND_DIAGNOSTIC_RECORDS", family: "E98xx Ruby backend" },
-  { id: "backend-lua", module: "backend/lua/diagnostics.js", exportName: "LUA_BACKEND_DIAGNOSTIC_RECORDS", family: "E99xx Lua backend" },
+  { id: "lexer", module: "src/frontend/lexer.js", exportName: "DIAGNOSTIC_RECORDS", family: "E10xx lexical" },
+  { id: "parser", module: "src/frontend/parser.js", exportName: "DIAGNOSTIC_RECORDS", family: "E20xx syntax" },
+  { id: "cst-to-ast", module: "src/frontend/cst-to-ast.js", exportName: "AST_DIAGNOSTIC_RECORDS", family: "E29xx AST" },
+  { id: "name-resolution", module: "src/frontend/name-resolution.js", exportName: "DIAGNOSTIC_RECORDS", family: "E30xx names" },
+  { id: "import-resolver", module: "src/frontend/import-resolver.js", exportName: "DIAGNOSTIC_RECORDS", family: "E30xx modules" },
+  { id: "typecheck", module: "src/typecheck/diagnostics.js", exportName: "DIAGNOSTIC_RECORDS", family: "E40xx types" },
+  { id: "exhaustiveness", module: "src/exhaustiveness/diagnostics.js", exportName: "DIAGNOSTIC_RECORDS", family: "E4031 / W1006 match" },
+  { id: "traits", module: "src/traits/resolve.js", exportName: "TRAIT_DIAGNOSTIC_RECORDS", family: "E30xx traits" },
+  { id: "option-result", module: "src/option-result/ergonomics.js", exportName: "ERGONOMICS_RECORDS", family: "E40xx ergonomics" },
+  { id: "backend-js", module: "src/backend/js/emit.js", exportName: "JS_BACKEND_DIAGNOSTIC_RECORDS", family: "E89xx JavaScript backend" },
+  { id: "hir", module: "src/hir/lower.js", exportName: "HIR_DIAGNOSTIC_RECORDS", family: "E2903 HIR" },
+  { id: "mono", module: "src/mono/diagnostics.js", exportName: "MONO_DIAGNOSTIC_RECORDS", family: "E30xx / E40xx monomorphisation" },
+  { id: "effects", module: "src/effects/check.js", exportName: "DIAGNOSTIC_RECORDS", family: "E50xx effects" },
+  { id: "capabilities", module: "src/effects/capabilities.js", exportName: "CAPABILITY_DIAGNOSTIC_RECORDS", family: "E50xx capabilities" },
+  { id: "contracts", module: "src/contracts/check.js", exportName: "DIAGNOSTIC_RECORDS", family: "E50xx / W10xx contracts" },
+  { id: "handlers", module: "src/handlers/lower.js", exportName: "HANDLER_DIAGNOSTIC_RECORDS", family: "E50xx handlers" },
+  { id: "ownership", module: "src/ownership/check.js", exportName: "DIAGNOSTIC_RECORDS", family: "E60xx ownership" },
+  { id: "concurrency", module: "src/concurrency/check.js", exportName: "DIAGNOSTIC_RECORDS", family: "E60xx concurrency" },
+  { id: "closures", module: "src/closures/convert.js", exportName: "CLOSURE_DIAGNOSTIC_RECORDS", family: "W1047 closures" },
+  { id: "duplicates", module: "src/duplicates/check.js", exportName: "DUPLICATE_DIAGNOSTIC_RECORDS", family: "W1050 duplicates" },
+  { id: "migrate", module: "src/migrate/deprecation.js", exportName: "DEPRECATION_DIAGNOSTIC_RECORDS", family: "W10xx deprecation" },
+  { id: "agents", module: "src/agents/check.js", exportName: "AGENT_DIAGNOSTIC_RECORDS", family: "E90xx agents" },
+  { id: "prompt", module: "src/agents/prompt.js", exportName: "PROMPT_DIAGNOSTIC_RECORDS", family: "E90xx prompt" },
+  { id: "summary", module: "process/summary/emit.js", exportName: "SUMMARY_DIAGNOSTIC_RECORDS", family: "SUM-W0xx summary" },
+  { id: "backend-wasm", module: "src/backend/wasm/diagnostics.js", exportName: "WASM_BACKEND_DIAGNOSTIC_RECORDS", family: "E894x WASM backend" },
+  { id: "backend-ts", module: "src/backend/ts/diagnostics.js", exportName: "TS_BACKEND_DIAGNOSTIC_RECORDS", family: "E895x TypeScript backend" },
+  { id: "backend-dart", module: "src/backend/dart/diagnostics.js", exportName: "DART_BACKEND_DIAGNOSTIC_RECORDS", family: "E896x Dart backend" },
+  { id: "backend-py", module: "src/backend/py/emit.js", exportName: "PY_BACKEND_DIAGNOSTIC_RECORDS", family: "E897x Python backend" },
+  { id: "backend-java", module: "src/backend/java/emit.js", exportName: "JAVA_BACKEND_DIAGNOSTIC_RECORDS", family: "E898x Java backend" },
+  { id: "backend-go", module: "src/backend/go/emit.js", exportName: "GO_BACKEND_DIAGNOSTIC_RECORDS", family: "E899x Go backend" },
+  { id: "backend-zig", module: "src/backend/zig/diagnostics.js", exportName: "ZIG_BACKEND_DIAGNOSTIC_RECORDS", family: "E88xx Zig backend" },
+  { id: "backend-rust", module: "src/backend/rust/diagnostics.js", exportName: "RUST_BACKEND_DIAGNOSTIC_RECORDS", family: "E91xx Rust backend" },
+  { id: "backend-cs", module: "src/backend/cs/diagnostics.js", exportName: "CS_BACKEND_DIAGNOSTIC_RECORDS", family: "E92xx C# backend" },
+  { id: "backend-cpp", module: "src/backend/cpp/diagnostics.js", exportName: "CPP_BACKEND_DIAGNOSTIC_RECORDS", family: "E93xx C++ backend" },
+  { id: "backend-swift", module: "src/backend/swift/diagnostics.js", exportName: "SWIFT_BACKEND_DIAGNOSTIC_RECORDS", family: "E94xx Swift backend" },
+  { id: "backend-kotlin", module: "src/backend/kotlin/diagnostics.js", exportName: "KOTLIN_BACKEND_DIAGNOSTIC_RECORDS", family: "E95xx Kotlin backend" },
+  { id: "backend-sql", module: "src/backend/sql/diagnostics.js", exportName: "SQL_BACKEND_DIAGNOSTIC_RECORDS", family: "E96xx SQL backend" },
+  { id: "backend-php", module: "src/backend/php/diagnostics.js", exportName: "PHP_BACKEND_DIAGNOSTIC_RECORDS", family: "E97xx PHP backend" },
+  { id: "backend-ruby", module: "src/backend/ruby/diagnostics.js", exportName: "RUBY_BACKEND_DIAGNOSTIC_RECORDS", family: "E98xx Ruby backend" },
+  { id: "backend-lua", module: "src/backend/lua/diagnostics.js", exportName: "LUA_BACKEND_DIAGNOSTIC_RECORDS", family: "E99xx Lua backend" },
 ]);
 
 /**
@@ -135,7 +136,7 @@ const SUMMARY_CODE_DEVIATION =
   "The code is SUM-Wnnn, the summary format's own namespace, not E or W and four digits: WP-040 " +
   "numbers the four summary warnings there, the summary format prints the code and " +
   "tests/summary/emit.test.ts asserts it, so the code is not renamed. Recorded for GAP-5; the " +
-  "record lives in src/summary/emit.ts and has no plan page.";
+  "record lives in process/summary/emit.ts and has no plan page.";
 
 /**
  * Records that are known to break a rule, with the reason, and are left as they are.
@@ -169,14 +170,14 @@ const DETERMINERS = new Set(["The", "A", "An", "This", "That", "These", "Those",
 const MODALS = /\b(should|will|must)\b/i;
 
 /**
- * Load every diagnostic table from `dist/src`.
+ * Load every diagnostic table from `dist/`.
  *
  * @returns {Promise<{tables: {id: string, module: string, family: string, records: object[]}[], records: object[]}>}
  */
 export async function loadDiagnosticTables() {
   const tables = [];
   for (const source of TABLE_SOURCES) {
-    const file = path.join(DIST_SRC, source.module);
+    const file = path.join(DIST, source.module);
     let mod;
     try {
       mod = await import(pathToFileURL(file).href);

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /** Generate the token benchmark reports (v1 and v2, WP-043) into docs/benchmark/.
  *
- * The reports themselves are built by src/benchmark/report.ts: v1 measures the fixture task set
+ * The reports themselves are built by process/benchmark/report.ts: v1 measures the fixture task set
  * (tests/fixtures/benchmark, WP-042) and renders it to markdown and JSON; v2 puts the 40-turn
- * agent task (src/benchmark/agent-task.ts, WP-085) beside that number, with the coverage of the
+ * agent task (process/benchmark/agent-task.ts, WP-085) beside that number, with the coverage of the
  * plan's five mechanisms. This script is the thin wrapper that writes the four files, so the
  * committed pages are always the generated ones. It reads the build output (`dist/`), so run
  * `npm run build` first.
@@ -33,7 +33,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DIST = join(ROOT, "dist", "src", "benchmark");
+const DIST = join(ROOT, "dist", "process", "benchmark");
 const FIXTURES = join(ROOT, "tests", "fixtures", "benchmark");
 const AGENT_FIXTURES = join(ROOT, "tests", "fixtures", "benchmark-agent-task");
 const DIAGNOSTICS_CORPUS = join(ROOT, "tests", "fixtures", "corpus", "errors");

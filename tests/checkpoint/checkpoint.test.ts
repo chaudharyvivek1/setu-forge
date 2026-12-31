@@ -42,7 +42,7 @@ import {
   type Checkpoint,
   type CheckpointProblem,
   type JsonValue,
-} from "../../src/checkpoint/schema.js";
+} from "../../process/checkpoint/schema.js";
 import {
   CheckpointError,
   lastCheckpoint,
@@ -57,7 +57,7 @@ import {
   validate,
   writeCheckpoint,
   writeCheckpointList,
-} from "../../src/checkpoint/writer.js";
+} from "../../process/checkpoint/writer.js";
 
 /** The compiled test runs from dist/tests/checkpoint, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -88,13 +88,13 @@ function sampleCheckpoint(): Checkpoint {
     nextStep: "3: write the writer",
     lastGreenTest: { step: 2, command: "npm test", ok: true },
     ledger: [
-      { status: "verified", line: 1, file: "src/checkpoint/schema.ts" },
-      { line: 2, status: "applied", file: "src/checkpoint/writer.ts" },
+      { status: "verified", line: 1, file: "process/checkpoint/schema.ts" },
+      { line: 2, status: "applied", file: "process/checkpoint/writer.ts" },
     ],
     assumptions: [{ text: "the suite stays under a minute", id: "A-1" }],
     files: [
-      { path: "src/checkpoint/writer.ts", hash: hash("b") },
-      { path: "src/checkpoint/schema.ts", hash: hash("a") },
+      { path: "process/checkpoint/writer.ts", hash: hash("b") },
+      { path: "process/checkpoint/schema.ts", hash: hash("a") },
     ],
     effects: {
       clock: [{ step: 1, instant: "2026-01-31T09:00:00Z" }],
@@ -221,8 +221,8 @@ test("checkpoint: schema and writer", async (t) => {
       step: 2,
       ledger: [{ b: 1, a: 2 }],
       files: [
-        { path: "src/checkpoint/schema.ts", hash: hash("a") },
-        { path: "src/checkpoint/writer.ts", hash: hash("b") },
+        { path: "process/checkpoint/schema.ts", hash: hash("a") },
+        { path: "process/checkpoint/writer.ts", hash: hash("b") },
       ],
       effects: emptyEffectAnswers(),
     };
@@ -234,8 +234,8 @@ test("checkpoint: schema and writer", async (t) => {
       step: 2,
       ledger: [{ a: 2, b: 1 }],
       files: [
-        { path: "src/checkpoint/writer.ts", hash: hash("b") },
-        { path: "src/checkpoint/schema.ts", hash: hash("a") },
+        { path: "process/checkpoint/writer.ts", hash: hash("b") },
+        { path: "process/checkpoint/schema.ts", hash: hash("a") },
       ],
       effects: { tools: [], randomness: [], clock: [] },
     };
@@ -310,7 +310,7 @@ test("checkpoint: the ledger, the assumption log and the effect answers survive 
   assert.deepEqual(read.ledger, original.ledger);
   assert.deepEqual(
     read.ledger.map((entry) => (entry as { file: string }).file),
-    ["src/checkpoint/schema.ts", "src/checkpoint/writer.ts", "tests/checkpoint/checkpoint.test.ts"],
+    ["process/checkpoint/schema.ts", "process/checkpoint/writer.ts", "tests/checkpoint/checkpoint.test.ts"],
   );
 
   // The recorded effect answers: same clock, same randomness, same tool answers (LONG-029), in
@@ -691,7 +691,7 @@ test("checkpoint: normalisation sorts the files and the JSON keys, and is idempo
   // Files in path order.
   assert.deepEqual(
     normalized.files.map((file) => file.path),
-    ["src/checkpoint/schema.ts", "src/checkpoint/writer.ts"],
+    ["process/checkpoint/schema.ts", "process/checkpoint/writer.ts"],
   );
   // The ledger keeps its order; the keys inside an entry are sorted.
   assert.deepEqual(

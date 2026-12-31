@@ -30,11 +30,11 @@ lex(source) → parse(tokens) → lowerCstToAst(tree)
 `emitSource(source, target)` then calls `emitJsModule` / `emitPyModule` / `emitTsModule`
 (`src/backend/{js,py,ts}/emit.ts`). `setuc sir` calls `src/sir/lower.ts` + `src/sir/verify.ts`
 (+ `src/passes/*` with `--passes`); `setuc run` spawns `node` on the emitted JavaScript;
-`setuc ledger` uses `src/ledger/`.
+`setuc ledger` uses `process/ledger/`.
 
 **A second front-end driver exists**: `src/build/pipeline.ts:runFrontEnd` repeats the same six
 steps, and `src/build/driver.ts` wraps it. Nothing in the CLI imports it — only
-`src/benchmark/perf.ts` and the tests do. Two copies of the pipeline must stay in sync. (A-2.)
+`process/benchmark/perf.ts` and the tests do. Two copies of the pipeline must stay in sync. (A-2.)
 
 `src/build/targets.ts:40` — `BUILD_TARGETS = ["js", "py", "ts"]`. The other 14 emitters exist and
 are tested directly (`tests/backend/*`), but `setuc build --target <name>` refuses them.
@@ -92,7 +92,7 @@ compiler. (A-4.)
 - the CLI reads the file named on the command line and spawns `node` for `setuc run`.
 - `tools/check-backends.sh` (CI only) spawns `javac`, `go`, `rustc`, `dotnet`, `php`, `ruby`,
   `g++`, `swiftc`, `lua`, `wat2wasm`, `sqlite3` on emitted code.
-- the agent runtime (`src/runtime/`, `src/contextpack/`, `src/replay/`) is a library; no tool is
+- the agent runtime (`src/runtime/`, `process/contextpack/`, `process/replay/`) is a library; no tool is
   executed from a model response anywhere in the CLI, and `src/` makes no network call.
 
 ## Reproduce the reachability walk

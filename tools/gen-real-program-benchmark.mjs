@@ -14,7 +14,7 @@
  *   - the tokens of `setuc explain <file>`, the module summary an agent reads instead.
  *
  * The estimator is the compiler's one estimator — `estimateTokens` from
- * `src/benchmark/taskset.ts` (ceil(codePoints / 4)) — imported from the build, not re-implemented.
+ * `process/benchmark/taskset.ts` (ceil(codePoints / 4)) — imported from the build, not re-implemented.
  *
  * Plan: OVR-009 (token-economy, "module summary"), audit backlog A-10.
  */
@@ -29,7 +29,7 @@ const PAGE = join(ROOT, "docs", "benchmark", "token-benchmark-real-program.md");
 const JSON_FILE = join(ROOT, "docs", "benchmark", "token-benchmark-real-program.json");
 const CLAIM_PERCENT = 55;
 
-const { estimateTokens } = await import(join(ROOT, "dist", "src", "benchmark", "taskset.js"));
+const { estimateTokens } = await import(join(ROOT, "dist", "process", "benchmark", "taskset.js"));
 
 const source = readFileSync(join(ROOT, FILE), "utf8");
 const summary = execFileSync(process.execPath, [join(ROOT, "dist", "src", "cli.js"), "explain", FILE], {
@@ -86,7 +86,7 @@ real Setu program: the number is higher than the claim because a real module is 
 implementation, and the summary keeps only the signatures and the types.
 
 The estimator is the compiler's one estimator, \`estimateTokens\` (\`ceil(codePoints / 4)\`) from
-\`src/benchmark/taskset.ts\` — a character-based approximation, not a model tokenizer.
+\`process/benchmark/taskset.ts\` — a character-based approximation, not a model tokenizer.
 
 ## Reproduce
 

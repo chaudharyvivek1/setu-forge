@@ -5,7 +5,7 @@
     {
       "id": "A1",
       "statement": "the ledger writer is pure",
-      "evidence": { "kind": "file", "file": "src/ledger/writer.ts", "line": 12 },
+      "evidence": { "kind": "file", "file": "process/ledger/writer.ts", "line": 12 },
       "recordedAtStep": 1,
       "expiresAtStep": 4,
       "status": "open"

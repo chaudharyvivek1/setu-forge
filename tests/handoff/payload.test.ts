@@ -44,7 +44,7 @@ import {
   HANDOFF_TOKEN_BUDGET,
   type HandoffPayload,
   type HandoffProblem,
-} from "../../src/handoff/schema.js";
+} from "../../process/handoff/schema.js";
 import {
   HANDOFF_SHRINK_ORDER,
   HandoffError,
@@ -55,9 +55,9 @@ import {
   renderHandoff,
   shrinkHandoff,
   validate,
-} from "../../src/handoff/payload.js";
-import { checkpointRef, makeHandoff, summarizeLedger } from "../../src/handoff/build.js";
-import type { ProgressLedger } from "../../src/ledger/format.js";
+} from "../../process/handoff/payload.js";
+import { checkpointRef, makeHandoff, summarizeLedger } from "../../process/handoff/build.js";
+import type { ProgressLedger } from "../../process/ledger/format.js";
 
 /** The compiled test runs from dist/tests/handoff, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -88,8 +88,8 @@ function samplePayload(): HandoffPayload {
     next: ["write the resume plan", "run tools/verify.sh"],
     openQuestions: ["does a stale checkpoint at the same step get skipped?"],
     keyFiles: [
-      { path: "src/checkpoint/schema.ts", why: "the record the handoff points at" },
-      { path: "src/checkpoint/writer.ts" },
+      { path: "process/checkpoint/schema.ts", why: "the record the handoff points at" },
+      { path: "process/checkpoint/writer.ts" },
     ],
     ledgerSummary: { total: 2, planned: 0, applied: 1, verified: 1, failed: 0 },
     checkpoint: { taskId: "long-task-200", step: 3 },
@@ -147,9 +147,9 @@ test("handoff: payload schema and size cap", async (t) => {
     assert.deepEqual(
       payload.keyFiles.map((file) => file.path),
       [
-        "src/checkpoint/schema.ts",
-        "src/checkpoint/writer.ts",
-        "src/ledger/format.ts",
+        "process/checkpoint/schema.ts",
+        "process/checkpoint/writer.ts",
+        "process/ledger/format.ts",
         "tests/checkpoint/resume.test.ts",
       ],
     );
@@ -159,7 +159,7 @@ test("handoff: payload schema and size cap", async (t) => {
       applied: 1,
       verified: 2,
       failed: 1,
-      lines: ["L1 verified src/checkpoint/schema.ts", "L2 verified src/checkpoint/writer.ts", "L3 applied src/checkpoint/resume.ts"],
+      lines: ["L1 verified process/checkpoint/schema.ts", "L2 verified process/checkpoint/writer.ts", "L3 applied process/checkpoint/resume.ts"],
     });
     assert.deepEqual(payload.checkpoint, {
       taskId: "long-task-200",
@@ -593,9 +593,9 @@ test("handoff: shrink trims the optional detail in a fixed order", () => {
 test("handoff: build the payload from the ledger and the checkpoint", () => {
   const ledger: ProgressLedger = {
     entries: [
-      { id: "L1", file: "src/handoff/schema.ts", span: "1-120", expectedCheck: "npm run build", status: "verified", note: "" },
-      { id: "L2", file: "src/handoff/payload.ts", span: "*", expectedCheck: "npm test", status: "verified", note: "" },
-      { id: "L3", file: "src/handoff/build.ts", span: "*", expectedCheck: "npm test", status: "applied", note: "" },
+      { id: "L1", file: "process/handoff/schema.ts", span: "1-120", expectedCheck: "npm run build", status: "verified", note: "" },
+      { id: "L2", file: "process/handoff/payload.ts", span: "*", expectedCheck: "npm test", status: "verified", note: "" },
+      { id: "L3", file: "process/handoff/build.ts", span: "*", expectedCheck: "npm test", status: "applied", note: "" },
       { id: "L4", file: "tests/handoff/payload.test.ts", span: "*", expectedCheck: "npm test", status: "planned", note: "" },
       { id: "L5", file: "tests/fixtures/handoff/handoff-full.json", span: "*", expectedCheck: "npm test", status: "failed", note: "" },
     ],
@@ -611,15 +611,15 @@ test("handoff: build the payload from the ledger and the checkpoint", () => {
   // a number is given, and the field omitted when no line was asked for.
   assert.equal(summary.lines, undefined);
   assert.deepEqual(summarizeLedger(ledger, { lines: true }).lines, [
-    "L1 verified src/handoff/schema.ts",
-    "L2 verified src/handoff/payload.ts",
-    "L3 applied src/handoff/build.ts",
+    "L1 verified process/handoff/schema.ts",
+    "L2 verified process/handoff/payload.ts",
+    "L3 applied process/handoff/build.ts",
     "L4 planned tests/handoff/payload.test.ts",
     "L5 failed tests/fixtures/handoff/handoff-full.json",
   ]);
   assert.deepEqual(summarizeLedger(ledger, { lines: 2 }).lines, [
-    "L1 verified src/handoff/schema.ts",
-    "L2 verified src/handoff/payload.ts",
+    "L1 verified process/handoff/schema.ts",
+    "L2 verified process/handoff/payload.ts",
   ]);
   assert.equal(summarizeLedger(ledger, { lines: 0 }).lines, undefined);
   assert.equal(summarizeLedger(ledger, { lines: false }).lines, undefined);
@@ -649,7 +649,7 @@ test("handoff: build the payload from the ledger and the checkpoint", () => {
     done: ["the payload written"],
     next: ["run tools/verify.sh"],
     openQuestions: [],
-    keyFiles: [{ path: "src/handoff/schema.ts", why: "the payload record" }],
+    keyFiles: [{ path: "process/handoff/schema.ts", why: "the payload record" }],
     ledgerSummary: summarizeLedger(ledger, { lines: 2 }),
     checkpoint: checkpointRef(checkpoint),
     lastGate: { name: "npm test", ok: true, step: 4 },

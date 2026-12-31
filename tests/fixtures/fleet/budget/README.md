@@ -1,7 +1,7 @@
 # fleet budget fixture
 
 `agents/registry.json` is a 14-agent registry in five groups, written for WP-135
-(`src/fleet/budget.ts`). It carries the three cases the shipped `agents/registry.json` cannot,
+(`process/fleet/budget.ts`). It carries the three cases the shipped `agents/registry.json` cannot,
 because every group there declares one budget:
 
 | Group | Agents | Budgets | What it tests |

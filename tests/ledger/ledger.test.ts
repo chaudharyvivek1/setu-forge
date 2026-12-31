@@ -35,7 +35,7 @@ import {
   spanStartEnd,
   type LedgerEntry,
   type ProgressLedger,
-} from "../../src/ledger/format.js";
+} from "../../process/ledger/format.js";
 import {
   LedgerError,
   canReportDone,
@@ -51,7 +51,7 @@ import {
   validate,
   writeLedger,
   writeLedgerJson,
-} from "../../src/ledger/writer.js";
+} from "../../process/ledger/writer.js";
 
 /** The compiled test runs from dist/tests/ledger, so the repo root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -94,7 +94,7 @@ function ledgerError(body: () => unknown): LedgerError {
 const WP_111_LINES: readonly LedgerEntry[] = [
   {
     id: "L1",
-    file: "src/ledger/format.ts",
+    file: "process/ledger/format.ts",
     span: "1-176",
     expectedCheck: "npm run build",
     status: "verified",
@@ -102,7 +102,7 @@ const WP_111_LINES: readonly LedgerEntry[] = [
   },
   {
     id: "L2",
-    file: "src/ledger/writer.ts",
+    file: "process/ledger/writer.ts",
     span: "1-530",
     expectedCheck: "npm test",
     status: "verified",
@@ -145,7 +145,7 @@ test("ledger: progress ledger format, parser and writer", () => {
   assert.equal(json.version, LEDGER_FORMAT_VERSION);
   assert.deepEqual(json.entries[0], {
     id: "L1",
-    file: "src/ledger/format.ts",
+    file: "process/ledger/format.ts",
     span: "1-176",
     check: "npm run build",
     status: "verified",

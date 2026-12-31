@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Setu pitfalls by construct · Setu Forge</title>
-<meta name="description" content="Setu Forge / guides Setu pitfalls by construct Doc ID: GUIDE-001 | Type: guide | Owner: WP-140 What goes wrong with each core Setu construct, what the comp…" />
+<meta name="description" content="Setu Forge / Language / Setu pitfalls by construct Setu pitfalls by construct Doc ID: GUIDE-001 | Type: guide | Owner: WP-140 What goes wrong with each cor…" />
 <link rel="canonical" href="https://chaudharyvivek1.github.io/setu-forge/guides-pitfalls.html" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="theme-color" content="#22d3ee" />
@@ -13,12 +13,12 @@
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Setu Forge" />
 <meta property="og:title" content="Setu pitfalls by construct · Setu Forge" />
-<meta property="og:description" content="Setu Forge / guides Setu pitfalls by construct Doc ID: GUIDE-001 | Type: guide | Owner: WP-140 What goes wrong with each core Setu construct, what the comp…" />
+<meta property="og:description" content="Setu Forge / Language / Setu pitfalls by construct Setu pitfalls by construct Doc ID: GUIDE-001 | Type: guide | Owner: WP-140 What goes wrong with each cor…" />
 <meta property="og:url" content="https://chaudharyvivek1.github.io/setu-forge/guides-pitfalls.html" />
 <meta property="og:locale" content="en_IN" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Setu pitfalls by construct · Setu Forge" />
-<meta name="twitter:description" content="Setu Forge / guides Setu pitfalls by construct Doc ID: GUIDE-001 | Type: guide | Owner: WP-140 What goes wrong with each core Setu construct, what the comp…" />
+<meta name="twitter:description" content="Setu Forge / Language / Setu pitfalls by construct Setu pitfalls by construct Doc ID: GUIDE-001 | Type: guide | Owner: WP-140 What goes wrong with each cor…" />
 <meta property="og:image" content="https://chaudharyvivek1.github.io/setu-forge/site/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="site/site.css" />
 <link rel="icon" href="site/favicon.svg" type="image/svg+xml" />
 <link rel="sitemap" type="application/xml" href="sitemap.xml" />
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://chaudharyvivek1.github.io/setu-forge/#website","url":"https://chaudharyvivek1.github.io/setu-forge/","name":"Setu Forge","description":"Setu is an experimental programming language for AI agents. Its compiler checks Setu programs and can emit code for 17 targets; backend support and verification vary by target.","inLanguage":"en","publisher":{"@type":"Person","name":"Vivek Chaudhary","url":"https://github.com/chaudharyvivek1"}},{"@type":"TechArticle","headline":"Setu pitfalls by construct","description":"Setu Forge / guides Setu pitfalls by construct Doc ID: GUIDE-001 | Type: guide | Owner: WP-140 What goes wrong with each core Setu construct, what the comp…","url":"https://chaudharyvivek1.github.io/setu-forge/guides-pitfalls.html","inLanguage":"en","isPartOf":{"@id":"https://chaudharyvivek1.github.io/setu-forge/#website"},"author":{"@type":"Person","name":"Vivek Chaudhary"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Setu Forge","item":"https://chaudharyvivek1.github.io/setu-forge/index.html"},{"@type":"ListItem","position":2,"name":"Setu pitfalls by construct","item":"https://chaudharyvivek1.github.io/setu-forge/guides-pitfalls.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://chaudharyvivek1.github.io/setu-forge/#website","url":"https://chaudharyvivek1.github.io/setu-forge/","name":"Setu Forge","description":"Setu is an experimental programming language for AI agents. Its compiler checks Setu programs and can emit code for 17 targets; backend support and verification vary by target.","inLanguage":"en","publisher":{"@type":"Person","name":"Vivek Chaudhary","url":"https://github.com/chaudharyvivek1"}},{"@type":"TechArticle","headline":"Setu pitfalls by construct","description":"Setu Forge / Language / Setu pitfalls by construct Setu pitfalls by construct Doc ID: GUIDE-001 | Type: guide | Owner: WP-140 What goes wrong with each cor…","url":"https://chaudharyvivek1.github.io/setu-forge/guides-pitfalls.html","inLanguage":"en","isPartOf":{"@id":"https://chaudharyvivek1.github.io/setu-forge/#website"},"author":{"@type":"Person","name":"Vivek Chaudhary"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Setu Forge","item":"https://chaudharyvivek1.github.io/setu-forge/index.html"},{"@type":"ListItem","position":2,"name":"Setu pitfalls by construct","item":"https://chaudharyvivek1.github.io/setu-forge/guides-pitfalls.html"}]}]}</script>
 <script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
 </head>
 <body data-page="guides-pitfalls">
@@ -53,34 +53,40 @@
   <a href="packages.html">Packages</a>
   <a href="updates.html">Updates</a>
 </nav>
-<div class="layout">
-  <nav class="side" id="side"><div class="group" data-group="site">
-  <p class="group-title">Site</p>
-  <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="learn.html" data-slug="learn">Learn</a></li><li><a href="language.html" data-slug="language">Language</a></li><li><a href="compiler.html" data-slug="compiler">Compiler</a></li><li><a href="languages.html" data-slug="languages">Languages</a></li><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li></ul>
+<div class="layout has-toc">
+  <nav class="side" id="side"><div class="group" data-group="Start">
+  <p class="group-title">Start</p>
+  <ul><li><a href="index.html" data-slug="index">Home</a></li><li><a href="guides-setup.html" data-slug="guides-setup">Set up the compiler</a></li><li><a href="learn.html" data-slug="learn">Learn Setu</a></li><li><a href="guides-overview.html" data-slug="guides-overview">What Setu Forge is</a></li></ul>
+  
 </div>
-<details class="fam"><summary>Targets <span class="count">17</span></summary><ul><li><a href="languages-js.html" data-slug="languages-js">JavaScript <span class="count">js</span></a></li><li><a href="languages-py.html" data-slug="languages-py">Python <span class="count">py</span></a></li><li><a href="languages-ts.html" data-slug="languages-ts">TypeScript <span class="count">ts</span></a></li><li><a href="languages-java.html" data-slug="languages-java">Java <span class="count">java</span></a></li><li><a href="languages-go.html" data-slug="languages-go">Go <span class="count">go</span></a></li><li><a href="languages-rust.html" data-slug="languages-rust">Rust <span class="count">rust</span></a></li><li><a href="languages-cs.html" data-slug="languages-cs">C# <span class="count">cs</span></a></li><li><a href="languages-cpp.html" data-slug="languages-cpp">C++ <span class="count">cpp</span></a></li><li><a href="languages-swift.html" data-slug="languages-swift">Swift <span class="count">swift</span></a></li><li><a href="languages-kotlin.html" data-slug="languages-kotlin">Kotlin <span class="count">kotlin</span></a></li><li><a href="languages-wasm.html" data-slug="languages-wasm">WebAssembly <span class="count">wasm</span></a></li><li><a href="languages-sql.html" data-slug="languages-sql">SQL <span class="count">sql</span></a></li><li><a href="languages-php.html" data-slug="languages-php">PHP <span class="count">php</span></a></li><li><a href="languages-ruby.html" data-slug="languages-ruby">Ruby <span class="count">ruby</span></a></li><li><a href="languages-lua.html" data-slug="languages-lua">Lua <span class="count">lua</span></a></li><li><a href="languages-dart.html" data-slug="languages-dart">Dart <span class="count">dart</span></a></li><li><a href="languages-zig.html" data-slug="languages-zig">Zig <span class="count">zig</span></a></li></ul></details>
-<div class="group" data-group="readme">
-  <p class="group-title">Overview</p>
-  <ul><li><a href="docs-index.html" data-slug="docs-index">All pages</a></li><li><a href="readme.html" data-slug="readme">Setu Forge</a></li></ul>
+<div class="group" data-group="Language">
+  <p class="group-title">Language</p>
+  <ul><li><a href="language.html" data-slug="language">The Setu language</a></li><li><a href="guides-errors.html" data-slug="guides-errors">Errors and warnings</a></li><li><a href="guides-pitfalls.html" data-slug="guides-pitfalls">Setu pitfalls by construct</a></li></ul>
+  
 </div>
-<div class="group" data-group="docs">
-  <p class="group-title">Docs</p>
-  <ul><li><a href="learn.html" data-slug="learn">Learn Setu</a></li><li><a href="readme-2.html" data-slug="readme-2">Documentation index</a></li></ul>
+<div class="group" data-group="Compiler">
+  <p class="group-title">Compiler</p>
+  <ul><li><a href="compiler.html" data-slug="compiler">How the compiler works</a></li><li><a href="guides-structure.html" data-slug="guides-structure">The repository layout</a></li><li><a href="guides-stdlib-effects.html" data-slug="guides-stdlib-effects">Stdlib effects and complexity</a></li></ul>
+  
 </div>
-<div class="group" data-group="audit">
-  <p class="group-title">audit</p>
-  <ul><li><a href="audit-repository-audit.html" data-slug="audit-repository-audit">Repository audit — Setu Forge</a></li></ul>
+<div class="group" data-group="Backends">
+  <p class="group-title">Backends</p>
+  <ul><li><a href="languages.html" data-slug="languages">Targets</a></li><li><a href="backends.html" data-slug="backends">Backends — generated documentation</a></li><li><a href="backends-feature-matrix.html" data-slug="backends-feature-matrix">Backend feature matrix</a></li></ul>
+  <details class="fam"><summary>Targets <span class="count">17</span></summary><ul><li><a href="languages-js.html" data-slug="languages-js">JavaScript <span class="count">js</span></a></li><li><a href="languages-py.html" data-slug="languages-py">Python <span class="count">py</span></a></li><li><a href="languages-ts.html" data-slug="languages-ts">TypeScript <span class="count">ts</span></a></li><li><a href="languages-java.html" data-slug="languages-java">Java <span class="count">java</span></a></li><li><a href="languages-go.html" data-slug="languages-go">Go <span class="count">go</span></a></li><li><a href="languages-rust.html" data-slug="languages-rust">Rust <span class="count">rust</span></a></li><li><a href="languages-cs.html" data-slug="languages-cs">C# <span class="count">cs</span></a></li><li><a href="languages-cpp.html" data-slug="languages-cpp">C++ <span class="count">cpp</span></a></li><li><a href="languages-swift.html" data-slug="languages-swift">Swift <span class="count">swift</span></a></li><li><a href="languages-kotlin.html" data-slug="languages-kotlin">Kotlin <span class="count">kotlin</span></a></li><li><a href="languages-wasm.html" data-slug="languages-wasm">WebAssembly <span class="count">wasm</span></a></li><li><a href="languages-sql.html" data-slug="languages-sql">SQL <span class="count">sql</span></a></li><li><a href="languages-php.html" data-slug="languages-php">PHP <span class="count">php</span></a></li><li><a href="languages-ruby.html" data-slug="languages-ruby">Ruby <span class="count">ruby</span></a></li><li><a href="languages-lua.html" data-slug="languages-lua">Lua <span class="count">lua</span></a></li><li><a href="languages-dart.html" data-slug="languages-dart">Dart <span class="count">dart</span></a></li><li><a href="languages-zig.html" data-slug="languages-zig">Zig <span class="count">zig</span></a></li></ul></details>
 </div>
-<div class="group" data-group="backends">
-  <p class="group-title">backends</p>
-  <ul><li><a href="backends-feature-matrix.html" data-slug="backends-feature-matrix">Backend feature matrix</a></li><li><a href="backends.html" data-slug="backends">Backends — generated documentation</a></li></ul>
+<div class="group" data-group="Tools">
+  <p class="group-title">Tools</p>
+  <ul><li><a href="cli.html" data-slug="cli">Command-line reference</a></li><li><a href="playground.html" data-slug="playground">Playground</a></li><li><a href="packages.html" data-slug="packages">Packages</a></li><li><a href="guides-build-apps.html" data-slug="guides-build-apps">Build an application, a library, a framework</a></li><li><a href="guides-convert-code.html" data-slug="guides-convert-code">Convert code: from another language to Setu, and from Setu to a target</a></li><li><a href="guides-migration.html" data-slug="guides-migration">Migrating between Setu language versions</a></li><li><a href="guides-recovery-runbook.html" data-slug="guides-recovery-runbook">Setu recovery runbook: what to do when a gate fails</a></li><li><a href="guides.html" data-slug="guides">Guides</a></li></ul>
+  
 </div>
-<div class="group" data-group="benchmark">
-  <p class="group-title">benchmark</p>
-  <ul><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report</a></li><li><a href="benchmark-token-benchmark-real-program.html" data-slug="benchmark-token-benchmark-real-program">Token benchmark — a real Setu program</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v2.html" data-slug="benchmark-token-benchmark-v2">Token benchmark report v2</a></li></ul>
+<div class="group" data-group="AI and agents">
+  <p class="group-title">AI and agents</p>
+  <ul><li><a href="agents.html" data-slug="agents">AI and agents</a></li></ul>
+  
 </div>
-<div class="group" data-group="diagnostics">
-  <p class="group-title">diagnostics <span class="count">499</span></p>
+<div class="group" data-group="Diagnostics">
+  <details class="fam"><summary>Diagnostics <span class="count">499</span></summary>
+  <ul><li><a href="diagnostics.html" data-slug="diagnostics">Diagnostics documentation</a></li></ul>
   <details class="fam"><summary>E10xx <span class="count">30</span></summary><ul><li><a href="diagnostics-e1001.html" data-slug="diagnostics-e1001">E1001 - Unterminated string literal</a></li><li><a href="diagnostics-e1002.html" data-slug="diagnostics-e1002">E1002 - Unterminated block comment</a></li><li><a href="diagnostics-e1003.html" data-slug="diagnostics-e1003">E1003 - Invalid escape sequence</a></li><li><a href="diagnostics-e1004.html" data-slug="diagnostics-e1004">E1004 - Invalid numeric literal</a></li><li><a href="diagnostics-e1005.html" data-slug="diagnostics-e1005">E1005 - Integer literal out of range</a></li><li><a href="diagnostics-e1006.html" data-slug="diagnostics-e1006">E1006 - Invalid hex digit</a></li><li><a href="diagnostics-e1007.html" data-slug="diagnostics-e1007">E1007 - Invalid binary digit</a></li><li><a href="diagnostics-e1008.html" data-slug="diagnostics-e1008">E1008 - Invalid octal digit</a></li><li><a href="diagnostics-e1009.html" data-slug="diagnostics-e1009">E1009 - Empty character literal</a></li><li><a href="diagnostics-e1010.html" data-slug="diagnostics-e1010">E1010 - Character literal too long</a></li><li><a href="diagnostics-e1011.html" data-slug="diagnostics-e1011">E1011 - Invalid unicode escape</a></li><li><a href="diagnostics-e1012.html" data-slug="diagnostics-e1012">E1012 - Unterminated raw string</a></li><li><a href="diagnostics-e1013.html" data-slug="diagnostics-e1013">E1013 - Invalid string interpolation brace</a></li><li><a href="diagnostics-e1014.html" data-slug="diagnostics-e1014">E1014 - Unexpected character</a></li><li><a href="diagnostics-e1015.html" data-slug="diagnostics-e1015">E1015 - Tab in a multi-line string indent</a></li><li><a href="diagnostics-e1016.html" data-slug="diagnostics-e1016">E1016 - Invalid identifier start</a></li><li><a href="diagnostics-e1017.html" data-slug="diagnostics-e1017">E1017 - Identifier contains an invalid character</a></li><li><a href="diagnostics-e1018.html" data-slug="diagnostics-e1018">E1018 - Unterminated template expression</a></li><li><a href="diagnostics-e1019.html" data-slug="diagnostics-e1019">E1019 - Invalid float exponent</a></li><li><a href="diagnostics-e1020.html" data-slug="diagnostics-e1020">E1020 - Float literal out of range</a></li><li><a href="diagnostics-e1021.html" data-slug="diagnostics-e1021">E1021 - Invalid suffix on numeric literal</a></li><li><a href="diagnostics-e1022.html" data-slug="diagnostics-e1022">E1022 - Line continuation not allowed here</a></li><li><a href="diagnostics-e1023.html" data-slug="diagnostics-e1023">E1023 - Nested block comment is not supported</a></li><li><a href="diagnostics-e1024.html" data-slug="diagnostics-e1024">E1024 - Byte order mark after the first byte</a></li><li><a href="diagnostics-e1025.html" data-slug="diagnostics-e1025">E1025 - Non-UTF-8 byte in source</a></li><li><a href="diagnostics-e1026.html" data-slug="diagnostics-e1026">E1026 - Carriage-return-only line ending</a></li><li><a href="diagnostics-e1027.html" data-slug="diagnostics-e1027">E1027 - Byte literal has an invalid escape</a></li><li><a href="diagnostics-e1028.html" data-slug="diagnostics-e1028">E1028 - Shebang line not first line</a></li><li><a href="diagnostics-e1029.html" data-slug="diagnostics-e1029">E1029 - Unknown escape in raw string</a></li><li><a href="diagnostics-e1030.html" data-slug="diagnostics-e1030">E1030 - Comment delimiter inside a doc comment</a></li></ul></details>
   <details class="fam"><summary>E20xx <span class="count">40</span></summary><ul><li><a href="diagnostics-e2001.html" data-slug="diagnostics-e2001">E2001 - Unexpected token</a></li><li><a href="diagnostics-e2002.html" data-slug="diagnostics-e2002">E2002 - Expected token</a></li><li><a href="diagnostics-e2003.html" data-slug="diagnostics-e2003">E2003 - Unclosed delimiter</a></li><li><a href="diagnostics-e2004.html" data-slug="diagnostics-e2004">E2004 - Missing closing brace</a></li><li><a href="diagnostics-e2005.html" data-slug="diagnostics-e2005">E2005 - Missing else in an if-expression</a></li><li><a href="diagnostics-e2006.html" data-slug="diagnostics-e2006">E2006 - Missing return type on a function</a></li><li><a href="diagnostics-e2007.html" data-slug="diagnostics-e2007">E2007 - Missing parameter type</a></li><li><a href="diagnostics-e2008.html" data-slug="diagnostics-e2008">E2008 - Duplicate parameter name</a></li><li><a href="diagnostics-e2009.html" data-slug="diagnostics-e2009">E2009 - Expected pattern in match arm</a></li><li><a href="diagnostics-e2010.html" data-slug="diagnostics-e2010">E2010 - Match arm is missing =&gt;</a></li><li><a href="diagnostics-e2011.html" data-slug="diagnostics-e2011">E2011 - Empty match is not allowed</a></li><li><a href="diagnostics-e2012.html" data-slug="diagnostics-e2012">E2012 - Expected block</a></li><li><a href="diagnostics-e2013.html" data-slug="diagnostics-e2013">E2013 - break outside a loop</a></li><li><a href="diagnostics-e2014.html" data-slug="diagnostics-e2014">E2014 - continue outside a loop</a></li><li><a href="diagnostics-e2015.html" data-slug="diagnostics-e2015">E2015 - return outside a function</a></li><li><a href="diagnostics-e2016.html" data-slug="diagnostics-e2016">E2016 - await outside an async context</a></li><li><a href="diagnostics-e2017.html" data-slug="diagnostics-e2017">E2017 - yield outside a generator</a></li><li><a href="diagnostics-e2018.html" data-slug="diagnostics-e2018">E2018 - defer in a constant context</a></li><li><a href="diagnostics-e2019.html" data-slug="diagnostics-e2019">E2019 - Attribute must precede a declaration</a></li><li><a href="diagnostics-e2020.html" data-slug="diagnostics-e2020">E2020 - Attribute target is not a declaration</a></li><li><a href="diagnostics-e2021.html" data-slug="diagnostics-e2021">E2021 - Invalid generic parameter list</a></li><li><a href="diagnostics-e2022.html" data-slug="diagnostics-e2022">E2022 - Expected type after a colon</a></li><li><a href="diagnostics-e2023.html" data-slug="diagnostics-e2023">E2023 - Expected expression after operator</a></li><li><a href="diagnostics-e2024.html" data-slug="diagnostics-e2024">E2024 - Double comma in an argument list</a></li><li><a href="diagnostics-e2025.html" data-slug="diagnostics-e2025">E2025 - Assignment target is not a place</a></li><li><a href="diagnostics-e2026.html" data-slug="diagnostics-e2026">E2026 - Invalid let pattern</a></li><li><a href="diagnostics-e2027.html" data-slug="diagnostics-e2027">E2027 - mut in a pattern is not allowed</a></li><li><a href="diagnostics-e2028.html" data-slug="diagnostics-e2028">E2028 - Expected module name</a></li><li><a href="diagnostics-e2029.html" data-slug="diagnostics-e2029">E2029 - Module name does not match path</a></li><li><a href="diagnostics-e2030.html" data-slug="diagnostics-e2030">E2030 - Import must name at least one item</a></li><li><a href="diagnostics-e2031.html" data-slug="diagnostics-e2031">E2031 - Wildcard import is not allowed</a></li><li><a href="diagnostics-e2032.html" data-slug="diagnostics-e2032">E2032 - Duplicate import of the same name</a></li><li><a href="diagnostics-e2033.html" data-slug="diagnostics-e2033">E2033 - Unknown effect name</a></li><li><a href="diagnostics-e2034.html" data-slug="diagnostics-e2034">E2034 - Empty effect list</a></li><li><a href="diagnostics-e2035.html" data-slug="diagnostics-e2035">E2035 - else without if</a></li><li><a href="diagnostics-e2036.html" data-slug="diagnostics-e2036">E2036 - catch without try</a></li><li><a href="diagnostics-e2037.html" data-slug="diagnostics-e2037">E2037 - Two else blocks for one if</a></li><li><a href="diagnostics-e2038.html" data-slug="diagnostics-e2038">E2038 - select arm type mismatch</a></li><li><a href="diagnostics-e2039.html" data-slug="diagnostics-e2039">E2039 - select needs at least one arm</a></li><li><a href="diagnostics-e2040.html" data-slug="diagnostics-e2040">E2040 - Item not allowed in an agent body</a></li></ul></details>
   <details class="fam"><summary>E29xx <span class="count">3</span></summary><ul><li><a href="diagnostics-e2901.html" data-slug="diagnostics-e2901">E2901 - Malformed syntax node</a></li><li><a href="diagnostics-e2902.html" data-slug="diagnostics-e2902">E2902 - Missing required clause</a></li><li><a href="diagnostics-e2903.html" data-slug="diagnostics-e2903">E2903 - Unsupported construct in the HIR</a></li></ul></details>
@@ -105,25 +111,21 @@
   <details class="fam"><summary>E99xx <span class="count">8</span></summary><ul><li><a href="diagnostics-e9901.html" data-slug="diagnostics-e9901">E9901 - Declaration not emitted by the Lua backend yet</a></li><li><a href="diagnostics-e9902.html" data-slug="diagnostics-e9902">E9902 - Construct not emitted by the Lua backend yet</a></li><li><a href="diagnostics-e9903.html" data-slug="diagnostics-e9903">E9903 - Operator has no Lua mapping</a></li><li><a href="diagnostics-e9904.html" data-slug="diagnostics-e9904">E9904 - Call target has no Lua form</a></li><li><a href="diagnostics-e9905.html" data-slug="diagnostics-e9905">E9905 - Import not mapped by the Lua backend</a></li><li><a href="diagnostics-e9906.html" data-slug="diagnostics-e9906">E9906 - Named argument has no Lua form</a></li><li><a href="diagnostics-e9907.html" data-slug="diagnostics-e9907">E9907 - Byte literal cannot be read</a></li><li><a href="diagnostics-e9908.html" data-slug="diagnostics-e9908">E9908 - Match pattern has no Lua form</a></li></ul></details>
   <details class="fam"><summary>other <span class="count">4</span></summary><ul><li><a href="diagnostics-families.html" data-slug="diagnostics-families">Diagnostic family guide</a></li><li><a href="diagnostics-messages.html" data-slug="diagnostics-messages">Diagnostic messages catalogue</a></li><li><a href="diagnostics.html" data-slug="diagnostics">Diagnostics documentation</a></li><li><a href="diagnostics-style-guide.html" data-slug="diagnostics-style-guide">Diagnostic message style guide</a></li></ul></details>
   <details class="fam"><summary>W10xx <span class="count">49</span></summary><ul><li><a href="diagnostics-w1001.html" data-slug="diagnostics-w1001">W1001 - Unused variable</a></li><li><a href="diagnostics-w1002.html" data-slug="diagnostics-w1002">W1002 - Unused import</a></li><li><a href="diagnostics-w1003.html" data-slug="diagnostics-w1003">W1003 - Unused function</a></li><li><a href="diagnostics-w1004.html" data-slug="diagnostics-w1004">W1004 - Unused parameter</a></li><li><a href="diagnostics-w1005.html" data-slug="diagnostics-w1005">W1005 - Unreachable code</a></li><li><a href="diagnostics-w1006.html" data-slug="diagnostics-w1006">W1006 - Unreachable match arm</a></li><li><a href="diagnostics-w1007.html" data-slug="diagnostics-w1007">W1007 - Shadowed variable</a></li><li><a href="diagnostics-w1008.html" data-slug="diagnostics-w1008">W1008 - Binding never mutated; use let</a></li><li><a href="diagnostics-w1009.html" data-slug="diagnostics-w1009">W1009 - Value is mutated but never read</a></li><li><a href="diagnostics-w1010.html" data-slug="diagnostics-w1010">W1010 - Redundant else after return</a></li><li><a href="diagnostics-w1011.html" data-slug="diagnostics-w1011">W1011 - Deeply nested if-let</a></li><li><a href="diagnostics-w1012.html" data-slug="diagnostics-w1012">W1012 - Float compared with ==</a></li><li><a href="diagnostics-w1013.html" data-slug="diagnostics-w1013">W1013 - Float used for money</a></li><li><a href="diagnostics-w1014.html" data-slug="diagnostics-w1014">W1014 - Integer division result used as float</a></li><li><a href="diagnostics-w1015.html" data-slug="diagnostics-w1015">W1015 - Lossy cast from int to float</a></li><li><a href="diagnostics-w1016.html" data-slug="diagnostics-w1016">W1016 - String concatenation in a loop</a></li><li><a href="diagnostics-w1017.html" data-slug="diagnostics-w1017">W1017 - Index loop over a list</a></li><li><a href="diagnostics-w1018.html" data-slug="diagnostics-w1018">W1018 - Lookup then insert on a map</a></li><li><a href="diagnostics-w1019.html" data-slug="diagnostics-w1019">W1019 - Unnecessary copy</a></li><li><a href="diagnostics-w1020.html" data-slug="diagnostics-w1020">W1020 - Deep recursion without @tailcall</a></li><li><a href="diagnostics-w1021.html" data-slug="diagnostics-w1021">W1021 - Blocking call inside an async function</a></li><li><a href="diagnostics-w1022.html" data-slug="diagnostics-w1022">W1022 - Lock held across an await</a></li><li><a href="diagnostics-w1023.html" data-slug="diagnostics-w1023">W1023 - Unbounded channel</a></li><li><a href="diagnostics-w1024.html" data-slug="diagnostics-w1024">W1024 - Select without a timeout</a></li><li><a href="diagnostics-w1025.html" data-slug="diagnostics-w1025">W1025 - Spawn without a task group</a></li><li><a href="diagnostics-w1026.html" data-slug="diagnostics-w1026">W1026 - Panic reachable from a public function</a></li><li><a href="diagnostics-w1027.html" data-slug="diagnostics-w1027">W1027 - Error value ignored</a></li><li><a href="diagnostics-w1028.html" data-slug="diagnostics-w1028">W1028 - Catch-all handler hides error types</a></li><li><a href="diagnostics-w1029.html" data-slug="diagnostics-w1029">W1029 - Contract is trivially true</a></li><li><a href="diagnostics-w1030.html" data-slug="diagnostics-w1030">W1030 - Contract refers to a side effect</a></li><li><a href="diagnostics-w1031.html" data-slug="diagnostics-w1031">W1031 - Unnecessary unsafe</a></li><li><a href="diagnostics-w1032.html" data-slug="diagnostics-w1032">W1032 - Unsafe block without a safety comment</a></li><li><a href="diagnostics-w1033.html" data-slug="diagnostics-w1033">W1033 - Extern call without an effect annotation</a></li><li><a href="diagnostics-w1034.html" data-slug="diagnostics-w1034">W1034 - Deprecated item used</a></li><li><a href="diagnostics-w1035.html" data-slug="diagnostics-w1035">W1035 - Deprecated item without a replacement</a></li><li><a href="diagnostics-w1036.html" data-slug="diagnostics-w1036">W1036 - Attribute contradicts a lint directive</a></li><li><a href="diagnostics-w1037.html" data-slug="diagnostics-w1037">W1037 - Lint allow without a reason</a></li><li><a href="diagnostics-w1038.html" data-slug="diagnostics-w1038">W1038 - Public item without a doc comment</a></li><li><a href="diagnostics-w1039.html" data-slug="diagnostics-w1039">W1039 - Doc comment link is broken</a></li><li><a href="diagnostics-w1040.html" data-slug="diagnostics-w1040">W1040 - Doc comment example does not compile</a></li><li><a href="diagnostics-w1041.html" data-slug="diagnostics-w1041">W1041 - Agent budget is likely too small</a></li><li><a href="diagnostics-w1042.html" data-slug="diagnostics-w1042">W1042 - Prompt contains an unescaped user value</a></li><li><a href="diagnostics-w1043.html" data-slug="diagnostics-w1043">W1043 - Context pack has a low-value item at the top</a></li><li><a href="diagnostics-w1044.html" data-slug="diagnostics-w1044">W1044 - Retry loop without a backoff</a></li><li><a href="diagnostics-w1045.html" data-slug="diagnostics-w1045">W1045 - Tool has no declared error type</a></li><li><a href="diagnostics-w1046.html" data-slug="diagnostics-w1046">W1046 - Unprovable contract obligation</a></li><li><a href="diagnostics-w1047.html" data-slug="diagnostics-w1047">W1047 - Closure captures a mutable binding</a></li><li><a href="diagnostics-w1050.html" data-slug="diagnostics-w1050">W1050 - Duplicate helper function</a></li><li><a href="diagnostics-w1051.html" data-slug="diagnostics-w1051">W1051 - Budget field is not a known cap</a></li></ul></details>
+  </details>
 </div>
-<div class="group" data-group="fleet">
-  <p class="group-title">fleet</p>
-  <ul><li><a href="fleet-metrics.html" data-slug="fleet-metrics">Fleet agent metrics</a></li><li><a href="fleet.html" data-slug="fleet">Fleet — generated documentation</a></li></ul>
-</div>
-<div class="group" data-group="guides">
-  <p class="group-title">guides</p>
-  <ul><li><a href="guides-build-apps.html" data-slug="guides-build-apps">Build an application, a library, a framework</a></li><li><a href="guides-convert-code.html" data-slug="guides-convert-code">Convert code: from another language to Setu, and from Setu to a target</a></li><li><a href="guides-errors.html" data-slug="guides-errors">Errors and warnings</a></li><li><a href="guides-migration.html" data-slug="guides-migration">Migrating between Setu language versions</a></li><li><a href="guides-overview.html" data-slug="guides-overview">What Setu Forge is</a></li><li><a href="guides-pitfalls.html" data-slug="guides-pitfalls">Setu pitfalls by construct</a></li><li><a href="guides.html" data-slug="guides">Guides</a></li><li><a href="guides-recovery-runbook.html" data-slug="guides-recovery-runbook">Setu recovery runbook: what to do when a gate fails</a></li><li><a href="guides-setup.html" data-slug="guides-setup">Set up the compiler</a></li><li><a href="guides-stdlib-effects.html" data-slug="guides-stdlib-effects">Stdlib effects and complexity</a></li><li><a href="guides-structure.html" data-slug="guides-structure">The repository layout</a></li></ul>
-</div>
-<div class="group" data-group="setu-plan">
-  <p class="group-title">setu plan</p>
-  <ul><li><a href="setu-plan-index.html" data-slug="setu-plan-index">Setu Forge documentation set - master index</a></li><li><a href="setu-plan.html" data-slug="setu-plan">Setu Forge - the plan and its documents</a></li></ul>
-</div>
-<div class="group" data-group="teaching">
-  <p class="group-title">teaching</p>
+<div class="group" data-group="Examples">
+  <p class="group-title">Examples</p>
   <ul><li><a href="teaching.html" data-slug="teaching">The Setu teaching set</a></li></ul>
+  
+</div>
+<div class="group" data-group="Project">
+  <p class="group-title">Project</p>
+  <ul><li><a href="goals.html" data-slug="goals">Goals</a></li><li><a href="updates.html" data-slug="updates">Updates</a></li><li><a href="benchmark.html" data-slug="benchmark">Token benchmark report</a></li><li><a href="benchmark-token-benchmark-v1.html" data-slug="benchmark-token-benchmark-v1">Token benchmark report v1</a></li><li><a href="benchmark-token-benchmark-v2.html" data-slug="benchmark-token-benchmark-v2">Token benchmark report v2</a></li><li><a href="benchmark-token-benchmark-real-program.html" data-slug="benchmark-token-benchmark-real-program">Token benchmark — a real Setu program</a></li><li><a href="fleet.html" data-slug="fleet">Fleet — generated documentation</a></li><li><a href="fleet-metrics.html" data-slug="fleet-metrics">Fleet agent metrics</a></li><li><a href="audit-repository-audit.html" data-slug="audit-repository-audit">Repository audit — Setu Forge</a></li><li><a href="setu-plan.html" data-slug="setu-plan">Setu Forge - the plan and its documents</a></li><li><a href="setu-plan-index.html" data-slug="setu-plan-index">Setu Forge documentation set - master index</a></li><li><a href="docs-index.html" data-slug="docs-index">All pages</a></li><li><a href="readme-2.html" data-slug="readme-2">Documentation index</a></li><li><a href="readme.html" data-slug="readme">Setu Forge</a></li></ul>
+  
 </div></nav>
   <main class="content" id="main">
-    <p class="crumbs"><a href="index.html">Setu Forge</a> / guides</p>
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#how-to-read-an-entry">How to read an entry</a></li><li class="l2"><a href="#let-and-const">let and const</a></li><li class="l2"><a href="#if-and-else">if and else</a></li><li class="l2"><a href="#match">match</a></li><li class="l2"><a href="#loops-for-and-while">Loops: for and while</a></li><li class="l2"><a href="#defer">defer</a></li><li class="l2"><a href="#functions">Functions</a></li><li class="l2"><a href="#closures">Closures</a></li><li class="l2"><a href="#option-and-result">Option and Result</a></li><li class="l2"><a href="#structs-and-enums">Structs and enums</a></li><li class="l2"><a href="#effects">Effects</a></li><li class="l2"><a href="#generics">Generics</a></li><li class="l2"><a href="#propagation">? propagation</a></li><li class="l2"><a href="#if-let">if let</a></li><li class="l2"><a href="#known-gaps-at-a-glance">Known gaps at a glance</a></li><li class="l2"><a href="#related">Related</a></li></ul></details>
+    <p class="crumbs"><a href="index.html">Setu Forge</a> / Language / Setu pitfalls by construct</p>
 <article class="md"><h1>Setu pitfalls by construct</h1>
 <p><strong>Doc ID:</strong> GUIDE-001 | <strong>Type:</strong> guide | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-140.md">WP-140</a></p>
 <blockquote>
@@ -138,12 +140,12 @@ in three parts:</p>
 <li><strong>What happens</strong> — what <code>setuc check</code> prints for that program, with the diagnostic code.</li>
 <li><strong>What to do instead</strong> — the form that is accepted today.</li>
 </ul>
-<h2>How to read an entry</h2>
+<h2 id="how-to-read-an-entry">How to read an entry</h2>
 <p>Every program in this guide was run through this repository&#39;s compiler:</p>
-<pre><code>node dist/src/cli.js check &lt;file&gt;            # the diagnostics quoted under &quot;What happens&quot;
+<div class="codeblock"><div class="code-head"><span>text</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code>node dist/src/cli.js check &lt;file&gt;            # the diagnostics quoted under &quot;What happens&quot;
 node dist/src/cli.js build &lt;file&gt; --target js
 node dist/src/cli.js run &lt;file&gt;
-</code></pre>
+</code></pre></div>
 <p>The code and the exit status in &quot;What happens&quot; are what that command printed on the compiler in
 this repository (Node 20). They are not copied from the plan.</p>
 <p>Where the compiler and the language reference disagree, the entry says so and calls it a <strong>known
@@ -159,16 +161,16 @@ it.</li>
 </ul>
 <p>That split is why a struct constructor can print a type error and still build (see
 <a href="#structs-and-enums">Structs and enums</a>).</p>
-<h2><code>let</code> and <code>const</code></h2>
+<h2 id="let-and-const"><code>let</code> and <code>const</code></h2>
 <p><strong>Pitfall.</strong> Changing the value of a name bound with <code>let</code>, or of a <code>const</code>.</p>
-<pre><code class="language-setu">fn main() -&gt; int {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn main() -&gt; int {
   let x = 1
   x = 2
   return x
 }
 
 print(main())
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>setuc check</code> reports <strong><code>E4026</code> &quot;Cannot mutate an immutable binding&quot;</strong> at the
 target of the assignment and exits 1 — <code>let</code> introduces an immutable binding, and rebinding the
 name is a compile error (LANG-031). No module is emitted. The same code is reported for a <code>const</code>
@@ -181,13 +183,13 @@ name in an inner block is legal and is not reported either — the reference&#39
 implemented.</p>
 <p><strong>What to do instead.</strong> Write <code>let mut x = 1</code> when the value changes; the mutation is then
 intended, and a wrong-typed assignment is still <code>E4002</code>.</p>
-<h2><code>if</code> and <code>else</code></h2>
+<h2 id="if-and-else"><code>if</code> and <code>else</code></h2>
 <p><strong>Pitfall.</strong> Using <code>if</code> as a value with no <code>else</code>, or with two branches of different types.</p>
-<pre><code class="language-setu">fn pick(n: int) -&gt; int {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn pick(n: int) -&gt; int {
   let v = if n &gt; 0 { &quot;pos&quot; }
   return n
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E2005</code> — &quot;Missing else in an if-expression&quot; — on the <code>if</code>, plus <code>E4012</code> on the
 <code>let</code> for the binding it could not type, and the parser&#39;s recovery diagnostics for the same spot.
 With an <code>else</code> whose branch has another type — <code>if n &gt; 0 { &quot;pos&quot; } else { 0 }</code> — the report is
@@ -196,9 +198,9 @@ With an <code>else</code> whose branch has another type — <code>if n &gt; 0 { 
 <p><strong>What to do instead.</strong> Give the <code>if</code> an <code>else</code> and make both branches the same type. Use <code>if</code> as
 a statement when there is nothing to choose. Write the condition as a comparison (<code>if n &gt; 0</code>);
 the checker does not treat a number as a truth value.</p>
-<h2><code>match</code></h2>
+<h2 id="match"><code>match</code></h2>
 <p><strong>Pitfall.</strong> A <code>match</code> that does not cover every case of the value it matches on.</p>
-<pre><code class="language-setu">enum Colour {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">enum Colour {
   Red,
   Green,
   Blue
@@ -212,7 +214,7 @@ fn name(c: Colour) -&gt; string {
 }
 
 print(name(Colour.Red))
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>match</code> works: <code>setuc build --target js</code> emits the module and <code>setuc run</code>
 prints <code>red</code>. The missing <code>Blue</code> arm is a <strong>compile error</strong>: <code>setuc check</code> reports the
 exhaustiveness checker&#39;s <em>Non-exhaustive match</em> — cause &quot;A match does not cover every case of the
@@ -239,10 +241,10 @@ gap.</strong> An arm that calls something — <code>6 =&gt; print(&quot;weekend&
 <p><strong>What to do instead.</strong> Always write a <code>_</code> arm, or every case, so the program cannot fall through
 at run time. Case patterns may be written bare (<code>Red =&gt; …</code>) or qualified (<code>Colour.Red =&gt; …</code>);
 both check clean, and the qualified form is the one the reference shows.</p>
-<h2>Loops: <code>for</code> and <code>while</code></h2>
+<h2 id="loops-for-and-while">Loops: <code>for</code> and <code>while</code></h2>
 <p><strong>Pitfall.</strong> Using <code>break</code> or <code>continue</code> inside a loop body, labelling a loop, iterating a string,
 or a <code>while</code> condition that is not a <code>bool</code>.</p>
-<pre><code class="language-setu">fn total(xs: list[int]) -&gt; int {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn total(xs: list[int]) -&gt; int {
   let mut acc = 0
   for x in xs {
     if x &lt; 0 {
@@ -252,7 +254,7 @@ or a <code>while</code> condition that is not a <code>bool</code>.</p>
   }
   return acc
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>break</code> and <code>continue</code> parse, type-check and run: the snippet above is
 accepted, and <code>if x &lt; 0 { continue }</code> skips the iteration. A <code>break</code> or <code>continue</code> with no loop
 around it is <code>E2013</code> / <code>E2014</code>. Loops can be labelled too — <code>outer: for x in xs { … break outer }</code>
@@ -272,17 +274,17 @@ condition as a <code>bool</code>, and let the condition end the loop rather than
 return from the function, or fold the test into the condition (<code>while i &lt; n and not done</code>). Count
 the elements with a <code>for</code> loop and a counter rather than <code>len</code>, and build a list with a literal
 rather than <code>push</code>.</p>
-<h2><code>defer</code></h2>
+<h2 id="defer"><code>defer</code></h2>
 <p><strong>Pitfall.</strong> Expecting a <code>defer</code> to run where it is written, or writing one in a function that
 declares no effect.</p>
-<pre><code class="language-setu">fn greet() -&gt; int {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn greet() -&gt; int {
   defer print(&quot;bye&quot;)
   print(&quot;hi&quot;)
   return 0
 }
 
 print(greet())
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>setuc check</code> reports <code>E5002</code> &quot;Effect in a pure function&quot; on each of the two
 <code>print</code> calls — the deferred one and the plain one — because <code>print</code> is an effect and <code>greet</code>
 declares none. That is an <strong>analysis</strong> error: <code>setuc build --target js</code> still emits the module
@@ -295,15 +297,15 @@ runs at the end of the module.</p>
 deferred call needs, and put the deferred call in the same block as the code it is meant to run
 after. Do not use <code>defer</code> in place of a plain sequence of statements when the order is what you
 care about.</p>
-<h2>Functions</h2>
+<h2 id="functions">Functions</h2>
 <p><strong>Pitfall.</strong> Calling a function with the wrong number or type of arguments, or declaring one
 without a return type.</p>
-<pre><code class="language-setu">fn add(a: int, b: int) -&gt; int { a + b }
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn add(a: int, b: int) -&gt; int { a + b }
 
 fn main() -&gt; int {
   return add(1)
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E4005</code> &quot;Wrong number of arguments&quot;. A wrong argument type is <code>E4004</code>, a
 returned value of the wrong type <code>E4003</code>, a <code>fn</code> with no <code>-&gt; type</code> <code>E2006</code>, a parameter with no
 type <code>E2007</code>, two items with one name <code>E3003</code>, and a call of something that is not a function
@@ -311,10 +313,10 @@ type <code>E2007</code>, two items with one name <code>E3003</code>, and a call 
 <p><strong>What to do instead.</strong> Write the signature out in full — the reference says inference never
 crosses a function boundary, and the checker agrees — and pass exactly the arguments the
 signature names. Convert explicitly: the checker does not widen <code>int</code> to <code>float</code> for you.</p>
-<h2>Closures</h2>
+<h2 id="closures">Closures</h2>
 <p><strong>Pitfall.</strong> Expecting a closure to capture a <code>let mut</code> local and mutate it, and assuming closure
 parameters need annotations.</p>
-<pre><code class="language-setu">fn counter() -&gt; int {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn counter() -&gt; int {
   let mut total: int = 0
   let bump = fn(d: int) { total += d }
   bump(1)
@@ -322,7 +324,7 @@ parameters need annotations.</p>
 }
 
 print(counter())
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>setuc check</code> passes with 0 diagnostics, and <code>setuc run</code> prints <code>1</code>: on the
 JavaScript target the mutation of the captured local is visible in the enclosing function. The
 reference says a closure captures the locals around it by value; the checker has no capture
@@ -333,14 +335,14 @@ declarations, not for lambdas.</p>
 <p><strong>What to do instead.</strong> Prefer a closure that reads outer values and returns a result over one
 that mutates a captured local; pass the changing value in as an argument. Annotate closure
 parameters anyway, so the signature survives a change of checker.</p>
-<h2>Option and Result</h2>
+<h2 id="option-and-result">Option and Result</h2>
 <p><strong>Pitfall.</strong> Building an Option with <code>Some(x)</code> or a Result with <code>Ok(x)</code> / <code>Err(e)</code>, and calling
 <code>.unwrap()</code>.</p>
-<pre><code class="language-setu">fn main() -&gt; int {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn main() -&gt; int {
   let maybe: int? = none
   return maybe.unwrap()
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E4019</code> &quot;Field access on a non-struct&quot; on <code>maybe.unwrap()</code> — the type checker
 does not model the Option methods. <code>Some(5)</code>, <code>Ok(1)</code> and <code>Err(e)</code> are <code>E3001</code> (unresolved name)
 followed by <code>E4018</code>: the prelude&#39;s constructors are not in scope in this build. <code>let x: int? = 5</code>
@@ -351,10 +353,10 @@ on a value that is not optional is <code>E4021</code>), and <code>if let</code> 
 <p><strong>What to do instead.</strong> Annotate every <code>none</code> (<code>let x: int? = none</code>). Use <code>??</code> for a default and
 <code>if let</code> or <code>match</code> to unwrap. Do not write <code>.unwrap()</code> or <code>.unwrap_or()</code> until the Option methods
 are modelled; do not write <code>Some(…)</code>, <code>Ok(…)</code> or <code>Err(…)</code> in this build.</p>
-<h2>Structs and enums</h2>
+<h2 id="structs-and-enums">Structs and enums</h2>
 <p><strong>Pitfall.</strong> Writing a struct literal with field names, reading a field the struct does not have,
 and building an enum value.</p>
-<pre><code class="language-setu">struct Point {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">struct Point {
   x: int,
   y: int
 }
@@ -363,7 +365,7 @@ fn main() -&gt; int {
   let p = Point { x: 1, y: 2 }
   return p.x
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E2001</code> at the <code>{</code>: a struct is built positionally, <code>Point(1, 2)</code>, and the brace
 literal does not parse. The field name <code>x</code> inside the braces is <code>E3001</code>, and the <code>p.x</code> after it is
 <code>E4019</code> (the <code>let</code> it reads was never bound). Fields go one per line with a comma; the same goes
@@ -379,13 +381,13 @@ on a non-struct — is closed. <strong>Known gap</strong>: the named-field struc
 <p><strong>What to do instead.</strong> Declare fields and cases one per line with commas. Construct structs
 positionally and read fields by their declared names. Write enum values qualified
 (<code>Colour.Red</code>), which is the form the reference shows.</p>
-<h2>Effects</h2>
+<h2 id="effects">Effects</h2>
 <p><strong>Pitfall.</strong> Calling <code>print</code> from a function with no effect clause, and declaring an effect of your
 own.</p>
-<pre><code class="language-setu">fn shout(s: string) -&gt; unit {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn shout(s: string) -&gt; unit {
   print(s)
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E5002</code> &quot;Effect in a pure function&quot;. With a clause that does not list the
 effect the report is <code>E5001</code>; a pure function that calls a function declaring an effect is
 <code>E5008</code>. An effect name that is not one of the seven standard effects is <code>E2033</code> — today the
@@ -395,10 +397,10 @@ a user-declared effect cannot be written yet.</p>
 <p><strong>What to do instead.</strong> Add <code>effect[io]</code> — or the effect the call needs — to the signature of the
 function that makes the call, and to every caller up to the entry point. Use one of the seven
 standard names, and leave the declaration of a new effect for the work package that adds it.</p>
-<h2>Generics</h2>
+<h2 id="generics">Generics</h2>
 <p><strong>Pitfall.</strong> Expecting the bound to be checked where the generic is called, and writing a
 recursive generic type.</p>
-<pre><code class="language-setu">trait Ord {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">trait Ord {
   fn cmp(self: int, other: int) -&gt; int
 }
 
@@ -414,7 +416,7 @@ fn main() -&gt; int {
   let x = largest(1, 2)
   return 0
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>ok (0 diagnostics)</code>: <code>int</code> has no <code>Ord</code> impl, and the call passes. A bound is
 checked where the type is written out — <code>fn take(b: Box[Plain]) -&gt; int</code> with <code>struct Box[T: Ord]</code>
 is <code>E4011</code> — which is the rule the reference states as &quot;bounds are checked at the definition, not
@@ -423,9 +425,9 @@ generic such as <code>struct Node { next: Node? }</code> passes where the refere
 <strong>Known gap</strong> for the call-site bound and the recursion bound.</p>
 <p><strong>What to do instead.</strong> Satisfy the bound where you name the type, and add the impl for the type
 you pass. Check the bound at the call site by hand until the checker reports it.</p>
-<h2><code>?</code> propagation</h2>
+<h2 id="propagation"><code>?</code> propagation</h2>
 <p><strong>Pitfall.</strong> Using <code>?</code> on a <code>Result</code>.</p>
-<pre><code class="language-setu">fn parse(s: string) -&gt; Result[int, string] {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn parse(s: string) -&gt; Result[int, string] {
   return 0
 }
 
@@ -433,7 +435,7 @@ fn load(s: string) -&gt; Result[int, string] {
   let n = parse(s)?
   return n
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E4021</code> &quot;Cannot unwrap a non-optional&quot; on <code>parse(s)?</code>: the type checker knows
 <code>T?</code> as the optional type and does not model <code>Result</code>, so <code>?</code> on a Result is treated as unwrapping
 something that is not optional. The same gap makes <code>return 0</code> from a <code>-&gt; Result[int, string]</code>
@@ -444,12 +446,12 @@ that returns neither an Option nor a Result — <code>fn greet(name: string?) -&
 not run. <strong>Known gaps.</strong></p>
 <p><strong>What to do instead.</strong> For a <code>T?</code>, use <code>??</code> — <code>fn greet(name: string?) -&gt; string { return name ?? &quot;anonymous&quot; }</code> is clean — or <code>if let</code> / <code>match</code>. For a <code>Result</code>, do not use <code>?</code> in this
 build: write the success and error paths out with <code>match</code> and <code>return</code>.</p>
-<h2><code>if let</code></h2>
+<h2 id="if-let"><code>if let</code></h2>
 <p><strong>Pitfall.</strong> Writing <code>if let Some(n) = count</code>, and using <code>if let</code> with a <code>return</code> in each branch.</p>
-<pre><code class="language-setu">fn describe(count: int?) -&gt; string {
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">fn describe(count: int?) -&gt; string {
   if let Some(n) = count { &quot;some&quot; } else { &quot;none&quot; }
 }
-</code></pre>
+</code></pre></div>
 <p><strong>What happens.</strong> <code>E2002</code> &quot;Expected &#39;=&#39; after the pattern of an &#39;if let&#39;&quot; and <code>E3001</code> on <code>Some</code>:
 the pattern grammar has no payload pattern, so <code>Some(n)</code> is not a pattern. The parser says so in
 its own source. <strong>Known gap.</strong></p>
@@ -462,7 +464,7 @@ branches each <code>return</code> is reported <code>E4003</code> on the whole ex
 <p><strong>What to do instead.</strong> Bind a plain name (<code>if let n = count</code>), use the block-value form and let
 the function return the <code>if let</code>, and keep both branches the same type. Pass an Option in rather
 than a plain value.</p>
-<h2>Known gaps at a glance</h2>
+<h2 id="known-gaps-at-a-glance">Known gaps at a glance</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -527,7 +529,7 @@ than a plain value.</p>
 <td><code>if let Some(n) = …</code></td>
 </tr>
 </tbody></table></div>
-<h2>Related</h2>
+<h2 id="related">Related</h2>
 <ul>
 <li><a href="guides.html">Guides index</a></li>
 <li><a href="diagnostics-messages.html">Diagnostic messages catalogue</a> — every message the compiler
@@ -550,12 +552,14 @@ defines today, including the codes whose plan pages do not exist yet</li>
 <li>Plan: <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-140.md">WP-140</a></li>
 </ul>
 </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="guides-errors.html"><span>Previous</span><b>Errors and warnings</b></a><a class="next" href="compiler.html"><span>Next</span><b>How the compiler works</b></a></nav>
     <footer class="foot">
       <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/guides/pitfalls.md">Edit docs/guides/pitfalls.md on GitHub</a>
       <span>·</span>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#how-to-read-an-entry">How to read an entry</a></li><li class="l2"><a href="#let-and-const">let and const</a></li><li class="l2"><a href="#if-and-else">if and else</a></li><li class="l2"><a href="#match">match</a></li><li class="l2"><a href="#loops-for-and-while">Loops: for and while</a></li><li class="l2"><a href="#defer">defer</a></li><li class="l2"><a href="#functions">Functions</a></li><li class="l2"><a href="#closures">Closures</a></li><li class="l2"><a href="#option-and-result">Option and Result</a></li><li class="l2"><a href="#structs-and-enums">Structs and enums</a></li><li class="l2"><a href="#effects">Effects</a></li><li class="l2"><a href="#generics">Generics</a></li><li class="l2"><a href="#propagation">? propagation</a></li><li class="l2"><a href="#if-let">if let</a></li><li class="l2"><a href="#known-gaps-at-a-glance">Known gaps at a glance</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

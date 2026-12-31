@@ -38,8 +38,8 @@ import {
   parsePlanDocument,
   renderOwnerCheckReport,
   runOwnerCheck,
-} from "../../src/fleet/owner-check.js";
-import { FLEET_REGISTRY_PATH, loadRegistry } from "../../src/fleet/registry.js";
+} from "../../process/fleet/owner-check.js";
+import { FLEET_REGISTRY_PATH, loadRegistry } from "../../process/fleet/registry.js";
 
 /** The compiled test runs from dist/tests/fleet, so the repository root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

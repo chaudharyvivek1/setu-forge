@@ -26,7 +26,7 @@
       },
       "status": "pinned",
       "scope": [
-        "src/ledger/**"
+        "process/ledger/**"
       ]
     },
     {
@@ -57,7 +57,7 @@
       },
       "status": "waived",
       "scope": [
-        "src/checkpoint/**"
+        "process/checkpoint/**"
       ],
       "waivedReason": "the format bumps to version 2 in WP-118"
     },

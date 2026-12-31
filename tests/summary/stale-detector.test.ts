@@ -54,9 +54,9 @@ import {
   summaryHash,
   type SummaryCache,
   type SummaryCacheStore,
-} from "../../src/summary/cache.js";
-import { emitModuleSummary } from "../../src/summary/emit.js";
-import type { Summary } from "../../src/summary/format.js";
+} from "../../process/summary/cache.js";
+import { emitModuleSummary } from "../../process/summary/emit.js";
+import type { Summary } from "../../process/summary/format.js";
 import {
   classifyStaleSummary,
   createStaleSummaryDetector,
@@ -67,7 +67,7 @@ import {
   type StaleDetectorReport,
   type StaleEntryVerdict,
   type SummaryComputer,
-} from "../../src/summary/stale-detector.js";
+} from "../../process/summary/stale-detector.js";
 
 /** The compiled test runs from dist/tests/summary, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

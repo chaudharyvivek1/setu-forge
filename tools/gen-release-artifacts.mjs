@@ -3,7 +3,7 @@
  *
  * Plan: `docs/setu-plan/07-engineering/workpackages/WP-109.md` — "Release checklist, artifacts and
  * hashes." `docs/setu-plan/05-agents/release-agent.md` — "Owns the release checklist, version
- * bumps and the artifact hashes." The checklist itself is `src/release/checklist.ts`; this tool
+ * bumps and the artifact hashes." The checklist itself is `process/release/checklist.ts`; this tool
  * is the artifacts and the hashes, and `tests/release/checklist.test.ts` is the acceptance test.
  *
  * What is hashed
@@ -11,6 +11,7 @@
  * The release file set, and nothing else:
  *
  *   dist/src/**      the built compiler (`npm run build` writes it)
+ *   dist/process/**  the built process code the CLI imports
  *   package.json     the name, the version, the bin, the license, the author
  *   LICENSE
  *   README.md
@@ -60,8 +61,11 @@ import { gzipSync } from "node:zlib";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = resolve(HERE, "..");
 
-/** The folder the built compiler lives in, and the files that go with it. */
+/** The folders the build writes — the compiler, and the process code the CLI imports — and the
+ *  files that go with them. */
 export const COMPILER_DIR = "dist/src";
+export const PROCESS_DIR = "dist/process";
+const BUILD_DIRS = Object.freeze([COMPILER_DIR, PROCESS_DIR]);
 export const RELEASE_ROOT_FILES = Object.freeze(["package.json", "LICENSE", "README.md", "CHANGELOG.md"]);
 
 /** The default output folder, relative to the repository root. */
@@ -111,18 +115,20 @@ function walkFiles(root, folder) {
   return out.sort(byPath);
 }
 
-/** The release file set of `root`: the built compiler and the four root files, sorted by path. */
+/** The release file set of `root`: the build and the four root files, sorted by path. */
 export function collectReleaseFiles(root) {
   const files = [];
-  const compilerDir = join(root, COMPILER_DIR);
-  if (!existsSync(compilerDir)) {
-    throw new UsageError(`${COMPILER_DIR} is not built — run npm run build first (looked in ${compilerDir})`);
+  for (const dir of BUILD_DIRS) {
+    const built = join(root, dir);
+    if (!existsSync(built)) {
+      throw new UsageError(`${dir} is not built — run npm run build first (looked in ${built})`);
+    }
+    const found = walkFiles(root, dir);
+    if (found.length === 0) {
+      throw new UsageError(`${dir} holds no files — run npm run build first`);
+    }
+    files.push(...found);
   }
-  const compiler = walkFiles(root, COMPILER_DIR);
-  if (compiler.length === 0) {
-    throw new UsageError(`${COMPILER_DIR} holds no files — run npm run build first`);
-  }
-  files.push(...compiler);
   for (const name of RELEASE_ROOT_FILES) {
     if (!existsSync(join(root, name))) throw new UsageError(`${name} is missing from ${root}`);
     files.push(name);

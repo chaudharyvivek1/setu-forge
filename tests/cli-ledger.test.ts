@@ -23,8 +23,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { LEDGER_SUBCOMMANDS, USAGE, run, type CliIo } from "../src/cli.js";
-import { LEDGER_HEADER_LINES } from "../src/ledger/format.js";
-import { parseLedger, writeLedger } from "../src/ledger/writer.js";
+import { LEDGER_HEADER_LINES } from "../process/ledger/format.js";
+import { parseLedger, writeLedger } from "../process/ledger/writer.js";
 
 /** The compiled test runs from dist/tests, so the fixtures are two levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

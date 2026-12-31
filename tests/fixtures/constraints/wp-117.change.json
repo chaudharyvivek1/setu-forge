@@ -1,12 +1,12 @@
 {
   "changedPaths": [
     "src/api/emit.ts",
-    "src/ledger/writer.ts",
+    "process/ledger/writer.ts",
     "src/cli.ts"
   ],
   "presentPaths": [
     "src/api/emit.ts",
-    "src/ledger/writer.ts",
+    "process/ledger/writer.ts",
     "src/cli.ts",
     "tests/ledger/writer.test.ts"
   ],

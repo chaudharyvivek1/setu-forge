@@ -82,7 +82,7 @@
  * in-memory and unbounded — a long run is a long trace — and it never drops or rewrites a span it
  * already holds: a trace that lost spans is not a trace.
  */
-import type { HandoffProblem } from "../handoff/schema.js";
+import type { HandoffProblem } from "../../process/handoff/schema.js";
 
 /** The four kinds of span the plan records: a step of an agent, a tool call, a model call and a
  *  handoff. The list is the order `SPAN_KINDS` reports them in. */

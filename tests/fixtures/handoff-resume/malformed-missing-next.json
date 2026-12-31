@@ -3,7 +3,7 @@
   "taskId": "long-task-301",
   "goal": "Resume a session from a handoff payload and rebuild its context",
   "done": [
-    "the resume context type and the four checks written in src/handoff/resume.ts",
+    "the resume context type and the four checks written in process/handoff/resume.ts",
     "the acceptance test written in tests/handoff/resume.test.ts"
   ],
   "openQuestions": [
@@ -11,15 +11,15 @@
   ],
   "keyFiles": [
     {
-      "path": "src/handoff/resume.ts",
+      "path": "process/handoff/resume.ts",
       "why": "resumeSession and rebuildContext"
     },
     {
-      "path": "src/handoff/payload.ts",
+      "path": "process/handoff/payload.ts",
       "why": "parseHandoff and the size cap"
     },
     {
-      "path": "src/checkpoint/writer.ts",
+      "path": "process/checkpoint/writer.ts",
       "why": "lastCheckpointFor"
     }
   ],
@@ -30,7 +30,7 @@
     "verified": 2,
     "failed": 1,
     "lines": [
-      "L1 verified src/handoff/resume.ts",
+      "L1 verified process/handoff/resume.ts",
       "L2 verified tests/handoff/resume.test.ts",
       "L3 failed tests/handoff/resume.test.ts"
     ]

@@ -28,7 +28,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "..", "..", "..");
 const SRC = join(ROOT, "src");
-const DIST_SRC = join(ROOT, "dist", "src");
+const PROCESS = join(ROOT, "process");
+const DIST = join(ROOT, "dist");
 const CATALOGUE = join(ROOT, "docs", "diagnostics", "messages.md");
 
 /** The export-name shape of a diagnostic record table: `DIAGNOSTIC_RECORDS`, `…_RECORDS`. */
@@ -78,7 +79,7 @@ const checker = (await import(checkerUrl)) as Checker;
  */
 const EXCEPTIONS: ReadonlyArray<{ module: string; exportName: string; reason: string }> = [
   {
-    module: "sir/lower.js",
+    module: "src/sir/lower.js",
     exportName: "LOWER_DIAGNOSTIC_RECORDS",
     reason:
       "The SIR lowering's own records: they carry a code of the SIR form (SIR-LOWER-UNSUPPORTED), a " +
@@ -86,14 +87,14 @@ const EXCEPTIONS: ReadonlyArray<{ module: string; exportName: string; reason: st
       "DS-01 and are reported by the SIR pipeline, not by the compiler's diagnostic renderer.",
   },
   {
-    module: "sir/verify.js",
+    module: "src/sir/verify.js",
     exportName: "SIR_VERIFY_RECORDS",
     reason:
       "The SIR verifier's own records: SIR-E001 … SIR-E014, with no severity and no cause. They are " +
       "the verifier's findings, not compiler diagnostics, and the SIR format prints them itself.",
   },
   {
-    module: "tasks/lower.js",
+    module: "src/tasks/lower.js",
     exportName: "TASK_LOWER_DIAGNOSTIC_RECORDS",
     reason:
       "The task lowering's table keys its one record (E9020) by the code and the record itself " +
@@ -103,8 +104,8 @@ const EXCEPTIONS: ReadonlyArray<{ module: string; exportName: string; reason: st
   },
 ];
 
-/** Every `.ts` file under `src/`, repo-relative to `src/`, sorted. */
-function sourceFiles(dir: string = SRC): string[] {
+/** Every `.ts` file under one source root, sorted. */
+function sourceFiles(dir: string): string[] {
   const found: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
     const full = join(dir, entry.name);
@@ -125,12 +126,16 @@ function recordTablesOf(file: string): string[] {
   return names;
 }
 
-/** Every record table the modules under `src/` declare, sorted by module then export name. */
+/** Every record table the modules under `src/` and `process/` declare, sorted by module then
+ *  export name. `module` is the path under `dist/` (so `src/…` or `process/…`). */
 function declaredTables(): DeclaredTable[] {
   const tables: DeclaredTable[] = [];
-  for (const file of sourceFiles()) {
-    const module = relative(SRC, file).split(sep).join("/").replace(/\.ts$/, ".js");
-    for (const exportName of recordTablesOf(file)) tables.push({ module, exportName });
+  const roots: ReadonlyArray<readonly [string, string]> = [["src", SRC], ["process", PROCESS]];
+  for (const [prefix, dir] of roots) {
+    for (const file of sourceFiles(dir)) {
+      const module = `${prefix}/${relative(dir, file).split(sep).join("/").replace(/\.ts$/, ".js")}`;
+      for (const exportName of recordTablesOf(file)) tables.push({ module, exportName });
+    }
   }
   return tables.sort((a, b) =>
     a.module === b.module ? (a.exportName < b.exportName ? -1 : 1) : a.module < b.module ? -1 : 1,
@@ -165,7 +170,7 @@ test("diagnostics: every record table is registered", async (t) => {
     const missing = declared
       .filter((table) => !registered.has(`${table.module}#${table.exportName}`))
       .filter((table) => !exceptions.has(`${table.module}#${table.exportName}`))
-      .map((table) => `${table.exportName} in src/${table.module.replace(/\.js$/, ".ts")}`);
+      .map((table) => `${table.exportName} in ${table.module.replace(/\.js$/, ".ts")}`);
 
     assert.ok(declared.length > 0, "no record table was found under src/");
     assert.deepEqual(
@@ -181,7 +186,7 @@ test("diagnostics: every record table is registered", async (t) => {
       const key = `${exception.module}#${exception.exportName}`;
       assert.ok(
         declared.some((table) => `${table.module}#${table.exportName}` === key),
-        `${exception.exportName} in src/${exception.module.replace(/\.js$/, ".ts")} is on the exception list but the module no longer declares it`,
+        `${exception.exportName} in ${exception.module.replace(/\.js$/, ".ts")} is on the exception list but the module no longer declares it`,
       );
       assert.ok(exception.reason.length > 0, `${exception.exportName} has no recorded reason`);
       assert.ok(
@@ -193,11 +198,11 @@ test("diagnostics: every record table is registered", async (t) => {
 
   await t.test("every registered table is declared by the module it names", () => {
     for (const source of checker.TABLE_SOURCES) {
-      const file = join(SRC, source.module.replace(/\.js$/, ".ts"));
+      const file = join(ROOT, source.module.replace(/\.js$/, ".ts"));
       const declaredHere = recordTablesOf(file);
       assert.ok(
         declaredHere.includes(source.exportName),
-        `TABLE_SOURCES names ${source.exportName} in src/${source.module.replace(/\.js$/, ".ts")}, which does not declare it`,
+        `TABLE_SOURCES names ${source.exportName} in ${source.module.replace(/\.js$/, ".ts")}, which does not declare it`,
       );
     }
   });
@@ -209,7 +214,7 @@ test("diagnostics: every record table is registered", async (t) => {
       const table = loaded.tables.find((entry) => entry.id === source.id);
       assert.ok(table !== undefined, `${source.id} is in TABLE_SOURCES but not in the loaded tables`);
       assert.ok(table.records.length > 0, `${source.id} (${source.module}) has no records`);
-      const module = (await import(pathToFileURL(join(DIST_SRC, source.module)).href)) as Record<string, unknown>;
+      const module = (await import(pathToFileURL(join(DIST, source.module)).href)) as Record<string, unknown>;
       assert.ok(module[source.exportName] !== undefined, `${source.module} does not export ${source.exportName}`);
       for (const record of table.records) {
         for (const field of ["code", "severity", "title", "cause", "fix"] as const) {

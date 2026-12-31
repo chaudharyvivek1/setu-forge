@@ -85,7 +85,7 @@ const styleGuide = readFileSync(STYLE_GUIDE, "utf8");
 /** The codes the catalogue's record table lists, in the order it lists them.
  *
  * A compiler code is E or W and four digits; the summary format numbers its own four warnings
- * SUM-Wnnn (GAP-5 registered src/summary/emit.ts as a table, and the codes are a documented
+ * SUM-Wnnn (GAP-5 registered process/summary/emit.ts as a table, and the codes are a documented
  * deviation from DS-02), so those rows are codes too. */
 function catalogueCodes(text: string): string[] {
   const codes: string[] = [];

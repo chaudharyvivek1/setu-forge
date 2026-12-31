@@ -1,6 +1,6 @@
 # Fixtures — long-task benchmark baseline report (WP-130)
 
-The fixtures of `src/benchmark/long-task-report.ts` and its acceptance test
+The fixtures of `process/benchmark/long-task-report.ts` and its acceptance test
 `tests/benchmark/long-task-report.test.ts`.
 
 - `expected/report.md` — the Markdown the baseline report renders for the WP-129 task

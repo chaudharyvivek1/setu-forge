@@ -41,15 +41,15 @@ import {
   type Checkpoint,
   type CheckpointFile,
   type LedgerEntry,
-} from "../../src/checkpoint/schema.js";
-import { parseCheckpointList, readCheckpointList } from "../../src/checkpoint/writer.js";
+} from "../../process/checkpoint/schema.js";
+import { parseCheckpointList, readCheckpointList } from "../../process/checkpoint/writer.js";
 import {
   compareCheckpointFiles,
   resume,
   resumeCandidates,
   type ResumePlan,
   type ResumeState,
-} from "../../src/checkpoint/resume.js";
+} from "../../process/checkpoint/resume.js";
 
 /** The compiled test runs from dist/tests/checkpoint, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -142,8 +142,8 @@ test("checkpoint: resume from a checkpoint", () => {
   assert.equal(fresh.checkpoint?.step, 6);
   assert.equal(fresh.nextStep, "7: write the fixtures");
   assert.deepEqual(paths(fresh.unchanged), [
-    "src/checkpoint/schema.ts",
-    "src/checkpoint/writer.ts",
+    "process/checkpoint/schema.ts",
+    "process/checkpoint/writer.ts",
     "tests/checkpoint/resume.test.ts",
   ]);
   assert.deepEqual(fresh.changed, []);
@@ -161,8 +161,8 @@ test("checkpoint: resume from a checkpoint", () => {
   assert.deepEqual(rolledBack.changed, []);
   assert.deepEqual(rolledBack.missing, []);
   assert.deepEqual(paths(rolledBack.unchanged), [
-    "src/checkpoint/schema.ts",
-    "src/checkpoint/writer.ts",
+    "process/checkpoint/schema.ts",
+    "process/checkpoint/writer.ts",
     "tests/checkpoint/resume.test.ts",
   ]);
   assert.equal(rolledBack.ledger.length, 2, "the ledger of step 4, not of step 6");
@@ -172,7 +172,7 @@ test("checkpoint: resume from a checkpoint", () => {
       taskId: "long-task-300",
       step: 6,
       changed: [
-        { path: "src/checkpoint/schema.ts", recorded: hash("5"), current: hash("1") },
+        { path: "process/checkpoint/schema.ts", recorded: hash("5"), current: hash("1") },
       ],
       missing: [],
     },
@@ -182,7 +182,7 @@ test("checkpoint: resume from a checkpoint", () => {
   const rolledBackTwice = resume(list, fixtureState("state-rollback-step2.json"));
   assert.equal(rolledBackTwice.resumed, true);
   assert.equal(rolledBackTwice.checkpoint?.step, 2);
-  assert.deepEqual(paths(rolledBackTwice.unchanged), ["src/checkpoint/schema.ts", "src/checkpoint/writer.ts"]);
+  assert.deepEqual(paths(rolledBackTwice.unchanged), ["process/checkpoint/schema.ts", "process/checkpoint/writer.ts"]);
   assert.deepEqual(
     rolledBackTwice.stale.map((entry) => entry.step),
     [6, 4],
@@ -197,8 +197,8 @@ test("checkpoint: resume from a checkpoint", () => {
   assert.equal(none.step, 6, "the newest checkpoint is the one described");
   assert.deepEqual(none.unchanged, []);
   assert.deepEqual(none.changed.map((entry) => entry.path), [
-    "src/checkpoint/schema.ts",
-    "src/checkpoint/writer.ts",
+    "process/checkpoint/schema.ts",
+    "process/checkpoint/writer.ts",
   ]);
   assert.deepEqual(none.missing, [
     { path: "tests/checkpoint/resume.test.ts", recorded: hash("4") },

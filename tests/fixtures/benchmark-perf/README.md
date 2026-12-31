@@ -1,7 +1,7 @@
 # Per-target performance benchmark fixtures (WP-104)
 
 The fixed program set of the per-target performance benchmark
-([`src/benchmark/perf.ts`](../../../src/benchmark/perf.ts)) as readable Setu files, plus the line
+([`process/benchmark/perf.ts`](../../../process/benchmark/perf.ts)) as readable Setu files, plus the line
 each one prints.
 
 | File | What it is |
@@ -13,5 +13,5 @@ each one prints.
 
 The benchmark holds the same three sources as text inside `PERF_PROGRAMS`, so the module can run
 without reading a fixture directory. `tests/benchmark/perf.test.ts` holds the two copies to the
-same bytes: edit the program in `src/benchmark/perf.ts`, copy it here, and the test passes again.
+same bytes: edit the program in `process/benchmark/perf.ts`, copy it here, and the test passes again.
 A program whose printed line is not its `expectedOutput` is a failed run, not a measurement.

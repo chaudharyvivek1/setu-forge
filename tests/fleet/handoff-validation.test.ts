@@ -31,11 +31,11 @@ import {
   renderFleetHandoffProblems,
   validateFleetHandoff,
   validateFleetHandoffValue,
-} from "../../src/fleet/handoff-validation.js";
-import { loadRegistry } from "../../src/fleet/registry.js";
-import { HANDOFF_MAX_BYTES } from "../../src/handoff/schema.js";
-import { renderHandoff } from "../../src/handoff/payload.js";
-import type { HandoffPayload, HandoffProblem } from "../../src/handoff/schema.js";
+} from "../../process/fleet/handoff-validation.js";
+import { loadRegistry } from "../../process/fleet/registry.js";
+import { HANDOFF_MAX_BYTES } from "../../process/handoff/schema.js";
+import { renderHandoff } from "../../process/handoff/payload.js";
+import type { HandoffPayload, HandoffProblem } from "../../process/handoff/schema.js";
 
 /** The compiled test runs from dist/tests/fleet, so the repository root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -56,7 +56,7 @@ function payload(overrides: Partial<HandoffPayload> = {}): HandoffPayload {
     done: ["handoff validation written, npm test green"],
     next: ["run the gate"],
     openQuestions: [],
-    keyFiles: [{ path: "src/fleet/registry.ts", why: "the fleet the handoff is checked against" }],
+    keyFiles: [{ path: "process/fleet/registry.ts", why: "the fleet the handoff is checked against" }],
     ledgerSummary: { total: 4, planned: 1, applied: 1, verified: 1, failed: 1 },
     checkpoint: { taskId, step: 7 },
   };
@@ -113,7 +113,7 @@ test("fleet: handoff validation against the payload schema", () => {
     taskId: "WP-137",
     checkpoint: { taskId: "WP-137", step: 3 },
     keyFiles: [
-      { path: "src/fleet/handoff-validation.ts" },
+      { path: "process/fleet/handoff-validation.ts" },
       { path: "docs/setu-plan/07-engineering/workpackages/WP-137.md" },
     ],
   });
@@ -140,16 +140,16 @@ test("fleet: handoff validation against the payload schema", () => {
   // 3. A bad path is a problem: a key file that is not under the root, one that is not a file.
   const badPath = payload({
     keyFiles: [
-      { path: "src/fleet/registry.ts" },
-      { path: "src/fleet/no-such-file.ts" },
-      { path: "src/fleet" },
+      { path: "process/fleet/registry.ts" },
+      { path: "process/fleet/no-such-file.ts" },
+      { path: "process/fleet" },
     ],
   });
   const badPathResult = validateFleetHandoff(text(badPath), { registry, root: REPO_ROOT });
   assert.equal(badPathResult.ok, false);
   assert.deepEqual(lines(badPathResult.problems), [
-    "$.keyFiles[1].path: does not exist under the repository root: src/fleet/no-such-file.ts",
-    "$.keyFiles[2].path: is not a file: src/fleet",
+    "$.keyFiles[1].path: does not exist under the repository root: process/fleet/no-such-file.ts",
+    "$.keyFiles[2].path: is not a file: process/fleet",
   ]);
 
   // 4. An oversized payload is a problem: over the 6,000-byte cap of WP-124.
@@ -266,11 +266,11 @@ test("fleet: handoff validation reads the fixture fleet and its work-package ind
   const repoFile = payload({
     taskId: "AGT-0001",
     checkpoint: { taskId: "AGT-0001", step: 1 },
-    keyFiles: [{ path: "src/fleet/registry.ts" }],
+    keyFiles: [{ path: "process/fleet/registry.ts" }],
   });
   assert.deepEqual(
     lines(validateFleetHandoff(text(repoFile), { registry, root: HANDOFF_FIXTURE }).problems),
-    ["$.keyFiles[0].path: does not exist under the repository root: src/fleet/registry.ts"],
+    ["$.keyFiles[0].path: does not exist under the repository root: process/fleet/registry.ts"],
   );
 
   // The `mini` fixture has no work-package index: only agent ids are targets there, and the
