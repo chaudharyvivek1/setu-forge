@@ -82,6 +82,23 @@ Say it on every page, because it is true on every page:
 | [WebAssembly](wasm.html) | binary format, host engine | `wasm` | toolchain-checked |
 | [Zig](zig.html) | compiled to native | `zig` | structural-only |
 
+## Domains
+
+How the mainstream stacks do the job, and where Setu stands:
+
+| Domain | Page |
+|---|---|
+| Frontend | [domain-frontend.html](domain-frontend.html) |
+| Backend and APIs | [domain-backend-apis.html](domain-backend-apis.html) |
+| Databases | [domain-databases.html](domain-databases.html) |
+| Deployment | [domain-deployment.html](domain-deployment.html) |
+| Server management | [domain-server-management.html](domain-server-management.html) |
+| Data and analytics | [domain-data-analytics.html](domain-data-analytics.html) |
+| Security | [domain-security.html](domain-security.html) |
+| Systems and embedded | [domain-systems-embedded.html](domain-systems-embedded.html) |
+| Browser and WebAssembly | [domain-browser-wasm.html](domain-browser-wasm.html) |
+| AI and agents | [domain-ai-agents.html](domain-ai-agents.html) |
+
 ## How this section is kept true
 
 - A Setu claim carries the command that proves it; the probes are in the page.
