@@ -49,14 +49,38 @@ Say it on every page, because it is true on every page:
 
 | Language | How it runs | Setu target | Evidence |
 |---|---|---|---|
-| [JavaScript](javascript.html) | JIT in the browser or node | js | runtime-verified |
-| [Python](python.html) | interpreter, CPython bytecode | py | runtime-verified |
-| [TypeScript](typescript.html) | compiled to JavaScript, type-checked | ts | compile-only |
-
-The remaining 29 language pages (Java, Go, Rust, C#, C++, C, Swift, Kotlin, Dart, Zig, Ruby, PHP,
-Lua, SQL, WebAssembly, Scala, Elixir, Erlang, Julia, R, Bash, PowerShell, Haskell, OCaml, Clojure,
-Perl, Fortran, Solidity, Nim) follow the same template — see the
-[comparison plan](https://github.com/chaudharyvivek1/setu-forge/blob/main/ops/plans/universal-comparison-plan.md).
+| [Bash](bash.html) | see the page | — | none |
+| [C](c.html) | see the page | — | none |
+| [Clojure](clojure.html) | see the page | — | none |
+| [C++](cpp.html) | compiled to native | `cpp` | toolchain-checked |
+| [C#](csharp.html) | CIL on the .NET runtime | `cs` | toolchain-checked |
+| [Dart](dart.html) | VM / AOT (Flutter) | `dart` | structural-only |
+| [Elixir](elixir.html) | see the page | — | none |
+| [Erlang](erlang.html) | see the page | — | none |
+| [Fortran](fortran.html) | see the page | — | none |
+| [Go](go.html) | compiled to a native binary | `go` | toolchain-checked |
+| [Haskell](haskell.html) | see the page | — | none |
+| [Java](java.html) | JVM bytecode, JIT | `java` | toolchain-checked |
+| [Javascript](javascript.html) | JIT in the browser or node | `js` | runtime-verified |
+| [Julia](julia.html) | see the page | — | none |
+| [Kotlin](kotlin.html) | JVM bytecode, JS, native | `kotlin` | structural-only |
+| [Lua](lua.html) | interpreted VM / LuaJIT | `lua` | toolchain-checked |
+| [Nim](nim.html) | see the page | — | none |
+| [Ocaml](ocaml.html) | see the page | — | none |
+| [Perl](perl.html) | see the page | — | none |
+| [PHP](php.html) | interpreted (Zend) | `php` | toolchain-checked |
+| [Powershell](powershell.html) | see the page | — | none |
+| [Python](python.html) | interpreter, CPython bytecode | `py` | runtime-verified |
+| [R](r.html) | see the page | — | none |
+| [Ruby](ruby.html) | interpreted (MRI, YJIT) | `ruby` | toolchain-checked |
+| [Rust](rust.html) | compiled to native, LLVM | `rust` | toolchain-checked |
+| [Scala](scala.html) | see the page | — | none |
+| [Solidity](solidity.html) | see the page | — | none |
+| [SQL](sql.html) | declarative, database engine | `sql` | toolchain-checked |
+| [Swift](swift.html) | compiled to native, LLVM | `swift` | toolchain-checked |
+| [Typescript](typescript.html) | compiled to JavaScript, type-checked | `ts` | compile-only |
+| [WebAssembly](wasm.html) | binary format, host engine | `wasm` | toolchain-checked |
+| [Zig](zig.html) | compiled to native | `zig` | structural-only |
 
 ## How this section is kept true
 

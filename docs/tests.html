@@ -71,7 +71,7 @@
 </div>
 <div class="group" data-group="Compare">
   <p class="group-title">Compare</p>
-  <ul><li><a href="compare-index.html" data-slug="compare-index">Setu beside other languages</a></li><li><a href="compare-javascript.html" data-slug="compare-javascript">JavaScript</a></li><li><a href="compare-python.html" data-slug="compare-python">Python</a></li><li><a href="compare-typescript.html" data-slug="compare-typescript">TypeScript</a></li></ul>
+  <ul><li><a href="compare-index.html" data-slug="compare-index">Setu beside other languages</a></li><li><a href="compare-bash.html" data-slug="compare-bash">bash</a></li><li><a href="compare-c.html" data-slug="compare-c">c</a></li><li><a href="compare-clojure.html" data-slug="compare-clojure">clojure</a></li><li><a href="compare-cpp.html" data-slug="compare-cpp">cpp</a></li><li><a href="compare-csharp.html" data-slug="compare-csharp">cs</a></li><li><a href="compare-dart.html" data-slug="compare-dart">dart</a></li><li><a href="compare-elixir.html" data-slug="compare-elixir">elixir</a></li><li><a href="compare-erlang.html" data-slug="compare-erlang">erlang</a></li><li><a href="compare-fortran.html" data-slug="compare-fortran">fortran</a></li><li><a href="compare-go.html" data-slug="compare-go">go</a></li><li><a href="compare-haskell.html" data-slug="compare-haskell">haskell</a></li><li><a href="compare-java.html" data-slug="compare-java">java</a></li><li><a href="compare-javascript.html" data-slug="compare-javascript">JavaScript</a></li><li><a href="compare-julia.html" data-slug="compare-julia">julia</a></li><li><a href="compare-kotlin.html" data-slug="compare-kotlin">kotlin</a></li><li><a href="compare-lua.html" data-slug="compare-lua">lua</a></li><li><a href="compare-nim.html" data-slug="compare-nim">nim</a></li><li><a href="compare-ocaml.html" data-slug="compare-ocaml">ocaml</a></li><li><a href="compare-perl.html" data-slug="compare-perl">perl</a></li><li><a href="compare-php.html" data-slug="compare-php">php</a></li><li><a href="compare-powershell.html" data-slug="compare-powershell">powershell</a></li><li><a href="compare-python.html" data-slug="compare-python">Python</a></li><li><a href="compare-r.html" data-slug="compare-r">r</a></li><li><a href="compare-ruby.html" data-slug="compare-ruby">ruby</a></li><li><a href="compare-rust.html" data-slug="compare-rust">rust</a></li><li><a href="compare-scala.html" data-slug="compare-scala">scala</a></li><li><a href="compare-solidity.html" data-slug="compare-solidity">solidity</a></li><li><a href="compare-sql.html" data-slug="compare-sql">sql</a></li><li><a href="compare-swift.html" data-slug="compare-swift">swift</a></li><li><a href="compare-typescript.html" data-slug="compare-typescript">TypeScript</a></li><li><a href="compare-wasm.html" data-slug="compare-wasm">wasm</a></li><li><a href="compare-zig.html" data-slug="compare-zig">zig</a></li></ul>
   
 </div>
 <div class="group" data-group="Compiler">
@@ -137,7 +137,7 @@
     <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#run-a-group">Run a group</a></li><li class="l2"><a href="#the-groups">The groups</a></li><li class="l2"><a href="#benchmarks">Benchmarks</a></li><li class="l2"><a href="#test-results">Test results</a></li></ul></details>
     <article class="md">
 <h1>Tests</h1>
-<p class="lead">The suite is <b>2,357</b> tests in 214 files, grouped by folder.
+<p class="lead">The suite is <b>2,357</b> tests in 215 files, grouped by folder.
   Run one group instead of all of it: <code>node tools/test-groups.mjs &lt;group&gt;</code>.</p>
 
 <h2 id="run-a-group">Run a group</h2>
@@ -155,7 +155,7 @@ node tools/test-groups.mjs --all       # the whole suite through the same runner
 <div class="table-wrap"><table>
 <thead><tr><th>Group</th><th>Files</th><th>Tests</th><th>Run</th></tr></thead>
 <tbody>
-<tr><td><b>root</b></td><td>4</td><td>~70</td><td><code>node tools/test-groups.mjs root</code></td></tr>
+<tr><td><b>root</b></td><td>5</td><td>~72</td><td><code>node tools/test-groups.mjs root</code></td></tr>
 <tr><td><b>agents</b></td><td>4</td><td>~70</td><td><code>node tools/test-groups.mjs agents</code></td></tr>
 <tr><td><b>assumptions</b></td><td>1</td><td>~26</td><td><code>node tools/test-groups.mjs assumptions</code></td></tr>
 <tr><td><b>async</b></td><td>1</td><td>~19</td><td><code>node tools/test-groups.mjs async</code></td></tr>
@@ -213,7 +213,7 @@ node tools/test-groups.mjs --all       # the whole suite through the same runner
 <tr><td><b>typecheck</b></td><td>11</td><td>~89</td><td><code>node tools/test-groups.mjs typecheck</code></td></tr>
 <tr><td><b>types</b></td><td>1</td><td>~14</td><td><code>node tools/test-groups.mjs types</code></td></tr>
 </tbody></table></div>
-<p class="muted">57 groups, 214 test files, about 2349 tests. The test count
+<p class="muted">57 groups, 215 test files, about 2351 tests. The test count
   is counted from the <code>test(</code> calls in the sources; the number that matters is the one
   <code>npm test</code> prints (2,357).</p>
 

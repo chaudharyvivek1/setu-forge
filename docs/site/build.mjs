@@ -293,7 +293,7 @@ const SITE_TITLES = {
 const SIDEBAR_GROUPS = [
   { title: 'Start', slugs: ['index', 'guides-setup', 'learn', 'guides-overview'] },
   { title: 'Language', slugs: ['language', 'guides-errors', 'guides-pitfalls'] },
-  { title: 'Compare', slugs: ['compare-index', 'compare-javascript', 'compare-python', 'compare-typescript'] },
+  { title: 'Compare', slugs: ['compare-index', 'compare-bash', 'compare-c', 'compare-clojure', 'compare-cpp', 'compare-csharp', 'compare-dart', 'compare-elixir', 'compare-erlang', 'compare-fortran', 'compare-go', 'compare-haskell', 'compare-java', 'compare-javascript', 'compare-julia', 'compare-kotlin', 'compare-lua', 'compare-nim', 'compare-ocaml', 'compare-perl', 'compare-php', 'compare-powershell', 'compare-python', 'compare-r', 'compare-ruby', 'compare-rust', 'compare-scala', 'compare-solidity', 'compare-sql', 'compare-swift', 'compare-typescript', 'compare-wasm', 'compare-zig'] },
   { title: 'Compiler', slugs: ['compiler', 'guides-structure', 'guides-stdlib-effects'] },
   { title: 'Backends', slugs: ['languages', 'backends', 'backends-feature-matrix', 'capabilities'], targets: true },
   { title: 'Tools', slugs: ['cli', 'tests', 'playground', 'packages', 'guides-build-apps', 'guides-convert-code', 'guides-migration', 'guides-recovery-runbook', 'guides'] },
