@@ -1,7 +1,7 @@
 # Universal comparison and Setu positioning — the plan
 
 **Created:** 2026-12-31
-**Status:** phase 1 in progress
+**Status:** phases 1–6 done; 7–8 pending
 **Why:** the site and the docs describe Setu, but nothing puts it beside the languages,
 frameworks and platforms people actually use. This plan builds that comparison as a
 document set on the website, keeps every claim checkable, and turns the gaps it finds into
