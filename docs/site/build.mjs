@@ -291,6 +291,7 @@ const SITE_TITLES = {
 const SIDEBAR_GROUPS = [
   { title: 'Start', slugs: ['index', 'guides-setup', 'learn', 'guides-overview'] },
   { title: 'Language', slugs: ['language', 'guides-errors', 'guides-pitfalls'] },
+  { title: 'Compare', slugs: ['compare-index', 'compare-javascript', 'compare-python', 'compare-typescript'] },
   { title: 'Compiler', slugs: ['compiler', 'guides-structure', 'guides-stdlib-effects'] },
   { title: 'Backends', slugs: ['languages', 'backends', 'backends-feature-matrix', 'capabilities'], targets: true },
   { title: 'Tools', slugs: ['cli', 'playground', 'packages', 'guides-build-apps', 'guides-convert-code', 'guides-migration', 'guides-recovery-runbook', 'guides'] },
