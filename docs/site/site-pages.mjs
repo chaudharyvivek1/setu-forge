@@ -586,6 +586,65 @@ ${row('Handoff queue', 'src/runtime/handoff-queue.ts', 'library-only', 'Queues h
 </article>`;
 }
 
+/** The capability records of src/build/capabilities.ts — the same data `setuc targets` prints. */
+export function readCapabilities(root) {
+  const file = path.join(root, 'src', 'build', 'capabilities.ts');
+  if (!existsSync(file)) return [];
+  const text = readFileSync(file, 'utf8');
+  const out = [];
+  const re = /\{ id: "([^"]+)", name: "([^"]+)", level: "([^"]+)", toolchain: "([^"]+)", notes: "([^"]+)" \}/g;
+  let m;
+  while ((m = re.exec(text)) !== null) out.push({ id: m[1], name: m[2], level: m[3], toolchain: m[4], notes: m[5] });
+  return out;
+}
+
+const LEVEL_BADGE = {
+  'runtime-verified': 'ok',
+  'compile-only': 'info',
+  'toolchain-checked': 'info',
+  'structural-only': 'dim',
+};
+
+export function capabilitiesPage(ctx) {
+  const caps = readCapabilities(ctx.root);
+  const rows = caps
+    .map(
+      (c) =>
+        `<tr><td><a href="languages-${c.id}.html"><b>${esc(c.name)}</b></a> <code>${c.id}</code></td><td><span class="badge ${LEVEL_BADGE[c.level] ?? 'dim'}">${esc(c.level)}</span></td><td><code>${esc(c.toolchain)}</code></td><td>${esc(c.notes)}</td></tr>`,
+    )
+    .join('\n');
+  const counts = {};
+  for (const c of caps) counts[c.level] = (counts[c.level] ?? 0) + 1;
+  const summary = Object.entries(LEVEL_LABEL)
+    .map(([level, label]) => `<tr><td><b>${esc(label)}</b></td><td>${counts[level] ?? 0}</td><td>${esc(LEVEL_MEANING[level])}</td></tr>`)
+    .join('\n');
+  return `<article class="md">
+<h1>Capabilities</h1>
+<p class="lead">What each of the ${caps.length} build targets can do today — one record per target, read
+  from <code>src/build/capabilities.ts</code> at build time. The same data <code>setuc targets</code>
+  prints and the <a href="backends-feature-matrix.html">feature matrix</a> carries.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Target</th><th>Level</th><th>Toolchain</th><th>Limit</th></tr></thead>
+<tbody>
+${rows}
+</tbody></table></div>
+
+<h2>What the levels mean</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Level</th><th>Targets</th><th>Evidence</th></tr></thead>
+<tbody>
+${summary}
+</tbody></table></div>
+
+<p class="muted">A level is evidence, not a promise: <code>runtime-verified</code> means the conformance
+  corpus runs on the target; <code>compile-only</code> means the emitted code is compiled and judged but
+  never executed; <code>toolchain-checked</code> means one probe fixture is compiled and run by
+  <code>tools/check-backends.sh</code> when the toolchain is on PATH; <code>structural-only</code> means the
+  emitted text is inspected and no toolchain runs it.</p>
+</article>`;
+}
+
 export function cliPage(ctx) {
   const { targets } = ctx;
   const row = (cmd, flags, what) =>
