@@ -645,6 +645,95 @@ ${summary}
 </article>`;
 }
 
+/** The test groups: one per folder under tests/ that holds a *.test.ts file, plus `root`. */
+export function readTestGroups(root) {
+  const testsDir = path.join(root, 'tests');
+  if (!existsSync(testsDir)) return [];
+  const walk = (dir) => {
+    const out = [];
+    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const abs = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walk(abs));
+      else if (entry.isFile() && entry.name.endsWith('.test.ts')) out.push(abs);
+    }
+    return out;
+  };
+  const groups = [];
+  const rootFiles = readdirSync(testsDir, { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith('.test.ts'))
+    .map((e) => path.join(testsDir, e.name));
+  if (rootFiles.length > 0) groups.push({ name: 'root', files: rootFiles });
+  for (const entry of readdirSync(testsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (!entry.isDirectory()) continue;
+    const files = walk(path.join(testsDir, entry.name));
+    if (files.length > 0) groups.push({ name: entry.name, files });
+  }
+  return groups;
+}
+
+function declaredTestCount(files) {
+  let count = 0;
+  for (const file of files) {
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      if (/(^|\s)(t\.)?test\s*\(/.test(line)) count += 1;
+    }
+  }
+  return count;
+}
+
+export function testsPage(ctx) {
+  const { root, tests } = ctx;
+  const groups = readTestGroups(root);
+  const rows = groups
+    .map(
+      (g) =>
+        `<tr><td><b>${esc(g.name)}</b></td><td>${g.files.length}</td><td>~${declaredTestCount(g.files)}</td><td><code>node tools/test-groups.mjs ${esc(g.name)}</code></td></tr>`,
+    )
+    .join('\n');
+  const totalFiles = groups.reduce((s, g) => s + g.files.length, 0);
+  const totalTests = groups.reduce((s, g) => s + declaredTestCount(g.files), 0);
+  return `<article class="md">
+<h1>Tests</h1>
+<p class="lead">The suite is <b>${esc(tests ?? '—')}</b> tests in ${totalFiles} files, grouped by folder.
+  Run one group instead of all of it: <code>node tools/test-groups.mjs &lt;group&gt;</code>.</p>
+
+<h2>Run a group</h2>
+<pre class="code"><code>npm run build                          # tests run from dist/tests/
+npm test                               # the whole suite
+node tools/test-groups.mjs --list      # every group, its files and its test count
+node tools/test-groups.mjs typecheck   # one group
+node tools/test-groups.mjs cli backend # several groups
+node tools/test-groups.mjs --all       # the whole suite through the same runner</code></pre>
+<p>A group is a folder under <code>tests/</code> that holds a <code>*.test.ts</code> file; the files
+  directly under <code>tests/</code> are the <code>root</code> group. A new folder is a group as soon as
+  it has a test file — the list is read from the directory, not maintained by hand.</p>
+
+<h2>The groups</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Group</th><th>Files</th><th>Tests</th><th>Run</th></tr></thead>
+<tbody>
+${rows}
+</tbody></table></div>
+<p class="muted">${groups.length} groups, ${totalFiles} test files, about ${totalTests} tests. The test count
+  is counted from the <code>test(</code> calls in the sources; the number that matters is the one
+  <code>npm test</code> prints (${esc(tests ?? '—')}).</p>
+
+<h2>Benchmarks</h2>
+<p>The suite also holds the benchmark reports — the token cost of the compiler's own output and the
+  real-program measurement:</p>
+<ul>
+<li><a href="benchmark.html">Token benchmark report</a></li>
+<li><a href="benchmark-token-benchmark-real-program.html">The real-program token benchmark</a></li>
+<li><a href="benchmark-token-benchmark-v1.html">Token benchmark v1</a> · <a href="benchmark-token-benchmark-v2.html">v2</a></li>
+</ul>
+
+<h2>Test results</h2>
+<p>Every run of the gate (<code>bash tools/verify.sh</code>) runs the suite and the checkers: typecheck,
+build, tests, docs, diagnostic catalogue, benchmark, determinism. The last published count is the one
+in the README: <b>${esc(tests ?? '—')}</b> tests.</p>
+</article>`;
+}
+
 export function cliPage(ctx) {
   const { targets } = ctx;
   const row = (cmd, flags, what) =>
