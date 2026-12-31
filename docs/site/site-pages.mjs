@@ -112,23 +112,23 @@ export function gitLog(root, limit = 40) {
 
 /** How a target is checked in CI, by the level of proof it has today. */
 const CI_STATUS = {
-  js: { level: 'full', text: 'the 200-case core corpus runs on it in CI' },
-  py: { level: 'full', text: 'the 200-case core corpus runs on it in CI' },
-  ts: { level: 'compile', text: 'compile-only in CI: the emitted TypeScript is type-checked' },
-  java: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  go: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  rust: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  cs: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  php: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  ruby: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  cpp: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  swift: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  lua: { level: 'probe', text: '3 probe programs compiled and run in CI' },
-  wasm: { level: 'probe', text: '3 probe programs assembled with wat2wasm and run in CI' },
-  sql: { level: 'probe', text: '3 probe programs executed by sqlite3 in CI' },
-  kotlin: { level: 'structural', text: 'structural check only: no toolchain in the runner image yet' },
-  dart: { level: 'structural', text: 'structural check only: no toolchain in the runner image yet' },
-  zig: { level: 'structural', text: 'structural check only: no toolchain in the runner image yet' },
+  js: { level: 'runtime-verified', text: 'the conformance corpus is compiled and run under node in CI' },
+  py: { level: 'runtime-verified', text: 'the conformance corpus is compiled and run under python3 in CI' },
+  ts: { level: 'compile-only', text: 'the emitted TypeScript is type-checked with tsc in CI; it is not executed' },
+  java: { level: 'toolchain-checked', text: 'tools/check-backends.sh compiles and runs one probe fixture when the jdk is on PATH (backends workflow)' },
+  go: { level: 'toolchain-checked', text: 'tools/check-backends.sh compiles and runs one probe fixture when go is on PATH (backends workflow)' },
+  rust: { level: 'toolchain-checked', text: 'tools/check-backends.sh compiles and runs one probe fixture when rustc is on PATH (backends workflow)' },
+  cs: { level: 'toolchain-checked', text: 'tools/check-backends.sh compiles and runs one probe fixture when dotnet is on PATH (backends workflow)' },
+  php: { level: 'toolchain-checked', text: 'tools/check-backends.sh runs one probe fixture when php is on PATH (backends workflow)' },
+  ruby: { level: 'toolchain-checked', text: 'tools/check-backends.sh runs one probe fixture when ruby is on PATH (backends workflow)' },
+  cpp: { level: 'toolchain-checked', text: 'tools/check-backends.sh compiles and runs one probe fixture when clang++ or g++ is on PATH (backends workflow)' },
+  swift: { level: 'toolchain-checked', text: 'tools/check-backends.sh compiles and runs one probe fixture when swiftc is on PATH (backends workflow)' },
+  lua: { level: 'toolchain-checked', text: 'tools/check-backends.sh runs one probe fixture when lua is on PATH (backends workflow)' },
+  wasm: { level: 'toolchain-checked', text: 'tools/check-backends.sh assembles one fixture with wat2wasm when it is on PATH (backends workflow)' },
+  sql: { level: 'toolchain-checked', text: 'tools/check-backends.sh runs the emitted statements through sqlite3 when it is on PATH (backends workflow)' },
+  kotlin: { level: 'structural-only', text: 'structural check only: no toolchain in the runner image yet' },
+  dart: { level: 'structural-only', text: 'structural check only: no toolchain in the runner image yet' },
+  zig: { level: 'structural-only', text: 'structural check only: no toolchain in the runner image yet' },
 };
 
 /** The display name of a target. */
@@ -196,16 +196,16 @@ const TARGET_NOTE = {
 
 /** The level of proof a target has in CI: a label, and what the label means. */
 const LEVEL_LABEL = {
-  full: 'Core corpus tested',
-  compile: 'Type-checked in CI',
-  probe: 'Probe tested',
-  structural: 'Structurally tested',
+  'runtime-verified': 'Runtime verified',
+  'compile-only': 'Compile only',
+  'toolchain-checked': 'Toolchain checked',
+  'structural-only': 'Structural only',
 };
 const LEVEL_MEANING = {
-  full: 'the 200-case conformance corpus is checked and run against this target in CI',
-  compile: 'the emitted TypeScript is type-checked in CI; it is not run',
-  probe: '3 probe programs are compiled and run in CI and compared with the JavaScript output',
-  structural: 'the emitted text is inspected by tests; no toolchain in the CI runner image yet',
+  'runtime-verified': 'the conformance corpus is compiled and run against this target in CI (js, py)',
+  'compile-only': 'the emitted TypeScript is type-checked with tsc in CI; it is not run',
+  'toolchain-checked': 'tools/check-backends.sh compiles and runs one probe fixture when the target toolchain is on PATH (backends workflow), and skips the target when it is not',
+  'structural-only': 'the emitted text is inspected by tests; no toolchain step runs it (kotlin, dart, zig)',
 };
 
 /** The file name the target's toolchain requires, where it is fixed. */
@@ -328,7 +328,7 @@ print(area(Shape.Circle(2.0)))</code></pre>
   <div class="card"><h3>One source, ${targets.length} targets</h3><p>JavaScript, Python, TypeScript, Java, Go, Rust, C#, C++, Swift, Kotlin, WebAssembly, SQL, PHP, Ruby, Lua, Dart and Zig — each backend with its own diagnostics and runtime shim. Support and verification differ by target: see the <a href="languages.html">target matrix</a>.</p></div>
   <div class="card"><h3>A compiler that checks</h3><p>${diagnostics} diagnostic pages, each with a code, a cause and a fix. Exhaustiveness, ownership, concurrency and trait impl checks all run in <code>setuc check</code>. An emission error stops <code>build</code>; an analysis diagnostic is printed beside the output.</p></div>
   <div class="card"><h3>Built for AI agents</h3><p>An agent block, tasks, effects, and a module summary (<code>setuc explain</code>). On the repository's own 632-line lexer the summary reads <strong>62.8 % fewer estimated tokens</strong> than the full source — one program, counted with the project's character-based token approximation. <a href="benchmark-token-benchmark-real-program.html">View benchmark methodology</a>.</p></div>
-  <div class="card"><h3>Verification in the repo</h3><p>A 200-case conformance corpus on two targets, a differential fuzzer, 3 probes per backend in CI, and a gate (<code>bash tools/verify.sh</code>) that runs on every change.</p></div>
+  <div class="card"><h3>Verification in the repo</h3><p>A 200-case conformance corpus on two targets, a differential fuzzer, 3 probes per backend (compiled and run when the target toolchain is on PATH, skipped when it is not), and a gate (<code>bash tools/verify.sh</code>) that runs on every change.</p></div>
 </section>
 
 <h2 class="section">The pipeline</h2>
@@ -508,6 +508,118 @@ export function languagePage(ctx, target) {
 /* ------------------------------------------------------------------ */
 /* the packages page                                                    */
 /* ------------------------------------------------------------------ */
+
+export function agentsPage(ctx) {
+  const row = (name, where, status, what) =>
+    `<tr><td><b>${esc(name)}</b></td><td><code>${esc(where)}</code></td><td>${esc(status)}</td><td>${inline(what)}</td></tr>`;
+  return `<article class="md">
+<h1>AI and agents</h1>
+<p class="lead">What the compiler has for AI-agent programs today, and what it does not. Every
+  module below exists as TypeScript with tests; none of it is reached from the <code>setuc</code>
+  command yet, so the status is <b>library-only</b>, not implemented.</p>
+
+<div class="callout note"><p><strong>Note:</strong> a library-only module is code with tests that the
+  compiler CLI does not call. Do not treat it as a working feature.</p></div>
+
+<h2>Agent blocks</h2>
+<p>An <code>agent</code> block declares tools, a budget, tasks and a model. The checker lives in
+  <code>src/agents/check.ts</code> and reports the E90xx family; the task lowering is
+  <code>src/tasks/lower.ts</code>. Both have acceptance tests and neither is called by
+  <code>setuc check</code>.</p>
+
+<h2>Tools</h2>
+<p><code>src/agents/tools.ts</code> and <code>src/agents/registry.ts</code> hold the tool table the
+  agent block is checked against: a declared tool must exist in the registry.</p>
+
+<h2>Context packs</h2>
+<p><code>process/contextpack/pack.ts</code> builds a named, budgeted bundle of inputs passed to a
+  model call, hashed so two calls with the same hash reuse the cached pack;
+  <code>budget.ts</code> splits the context window into four buckets.</p>
+
+<h2>Budgets</h2>
+<p><code>process/budget/mistake-budget.ts</code> is the mistake budget: the number of failed gates a
+  long task may spend before it stops and asks for help (three by default).</p>
+
+<h2>Guardrails</h2>
+<p><code>src/runtime/policy.ts</code> reads a <code>policy { deny_tools: [shell], ... }</code>
+  declaration. It is a library check, not a runtime enforcement layer.</p>
+
+<h2>Runtime</h2>
+<p><code>src/runtime/</code> holds the trace (spans for model calls, tool calls and handoffs), the
+  scheduler (<code>spawn</code>), the handoff queue with a 6,000-byte payload cap and the memory
+  store used by replay.</p>
+
+<h2>Status</h2>
+<div class="table-wrap"><table>
+<tr><th>Area</th><th>Module</th><th>Status</th><th>What it does</th></tr>
+${row('Agent blocks', 'src/agents/check.ts', 'library-only', 'Checks an <code>agent</code> block: tools exist in the registry, the budget is well formed, tasks are named and referenced. E90xx codes.')}
+${row('Tools', 'src/agents/tools.ts', 'library-only', 'The tool registry the agent block is checked against.')}
+${row('Prompts', 'src/agents/prompt.ts', 'library-only', 'Typed prompt templates with named inputs.')}
+${row('LLM call', 'src/agents/llm.ts', 'library-only', 'The <code>llm[T](model, prompt)</code> construct.')}
+${row('Task lowering', 'src/tasks/lower.ts', 'library-only', 'Lowers an agent declaration to tasks.')}
+${row('Context packs', 'process/contextpack/pack.ts', 'library-only', 'A named, budgeted, hashed bundle of inputs for a model call.')}
+${row('Mistake budget', 'process/budget/mistake-budget.ts', 'library-only', 'Failed gates a long task may spend before it stops.')}
+${row('Guardrails', 'src/runtime/policy.ts', 'library-only', 'A policy declaration that denies tools.')}
+${row('Trace', 'src/runtime/trace.ts', 'library-only', 'Spans for model calls, tool calls and handoffs.')}
+${row('Scheduler', 'src/runtime/scheduler.ts', 'library-only', 'The <code>spawn</code> task scheduler.')}
+${row('Handoff queue', 'src/runtime/handoff-queue.ts', 'library-only', 'Queues handoff payloads with a 6,000-byte cap.')}
+</table></div>
+
+<h2>What the CLI does with them</h2>
+<p>Nothing. An import walk from <code>src/cli.ts</code> reaches 18 of the 52 areas of
+  <code>src/</code>; <code>src/agents</code>, <code>src/tasks</code>, <code>src/runtime</code>,
+  <code>process/contextpack</code> and <code>process/budget</code> are not among them. The
+  <code>ledger</code> subcommand is the one process module the CLI exposes.</p>
+</article>`;
+}
+
+export function cliPage(ctx) {
+  const { targets } = ctx;
+  const row = (cmd, flags, what) =>
+    `<tr><td><code>${esc(cmd)}</code></td><td><code>${esc(flags)}</code></td><td>${inline(what)}</td></tr>`;
+  return `<article class="md">
+<h1>Command-line reference</h1>
+<p class="lead">Everything <code>setuc</code> accepts today, read from the CLI's own usage text.
+  There is no <code>setuc test</code>, <code>init</code>, <code>new</code>, <code>pkg</code> or
+  <code>targets</code> command yet; those are listed at the bottom.</p>
+
+<div class="table-wrap"><table>
+<tr><th>Command</th><th>Options</th><th>What it does</th></tr>
+${row('setuc --version', '', 'Print the version read from <code>package.json</code>.')}
+${row('setuc --help', '', 'Print the usage text.')}
+${row('setuc check &lt;file.setu&gt;', '--format text|json|sarif', 'Run the front end — lex, parse, lower, name resolution, type check, effects, exhaustiveness — and print the diagnostics.')}
+${row('setuc build &lt;file.setu&gt;', '--target &lt;target&gt; [--out &lt;path&gt;]', 'Emit the target source to stdout or to <code>--out</code> and print a one-line summary. The target is required.')}
+${row('setuc run &lt;file.setu&gt;', '', 'Build JavaScript and run it with node; the program&#39;s exit code is the command&#39;s.')}
+${row('setuc explain &lt;file.setu&gt;', '', 'Print a compact JSON description of the module: its items and their types.')}
+${row('setuc duplicates &lt;file.setu&gt;', '', 'Print the duplicate-helper report: module-level functions with the same body or name shape.')}
+${row('setuc fmt &lt;file.setu&gt;', '--check | --write', 'Lay the file out in the canonical Setu style, print the result, or check/rewrite it in place.')}
+${row('setuc sir &lt;file.setu&gt;', '--passes &lt;a,b,c&gt; [--verify|--no-verify] [--format text|json]', 'Lower to SIR, run the named passes in order and verify the module.')}
+${row('setuc ledger add|verify|status', '--file --check [--span] [--note] [--id]', 'The progress ledger of a long task: append a planned line, move one to verified, print the status.')}
+</table></div>
+
+<h2>Targets</h2>
+<p><code>setuc build --target</code> accepts ${targets.length} targets: ${targets.map((t) => `<code>${esc(t)}</code>`).join(', ')}.</p>
+
+<h2>SIR passes</h2>
+<p><code>--passes</code> accepts, in order: <code>const-fold</code>, <code>cse</code>, <code>dce</code>,
+  <code>drop</code>, <code>match-lower</code>, <code>escape</code>, <code>loop-opt</code>, <code>inline</code>.</p>
+
+<h2>Exit codes</h2>
+<div class="table-wrap"><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>0</code></td><td>success</td></tr>
+<tr><td><code>1</code></td><td>the command failed: error diagnostics, a program that exited non-zero, or a ledger that cannot make the move asked of it</td></tr>
+<tr><td><code>2</code></td><td>usage error: unknown command or option, missing argument, unreadable file</td></tr>
+</table></div>
+
+<h2>What is not a command</h2>
+<p>These exist only as libraries or as npm scripts, not as <code>setuc</code> commands:
+  <code>test</code> (run <code>npm test</code>), <code>init</code>, <code>new</code>, <code>bench</code>,
+  <code>doc</code>, <code>lint</code>, <code>clean</code>, <code>pkg</code>, <code>env</code>,
+  <code>doctor</code>, <code>targets</code>, <code>capabilities</code>, <code>symbols</code>,
+  <code>outline</code>, <code>dependencies</code>, <code>context</code> and <code>lsp</code>.</p>
+</article>`;
+}
 
 export function packagesPage(ctx) {
   const { packages, repoUrl, version, packagesChecked } = ctx;
