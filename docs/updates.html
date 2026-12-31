@@ -153,6 +153,14 @@
 <p>All notable changes to Setu Forge. One line per merged work package, newest first.</p>
 <h2 id="unreleased">Unreleased</h2>
 <ul>
+<li><p>docs(compare): the comparison section — a hub, 32 language pages, 10 domain pages (frontend, backend/APIs, databases, deployment, server management, data, security, systems, webassembly, AI), 10 compiler pages (pipeline, types, effects, ownership, concurrency, contracts, SIR + verifier, passes, backends, choosing a target), 5 integration pages and an evidence ledger; the Compare sidebar group</p>
+</li>
+<li><p>feat(tests): test groups — <code>tools/test-groups.mjs</code> (<code>--list</code>, <code>&lt;group&gt;</code>, <code>--all</code>), <code>npm run test:group</code>, and the Tests page on the site</p>
+</li>
+<li><p>fix(check): <code>Some</code>, <code>None</code>, <code>Ok</code>, <code>Err</code> are prelude constructors — setuc check no longer reports E3001/E4018 on them; Option and Result methods are typed</p>
+</li>
+<li><p>docs(guides): two build-apps.md examples now check (effect[io]; task inside an agent block)</p>
+</li>
 <li><p>feat(cli): <code>setuc targets [--format text|json]</code> — a capability record per build target (<code>src/build/capabilities.ts</code>): evidence level (runtime-verified js/py, compile-only ts, toolchain-checked 11, structural-only kotlin/dart/zig), toolchain, known limit; the JSON document is versioned (<code>schemaVersion: 1</code>); the backend feature matrix carries the same levels</p>
 </li>
 <li><p>feat(cli): <code>setuc conformance &lt;corpus-directory&gt; [--targets a,b,c] [--format text|json]</code> — the multi-target conformance runner behind a command: per target cases, ran, passed, failed, skipped and the skip reason</p>
@@ -401,6 +409,9 @@
 
 <h2 id="commits">Recent commits</h2>
 <div class="table-wrap"><table><thead><tr><th>Commit</th><th>Date</th><th>Change</th></tr></thead><tbody>
+<tr><td><code>275a1f0</code></td><td>2026-12-31</td><td>docs(plan): phase 7 — the gaps the comparison probes found, with evidence</td></tr>
+<tr><td><code>6fc72f4</code></td><td>2026-12-31</td><td>docs(plan): comparison plan status — phases 1-6 done</td></tr>
+<tr><td><code>b49d538</code></td><td>2026-12-31</td><td>docs(compare): the evidence ledger — every Setu claim with the command that proves it</td></tr>
 <tr><td><code>67acc77</code></td><td>2026-12-31</td><td>docs(compare): phases 4-5 — the 10 compiler pages and the 5 integration pages</td></tr>
 <tr><td><code>6877a40</code></td><td>2026-12-31</td><td>Merge pull request #94 from chaudharyvivek1/fix/option-result-check</td></tr>
 <tr><td><code>612bf55</code></td><td>2026-12-31</td><td>docs(site): rebuild for the 10 domain pages</td></tr>
@@ -438,9 +449,6 @@
 <tr><td><code>50f3f79</code></td><td>2026-12-30</td><td>feat(site): phase 5 — search index keywords and kind, scored grouped palette, Ctrl/Cmd+K</td></tr>
 <tr><td><code>a12abff</code></td><td>2026-12-30</td><td>feat(site): phase 2 — nine sidebar groups, breadcrumb from the group, prev/next pager</td></tr>
 <tr><td><code>0a28364</code></td><td>2026-12-30</td><td>feat(site): phase 1-4 of the website UI plan — tokens, 3-column layout, TOC, code copy</td></tr>
-<tr><td><code>9344edf</code></td><td>2026-12-30</td><td>fix: finish the process/ move — fixtures, size caps and tool paths</td></tr>
-<tr><td><code>7d0dcb0</code></td><td>2026-12-30</td><td>docs(audit): Phase 0 re-audit and baseline (2026-12-30)</td></tr>
-<tr><td><code>90e99c3</code></td><td>2026-12-30</td><td>refactor: move the process code out of src into process/</td></tr>
 </tbody></table></div>
 </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="goals.html"><span>Previous</span><b>Goals</b></a><a class="next" href="benchmark.html"><span>Next</span><b>Token benchmark report</b></a></nav>
