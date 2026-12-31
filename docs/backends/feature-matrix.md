@@ -34,6 +34,30 @@ The probes run the emitters with their default options, which is what `emit<Name
 | Effects | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | E9602, E9604 | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped | emits, clause dropped |
 | async | emits, async function | emits, async function | emits, async function | emits, virtual thread (SetuRuntime.spawn) | E8992 | E9102 | emits, async function | E9302 | E9402 | emits, suspend function | emits, async form dropped | E9602, E9604 | E9702 | E9802 | E9902 | E8963 | E8802 |
 
+## Support level per target
+
+From `src/build/capabilities.ts` — the same record `setuc targets` prints: the conformance level, the toolchain that runs the emitted code and the known limit.
+
+| Target | Level | Toolchain | Limit |
+|---|---|---|---|
+| js | runtime-verified | node | the conformance runner compiles and runs the corpus under node |
+| py | runtime-verified | python3 | the conformance runner runs it when python3 is on PATH |
+| ts | compile-only | none | compiled and judged, never executed (node 20 cannot run TypeScript) |
+| java | toolchain-checked | jdk | one probe fixture compiled and run by tools/check-backends.sh when the jdk is on PATH; structs need the native types option |
+| go | toolchain-checked | go | one probe fixture compiled and run by tools/check-backends.sh when go is on PATH |
+| rust | toolchain-checked | rustc | one probe fixture compiled and run by tools/check-backends.sh when rustc is on PATH |
+| cs | toolchain-checked | dotnet | one probe fixture compiled and run by tools/check-backends.sh when dotnet is on PATH |
+| cpp | toolchain-checked | clang++ or g++ | one probe fixture compiled and run by tools/check-backends.sh when clang++ or g++ is on PATH |
+| swift | toolchain-checked | swiftc | one probe fixture compiled and run by tools/check-backends.sh when swiftc is on PATH |
+| kotlin | structural-only | kotlinc | structural check of the emitted text only; no toolchain in the CI runner image |
+| wasm | toolchain-checked | wat2wasm | emits 5 of 12 probe features; one fixture assembled and run by tools/check-backends.sh when wat2wasm is on PATH |
+| sql | toolchain-checked | sqlite3 | emits 0 of 12 probe features (E9602 / E9604); sqlite3 executes the emitted statements |
+| php | toolchain-checked | php | one probe fixture run by tools/check-backends.sh when php is on PATH |
+| ruby | toolchain-checked | ruby | one probe fixture run by tools/check-backends.sh when ruby is on PATH |
+| lua | toolchain-checked | lua | one probe fixture run by tools/check-backends.sh when lua is on PATH |
+| dart | structural-only | dart | structural check of the emitted text only; no toolchain in the CI runner image |
+| zig | structural-only | zig | structural check of the emitted text only; no toolchain in the CI runner image |
+
 ### What each feature's probe is
 
 | Feature | Probe |

@@ -10,6 +10,8 @@
  *     setuc run   <file.setu>
  *     setuc explain <file.setu>
   setuc duplicates <file.setu>
+  setuc targets [--format text|json]
+  setuc conformance <corpus-directory> [--targets <a,b,c>] [--format text|json]
  *     setuc fmt   <file.setu> [--check] [--write]
  *     setuc sir   <file.setu> [--passes <a,b,c>] [--verify|--no-verify] [--format text|json]
  *     setuc ledger add <ledger-file> --file <path> --check <name> [--span <span>] [--note <text>] [--id <id>]
@@ -119,6 +121,8 @@ import {
   type ProgramFrontEndResult,
   type ProgramModule,
 } from "./build/pipeline.js";
+import { renderCapabilitiesJson, renderCapabilitiesText } from "./build/capabilities.js";
+import { formatMultiTargetReport, runMultiTargetDirectory } from "./conformance/multi-target.js";
 import { checkDuplicates } from "./duplicates/check.js";
 import { emitJsProgram, jsFilePathOfModuleId } from "./backend/js/modules.js";
 import type { GenericParam, Item, Param, SourceFile, Type } from "./frontend/ast.js";
@@ -205,6 +209,14 @@ Commands:
   run      Build JavaScript and run it with node. The program's stdout and stderr are forwarded
            and the command exits with the program's exit code.
   explain  Print a compact JSON description of the module: its items and their types.
+  conformance  Run the conformance corpus on the targets the runner registers (js and py run,
+           ts is compile-only) and print, per target, how many cases ran, passed, failed and
+           were skipped, with the skip reason. --targets <a,b,c> narrows the list; --format
+           json prints the whole report as one document.
+  targets  Print what each build target can do today: its evidence level (runtime-verified,
+           compile-only, toolchain-checked, structural-only), the toolchain that runs its
+           output and the known limit.
+           --format json prints one versioned document (schemaVersion 1).
   duplicates  Print the duplicate-helper report: module-level functions with the same body, or
            the same name shape (parse_a / parse_b). A report, not a diagnostic: exit 0 when the
            file checks clean, 1 when it does not.
@@ -1230,6 +1242,54 @@ function runExplain(argv: readonly string[], io: CliIo): CliResult {
  * module-level functions with the same body, or the same name shape (`parse_a` / `parse_b`),
  * are a finding. It is a report, not a diagnostic — a duplicate helper is a smell, not an error
  * — so the command exits 0 when the file checks clean and 1 when it does not. */
+function runConformance(argv: readonly string[], io: CliIo): CliResult {
+  const parsed = parseArgs(argv, [
+    { name: "targets", takesValue: true },
+    { name: "format", takesValue: true },
+  ]);
+  if (!parsed.ok) return usageError(`setuc conformance: ${parsed.message}`);
+  if (parsed.positional.length !== 1) {
+    return usageError("setuc conformance: expected one <corpus-directory>");
+  }
+  const directory = parsed.positional[0] as string;
+  const format = parsed.options.get("format") ?? "text";
+  if (format !== "text" && format !== "json") {
+    return usageError(`setuc conformance: unknown format '${format}' (expected text or json)`);
+  }
+  const targetsOption = parsed.options.get("targets");
+  const targets =
+    targetsOption === undefined
+      ? undefined
+      : targetsOption
+          .split(",")
+          .map((t) => t.trim())
+          .filter((t) => t.length > 0);
+  if (targets !== undefined && targets.length === 0) {
+    return usageError("setuc conformance: --targets names no target");
+  }
+  void io;
+  let report;
+  try {
+    report = runMultiTargetDirectory(directory, targets === undefined ? {} : { targets });
+  } catch (error) {
+    return usageError(`setuc conformance: cannot read ${directory}: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  const stdout = format === "json" ? `${JSON.stringify(report, null, 2)}\n` : formatMultiTargetReport(report);
+  return { code: report.ok ? 0 : 1, stdout, stderr: "" };
+}
+
+function runTargets(argv: readonly string[], io: CliIo): CliResult {
+  const parsed = parseArgs(argv, [{ name: "format", takesValue: true }]);
+  if (!parsed.ok) return usageError(`setuc targets: ${parsed.message}`);
+  if (parsed.positional.length > 0) return usageError("setuc targets: unexpected argument");
+  const format = parsed.options.get("format") ?? "text";
+  if (format !== "text" && format !== "json") {
+    return usageError(`setuc targets: unknown format '${format}' (expected text or json)`);
+  }
+  void io;
+  return { code: 0, stdout: format === "json" ? renderCapabilitiesJson() : renderCapabilitiesText(), stderr: "" };
+}
+
 function runDuplicates(argv: readonly string[], io: CliIo): CliResult {
   const parsed = parseArgs(argv, []);
   if (!parsed.ok) return usageError(`setuc duplicates: ${parsed.message}`);
@@ -1856,7 +1916,9 @@ export function run(argv: readonly string[], io: CliIo = defaultIo): CliResult {
     command === "fmt" ||
     command === "sir" ||
     command === "ledger" ||
-    command === "duplicates"
+    command === "duplicates" ||
+    command === "targets" ||
+    command === "conformance"
   ) {
     if (rest.includes("--help") || rest.includes("-h")) {
       return { code: 0, stdout: USAGE, stderr: "" };
@@ -1868,6 +1930,8 @@ export function run(argv: readonly string[], io: CliIo = defaultIo): CliResult {
     if (command === "sir") return runSir(rest, io);
     if (command === "ledger") return runLedger(rest, io);
     if (command === "duplicates") return runDuplicates(rest, io);
+    if (command === "targets") return runTargets(rest, io);
+    if (command === "conformance") return runConformance(rest, io);
     return runExplain(rest, io);
   }
   return usageError(`setuc: unknown command '${command}'`);
