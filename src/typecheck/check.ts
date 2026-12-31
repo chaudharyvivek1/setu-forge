@@ -1663,7 +1663,7 @@ class Checker {
         if (expr.name === "unwrap") return fnOf([], okT);
         if (expr.name === "expect") return fnOf([STRING], okT);
         if (expr.name === "unwrapOr") return fnOf([okT], okT);
-        if (expr.name === "unwrapOrElse") return fnOf([fnOf([errT], okT)], okT);
+        if (expr.name === "unwrapOrElse") return fnOf([fnOf([], okT)], okT);
         if (expr.name === "unwrapErr") return fnOf([], errT);
       }
     }
