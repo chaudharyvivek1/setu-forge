@@ -15,7 +15,7 @@
 | `node --test dist/tests/` | 2,357 tests — 2,351 pass, 6 skipped, 0 fail (~162 s) |
 | `python3 tools/ledger.py status` | 150/150 merged, pending 0 |
 | doc checkers (`check_docs.py`, `check_docs_extra.py`, `check_site.mjs`, `gen-docs-site.mjs --check`) | all clean |
-| `tools/verify.sh` | the gate runs: node check, registry, plan docs, docs site, public site, commit identity, ledger, install, typecheck, build, tests, fleet owners, fleet metrics, diagnostic catalogue ×3, benchmark, determinism |
+| `tools/verify.sh` | **not run against `802534f`** — the full gate was run on the process-move branch (PR #90) and passed there; the individual steps below were run on `802534f` |
 
 The README's numbers (2,357 tests, 2,351 pass, 6 skipped) are accurate at this commit.
 
@@ -133,8 +133,11 @@ only and never install one.
 
 ## 8. Top 10 gaps (by correctness × user value × risk)
 
-1. **Runtime conformance covers 1–3 of 17 targets.** js runs, py runs if `python3` exists, ts is
-   compile-only; the other 14 have no execution evidence at all (`BACKEND_CONFORMANCE.md`).
+1. **The conformance corpus covers 3 of 17 targets.** js runs, py runs if `python3` exists, ts
+   is compile-only. Outside the corpus, `tools/check-backends.sh` (`.github/workflows/backends.yml`)
+   compiles and runs one probe fixture for java, go, rust, cs, php, ruby, cpp, swift, lua, wasm
+   and sql when the toolchain is present; kotlin, dart and zig have no execution evidence
+   (`BACKEND_CONFORMANCE.md`).
 2. **No standard library.** `std.*` is a handful of builtins; 64 stdlib plan pages have no
    implementation.
 3. **34 of 52 `src/` areas are library-only** — no CLI reaches them (agent blocks, runtime,

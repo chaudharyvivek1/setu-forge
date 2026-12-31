@@ -21,7 +21,7 @@ Every row was checked against the code, not the plan.
 | HIR and SIR lowering | implemented | `src/hir/` 1,789, `src/sir/` 6,013, verifier in `sir/` |
 | SIR passes | implemented | `sir --passes const-fold,cse,dce,drop,match-lower,escape,loop-opt,inline` |
 | Backends (17 emitters) | partial | all 17 emit; feature coverage 0–12 of 12 probes (`BACKEND_CONFORMANCE.md`) |
-| Runtime conformance | partial | js run, py run (needs python3), ts compile-only; 14 targets not executed |
+| Runtime conformance | partial | corpus runner: js run, py run (needs python3), ts compile-only; toolchain check (`tools/check-backends.sh`, `backends.yml`): java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql compile and run one fixture when the toolchain is present; kotlin, dart, zig have none |
 | Diagnostics (text / json / sarif) | implemented | `setuc check --format text|json|sarif` |
 | Diagnostic catalogue | partial | 495 pages: 310 generated from 40 tables + 185 plan-only marked not implemented |
 | Formatter (`fmt`) | implemented | `setuc fmt --check|--write` |

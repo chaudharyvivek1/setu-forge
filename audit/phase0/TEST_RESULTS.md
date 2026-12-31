@@ -52,7 +52,10 @@ The 6 skipped tests are the JDK-only Java runtime cases (no JDK in this environm
 ## Known test-shape limitations
 
 - Runtime conformance in the suite is js-only (plus py when python3 is installed, plus ts
-  compile-only). 14 backends have no execution test.
+  compile-only). The other backends are covered by `tools/check-backends.sh` (run by
+  `.github/workflows/backends.yml`), which compiles and runs one probe fixture per backend when
+  its toolchain is present, and by `tests/backend/toolchain-check.test.ts`; kotlin, dart and zig
+  have no execution test.
 - The suite is large in file count (2,366 files, 140,366 lines) against 130,169 lines of source.
 - `dist/tests` runs the compiled tests; the suite takes ~2.7 minutes on this machine.
 
