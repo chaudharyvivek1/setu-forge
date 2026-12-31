@@ -726,6 +726,9 @@ test("js backend: the runtime namespace is one frozen object with the helpers na
     "some",
     "sqrt",
     "structType",
+    // the explicit numeric conversions (primitive-types.md): float(x) and int(x)
+    "toFloat",
+    "toInt",
     "trunc",
     "unwrap",
     "unwrapErr",
