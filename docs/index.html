@@ -37,11 +37,16 @@
   <a class="brand" href="index.html"><span class="dot"></span>Setu Forge</a>
   <span class="tagline">One typed source. Multiple targets. Built for AI agents.</span>
   <button id="menu" type="button" aria-label="Show documentation menu" aria-expanded="false" aria-controls="side">☰ Docs</button>
-  <input id="q" type="search" placeholder="Search pages…" aria-label="Search pages" autocomplete="off" />
+  <button id="search-open" class="search-btn" type="button" aria-label="Search the documentation (Ctrl+K)"><span>Search</span><kbd>Ctrl K</kbd></button>
   <a class="gh" href="https://github.com/chaudharyvivek1/setu-forge" target="_blank" rel="noreferrer">GitHub ↗</a>
   <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
 </header>
-<div id="results" class="results" role="listbox" aria-label="Search results" hidden></div>
+<div id="palette" class="palette" hidden>
+  <div class="palette-box" role="dialog" aria-modal="true" aria-label="Search the documentation">
+    <input id="q" type="search" placeholder="Search pages, error codes, commands, targets…" aria-label="Search the documentation" autocomplete="off" />
+    <div id="results" class="results" role="listbox" aria-label="Search results"></div>
+  </div>
+</div>
 <nav class="mainnav" aria-label="Site">
   <a href="index.html" class="on">Home</a>
   <a href="learn.html">Learn</a>
@@ -126,6 +131,7 @@
   <main class="content" id="main">
     
     <section class="hero">
+  <div class="hero-copy">
   <p class="eyebrow">Setu language · MIT · 17 targets · v0.0.4</p>
   <h1>One typed source.<br />17 targets.<br />Built for AI agents.</h1>
   <p class="lead">Setu is an experimental programming language for AI agents. <code>setuc</code> checks
@@ -144,6 +150,35 @@
     <div class="stat"><b>495</b><span>diagnostic pages</span></div>
     <div class="stat"><b>2,357</b><span>tests</span></div>
     <div class="stat"><b>525</b><span>docs pages</span></div>
+  </div>
+  </div>
+  <div class="hero-code">
+    <div class="hero-code-head"><span>examples/hello.setu</span><span>Setu</span></div>
+    <pre class="code"><code>// hello.setu — the smallest Setu program that does something: build a value, print it.
+module hello
+
+enum Colour { Red, Green, Blue }
+
+fn describe(c: Colour) -&gt; string {
+  return match c {
+    Colour.Red =&gt; &quot;red&quot;
+    Colour.Green =&gt; &quot;green&quot;
+    Colour.Blue =&gt; &quot;blue&quot;
+  }
+}
+
+fn total(xs: list[int]) -&gt; int {
+  let mut acc = 0
+  for x in xs {
+    acc += x
+  }
+  return acc
+}
+
+print(describe(Colour.Green))
+print(total([1, 2, 3, 4]))
+print([1, 2, 3])</code></pre>
+    <p class="muted">The program the repository ships: <code>setuc run examples/hello.setu</code>.</p>
   </div>
 </section>
 

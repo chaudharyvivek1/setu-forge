@@ -37,11 +37,16 @@
   <a class="brand" href="index.html"><span class="dot"></span>Setu Forge</a>
   <span class="tagline">One typed source. Multiple targets. Built for AI agents.</span>
   <button id="menu" type="button" aria-label="Show documentation menu" aria-expanded="false" aria-controls="side">☰ Docs</button>
-  <input id="q" type="search" placeholder="Search pages…" aria-label="Search pages" autocomplete="off" />
+  <button id="search-open" class="search-btn" type="button" aria-label="Search the documentation (Ctrl+K)"><span>Search</span><kbd>Ctrl K</kbd></button>
   <a class="gh" href="https://github.com/chaudharyvivek1/setu-forge" target="_blank" rel="noreferrer">GitHub ↗</a>
   <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
 </header>
-<div id="results" class="results" role="listbox" aria-label="Search results" hidden></div>
+<div id="palette" class="palette" hidden>
+  <div class="palette-box" role="dialog" aria-modal="true" aria-label="Search the documentation">
+    <input id="q" type="search" placeholder="Search pages, error codes, commands, targets…" aria-label="Search the documentation" autocomplete="off" />
+    <div id="results" class="results" role="listbox" aria-label="Search results"></div>
+  </div>
+</div>
 <nav class="mainnav" aria-label="Site">
   <a href="index.html">Home</a>
   <a href="learn.html">Learn</a>

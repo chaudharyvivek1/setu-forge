@@ -259,7 +259,14 @@ export function landingPage(ctx) {
     )
     .join('\n');
 
+  let sample = '';
+  try {
+    sample = readFileSync(path.join(ctx.root, 'examples', 'hello.setu'), 'utf8').trimEnd();
+  } catch {
+    sample = '';
+  }
   return `<section class="hero">
+  <div class="hero-copy">
   <p class="eyebrow">Setu language · MIT · ${targets.length} targets · v${esc(version)}</p>
   <h1>One typed source.<br />${targets.length} targets.<br />Built for AI agents.</h1>
   <p class="lead">Setu is an experimental programming language for AI agents. <code>setuc</code> checks
@@ -279,6 +286,12 @@ export function landingPage(ctx) {
     <div class="stat"><b>${esc(tests ?? '—')}</b><span>tests</span></div>
     <div class="stat"><b>${pages.length}</b><span>docs pages</span></div>
   </div>
+  </div>${sample ? `
+  <div class="hero-code">
+    <div class="hero-code-head"><span>examples/hello.setu</span><span>Setu</span></div>
+    <pre class="code"><code>${esc(sample)}</code></pre>
+    <p class="muted">The program the repository ships: <code>setuc run examples/hello.setu</code>.</p>
+  </div>` : ''}
 </section>
 
 <h2 class="section">Get started</h2>
