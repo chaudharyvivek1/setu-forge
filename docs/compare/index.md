@@ -99,6 +99,27 @@ How the mainstream stacks do the job, and where Setu stands:
 | Browser and WebAssembly | [domain-browser-wasm.html](domain-browser-wasm.html) |
 | AI and agents | [domain-ai-agents.html](domain-ai-agents.html) |
 
+## Compiler
+
+- [Compiler pipeline](compiler-pipeline.html)
+- [Compiler types](compiler-types.html)
+- [Compiler effects](compiler-effects.html)
+- [Compiler ownership](compiler-ownership.html)
+- [Compiler concurrency](compiler-concurrency.html)
+- [Compiler contracts](compiler-contracts.html)
+- [Compiler sir](compiler-sir.html)
+- [Compiler passes](compiler-passes.html)
+- [Compiler backends](compiler-backends.html)
+- [Compiler choosing a target](compiler-choosing-a-target.html)
+
+## Integration
+
+- [Integration emit](integration-emit.html)
+- [Integration import](integration-import.html)
+- [Integration ffi](integration-ffi.html)
+- [Integration calling setu](integration-calling-setu.html)
+- [Integration mixing](integration-mixing.html)
+
 ## How this section is kept true
 
 - A Setu claim carries the command that proves it; the probes are in the page.

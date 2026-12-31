@@ -11,6 +11,16 @@
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-bash.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-c.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-clojure.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-compiler-backends.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-compiler-choosing-a-target.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-compiler-concurrency.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-compiler-contracts.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-compiler-effects.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-compiler-ownership.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-compiler-passes.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-compiler-pipeline.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-compiler-sir.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-compiler-types.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-cpp.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-csharp.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-dart.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -30,6 +40,11 @@
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-go.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-haskell.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-index.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-integration-calling-setu.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-integration-emit.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-integration-ffi.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-integration-import.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-integration-mixing.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-java.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-javascript.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://chaudharyvivek1.github.io/setu-forge/compare-julia.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
