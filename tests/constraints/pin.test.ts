@@ -248,14 +248,14 @@ test("fixtures: the pin log carries all three statuses and all three enforcement
     log.pins.map((pin) => pin.enforcement?.kind ?? "none"),
     ["check", "test", "gate", "none", "test", "check"],
   );
-  assert.deepEqual(pinOf(log, "C5").scope, ["src/checkpoint/**"]);
+  assert.deepEqual(pinOf(log, "C5").scope, ["process/checkpoint/**"]);
   assert.equal(pinOf(log, "C5").waivedReason, "the format bumps to version 2 in WP-118");
   assert.equal(pinOf(log, "C6").violation, "two diagnostics printed on one line in tests/cli.test.ts");
 });
 
 test("fixtures: the change fixture is a change the pins can be checked against", () => {
-  assert.deepEqual(CHANGE.changedPaths, ["src/api/emit.ts", "src/ledger/writer.ts", "src/cli.ts"]);
-  assert.deepEqual(CHANGE.presentPaths, ["src/api/emit.ts", "src/ledger/writer.ts", "src/cli.ts", "tests/ledger/writer.test.ts"]);
+  assert.deepEqual(CHANGE.changedPaths, ["src/api/emit.ts", "process/ledger/writer.ts", "src/cli.ts"]);
+  assert.deepEqual(CHANGE.presentPaths, ["src/api/emit.ts", "process/ledger/writer.ts", "src/cli.ts", "tests/ledger/writer.test.ts"]);
   assert.equal(CHANGE.observations.length, 4);
 });
 
@@ -563,7 +563,7 @@ test("scope: a directory entry matches the path itself and everything under it",
   assert.equal(scopeMatches("src/api/emit.ts", "src/api/"), true);
   assert.equal(scopeMatches("src/api", "src/api"), true);
   assert.equal(scopeMatches("src/api2/emit.ts", "src/api"), false);
-  assert.equal(scopeMatches("src/ledger/writer.ts", "src/api"), false);
+  assert.equal(scopeMatches("process/ledger/writer.ts", "src/api"), false);
   assert.equal(scopeMatches("src/api/emit.ts", "./src/api"), true);
 });
 
@@ -768,8 +768,8 @@ test("change: a pin without a scope is checked against a change that touched not
 test("change: one finding per pin, in the order the pins were recorded", () => {
   const log = fixtureLog();
   const report = checkChangeAgainstPins(log, {
-    changedPaths: ["src/api/emit.ts", "src/ledger/writer.ts", "src/checkpoint/writer.ts"],
-    presentPaths: ["src/api/emit.ts", "src/ledger/writer.ts", "src/checkpoint/writer.ts", "tests/ledger/writer.test.ts"],
+    changedPaths: ["src/api/emit.ts", "process/ledger/writer.ts", "process/checkpoint/writer.ts"],
+    presentPaths: ["src/api/emit.ts", "process/ledger/writer.ts", "process/checkpoint/writer.ts", "tests/ledger/writer.test.ts"],
     observations: [
       { name: "npm run typecheck", outcome: "fail", detail: "the export list changed" },
       { name: "tests/ledger/writer.test.ts", outcome: "missing" },
@@ -800,7 +800,7 @@ test("change: findingsWithCode picks the findings of one code", () => {
 
 test("change: every finding code is one of the five the module declares", () => {
   const log = fixtureLog();
-  const report = checkChangeAgainstPins(log, { changedPaths: ["src/api/emit.ts", "src/ledger/writer.ts", "src/cli.ts"], observations: [] });
+  const report = checkChangeAgainstPins(log, { changedPaths: ["src/api/emit.ts", "process/ledger/writer.ts", "src/cli.ts"], observations: [] });
   for (const finding of report.findings) {
     assert.ok((PIN_FINDING_CODES as readonly string[]).includes(finding.code), `unknown code ${finding.code}`);
     assert.equal(finding.message.trim().length > 0, true);

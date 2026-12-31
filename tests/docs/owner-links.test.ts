@@ -29,7 +29,7 @@
  * its owner line, so a page that is fixed or deleted fails the test until the list is updated.
  *
  * `docs/setu-plan/**` is not walked: those pages carry their own owners and are checked by
- * `tools/check_docs.py` and `src/fleet/owner-check.ts` (WP-136).
+ * `tools/check_docs.py` and `process/fleet/owner-check.ts` (WP-136).
  */
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";

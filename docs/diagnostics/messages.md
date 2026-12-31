@@ -311,46 +311,46 @@ each of them; the copies carry the same text.
 
 | Table | Module | Family | Records |
 |---|---|---|---|
-| lexer | `src/frontend/lexer.ts` | E10xx lexical | 30 |
-| parser | `src/frontend/parser.ts` | E20xx syntax | 14 |
-| cst-to-ast | `src/frontend/cst-to-ast.ts` | E29xx AST | 2 |
-| name-resolution | `src/frontend/name-resolution.ts` | E30xx names | 4 |
-| import-resolver | `src/frontend/import-resolver.ts` | E30xx modules | 4 |
-| typecheck | `src/typecheck/diagnostics.ts` | E40xx types | 24 |
-| exhaustiveness | `src/exhaustiveness/diagnostics.ts` | E4031 / W1006 match | 2 |
-| traits | `src/traits/resolve.ts` | E30xx traits | 6 |
-| option-result | `src/option-result/ergonomics.ts` | E40xx ergonomics | 9 |
-| backend-js | `src/backend/js/emit.ts` | E89xx JavaScript backend | 12 |
-| hir | `src/hir/lower.ts` | E2903 HIR | 1 |
-| mono | `src/mono/diagnostics.ts` | E30xx / E40xx monomorphisation | 4 |
-| effects | `src/effects/check.ts` | E50xx effects | 5 |
-| capabilities | `src/effects/capabilities.ts` | E50xx capabilities | 4 |
-| contracts | `src/contracts/check.ts` | E50xx / W10xx contracts | 3 |
-| handlers | `src/handlers/lower.ts` | E50xx handlers | 3 |
-| ownership | `src/ownership/check.ts` | E60xx ownership | 6 |
-| concurrency | `src/concurrency/check.ts` | E60xx concurrency | 3 |
-| closures | `src/closures/convert.ts` | W1047 closures | 1 |
-| duplicates | `src/duplicates/check.ts` | W1050 duplicates | 1 |
-| migrate | `src/migrate/deprecation.ts` | W10xx deprecation | 2 |
-| agents | `src/agents/check.ts` | E90xx agents | 12 |
-| prompt | `src/agents/prompt.ts` | E90xx prompt | 6 |
-| summary | `src/summary/emit.ts` | SUM-W0xx summary | 4 |
-| backend-wasm | `src/backend/wasm/diagnostics.ts` | E894x WASM backend | 9 |
-| backend-ts | `src/backend/ts/diagnostics.ts` | E895x TypeScript backend | 11 |
-| backend-dart | `src/backend/dart/diagnostics.ts` | E896x Dart backend | 9 |
-| backend-py | `src/backend/py/emit.ts` | E897x Python backend | 5 |
-| backend-java | `src/backend/java/emit.ts` | E898x Java backend | 7 |
-| backend-go | `src/backend/go/emit.ts` | E899x Go backend | 7 |
-| backend-zig | `src/backend/zig/diagnostics.ts` | E88xx Zig backend | 9 |
-| backend-rust | `src/backend/rust/diagnostics.ts` | E91xx Rust backend | 7 |
-| backend-cs | `src/backend/cs/diagnostics.ts` | E92xx C# backend | 7 |
-| backend-cpp | `src/backend/cpp/diagnostics.ts` | E93xx C++ backend | 13 |
-| backend-swift | `src/backend/swift/diagnostics.ts` | E94xx Swift backend | 8 |
-| backend-kotlin | `src/backend/kotlin/diagnostics.ts` | E95xx Kotlin backend | 9 |
-| backend-sql | `src/backend/sql/diagnostics.ts` | E96xx SQL backend | 10 |
-| backend-php | `src/backend/php/diagnostics.ts` | E97xx PHP backend | 8 |
-| backend-ruby | `src/backend/ruby/diagnostics.ts` | E98xx Ruby backend | 8 |
-| backend-lua | `src/backend/lua/diagnostics.ts` | E99xx Lua backend | 8 |
+| lexer | `src/src/frontend/lexer.ts` | E10xx lexical | 30 |
+| parser | `src/src/frontend/parser.ts` | E20xx syntax | 14 |
+| cst-to-ast | `src/src/frontend/cst-to-ast.ts` | E29xx AST | 2 |
+| name-resolution | `src/src/frontend/name-resolution.ts` | E30xx names | 4 |
+| import-resolver | `src/src/frontend/import-resolver.ts` | E30xx modules | 4 |
+| typecheck | `src/src/typecheck/diagnostics.ts` | E40xx types | 24 |
+| exhaustiveness | `src/src/exhaustiveness/diagnostics.ts` | E4031 / W1006 match | 2 |
+| traits | `src/src/traits/resolve.ts` | E30xx traits | 6 |
+| option-result | `src/src/option-result/ergonomics.ts` | E40xx ergonomics | 9 |
+| backend-js | `src/src/backend/js/emit.ts` | E89xx JavaScript backend | 12 |
+| hir | `src/src/hir/lower.ts` | E2903 HIR | 1 |
+| mono | `src/src/mono/diagnostics.ts` | E30xx / E40xx monomorphisation | 4 |
+| effects | `src/src/effects/check.ts` | E50xx effects | 5 |
+| capabilities | `src/src/effects/capabilities.ts` | E50xx capabilities | 4 |
+| contracts | `src/src/contracts/check.ts` | E50xx / W10xx contracts | 3 |
+| handlers | `src/src/handlers/lower.ts` | E50xx handlers | 3 |
+| ownership | `src/src/ownership/check.ts` | E60xx ownership | 6 |
+| concurrency | `src/src/concurrency/check.ts` | E60xx concurrency | 3 |
+| closures | `src/src/closures/convert.ts` | W1047 closures | 1 |
+| duplicates | `src/src/duplicates/check.ts` | W1050 duplicates | 1 |
+| migrate | `src/src/migrate/deprecation.ts` | W10xx deprecation | 2 |
+| agents | `src/src/agents/check.ts` | E90xx agents | 12 |
+| prompt | `src/src/agents/prompt.ts` | E90xx prompt | 6 |
+| summary | `src/process/summary/emit.ts` | SUM-W0xx summary | 4 |
+| backend-wasm | `src/src/backend/wasm/diagnostics.ts` | E894x WASM backend | 9 |
+| backend-ts | `src/src/backend/ts/diagnostics.ts` | E895x TypeScript backend | 11 |
+| backend-dart | `src/src/backend/dart/diagnostics.ts` | E896x Dart backend | 9 |
+| backend-py | `src/src/backend/py/emit.ts` | E897x Python backend | 5 |
+| backend-java | `src/src/backend/java/emit.ts` | E898x Java backend | 7 |
+| backend-go | `src/src/backend/go/emit.ts` | E899x Go backend | 7 |
+| backend-zig | `src/src/backend/zig/diagnostics.ts` | E88xx Zig backend | 9 |
+| backend-rust | `src/src/backend/rust/diagnostics.ts` | E91xx Rust backend | 7 |
+| backend-cs | `src/src/backend/cs/diagnostics.ts` | E92xx C# backend | 7 |
+| backend-cpp | `src/src/backend/cpp/diagnostics.ts` | E93xx C++ backend | 13 |
+| backend-swift | `src/src/backend/swift/diagnostics.ts` | E94xx Swift backend | 8 |
+| backend-kotlin | `src/src/backend/kotlin/diagnostics.ts` | E95xx Kotlin backend | 9 |
+| backend-sql | `src/src/backend/sql/diagnostics.ts` | E96xx SQL backend | 10 |
+| backend-php | `src/src/backend/php/diagnostics.ts` | E97xx PHP backend | 8 |
+| backend-ruby | `src/src/backend/ruby/diagnostics.ts` | E98xx Ruby backend | 8 |
+| backend-lua | `src/src/backend/lua/diagnostics.ts` | E99xx Lua backend | 8 |
 
 ## Notes
 

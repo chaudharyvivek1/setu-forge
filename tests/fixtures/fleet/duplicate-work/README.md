@@ -1,6 +1,6 @@
 # fleet duplicate work fixture
 
-`agents/registry.json` is a 4-agent registry written for WP-138 (`src/fleet/duplicate-work.ts`).
+`agents/registry.json` is a 4-agent registry written for WP-138 (`process/fleet/duplicate-work.ts`).
 It carries the one case the shipped `agents/registry.json` cannot: two agents that name one
 document as their `doc`, which the plan calls a registry error ("an agent that owns two
 documents is a registry error") and which `parseRegistry` accepts, because the shape of the file

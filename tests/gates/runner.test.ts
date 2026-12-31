@@ -29,13 +29,13 @@ import {
   COMPILE_GATE_NAME,
   compileGateResult,
   createCompileGate,
-} from "../../src/gates/compile-gate.js";
+} from "../../process/gates/compile-gate.js";
 import {
   formatGateReport,
   runGates,
   type Gate,
   type GateOutcome,
-} from "../../src/gates/runner.js";
+} from "../../process/gates/runner.js";
 
 /** The compiled test runs from dist/tests/gates, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

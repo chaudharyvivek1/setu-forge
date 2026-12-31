@@ -27,8 +27,8 @@ import {
   buildDelegationTree,
   renderDelegationReport,
   type DelegationTree,
-} from "../../src/fleet/delegation.js";
-import { createFleet, loadRegistry, parseRegistry, type FleetAgent } from "../../src/fleet/registry.js";
+} from "../../process/fleet/delegation.js";
+import { createFleet, loadRegistry, parseRegistry, type FleetAgent } from "../../process/fleet/registry.js";
 
 /** The compiled test runs from dist/tests/fleet, so the repository root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

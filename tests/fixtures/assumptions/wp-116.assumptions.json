@@ -7,7 +7,7 @@
       "statement": "the ledger writer is pure and does no I/O",
       "evidence": {
         "kind": "file",
-        "file": "src/ledger/writer.ts",
+        "file": "process/ledger/writer.ts",
         "line": 12
       },
       "recordedAtStep": 1,
@@ -26,7 +26,7 @@
       "expiresAtStep": 7,
       "status": "expired",
       "invalidatedBy": [
-        "src/ledger/writer.ts"
+        "process/ledger/writer.ts"
       ],
       "expiredAtStep": 5,
       "recheckedAtStep": 2,
@@ -37,7 +37,7 @@
       "statement": "the field is nullable",
       "evidence": {
         "kind": "file",
-        "file": "src/checkpoint/schema.ts",
+        "file": "process/checkpoint/schema.ts",
         "line": 88
       },
       "recordedAtStep": 2,

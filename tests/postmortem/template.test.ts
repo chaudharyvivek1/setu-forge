@@ -32,10 +32,10 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { Checkpoint } from "../../src/checkpoint/schema.js";
+import type { Checkpoint } from "../../process/checkpoint/schema.js";
 import { loadCorpus, parseExpectation } from "../../src/conformance/corpus.js";
 import { runCorpusDirectory } from "../../src/conformance/runner.js";
-import type { Recording } from "../../src/replay/harness.js";
+import type { Recording } from "../../process/replay/harness.js";
 import {
   POSTMORTEM_CASE_PREFIX,
   POSTMORTEM_FIELDS,
@@ -55,7 +55,7 @@ import {
   type CaseRecord,
   type Postmortem,
   type PostmortemAnswers,
-} from "../../src/postmortem/template.js";
+} from "../../process/postmortem/template.js";
 
 /** The compiled test runs from dist/tests/postmortem, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

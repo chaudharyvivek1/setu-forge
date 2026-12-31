@@ -2212,7 +2212,7 @@
       "savedTokens": 7716,
       "savedPercent": 44.4
     },
-    "assumption": "The plan's rule (OVR-009) is that a context pack with the same hash reuses the previous answer. A repeated hash is therefore counted at 0 tokens — the model call is not made — and a hash seen for the first time costs the pack's own token count. Two things are assumed rather than measured: that the reused answer would have been the correct one, and that the pack of a turn is the pack the runtime would have built for it. The measurement builds the packs itself from the content each turn of the scripted run is charged for (`agent-task.ts` builds none), with `createContextPack` from `src/contextpack/pack.ts` and the benchmark's own `estimateTokens`, so the repeat rate is the repeat rate of those packs."
+    "assumption": "The plan's rule (OVR-009) is that a context pack with the same hash reuses the previous answer. A repeated hash is therefore counted at 0 tokens — the model call is not made — and a hash seen for the first time costs the pack's own token count. Two things are assumed rather than measured: that the reused answer would have been the correct one, and that the pack of a turn is the pack the runtime would have built for it. The measurement builds the packs itself from the content each turn of the scripted run is charged for (`agent-task.ts` builds none), with `createContextPack` from `process/contextpack/pack.ts` and the benchmark's own `estimateTokens`, so the repeat rate is the repeat rate of those packs."
   },
   "compactGrammar": {
     "grammarFile": "grammar/setu.ebnf",

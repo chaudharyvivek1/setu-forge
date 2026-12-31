@@ -56,10 +56,10 @@ None of the five measurements reproduces that baseline — the agent task's base
 target, in the same language — so no number is reported as meeting the claim. v2 says so in its
 verdict and its scope note, and lists the mechanisms measured in part by name.
 
-The reports are built by [`src/benchmark/report.ts`](../../src/benchmark/report.ts) on top of the
-benchmark runner from WP-042 ([`src/benchmark/run.ts`](../../src/benchmark/run.ts)). v1 measures
+The reports are built by [`process/benchmark/report.ts`](../../process/benchmark/report.ts) on top of the
+benchmark runner from WP-042 ([`process/benchmark/run.ts`](../../process/benchmark/run.ts)). v1 measures
 the fixture task set in [`tests/fixtures/benchmark`](../../tests/fixtures/benchmark); v2 adds the
-40-turn agent task of WP-085 ([`src/benchmark/agent-task.ts`](../../src/benchmark/agent-task.ts))
+40-turn agent task of WP-085 ([`process/benchmark/agent-task.ts`](../../process/benchmark/agent-task.ts))
 over the workspace in
 [`tests/fixtures/benchmark-agent-task`](../../tests/fixtures/benchmark-agent-task).
 
@@ -104,13 +104,13 @@ full source, together with the lowest and highest task saving.
 v2 is an addition, not a rewrite: `token-benchmark-v1.md` is unchanged. On top of the v1 report it
 carries the 40-turn agent task — the scripted Setu agent's 40 turns against the baseline agent's
 40 turns on the same task, both graded by the same grader on the final state, measured by
-`measureAgentTaskBenchmark` in `src/benchmark/report.ts` — the structured-diagnostics measurement
+`measureAgentTaskBenchmark` in `process/benchmark/report.ts` — the structured-diagnostics measurement
 (see below), the pack hash cache of that task's 40 model calls, the compact grammar, and the
 table of the plan's five mechanisms with the coverage each measurement gives them.
 
 ### The structured-diagnostics measurement
 
-`measureStructuredDiagnostics` in `src/benchmark/report.ts` runs the CLI itself over the error
+`measureStructuredDiagnostics` in `process/benchmark/report.ts` runs the CLI itself over the error
 corpus in [`tests/fixtures/corpus/errors`](../../tests/fixtures/corpus/errors) (224 failing
 programs) and counts two documents with the same estimator:
 
@@ -129,7 +129,7 @@ source line and caret for each).
 
 `measurePackHashCache` builds the context pack of each of the 40 model calls of the agent task —
 one call per turn — with the compiler's own `createContextPack` from
-[`src/contextpack/pack.ts`](../../src/contextpack/pack.ts), and counts the hashes. A pack's items
+[`process/contextpack/pack.ts`](../../process/contextpack/pack.ts), and counts the hashes. A pack's items
 are the content the turn is charged for in `agent-task.ts`: a `read` turn's files as the
 workspace holds them at that turn, an `edit` turn's `find` and `replace` text (or the rewritten
 file), a `check` turn's output, an `ask` turn's question and answer. The packs therefore hold
@@ -184,7 +184,7 @@ needs no hand edit. `docs/setu-plan/**` is read for the claim, never written.
 
 ## Files
 
-- `src/benchmark/report.ts` — `buildBenchmarkReport`, `renderBenchmarkReportMarkdown`,
+- `process/benchmark/report.ts` — `buildBenchmarkReport`, `renderBenchmarkReportMarkdown`,
   `renderBenchmarkReportJson`, `aggregateRows`, `verdictFor`; and for v2
   `measureAgentTaskBenchmark`, `agentTaskMeasurement`, `measureStructuredDiagnostics`,
   `diagnosticsDirection`, `measurePackHashCache`, `packCacheTotals`, `shortPackHash`,

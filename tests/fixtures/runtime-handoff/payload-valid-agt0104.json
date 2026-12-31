@@ -15,7 +15,7 @@
       "why": "the queue the handoff waits in"
     },
     {
-      "path": "src/handoff/payload.ts"
+      "path": "process/handoff/payload.ts"
     }
   ],
   "ledgerSummary": {

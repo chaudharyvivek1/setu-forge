@@ -43,8 +43,8 @@ import {
   testImportSpecifiers,
   type CoverageMap,
   type TestRunner,
-} from "../../src/gates/affected-tests.js";
-import { formatGateReport, runGates, type Gate, type GateOutcome } from "../../src/gates/runner.js";
+} from "../../process/gates/affected-tests.js";
+import { formatGateReport, runGates, type Gate, type GateOutcome } from "../../process/gates/runner.js";
 
 /** The compiled test runs from dist/tests/gates, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -252,14 +252,14 @@ test("gates: the affected-test scan covers the gate tests of this repository", (
   const query = { testFiles: gateTests, testSources };
 
   assert.deepEqual(scanTestCoverage("tests/gates/runner.test.ts", testSources["tests/gates/runner.test.ts"] ?? ""), [
-    "src/gates/compile-gate.ts",
-    "src/gates/runner.ts",
+    "process/gates/compile-gate.ts",
+    "process/gates/runner.ts",
   ]);
-  assert.deepEqual(selectAffectedTests({ ...query, changedFiles: ["src/gates/runner.ts"] }), gateTests);
-  assert.deepEqual(selectAffectedTests({ ...query, changedFiles: ["src/gates/compile-gate.ts"] }), [
+  assert.deepEqual(selectAffectedTests({ ...query, changedFiles: ["process/gates/runner.ts"] }), gateTests);
+  assert.deepEqual(selectAffectedTests({ ...query, changedFiles: ["process/gates/compile-gate.ts"] }), [
     "tests/gates/runner.test.ts",
   ]);
-  assert.deepEqual(selectAffectedTests({ ...query, changedFiles: ["src/gates/affected-tests.ts"] }), [
+  assert.deepEqual(selectAffectedTests({ ...query, changedFiles: ["process/gates/affected-tests.ts"] }), [
     "tests/gates/affected-tests.test.ts",
   ]);
   // A change to the lexer reaches neither of them.
@@ -267,8 +267,8 @@ test("gates: the affected-test scan covers the gate tests of this repository", (
 });
 
 test("gates: the affected-test scan resolves a relative specifier against the test file", () => {
-  assert.equal(resolveTestImport("tests/gates/runner.test.ts", "../../src/gates/runner.js"), "src/gates/runner.ts");
-  assert.equal(resolveTestImport("tests/gates/runner.test.ts", "../../src/gates/runner.ts"), "src/gates/runner.ts");
+  assert.equal(resolveTestImport("tests/gates/runner.test.ts", "../../process/gates/runner.js"), "process/gates/runner.ts");
+  assert.equal(resolveTestImport("tests/gates/runner.test.ts", "../../process/gates/runner.ts"), "process/gates/runner.ts");
   assert.equal(resolveTestImport("tests/a/b/c.test.ts", "../../../src/x.js"), "src/x.ts");
   assert.equal(resolveTestImport("tests/a/b/c.test.ts", "../helper.js"), "tests/a/helper.ts");
   assert.equal(resolveTestImport("tests/gates/runner.test.ts", "../../src/x.mjs"), "src/x.mts");

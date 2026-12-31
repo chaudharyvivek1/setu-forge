@@ -6,8 +6,8 @@
  *
  * The audit (docs/audit/REPOSITORY_AUDIT.md, finding P2 "the token benchmark measures one
  * mechanism of five") found the repository quoting 43.6% — the module summary on three one-shot
- * tasks — against a 55% claim about a whole 40-turn task. Report v2 (src/benchmark/report.ts)
- * puts the 40-turn agent task (src/benchmark/agent-task.ts, WP-085) beside that number and says
+ * tasks — against a 55% claim about a whole 40-turn task. Report v2 (process/benchmark/report.ts)
+ * puts the 40-turn agent task (process/benchmark/agent-task.ts, WP-085) beside that number and says
  * which of the five mechanisms each measurement covers and what is still unmeasured.
  *
  * This test is what makes the numbers a measurement rather than a sentence:
@@ -50,7 +50,7 @@ import {
   loadAgentTask,
   runAgentTask,
   type AgentTaskReport,
-} from "../../src/benchmark/agent-task.js";
+} from "../../process/benchmark/agent-task.js";
 import {
   agentTaskMeasurement,
   buildBenchmarkReport,
@@ -79,9 +79,9 @@ import {
   type TokenBenchmarkV2Grammar,
   type TokenBenchmarkV2Mechanism,
   type TokenBenchmarkV2PackCache,
-} from "../../src/benchmark/report.js";
-import { estimateTokens, loadTaskSet } from "../../src/benchmark/taskset.js";
-import { createContextPack } from "../../src/contextpack/pack.js";
+} from "../../process/benchmark/report.js";
+import { estimateTokens, loadTaskSet } from "../../process/benchmark/taskset.js";
+import { createContextPack } from "../../process/contextpack/pack.js";
 
 /** The compiled test runs from dist/tests/benchmark, so the repository root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -127,7 +127,7 @@ const packCacheReport: TokenBenchmarkV2PackCache = measurePackHashCache(AGENT_FI
 const grammarReport: TokenBenchmarkV2Grammar = measureCompactGrammar(GRAMMAR_FILE, GRAMMAR_PAGES);
 
 /** The 40-turn agent task, run here from the fixture directory — the same run the generator
- *  makes, through `src/benchmark/agent-task.ts`'s own API. */
+ *  makes, through `process/benchmark/agent-task.ts`'s own API. */
 function measureAgentTask(): AgentTaskReport {
   const task = loadAgentTask(AGENT_FIXTURES);
   const run = runAgentTask(task, createSetuAgent(), AGENT_SETU_AGENT_NAME);

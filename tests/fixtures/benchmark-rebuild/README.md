@@ -1,7 +1,7 @@
 # Incremental rebuild benchmark fixtures (WP-067)
 
 Fixtures for `tests/benchmark/rebuild.test.ts`. The benchmark itself generates its project in
-memory (`src/benchmark/rebuild.ts`); these files pin what it generates and what it reports, so a
+memory (`process/benchmark/rebuild.ts`); these files pin what it generates and what it reports, so a
 change to the synthetic project, the one-line edit, the counts or the gate is a visible diff
 rather than a silent drift.
 
@@ -31,7 +31,7 @@ against this file with `renderRebuildBenchmarkJson`; to regenerate after an inte
 
 ```bash
 node -e '
-import("./dist/src/benchmark/rebuild.js").then((m) => {
+import("./dist/process/benchmark/rebuild.js").then((m) => {
   let t = 0n;
   const clock = () => { const v = t; t += 1000000n; return v; };
   process.stdout.write(m.renderRebuildBenchmarkJson(m.runRebuildBenchmark({ modules: 24, clock })));

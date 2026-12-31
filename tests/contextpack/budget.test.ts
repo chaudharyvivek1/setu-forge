@@ -1,5 +1,5 @@
 /** WP-146 acceptance test — the context budget: allocator and the four buckets
- * (`src/contextpack/budget.ts`).
+ * (`process/contextpack/budget.ts`).
  *
  * WP-146 asks for the context budget allocator with the four buckets the plan names. LONG-023
  * (`docs/setu-plan/11-long-tasks/context-budget.md`) is the page: "The plan allocates it in four
@@ -57,13 +57,13 @@ import {
   type BucketRequest,
   type ContextBudgetAllocation,
   type ContextBudgetOptions,
-} from "../../src/contextpack/budget.js";
+} from "../../process/contextpack/budget.js";
 import {
   ContextPackError,
   createContextItem,
   createContextPack,
   type ContextPack,
-} from "../../src/contextpack/pack.js";
+} from "../../process/contextpack/pack.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURE_PATH = join(HERE, "..", "..", "..", "tests", "fixtures", "contextpack-budget", "budget.json");

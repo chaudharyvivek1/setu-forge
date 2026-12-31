@@ -1,7 +1,7 @@
 # Fixtures — the 40-turn agent task benchmark (WP-085)
 
 The workspace the benchmark's 40-turn task starts from, and the files it expects to find at the
-end. `src/benchmark/agent-task.ts` reads them; `tests/benchmark/agent-task.test.ts` is the
+end. `process/benchmark/agent-task.ts` reads them; `tests/benchmark/agent-task.test.ts` is the
 acceptance test.
 
 ## The task
@@ -31,6 +31,6 @@ different fails the grade. They are the output of the script, not a hand-written
 truth: `expected/<path>` equals the workspace's `<path>` after the 40 turns, and the acceptance
 test asserts exactly that.
 
-The 40 turns themselves live in `src/benchmark/agent-task.ts` (`agentTaskScript`), one entry per
+The 40 turns themselves live in `process/benchmark/agent-task.ts` (`agentTaskScript`), one entry per
 turn with the note that says what the agent is doing, so the script and these files are read
 together.

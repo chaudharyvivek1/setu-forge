@@ -105,7 +105,7 @@ function diagnosticCodes(text: string): readonly string[] {
 /** Every repository path the text names in backticks under a top-level directory that is checked. */
 function repoPaths(text: string): readonly string[] {
   const found = new Set<string>();
-  const path = /(?:^|[^A-Za-z0-9_./-])((?:src|tools|tests|docs|agents)\/[A-Za-z0-9_./-]+)/g;
+  const path = /(?:^|[^A-Za-z0-9_./-])((?:src|process|tools|tests|docs|agents)\/[A-Za-z0-9_./-]+)/g;
   for (const span of stripFences(text).matchAll(/`([^`]+)`/g)) {
     const inside = span[1];
     if (inside === undefined) continue;
@@ -239,11 +239,11 @@ test("docs: recovery runbook", () => {
   // The tooling the work package asks the page to be grounded in is named, and exists.
   for (const required of [
     "tools/verify.sh",
-    "src/gates/",
-    "src/budget/mistake-budget.ts",
-    "src/checkpoint/",
-    "src/ledger/",
-    "src/assumptions/",
+    "process/gates/",
+    "process/budget/mistake-budget.ts",
+    "process/checkpoint/",
+    "process/ledger/",
+    "process/assumptions/",
   ] as const) {
     assert.ok(
       paths.some((path) => path === required || path.startsWith(required)),

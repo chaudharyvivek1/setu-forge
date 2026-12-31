@@ -1,5 +1,5 @@
 /** WP-131 acceptance test — checkpoint replay with recorded handlers
- *  (`src/replay/checkpoint-replay.ts`).
+ *  (`process/replay/checkpoint-replay.ts`).
  *
  * Plan: LONG-029 / `11-long-tasks/failure-replay.md` — "A failed long task is replayed from its
  * last checkpoint with the recorded effect handlers: same time, same randomness, same tool
@@ -45,9 +45,9 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CHECKPOINT_SCHEMA_VERSION, type Checkpoint, type JsonValue } from "../../src/checkpoint/schema.js";
-import { parseCheckpointList } from "../../src/checkpoint/writer.js";
-import { recordEffects, type FailureMatch, type Recording, type ReplayEffect, type ReplayHandlers } from "../../src/replay/harness.js";
+import { CHECKPOINT_SCHEMA_VERSION, type Checkpoint, type JsonValue } from "../../process/checkpoint/schema.js";
+import { parseCheckpointList } from "../../process/checkpoint/writer.js";
+import { recordEffects, type FailureMatch, type Recording, type ReplayEffect, type ReplayHandlers } from "../../process/replay/harness.js";
 import {
   CheckpointReplayError,
   recordedEffectCount,
@@ -57,7 +57,7 @@ import {
   type CheckpointReplayTask,
   type ReplayStart,
   type ReplayState,
-} from "../../src/replay/checkpoint-replay.js";
+} from "../../process/replay/checkpoint-replay.js";
 
 /** The compiled test runs from dist/tests/replay, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

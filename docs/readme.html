@@ -259,23 +259,23 @@ are a library you import, not part of the compiler pipeline.</p>
 </tr>
 <tr>
 <td>agent runtime</td>
-<td><code>src/runtime/</code> (scheduler, handoff queue, trace, policy, memory store), <code>src/contextpack/</code>, <code>src/replay/</code>, <code>src/postmortem/</code> — all <strong>library</strong>: no CLI command runs an agent, and nothing executes a tool from a model response</td>
+<td><code>src/runtime/</code> (scheduler, handoff queue, trace, policy, memory store), <code>process/contextpack/</code>, <code>process/replay/</code>, <code>process/postmortem/</code> — all <strong>library</strong>: no CLI command runs an agent, and nothing executes a tool from a model response</td>
 </tr>
 <tr>
 <td>long-task tooling</td>
-<td><code>src/ledger/</code> (the <code>setuc ledger</code> command), <code>src/checkpoint/</code> <strong>library</strong>, <code>src/gates/</code> <strong>library</strong>, <code>src/assumptions/</code> <strong>library</strong>, <code>src/constraints/</code> <strong>library</strong>, <code>src/atomic/</code> <strong>library</strong>, <code>src/budget/</code> <strong>library</strong>, <code>src/handoff/</code> <strong>library</strong>, <code>src/selfcheck/</code> <strong>library</strong></td>
+<td><code>process/ledger/</code> (the <code>setuc ledger</code> command), <code>process/checkpoint/</code> <strong>library</strong>, <code>process/gates/</code> <strong>library</strong>, <code>process/assumptions/</code> <strong>library</strong>, <code>src/constraints/</code> <strong>library</strong>, <code>src/atomic/</code> <strong>library</strong>, <code>process/budget/</code> <strong>library</strong>, <code>process/handoff/</code> <strong>library</strong>, <code>process/selfcheck/</code> <strong>library</strong></td>
 </tr>
 <tr>
 <td>fleet</td>
-<td><code>src/fleet/</code> — registry from the plan documents, delegation tree, budgets, owner check, handoff validation, duplicate-work detector <strong>library</strong></td>
+<td><code>process/fleet/</code> — registry from the plan documents, delegation tree, budgets, owner check, handoff validation, duplicate-work detector <strong>library</strong></td>
 </tr>
 <tr>
 <td>verification</td>
-<td><code>src/conformance/</code>, <code>src/fuzz/</code> (differential), <code>src/mutation/</code>, <code>src/proofs/</code>, <code>src/modelcheck/</code>, <code>src/costmodel/</code>, <code>src/benchmark/</code> <strong>library</strong></td>
+<td><code>src/conformance/</code>, <code>src/fuzz/</code> (differential), <code>src/mutation/</code>, <code>src/proofs/</code>, <code>src/modelcheck/</code>, <code>src/costmodel/</code>, <code>process/benchmark/</code> <strong>library</strong></td>
 </tr>
 <tr>
 <td>support</td>
-<td><code>src/diagnostics/</code>, <code>src/sourcemap/</code> <strong>library</strong>, <code>src/summary/</code> <strong>library</strong>, <code>src/incremental/</code> <strong>library</strong>, <code>src/build/</code> <strong>library</strong>, <code>src/lsp/</code> <strong>library</strong>, <code>src/migrate/</code> <strong>library</strong>, <code>src/release/</code> <strong>library</strong></td>
+<td><code>src/diagnostics/</code>, <code>src/sourcemap/</code> <strong>library</strong>, <code>process/summary/</code> <strong>library</strong>, <code>src/incremental/</code> <strong>library</strong>, <code>src/build/</code> <strong>library</strong>, <code>src/lsp/</code> <strong>library</strong>, <code>src/migrate/</code> <strong>library</strong>, <code>process/release/</code> <strong>library</strong></td>
 </tr>
 <tr>
 <td>CLI</td>
@@ -415,7 +415,7 @@ is about a 40-turn task that writes three targets by hand, which none of the fiv
 reproduces. A sixth, on a real program — the module summary of
 <code>bootstrap/lexer.setu</code> (632 lines) — saves <strong>62.8 %</strong>, above the claim; see
 <a href="benchmark-token-benchmark-real-program.html"><code>docs/benchmark/token-benchmark-real-program.md</code></a>. See <a href="benchmark.html"><code>docs/benchmark/</code></a>. The 200-step long-task benchmark
-is in <code>src/benchmark/</code>.</li>
+is in <code>process/benchmark/</code>.</li>
 </ul>
 <h2>How the project moves</h2>
 <ul>

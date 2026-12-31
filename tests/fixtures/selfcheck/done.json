@@ -2,7 +2,7 @@
   "ledger": [
     {
       "id": "L1",
-      "file": "src/selfcheck/check.ts",
+      "file": "process/selfcheck/check.ts",
       "span": "1-200",
       "expectedCheck": "npm run build",
       "status": "verified",
@@ -45,7 +45,7 @@
     "step": 4,
     "files": [
       {
-        "path": "src/selfcheck/check.ts",
+        "path": "process/selfcheck/check.ts",
         "hash": "0f5c1a"
       },
       {
@@ -55,7 +55,7 @@
     ]
   },
   "changedFiles": [
-    "src/selfcheck/check.ts",
+    "process/selfcheck/check.ts",
     "tests/selfcheck/check.test.ts"
   ],
   "assumptions": [

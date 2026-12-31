@@ -97,11 +97,11 @@ are a library you import, not part of the compiler pipeline.
 | backends | `src/backend/` — 17 emitters, each with its own diagnostics and runtime shim |
 | checks | `src/ownership/` (borrow), `src/concurrency/` (lock order, send rules), `src/duplicates/` (the `setuc duplicates` command) |
 | agent language | `src/agents/` (blocks, tools, prompts, LLM calls — the JS backend emits an `agent` block as a descriptor), `src/tasks/` **library**, `src/async/` **library**, `src/handlers/` **library** |
-| agent runtime | `src/runtime/` (scheduler, handoff queue, trace, policy, memory store), `src/contextpack/`, `src/replay/`, `src/postmortem/` — all **library**: no CLI command runs an agent, and nothing executes a tool from a model response |
-| long-task tooling | `src/ledger/` (the `setuc ledger` command), `src/checkpoint/` **library**, `src/gates/` **library**, `src/assumptions/` **library**, `src/constraints/` **library**, `src/atomic/` **library**, `src/budget/` **library**, `src/handoff/` **library**, `src/selfcheck/` **library** |
-| fleet | `src/fleet/` — registry from the plan documents, delegation tree, budgets, owner check, handoff validation, duplicate-work detector **library** |
-| verification | `src/conformance/`, `src/fuzz/` (differential), `src/mutation/`, `src/proofs/`, `src/modelcheck/`, `src/costmodel/`, `src/benchmark/` **library** |
-| support | `src/diagnostics/`, `src/sourcemap/` **library**, `src/summary/` **library**, `src/incremental/` **library**, `src/build/` **library**, `src/lsp/` **library**, `src/migrate/` **library**, `src/release/` **library** |
+| agent runtime | `src/runtime/` (scheduler, handoff queue, trace, policy, memory store), `process/contextpack/`, `process/replay/`, `process/postmortem/` — all **library**: no CLI command runs an agent, and nothing executes a tool from a model response |
+| long-task tooling | `process/ledger/` (the `setuc ledger` command), `process/checkpoint/` **library**, `process/gates/` **library**, `process/assumptions/` **library**, `src/constraints/` **library**, `src/atomic/` **library**, `process/budget/` **library**, `process/handoff/` **library**, `process/selfcheck/` **library** |
+| fleet | `process/fleet/` — registry from the plan documents, delegation tree, budgets, owner check, handoff validation, duplicate-work detector **library** |
+| verification | `src/conformance/`, `src/fuzz/` (differential), `src/mutation/`, `src/proofs/`, `src/modelcheck/`, `src/costmodel/`, `process/benchmark/` **library** |
+| support | `src/diagnostics/`, `src/sourcemap/` **library**, `process/summary/` **library**, `src/incremental/` **library**, `src/build/` **library**, `src/lsp/` **library**, `src/migrate/` **library**, `process/release/` **library** |
 | CLI | `src/cli.ts` — `setuc check`, `build`, `run`, `explain`, `duplicates`, `fmt`, `sir`, `ledger` |
 
 ## Install and run
@@ -180,7 +180,7 @@ Recorded in [`ops/runs/final-report.md`](ops/runs/final-report.md) and the gap-c
   reproduces. A sixth, on a real program — the module summary of
   `bootstrap/lexer.setu` (632 lines) — saves **62.8 %**, above the claim; see
   [`docs/benchmark/token-benchmark-real-program.md`](docs/benchmark/token-benchmark-real-program.md). See [`docs/benchmark/`](docs/benchmark/README.md). The 200-step long-task benchmark
-  is in `src/benchmark/`.
+  is in `process/benchmark/`.
 
 ## How the project moves
 

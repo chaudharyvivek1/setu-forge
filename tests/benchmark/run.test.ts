@@ -50,7 +50,7 @@ import {
   validateTaskSet,
   type BenchmarkTask,
   type BenchmarkTaskSet,
-} from "../../src/benchmark/taskset.js";
+} from "../../process/benchmark/taskset.js";
 import {
   countLines,
   formatMeasurement,
@@ -62,7 +62,7 @@ import {
   runTask,
   runTaskSet,
   summarizeFile,
-} from "../../src/benchmark/run.js";
+} from "../../process/benchmark/run.js";
 
 /** The compiled test runs from dist/tests/benchmark, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

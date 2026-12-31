@@ -48,17 +48,17 @@ in **Known gap** and the gap is repeated in [the list at the end](#known-gaps-fa
 
 A gate is a named check that answers pass or fail with evidence
 ([LONG-019](../setu-plan/11-long-tasks/verification-gates.md)). In this repository a gate is a
-`Gate` — `{ name, run }` — and `runGates(gates)` in `src/gates/runner.ts` runs them in order,
+`Gate` — `{ name, run }` — and `runGates(gates)` in `process/gates/runner.ts` runs them in order,
 **stops at the first failure**, and reports every gate: the ones it ran with their status, and
 the ones after the failure as `"not-run"`. The stop is visible in the data, not only in the
 control flow. A gate that throws is a failed gate, not a crashed runner.
 
 | Gate | Module | Name in the report | Passes when | Evidence |
 |---|---|---|---|---|
-| Compile | `src/gates/compile-gate.ts` | `compile` | the pipeline reports no diagnostic of severity `error` | the distinct error codes, in pass order |
-| Affected tests | `src/gates/affected-tests.ts` | `affected-tests` | every test the change can reach passes | one line per affected test |
-| Review | `src/gates/review-gate.ts` | `review` | `reviewLedger` answers `pass` | one line per finding |
-| Signature freeze | `src/gates/signature-freeze.ts` | `signature-freeze` | no frozen public signature was removed or changed | the removed and changed signatures |
+| Compile | `process/gates/compile-gate.ts` | `compile` | the pipeline reports no diagnostic of severity `error` | the distinct error codes, in pass order |
+| Affected tests | `process/gates/affected-tests.ts` | `affected-tests` | every test the change can reach passes | one line per affected test |
+| Review | `process/gates/review-gate.ts` | `review` | `reviewLedger` answers `pass` | one line per finding |
+| Signature freeze | `process/gates/signature-freeze.ts` | `signature-freeze` | no frozen public signature was removed or changed | the removed and changed signatures |
 
 Two things about reading a result are easy to miss:
 
@@ -77,7 +77,7 @@ style guide and both generated catalogues; and a byte-identical rebuild.
 
 ## The stop rule: the mistake budget
 
-The counter is `src/budget/mistake-budget.ts`. The defaults are the plan's: a limit of **3**
+The counter is `process/budget/mistake-budget.ts`. The defaults are the plan's: a limit of **3**
 failed attempts ([LONG-024](../setu-plan/11-long-tasks/mistake-budget.md)) and an escalation
 after **2** repeats of the same gate on the same cause
 ([LONG-030](../setu-plan/11-long-tasks/recovery-playbook.md)).
@@ -102,8 +102,8 @@ quotes a signature the file no longer has, or the span you are about to patch do
 way you remember it. Nothing has failed to compile — the view is simply older than the file.
 
 **First check.** Re-read the file, and let the hash decide. `detectStaleSummary` and
-`summaryCacheLookup` in `src/summary/cache.ts` answer a cache miss with the reason `stale` when
-the source hash no longer matches, and `detectStaleSummaries` in `src/summary/stale-detector.ts`
+`summaryCacheLookup` in `process/summary/cache.ts` answer a cache miss with the reason `stale` when
+the source hash no longer matches, and `detectStaleSummaries` in `process/summary/stale-detector.ts`
 classifies a set of summaries as `fresh`, `stale` or `missing` and plans the recompute. For a
 delta instead of a re-read, `IncrementalSession` in `src/incremental/session.ts` is keyed by
 content hash, so a query over an unchanged file is reused and one over a changed file is
@@ -126,7 +126,7 @@ entry below: revert to the checkpoint and hand off with the ledger state.
 sorted", "the field is nullable" — is false by step 40. The code still compiles, because the
 assumption was never written down as a type.
 
-**First check.** Find the entry in the assumption log. `src/assumptions/log.ts` holds entries
+**First check.** Find the entry in the assumption log. `process/assumptions/log.ts` holds entries
 with a status of `open`, `held`, `expired` or `refuted`. `invalidateAssumptions(log,
 changedPaths, step)` marks an entry `expired` when a file in its expiry set changed;
 `assumptionsDue(log, step)` lists the entries due for a re-check; `canRelyOn(log, id, step)`
@@ -150,11 +150,11 @@ do not spend a second gate failure on the same belief.
 ledger line that says `applied` and no check has run. This is the most expensive class in the
 taxonomy, because it looks finished.
 
-**First check.** Two checks, in this order. The compile gate (`src/gates/compile-gate.ts`): a
+**First check.** Two checks, in this order. The compile gate (`process/gates/compile-gate.ts`): a
 missed use of a renamed name is `E3001`, a missing import the same, a wrong-typed value `E4001`
 or `E4002`. Then the ledger: `node dist/src/cli.js ledger status <ledger-file>` prints the count
 of lines in each status and whether the task can report done, and exits 1 when it cannot. The
-rule behind it is `canReportDone` in `src/ledger/writer.ts`: false while any line is `applied`
+rule behind it is `canReportDone` in `process/ledger/writer.ts`: false while any line is `applied`
 (`LEDGER-APPLIED`).
 
 **Action.** Apply the missing edits, or drop the line with a reason. A line moves to `verified`
@@ -164,7 +164,7 @@ the one the line names, or the command exits 1 and changes nothing. New lines ar
 the edit, with `ledger add <ledger-file> --file <path> --check <name> [--span <span>]`.
 
 **Known gap.** The CLI offers `add`, `verify` and `status` only. `markApplied` and `markFailed`
-exist in `src/ledger/writer.ts` but have no subcommand, so a line added with `ledger add` is
+exist in `process/ledger/writer.ts` but have no subcommand, so a line added with `ledger add` is
 `planned` and `ledger verify` refuses it (`LEDGER-TRANSITION`: "mark the line applied before it
 is verified") until the status is changed in the ledger file by hand.
 
@@ -231,7 +231,7 @@ unenforced and claim the constraint was held.
 variable, a "small cleanup". It costs review time and hides the real change.
 
 **First check.** The review gate: `createReviewGate({ ledger, diff })` in
-`src/gates/review-gate.ts` applies `reviewLedger(ledger, diff)` from `src/ledger/review-gate.ts`
+`process/gates/review-gate.ts` applies `reviewLedger(ledger, diff)` from `process/ledger/review-gate.ts`
 and answers a verdict of `pass` or `review-required`. The findings have exactly two kinds:
 `unmatched-ledger-line` (a line of the ledger that matches no change — planned and never
 applied) and `unplanned-change` (a change that maps to no line of the ledger). The report's
@@ -305,7 +305,7 @@ revert rather than argue that the diff is obviously equivalent.
 **Symptom.** A cache hit on an entry that describes an older version of the file: a summary that
 quotes a signature that has changed, a rebuilt artifact that was not rebuilt.
 
-**First check.** The cache lookup's own reason. A summary cache lookup in `src/summary/cache.ts`
+**First check.** The cache lookup's own reason. A summary cache lookup in `process/summary/cache.ts`
 misses with one of `missing`, `corrupt`, `stale` or `schema-mismatch`; `stale` means the content
 hash no longer matches, and the entry is refused rather than used. `contentHash` and
 `summaryHash` are computed from the content, not from a path or a timestamp, which is what makes
@@ -326,7 +326,7 @@ bug in the cache, not a stale entry. Stop and report it instead of recomputing a
 source, or behind a symlink. The edit itself is fine; the path is not.
 
 **First check.** The review gate's `unplanned-change` findings: a change to a file no ledger
-line names is a finding, and `normalizeRepoPath` in `src/ledger/review-gate.ts` is the path form
+line names is a finding, and `normalizeRepoPath` in `process/ledger/review-gate.ts` is the path form
 the gate compares — it drops the empty and `.` segments and turns a backslash into a slash, so
 two spellings of the same path compare equal. The ledger line names the file, so the ledger is
 the check.
@@ -377,24 +377,24 @@ not a new case: stop and record it in the ledger, rather than narrowing the expe
 result. This is worse than a failed gate, because the work is lost unless the state was written
 down.
 
-**First check.** `canContinue(budget)` in `src/budget/mistake-budget.ts` and `remaining(budget)`:
+**First check.** `canContinue(budget)` in `process/budget/mistake-budget.ts` and `remaining(budget)`:
 the stop rule is `limit-reached` after 3 failed attempts, and `repeated-failure` after 2 repeats
 of the same gate on the same cause. Then the checkpoint: `resume(checkpoints, state)` in
-`src/checkpoint/resume.ts` takes the checkpoint list and the tree as it is now (path to content
+`process/checkpoint/resume.ts` takes the checkpoint list and the tree as it is now (path to content
 hash) and answers a `ResumePlan` — the checkpoint to resume from, its `ledger`, `assumptions`,
 `nextStep`, `lastGreenTest` and recorded effect answers, plus the files that are `unchanged`
 (skip), `changed` (re-check) or `missing`. A checkpoint whose files all still match is *fresh*
 and is resumed from; a stale one is passed over and the next one down is tried.
 
 **Action.** Stop at the step boundary and write the handoff, not a partial edit. The handoff is
-`makeHandoff` in `src/handoff/build.ts` — goal, ledger summary, assumption log, checkpoint, last
-gate result, next step — and it is capped: `HANDOFF_MAX_BYTES` in `src/handoff/payload.ts` is
+`makeHandoff` in `process/handoff/build.ts` — goal, ledger summary, assumption log, checkpoint, last
+gate result, next step — and it is capped: `HANDOFF_MAX_BYTES` in `process/handoff/payload.ts` is
 6,000 bytes, the plan's 1,500 tokens at four bytes per token, and a payload over the cap is
-refused. `resumeSession(text)` in `src/handoff/resume.ts` rebuilds the context for the next
+refused. `resumeSession(text)` in `process/handoff/resume.ts` rebuilds the context for the next
 session.
 
 **Known gap.** The mistake budget counts failed gates. There is no guard on tokens, calls or
-wall time at a step boundary in this repository: `src/fleet/budget.ts` parses the per-agent
+wall time at a step boundary in this repository: `process/fleet/budget.ts` parses the per-agent
 budget strings declared in `agents/registry.json` and computes group defaults, which is a
 policy reader and not a runtime stop. So the token and time half of LONG-014 is not enforced by
 tooling here — the checkpoint is what saves the work.
@@ -416,11 +416,11 @@ today:
 | Missed edge case | `checkExhaustiveness` in `src/exhaustiveness/check.ts`; 60 corpus cases in `tests/fixtures/corpus/edge` | exhaustiveness is not run by `setuc check`; no generated property tests from the corpus |
 | Wrong file | the ledger, and the review gate's `unplanned-change` finding | no path check that refuses a write to a generated file or outside the package root |
 | Scope creep | the review gate's counts | no ledger-to-changed ratio, so the plan's 0.6 threshold is a number to compute by hand |
-| Half-done edit | `markApplied` / `markFailed` in `src/ledger/writer.ts` | no CLI subcommand for the `applied` and `failed` transitions |
+| Half-done edit | `markApplied` / `markFailed` in `process/ledger/writer.ts` | no CLI subcommand for the `applied` and `failed` transitions |
 | Budget overrun | the mistake budget (failed gates), the checkpoint, the handoff | no token, call or wall-time guard at the step boundary |
 | Failure replay | the checkpoint records effect answers (`clock`, `randomness`, `tools`) and `resume` hands them back | no replay runner: nothing re-runs a failed run from its checkpoint with those answers |
 
-The gates themselves — compile, affected tests, review, signature freeze — are in `src/gates/`
+The gates themselves — compile, affected tests, review, signature freeze — are in `process/gates/`
 and are not called by the CLI either: they are built by a caller, as `runGates([...])`. The
 whole-tree check this repository runs on itself is `bash tools/verify.sh`.
 

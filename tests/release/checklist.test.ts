@@ -6,7 +6,7 @@
  *
  * The package is two pieces and this file is the test of both:
  *
- *   `src/release/checklist.ts`      the seven-item release checklist, read through an injected
+ *   `process/release/checklist.ts`      the seven-item release checklist, read through an injected
  *                                   `ReleaseReader` so a fixture tree can stand in for the repo;
  *   `tools/gen-release-artifacts.mjs` the release file set, its sha256 manifest, `SHA256SUMS` and
  *                                   the deterministic tarball.
@@ -55,7 +55,7 @@ import {
   runReleaseChecklist,
   type DocsCheckResult,
   type ReleaseChecklistReport,
-} from "../../src/release/checklist.js";
+} from "../../process/release/checklist.js";
 
 /** The compiled test runs from dist/tests/release, so the repository root is three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -69,9 +69,9 @@ const FIXTURE_FILES = [
   "CHANGELOG.md",
   "LICENSE",
   "README.md",
+  "dist/process/release/checklist.js",
   "dist/src/cli.js",
   "dist/src/main.js",
-  "dist/src/release/checklist.js",
   "package.json",
 ];
 
@@ -635,7 +635,7 @@ test("release: the artifact generator", async (t) => {
     assert.equal(paths.includes("dist/src/cli.js"), true);
     assert.equal(paths.includes("CHANGELOG.md"), true);
     assert.equal(
-      paths.every((path) => path === "package.json" || path === "LICENSE" || path === "README.md" || path === "CHANGELOG.md" || path.startsWith("dist/src/")),
+      paths.every((path) => path === "package.json" || path === "LICENSE" || path === "README.md" || path === "CHANGELOG.md" || path.startsWith("dist/src/") || path.startsWith("dist/process/")),
       true,
       "the file set is the built compiler and the four root files, nothing else",
     );

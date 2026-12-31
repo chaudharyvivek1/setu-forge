@@ -1,4 +1,4 @@
-/** WP-084 acceptance test — the replay harness for a failing task (`src/replay/harness.ts`).
+/** WP-084 acceptance test — the replay harness for a failing task (`process/replay/harness.ts`).
  *
  * Plan: LONG-029 / `11-long-tasks/failure-replay.md` — "A failed long task is replayed from its
  * last checkpoint with the recorded effect handlers: same time, same randomness, same tool
@@ -44,7 +44,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { EffectAnswers, JsonValue } from "../../src/checkpoint/schema.js";
+import type { EffectAnswers, JsonValue } from "../../process/checkpoint/schema.js";
 import {
   ReplayAbortError,
   compareTranscripts,
@@ -56,7 +56,7 @@ import {
   type Recording,
   type ReplayEffect,
   type ReplayHandlers,
-} from "../../src/replay/harness.js";
+} from "../../process/replay/harness.js";
 
 /** The compiled test runs from dist/tests/replay, so the fixtures are three levels up. */
 const here = dirname(fileURLToPath(import.meta.url));

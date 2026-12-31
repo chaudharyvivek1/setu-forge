@@ -24,7 +24,7 @@
  * front end, the HIR lowering, the SIR lowering and the verifier on stderr.
  *
  * The `ledger` command is WP-112, "Ledger: CLI to add and verify a line". It is the command
- * surface of the progress ledger of WP-111 (`src/ledger/`): `add` writes a planned line before
+ * surface of the progress ledger of WP-111 (`process/ledger/`): `add` writes a planned line before
  * the edit, `verify` moves a line to verified only when the check it names is the check that ran,
  * and `status` prints the counts and whether the task can report done (LONG-016).
  *
@@ -138,7 +138,7 @@ import {
   type LedgerEntry,
   type LedgerStatus,
   type ProgressLedger,
-} from "./ledger/format.js";
+} from "../process/ledger/format.js";
 import {
   LedgerError,
   canReportDone,
@@ -147,7 +147,7 @@ import {
   validate,
   writeLedger,
   type LedgerIssue,
-} from "./ledger/writer.js";
+} from "../process/ledger/writer.js";
 import {
   PASS_NAMES,
   lowerAndOptimise,
@@ -590,7 +590,7 @@ function toRecords(
 
 // ---- explain: the inline module description ---------------------------------------------------
 
-/** One item of a module description. The summary package of `src/summary/` is the planned source
+/** One item of a module description. The summary package of `process/summary/` is the planned source
  *  of this shape; until it lands, `describeModule` builds the description inline from the AST. */
 export type ModuleDescriptionItem =
   | { readonly kind: "module"; readonly name: string; readonly line: number }
