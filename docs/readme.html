@@ -214,6 +214,12 @@ pipes, <code>effect</code> declarations, <code>task</code> and <code>agent</code
 Diagnostics carry a code, a cause and a fix;
 <code>E4026</code> for instance rejects an assignment to an immutable <code>let</code> at compile time instead of
 letting it crash at run time.</p>
+<p><code>setuc conformance &lt;corpus-directory&gt;</code> runs the conformance corpus on the targets the runner
+registers (js and py run, ts is compile-only) and prints, per target, how many cases ran, passed,
+failed and were skipped, with the skip reason.</p>
+<p><code>setuc targets</code> prints what each of the 17 build targets can do today — its conformance level
+(<code>runtime-verified</code>, <code>compile-only</code>, <code>toolchain-checked</code> or <code>structural-only</code>), the toolchain that
+runs its output and the known limit; <code>--format json</code> prints the same as a versioned document (<code>schemaVersion: 1</code>).</p>
 <p>What is <em>not</em> there yet is written down, not hidden: see <strong>Known gaps</strong> below.</p>
 <h2 id="the-compiler">The compiler</h2>
 <div class="codeblock"><div class="code-head"><span>text</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code> source .setu
@@ -281,7 +287,7 @@ are a library you import, not part of the compiler pipeline.</p>
 </tr>
 <tr>
 <td>CLI</td>
-<td><code>src/cli.ts</code> — <code>setuc check</code>, <code>build</code>, <code>run</code>, <code>explain</code>, <code>duplicates</code>, <code>fmt</code>, <code>sir</code>, <code>ledger</code></td>
+<td><code>src/cli.ts</code> — <code>setuc check</code>, <code>build</code>, <code>run</code>, <code>explain</code>, <code>duplicates</code>, <code>fmt</code>, <code>sir</code>, <code>ledger</code>, <code>targets</code>, <code>conformance</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="install-and-run">Install and run</h2>

@@ -580,8 +580,8 @@ export function cliPage(ctx) {
   return `<article class="md">
 <h1>Command-line reference</h1>
 <p class="lead">Everything <code>setuc</code> accepts today, read from the CLI's own usage text.
-  There is no <code>setuc test</code>, <code>init</code>, <code>new</code>, <code>pkg</code> or
-  <code>targets</code> command yet; those are listed at the bottom.</p>
+  There is no <code>setuc test</code>, <code>init</code>, <code>new</code> or <code>pkg</code>
+  command yet; those are listed at the bottom.</p>
 
 <div class="table-wrap"><table>
 <tr><th>Command</th><th>Options</th><th>What it does</th></tr>
@@ -595,6 +595,8 @@ ${row('setuc duplicates &lt;file.setu&gt;', '', 'Print the duplicate-helper repo
 ${row('setuc fmt &lt;file.setu&gt;', '--check | --write', 'Lay the file out in the canonical Setu style, print the result, or check/rewrite it in place.')}
 ${row('setuc sir &lt;file.setu&gt;', '--passes &lt;a,b,c&gt; [--verify|--no-verify] [--format text|json]', 'Lower to SIR, run the named passes in order and verify the module.')}
 ${row('setuc ledger add|verify|status', '--file --check [--span] [--note] [--id]', 'The progress ledger of a long task: append a planned line, move one to verified, print the status.')}
+${row('setuc targets', '--format text|json', 'What each of the 17 build targets can do today: its evidence level, the toolchain that runs its output and the known limit. JSON is one versioned document (<code>schemaVersion: 1</code>).')}
+${row('setuc conformance &lt;corpus-directory&gt;', '--targets &lt;a,b,c&gt; --format text|json', 'Run the conformance corpus on the targets the runner registers (js and py run, ts is compile-only) and print, per target, how many cases ran, passed, failed and were skipped, with the skip reason.')}
 </table></div>
 
 <h2>Targets</h2>
@@ -616,7 +618,7 @@ ${row('setuc ledger add|verify|status', '--file --check [--span] [--note] [--id]
 <p>These exist only as libraries or as npm scripts, not as <code>setuc</code> commands:
   <code>test</code> (run <code>npm test</code>), <code>init</code>, <code>new</code>, <code>bench</code>,
   <code>doc</code>, <code>lint</code>, <code>clean</code>, <code>pkg</code>, <code>env</code>,
-  <code>doctor</code>, <code>targets</code>, <code>capabilities</code>, <code>symbols</code>,
+  <code>doctor</code>, <code>capabilities</code>, <code>symbols</code>,
   <code>outline</code>, <code>dependencies</code>, <code>context</code> and <code>lsp</code>.</p>
 </article>`;
 }

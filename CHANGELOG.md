@@ -4,6 +4,13 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- feat(cli): `setuc targets [--format text|json]` — a capability record per build target (`src/build/capabilities.ts`): evidence level (runtime-verified js/py, compile-only ts, toolchain-checked 11, structural-only kotlin/dart/zig), toolchain, known limit; the JSON document is versioned (`schemaVersion: 1`); the backend feature matrix carries the same levels
+- feat(cli): `setuc conformance <corpus-directory> [--targets a,b,c] [--format text|json]` — the multi-target conformance runner behind a command: per target cases, ran, passed, failed, skipped and the skip reason
+- refactor: the 15 agent-fleet and long-task modules move from `src/` to `process/` (benchmark, fleet, gates, ledger, replay, contextpack, checkpoint, handoff, selfcheck, dashboard, budget, postmortem, assumptions, release, summary); the compiler stays in `src/`
+- docs(site): website UI phases 1–8 — 3-column layout with a table of contents, code blocks with a Copy button, a grouped search palette (`/`, Ctrl/Cmd+K), nine sidebar groups with a prev/next pager, status badges (Planned / Generated), callouts, a 404 page, a generated CLI reference page, an AI and agents page (library-only status), and truthful per-target evidence levels
+- docs(site): the CLI reference lists `targets` and `conformance`; target levels use the capability vocabulary and name `tools/check-backends.sh` and the backends workflow
+- docs(audit): Phase 0 re-audit and baseline — `audit/phase0/` (implementation report, feature status, backend conformance, test results)
+
 - docs(site): the sidebar is page-aware — a Site block with every page of the site (the current one marked), a block for the current target's five pages, and a collapsible list of the 17 targets; the playground gets an examples menu, an Output heading and a "Why some things do not run here" section
 
 - docs(site): each of the 17 target pages is now five pages — the overview, how setuc compiles to it (the emitter's own design notes, files, diagnostics), what it emits today, how to use it (build, toolchain, the emitted sample) and how it is tested; plus the site-wide Language, Compiler (with the pipeline diagram and a coverage chart) and Goals pages, and a browser Playground that runs the bundled front end and JavaScript backend

@@ -139,6 +139,18 @@
 <p>All notable changes to Setu Forge. One line per merged work package, newest first.</p>
 <h2 id="unreleased">Unreleased</h2>
 <ul>
+<li><p>feat(cli): <code>setuc targets [--format text|json]</code> — a capability record per build target (<code>src/build/capabilities.ts</code>): evidence level (runtime-verified js/py, compile-only ts, toolchain-checked 11, structural-only kotlin/dart/zig), toolchain, known limit; the JSON document is versioned (<code>schemaVersion: 1</code>); the backend feature matrix carries the same levels</p>
+</li>
+<li><p>feat(cli): <code>setuc conformance &lt;corpus-directory&gt; [--targets a,b,c] [--format text|json]</code> — the multi-target conformance runner behind a command: per target cases, ran, passed, failed, skipped and the skip reason</p>
+</li>
+<li><p>refactor: the 15 agent-fleet and long-task modules move from <code>src/</code> to <code>process/</code> (benchmark, fleet, gates, ledger, replay, contextpack, checkpoint, handoff, selfcheck, dashboard, budget, postmortem, assumptions, release, summary); the compiler stays in <code>src/</code></p>
+</li>
+<li><p>docs(site): website UI phases 1–8 — 3-column layout with a table of contents, code blocks with a Copy button, a grouped search palette (<code>/</code>, Ctrl/Cmd+K), nine sidebar groups with a prev/next pager, status badges (Planned / Generated), callouts, a 404 page, a generated CLI reference page, an AI and agents page (library-only status), and truthful per-target evidence levels</p>
+</li>
+<li><p>docs(site): the CLI reference lists <code>targets</code> and <code>conformance</code>; target levels use the capability vocabulary and name <code>tools/check-backends.sh</code> and the backends workflow</p>
+</li>
+<li><p>docs(audit): Phase 0 re-audit and baseline — <code>audit/phase0/</code> (implementation report, feature status, backend conformance, test results)</p>
+</li>
 <li><p>docs(site): the sidebar is page-aware — a Site block with every page of the site (the current one marked), a block for the current target&#39;s five pages, and a collapsible list of the 17 targets; the playground gets an examples menu, an Output heading and a &quot;Why some things do not run here&quot; section</p>
 </li>
 <li><p>docs(site): each of the 17 target pages is now five pages — the overview, how setuc compiles to it (the emitter&#39;s own design notes, files, diagnostics), what it emits today, how to use it (build, toolchain, the emitted sample) and how it is tested; plus the site-wide Language, Compiler (with the pipeline diagram and a coverage chart) and Goals pages, and a browser Playground that runs the bundled front end and JavaScript backend</p>
@@ -375,8 +387,22 @@
 
 <h2 id="commits">Recent commits</h2>
 <div class="table-wrap"><table><thead><tr><th>Commit</th><th>Date</th><th>Change</th></tr></thead><tbody>
+<tr><td><code>c0c6cee</code></td><td>2026-12-31</td><td>Merge pull request #92 from chaudharyvivek1/feat/target-capabilities</td></tr>
+<tr><td><code>401060d</code></td><td>2026-12-31</td><td>merge main into feat/target-capabilities</td></tr>
+<tr><td><code>ae96276</code></td><td>2026-12-31</td><td>Merge pull request #91 from chaudharyvivek1/website/ui-phase-1</td></tr>
+<tr><td><code>a537057</code></td><td>2026-12-31</td><td>Merge pull request #90 from chaudharyvivek1/refactor/process-out-of-src</td></tr>
+<tr><td><code>34c105d</code></td><td>2026-12-31</td><td>Merge pull request #89 from chaudharyvivek1/audit/phase0-baseline</td></tr>
+<tr><td><code>579b570</code></td><td>2026-12-31</td><td>docs(site): target levels use the capability vocabulary; wasm and sql are toolchain-checked</td></tr>
 <tr><td><code>3efb53d</code></td><td>2026-12-31</td><td>docs(site): name tools/check-backends.sh and the backends workflow in the target status</td></tr>
+<tr><td><code>3bae2ea</code></td><td>2026-12-31</td><td>docs(cli): capability levels now name the toolchain check (review fix)</td></tr>
+<tr><td><code>d52c666</code></td><td>2026-12-31</td><td>docs(audit): correct the backend execution claims per review</td></tr>
+<tr><td><code>6a95e11</code></td><td>2026-12-30</td><td>feat(cli): setuc conformance &lt;corpus-directory&gt; — the multi-target runner behind a command</td></tr>
+<tr><td><code>533ea94</code></td><td>2026-12-30</td><td>docs(backends): the feature matrix carries the support level per target</td></tr>
+<tr><td><code>9644af4</code></td><td>2026-12-30</td><td>docs(readme): setuc targets in the command list and a line on what it prints</td></tr>
+<tr><td><code>2b70912</code></td><td>2026-12-30</td><td>test(cli): the capability level must agree with the conformance runner registration</td></tr>
+<tr><td><code>828a24f</code></td><td>2026-12-30</td><td>docs(cli): reword the emits-only notes — probe tests run when the toolchain is on PATH</td></tr>
 <tr><td><code>b3e58b0</code></td><td>2026-12-30</td><td>docs(site): truthful CI status per target — probe tests run only when the toolchain is on PATH</td></tr>
+<tr><td><code>8f1ed9d</code></td><td>2026-12-30</td><td>feat(cli): setuc targets — capability record per build target (text and versioned JSON)</td></tr>
 <tr><td><code>17d241b</code></td><td>2026-12-30</td><td>feat(site): phase 7 — AI and agents page (library-only status), demote changelog h1 on updates</td></tr>
 <tr><td><code>5e942c7</code></td><td>2026-12-30</td><td>feat(site): phase 7 — generated CLI reference page (8 commands, targets, SIR passes, exit codes)</td></tr>
 <tr><td><code>50f22ec</code></td><td>2026-12-30</td><td>feat(site): phase 6 — status badges, callouts, 404 page; plan statuses updated</td></tr>
@@ -384,37 +410,9 @@
 <tr><td><code>a12abff</code></td><td>2026-12-30</td><td>feat(site): phase 2 — nine sidebar groups, breadcrumb from the group, prev/next pager</td></tr>
 <tr><td><code>0a28364</code></td><td>2026-12-30</td><td>feat(site): phase 1-4 of the website UI plan — tokens, 3-column layout, TOC, code copy</td></tr>
 <tr><td><code>9344edf</code></td><td>2026-12-30</td><td>fix: finish the process/ move — fixtures, size caps and tool paths</td></tr>
+<tr><td><code>7d0dcb0</code></td><td>2026-12-30</td><td>docs(audit): Phase 0 re-audit and baseline (2026-12-30)</td></tr>
 <tr><td><code>90e99c3</code></td><td>2026-12-30</td><td>refactor: move the process code out of src into process/</td></tr>
 <tr><td><code>802534f</code></td><td>2026-12-27</td><td>Merge pull request #88 from chaudharyvivek1/website/sidebar-playground</td></tr>
-<tr><td><code>86594d7</code></td><td>2026-12-27</td><td>docs(site): a page-aware sidebar and the playground's limits</td></tr>
-<tr><td><code>c7c022f</code></td><td>2026-12-27</td><td>Merge pull request #87 from chaudharyvivek1/website/language-pages</td></tr>
-<tr><td><code>20d8f3e</code></td><td>2026-12-27</td><td>docs(site): five pages per target, the language and compiler pages, goals and a playground</td></tr>
-<tr><td><code>93cea6d</code></td><td>2026-12-27</td><td>release: v0.0.4 (#86)</td></tr>
-<tr><td><code>6557fe6</code></td><td>2026-12-27</td><td>Merge pull request #85 from chaudharyvivek1/website/review-fixes</td></tr>
-<tr><td><code>07a6d37</code></td><td>2026-12-27</td><td>docs(site): the website review fixes — accurate claims, target levels, search</td></tr>
-<tr><td><code>8cd40db</code></td><td>2026-12-27</td><td>docs: refresh the docs for v0.0.3 — version references and the site rebuild (#83)</td></tr>
-<tr><td><code>ea87589</code></td><td>2026-12-27</td><td>fix(audit B-02): a function that can fall off its end is rejected (E4003) (#82)</td></tr>
-<tr><td><code>a7ef6dc</code></td><td>2026-12-27</td><td>fix(audit B-06): integer division by zero is one runtime error on every target (#81)</td></tr>
-<tr><td><code>e8272d7</code></td><td>2026-12-27</td><td>Merge pull request #80 from chaudharyvivek1/release/v0.0.3</td></tr>
-<tr><td><code>da37864</code></td><td>2026-12-27</td><td>Merge pull request #69 from chaudharyvivek1/release/trusted-publisher-oidc</td></tr>
-<tr><td><code>4bbd711</code></td><td>2026-12-27</td><td>release: v0.0.3</td></tr>
-<tr><td><code>bee78b7</code></td><td>2026-12-27</td><td>feat(website): a real site — landing, learn, docs hub, per-target pages, packages, updates, SEO (#79)</td></tr>
-<tr><td><code>a4c1695</code></td><td>2026-12-27</td><td>fix(audit B-03): the trait impl checker compares the method signature (#78)</td></tr>
-<tr><td><code>09a5c29</code></td><td>2026-12-27</td><td>fix(audit B-01, B-07): a user fn shadows a builtin on every target; a user Math no longer breaks 9 / 2 (#77)</td></tr>
-<tr><td><code>ba954f7</code></td><td>2026-12-27</td><td>fix(audit B-04): std.math prelude builtins and .len() on the Python and TypeScript backends (#76)</td></tr>
-<tr><td><code>a427b99</code></td><td>2026-12-27</td><td>fix: apply the 2026-12-27 audit repair kit (10 packages, 28 regression tests) (#75)</td></tr>
-<tr><td><code>d03e4a4</code></td><td>2026-12-27</td><td>fix(std.math): abs, min and max take an int as well as a float (#74)</td></tr>
-<tr><td><code>dac3ea2</code></td><td>2026-12-27</td><td>fix(bootstrap): one scanQuoted for the three quoted-literal scanners (found by setuc duplicates) (#73)</td></tr>
-<tr><td><code>f0899fb</code></td><td>2026-12-27</td><td>feat(cli): setuc duplicates &lt;file.setu&gt; — the duplicate-helper report (#72)</td></tr>
-<tr><td><code>290d1bb</code></td><td>2026-12-27</td><td>feat(check): wire the trait impl checker into setuc check (#70)</td></tr>
-<tr><td><code>2f13bac</code></td><td>2026-12-27</td><td>ci: publish to npm via trusted publishing (OIDC) instead of NPM_TOKEN</td></tr>
-<tr><td><code>f478869</code></td><td>2026-12-27</td><td>fix: int / int is integer division on every backend (backlog A-12) (#68)</td></tr>
-<tr><td><code>1c7b1e3</code></td><td>2026-12-27</td><td>test(backends): three probe programs per backend (A-08) (#67)</td></tr>
-<tr><td><code>3e11e4a</code></td><td>2026-12-27</td><td>test(conformance): the multi-module corpus — 5 import cases (backlog A-07b) (#66)</td></tr>
-<tr><td><code>34a7dde</code></td><td>2026-12-27</td><td>feat(frontend): import &quot;path&quot; as name works end to end on the JS target (backlog A-07a) (#65)</td></tr>
-<tr><td><code>41c1ad9</code></td><td>2026-12-27</td><td>feat(benchmark): the token benchmark on a real program — bootstrap/lexer.setu saves 61.3 % (backlog A-10) (#64)</td></tr>
-<tr><td><code>de53c4f</code></td><td>2026-12-27</td><td>docs: the README marks every library-only module (backlog A-09); record A-11 — import does not type-check (#63)</td></tr>
-<tr><td><code>6c5dea7</code></td><td>2026-12-27</td><td>feat(cli): every emitter is a build target; the npm package carries the compiler (backlog A-04, A-05) (#62)</td></tr>
 </tbody></table></div>
 </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="goals.html"><span>Previous</span><b>Goals</b></a><a class="next" href="benchmark.html"><span>Next</span><b>Token benchmark report</b></a></nav>

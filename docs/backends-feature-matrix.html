@@ -124,7 +124,7 @@
   
 </div></nav>
   <main class="content" id="main">
-    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#what-a-cell-means">What a cell means</a></li><li class="l2"><a href="#matrix">Matrix</a></li><li class="l3"><a href="#what-each-feature-39-s-probe-is">What each feature&amp;#39;s probe is</a></li><li class="l2"><a href="#option-modes-that-change-the-matrix">Option modes that change the matrix</a></li><li class="l2"><a href="#diagnostic-codes-per-backend">Diagnostic codes per backend</a></li><li class="l2"><a href="#backends-a-build-can-select-today">Backends a build can select today</a></li><li class="l2"><a href="#gaps">Gaps</a></li><li class="l2"><a href="#probe-sources">Probe sources</a></li><li class="l3"><a href="#literals">Literals</a></li><li class="l3"><a href="#functions">Functions</a></li><li class="l3"><a href="#closures">Closures</a></li><li class="l3"><a href="#if-else">if / else</a></li><li class="l3"><a href="#loops">Loops</a></li><li class="l3"><a href="#structs">Structs</a></li><li class="l3"><a href="#enums">Enums</a></li><li class="l3"><a href="#match">match</a></li><li class="l3"><a href="#option-result">Option / Result</a></li><li class="l3"><a href="#generics">Generics</a></li><li class="l3"><a href="#effects">Effects</a></li><li class="l3"><a href="#async">async</a></li></ul></details>
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#what-a-cell-means">What a cell means</a></li><li class="l2"><a href="#matrix">Matrix</a></li><li class="l2"><a href="#support-level-per-target">Support level per target</a></li><li class="l3"><a href="#what-each-feature-39-s-probe-is">What each feature&amp;#39;s probe is</a></li><li class="l2"><a href="#option-modes-that-change-the-matrix">Option modes that change the matrix</a></li><li class="l2"><a href="#diagnostic-codes-per-backend">Diagnostic codes per backend</a></li><li class="l2"><a href="#backends-a-build-can-select-today">Backends a build can select today</a></li><li class="l2"><a href="#gaps">Gaps</a></li><li class="l2"><a href="#probe-sources">Probe sources</a></li><li class="l3"><a href="#literals">Literals</a></li><li class="l3"><a href="#functions">Functions</a></li><li class="l3"><a href="#closures">Closures</a></li><li class="l3"><a href="#if-else">if / else</a></li><li class="l3"><a href="#loops">Loops</a></li><li class="l3"><a href="#structs">Structs</a></li><li class="l3"><a href="#enums">Enums</a></li><li class="l3"><a href="#match">match</a></li><li class="l3"><a href="#option-result">Option / Result</a></li><li class="l3"><a href="#generics">Generics</a></li><li class="l3"><a href="#effects">Effects</a></li><li class="l3"><a href="#async">async</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / Backends / Backend feature matrix</p>
 <article class="md"><h1>Backend feature matrix</h1><span class="badge gen">Generated</span>
 <p><strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-142.md">WP-142</a></p>
@@ -421,6 +421,120 @@
 <td>E9902</td>
 <td>E8963</td>
 <td>E8802</td>
+</tr>
+</tbody></table></div>
+<h2 id="support-level-per-target">Support level per target</h2>
+<p>From <code>src/build/capabilities.ts</code> — the same record <code>setuc targets</code> prints: the conformance level, the toolchain that runs the emitted code and the known limit.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Level</th>
+<th>Toolchain</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>js</td>
+<td>runtime-verified</td>
+<td>node</td>
+<td>the conformance runner compiles and runs the corpus under node</td>
+</tr>
+<tr>
+<td>py</td>
+<td>runtime-verified</td>
+<td>python3</td>
+<td>the conformance runner runs it when python3 is on PATH</td>
+</tr>
+<tr>
+<td>ts</td>
+<td>compile-only</td>
+<td>none</td>
+<td>compiled and judged, never executed (node 20 cannot run TypeScript)</td>
+</tr>
+<tr>
+<td>java</td>
+<td>toolchain-checked</td>
+<td>jdk</td>
+<td>one probe fixture compiled and run by tools/check-backends.sh when the jdk is on PATH; structs need the native types option</td>
+</tr>
+<tr>
+<td>go</td>
+<td>toolchain-checked</td>
+<td>go</td>
+<td>one probe fixture compiled and run by tools/check-backends.sh when go is on PATH</td>
+</tr>
+<tr>
+<td>rust</td>
+<td>toolchain-checked</td>
+<td>rustc</td>
+<td>one probe fixture compiled and run by tools/check-backends.sh when rustc is on PATH</td>
+</tr>
+<tr>
+<td>cs</td>
+<td>toolchain-checked</td>
+<td>dotnet</td>
+<td>one probe fixture compiled and run by tools/check-backends.sh when dotnet is on PATH</td>
+</tr>
+<tr>
+<td>cpp</td>
+<td>toolchain-checked</td>
+<td>clang++ or g++</td>
+<td>one probe fixture compiled and run by tools/check-backends.sh when clang++ or g++ is on PATH</td>
+</tr>
+<tr>
+<td>swift</td>
+<td>toolchain-checked</td>
+<td>swiftc</td>
+<td>one probe fixture compiled and run by tools/check-backends.sh when swiftc is on PATH</td>
+</tr>
+<tr>
+<td>kotlin</td>
+<td>structural-only</td>
+<td>kotlinc</td>
+<td>structural check of the emitted text only; no toolchain in the CI runner image</td>
+</tr>
+<tr>
+<td>wasm</td>
+<td>toolchain-checked</td>
+<td>wat2wasm</td>
+<td>emits 5 of 12 probe features; one fixture assembled and run by tools/check-backends.sh when wat2wasm is on PATH</td>
+</tr>
+<tr>
+<td>sql</td>
+<td>toolchain-checked</td>
+<td>sqlite3</td>
+<td>emits 0 of 12 probe features (E9602 / E9604); sqlite3 executes the emitted statements</td>
+</tr>
+<tr>
+<td>php</td>
+<td>toolchain-checked</td>
+<td>php</td>
+<td>one probe fixture run by tools/check-backends.sh when php is on PATH</td>
+</tr>
+<tr>
+<td>ruby</td>
+<td>toolchain-checked</td>
+<td>ruby</td>
+<td>one probe fixture run by tools/check-backends.sh when ruby is on PATH</td>
+</tr>
+<tr>
+<td>lua</td>
+<td>toolchain-checked</td>
+<td>lua</td>
+<td>one probe fixture run by tools/check-backends.sh when lua is on PATH</td>
+</tr>
+<tr>
+<td>dart</td>
+<td>structural-only</td>
+<td>dart</td>
+<td>structural check of the emitted text only; no toolchain in the CI runner image</td>
+</tr>
+<tr>
+<td>zig</td>
+<td>structural-only</td>
+<td>zig</td>
+<td>structural check of the emitted text only; no toolchain in the CI runner image</td>
 </tr>
 </tbody></table></div>
 <h3 id="what-each-feature-39-s-probe-is">What each feature&#39;s probe is</h3>
@@ -1583,7 +1697,7 @@ node tools/gen-backend-matrix.mjs --check   # exit 1 when this page is out of da
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
-  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#what-a-cell-means">What a cell means</a></li><li class="l2"><a href="#matrix">Matrix</a></li><li class="l3"><a href="#what-each-feature-39-s-probe-is">What each feature&amp;#39;s probe is</a></li><li class="l2"><a href="#option-modes-that-change-the-matrix">Option modes that change the matrix</a></li><li class="l2"><a href="#diagnostic-codes-per-backend">Diagnostic codes per backend</a></li><li class="l2"><a href="#backends-a-build-can-select-today">Backends a build can select today</a></li><li class="l2"><a href="#gaps">Gaps</a></li><li class="l2"><a href="#probe-sources">Probe sources</a></li><li class="l3"><a href="#literals">Literals</a></li><li class="l3"><a href="#functions">Functions</a></li><li class="l3"><a href="#closures">Closures</a></li><li class="l3"><a href="#if-else">if / else</a></li><li class="l3"><a href="#loops">Loops</a></li><li class="l3"><a href="#structs">Structs</a></li><li class="l3"><a href="#enums">Enums</a></li><li class="l3"><a href="#match">match</a></li><li class="l3"><a href="#option-result">Option / Result</a></li><li class="l3"><a href="#generics">Generics</a></li><li class="l3"><a href="#effects">Effects</a></li><li class="l3"><a href="#async">async</a></li></ul></aside>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#what-a-cell-means">What a cell means</a></li><li class="l2"><a href="#matrix">Matrix</a></li><li class="l2"><a href="#support-level-per-target">Support level per target</a></li><li class="l3"><a href="#what-each-feature-39-s-probe-is">What each feature&amp;#39;s probe is</a></li><li class="l2"><a href="#option-modes-that-change-the-matrix">Option modes that change the matrix</a></li><li class="l2"><a href="#diagnostic-codes-per-backend">Diagnostic codes per backend</a></li><li class="l2"><a href="#backends-a-build-can-select-today">Backends a build can select today</a></li><li class="l2"><a href="#gaps">Gaps</a></li><li class="l2"><a href="#probe-sources">Probe sources</a></li><li class="l3"><a href="#literals">Literals</a></li><li class="l3"><a href="#functions">Functions</a></li><li class="l3"><a href="#closures">Closures</a></li><li class="l3"><a href="#if-else">if / else</a></li><li class="l3"><a href="#loops">Loops</a></li><li class="l3"><a href="#structs">Structs</a></li><li class="l3"><a href="#enums">Enums</a></li><li class="l3"><a href="#match">match</a></li><li class="l3"><a href="#option-result">Option / Result</a></li><li class="l3"><a href="#generics">Generics</a></li><li class="l3"><a href="#effects">Effects</a></li><li class="l3"><a href="#async">async</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

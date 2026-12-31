@@ -128,8 +128,8 @@
     <article class="md">
 <h1>Command-line reference</h1>
 <p class="lead">Everything <code>setuc</code> accepts today, read from the CLI's own usage text.
-  There is no <code>setuc test</code>, <code>init</code>, <code>new</code>, <code>pkg</code> or
-  <code>targets</code> command yet; those are listed at the bottom.</p>
+  There is no <code>setuc test</code>, <code>init</code>, <code>new</code> or <code>pkg</code>
+  command yet; those are listed at the bottom.</p>
 
 <div class="table-wrap"><table>
 <tr><th>Command</th><th>Options</th><th>What it does</th></tr>
@@ -143,6 +143,8 @@
 <tr><td><code>setuc fmt &amp;lt;file.setu&amp;gt;</code></td><td><code>--check | --write</code></td><td>Lay the file out in the canonical Setu style, print the result, or check/rewrite it in place.</td></tr>
 <tr><td><code>setuc sir &amp;lt;file.setu&amp;gt;</code></td><td><code>--passes &amp;lt;a,b,c&amp;gt; [--verify|--no-verify] [--format text|json]</code></td><td>Lower to SIR, run the named passes in order and verify the module.</td></tr>
 <tr><td><code>setuc ledger add|verify|status</code></td><td><code>--file --check [--span] [--note] [--id]</code></td><td>The progress ledger of a long task: append a planned line, move one to verified, print the status.</td></tr>
+<tr><td><code>setuc targets</code></td><td><code>--format text|json</code></td><td>What each of the 17 build targets can do today: its evidence level, the toolchain that runs its output and the known limit. JSON is one versioned document (&lt;code&gt;schemaVersion: 1&lt;/code&gt;).</td></tr>
+<tr><td><code>setuc conformance &amp;lt;corpus-directory&amp;gt;</code></td><td><code>--targets &amp;lt;a,b,c&amp;gt; --format text|json</code></td><td>Run the conformance corpus on the targets the runner registers (js and py run, ts is compile-only) and print, per target, how many cases ran, passed, failed and were skipped, with the skip reason.</td></tr>
 </table></div>
 
 <h2 id="targets">Targets</h2>
@@ -164,7 +166,7 @@
 <p>These exist only as libraries or as npm scripts, not as <code>setuc</code> commands:
   <code>test</code> (run <code>npm test</code>), <code>init</code>, <code>new</code>, <code>bench</code>,
   <code>doc</code>, <code>lint</code>, <code>clean</code>, <code>pkg</code>, <code>env</code>,
-  <code>doctor</code>, <code>targets</code>, <code>capabilities</code>, <code>symbols</code>,
+  <code>doctor</code>, <code>capabilities</code>, <code>symbols</code>,
   <code>outline</code>, <code>dependencies</code>, <code>context</code> and <code>lsp</code>.</p>
 </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="backends-feature-matrix.html"><span>Previous</span><b>Backend feature matrix</b></a><a class="next" href="playground.html"><span>Next</span><b>Playground</b></a></nav>
