@@ -265,9 +265,11 @@ export const JS_RUNTIME_SOURCE: string = [
   `  const round = (value) => math.round(value);`,
   `  const sqrt = (value) => math.sqrt(value);`,
   `  const ln = (value) => math.log(value);`,
+  `  const toFloat = (value) => Number(value);`,
+  `  const toInt = (value) => Math.trunc(Number(value));`,
   `  const cos = (value) => math.cos(value);`,
   `  const sin = (value) => math.sin(value);`,
-  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, method, enumType, agent, eq, show, index, indexSet, list, len, trunc, idiv, mod, abs, min, max, floor, ceil, round, sqrt, ln, cos, sin });`,
+  `  return Object.freeze({ NONE, none: NONE, some, ok, err, isSome, isNone, isOk, isErr, unwrap, unwrapOr, unwrapOrElse, unwrapErr, expect, structType, method, enumType, agent, eq, show, index, indexSet, list, len, trunc, idiv, mod, abs, min, max, floor, ceil, round, sqrt, ln, cos, sin, toFloat, toInt });`,
   `})();`,
   `const print = (value) => console.log(__setu.show(value, false));`,
 ].join("\n");

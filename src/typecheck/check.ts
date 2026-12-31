@@ -1110,7 +1110,10 @@ class Checker {
     const binding = bindingAt(this.resolution, callee.span);
     if (binding === null) return undefined;
     const symbol = this.resolution.symbols.symbol(binding.symbol);
-    if (symbol.kind !== "preludeItem") return undefined;
+    // A prelude function, or a primitive type name that is also a conversion function: `float`
+    // and `int` are declared as the primitive types and as the explicit conversions
+    // (primitive-types.md), so the symbol is the builtinType and the builtin table has the call.
+    if (symbol.kind !== "preludeItem" && symbol.kind !== "builtinType") return undefined;
     return this.env.builtins.get(symbol.name);
   }
 

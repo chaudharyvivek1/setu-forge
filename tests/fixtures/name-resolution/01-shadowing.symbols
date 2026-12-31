@@ -16,39 +16,41 @@ sym 14 map preludeItem public prelude
 sym 15 print preludeItem public prelude
 sym 16 panic preludeItem public prelude
 sym 17 assert preludeItem public prelude
-sym 18 abs preludeItem public prelude
-sym 19 min preludeItem public prelude
-sym 20 max preludeItem public prelude
-sym 21 floor preludeItem public prelude
-sym 22 ceil preludeItem public prelude
-sym 23 round preludeItem public prelude
-sym 24 sqrt preludeItem public prelude
-sym 25 ln preludeItem public prelude
-sym 26 cos preludeItem public prelude
-sym 27 sin preludeItem public prelude
-sym 28 limit const private module
-sym 29 clamp fn private module
-sym 30 n param private function
-sym 31 value local private block
-sym 32 n local private block
+sym 18 float preludeItem public prelude
+sym 19 int preludeItem public prelude
+sym 20 abs preludeItem public prelude
+sym 21 min preludeItem public prelude
+sym 22 max preludeItem public prelude
+sym 23 floor preludeItem public prelude
+sym 24 ceil preludeItem public prelude
+sym 25 round preludeItem public prelude
+sym 26 sqrt preludeItem public prelude
+sym 27 ln preludeItem public prelude
+sym 28 cos preludeItem public prelude
+sym 29 sin preludeItem public prelude
+sym 30 limit const private module
+sym 31 clamp fn private module
+sym 32 n param private function
 sym 33 value local private block
-sym 34 limit local private block
+sym 34 n local private block
+sym 35 value local private block
+sym 36 limit local private block
 # bindings: span name -> symbol role scope
-bind 64-80 limit -> 28 declaration 1
-bind 82-246 clamp -> 29 declaration 1
-bind 91-97 n -> 30 declaration 2
+bind 64-80 limit -> 30 declaration 1
+bind 82-246 clamp -> 31 declaration 1
+bind 91-97 n -> 32 declaration 2
 bind 94-97 int -> 1 use 2
 bind 102-105 int -> 1 use 2
-bind 110-123 value -> 31 declaration 3
-bind 122-123 n -> 30 use 3
-bind 126-143 n -> 32 declaration 3
-bind 134-139 value -> 31 use 3
-bind 149-154 value -> 31 use 3
-bind 157-162 limit -> 28 use 3
-bind 169-186 value -> 33 declaration 4
-bind 181-186 limit -> 28 use 4
-bind 191-204 limit -> 34 declaration 4
-bind 216-221 value -> 33 use 4
-bind 224-229 limit -> 34 use 4
-bind 243-244 n -> 32 use 3
+bind 110-123 value -> 33 declaration 3
+bind 122-123 n -> 32 use 3
+bind 126-143 n -> 34 declaration 3
+bind 134-139 value -> 33 use 3
+bind 149-154 value -> 33 use 3
+bind 157-162 limit -> 30 use 3
+bind 169-186 value -> 35 declaration 4
+bind 181-186 limit -> 30 use 4
+bind 191-204 limit -> 36 declaration 4
+bind 216-221 value -> 35 use 4
+bind 224-229 limit -> 36 use 4
+bind 243-244 n -> 34 use 3
 # diagnostics: code span detail

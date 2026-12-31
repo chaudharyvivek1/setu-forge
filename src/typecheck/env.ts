@@ -174,7 +174,28 @@ export function builtinFns(): ReadonlyMap<string, BuiltinFn> {
     minArgs: 2,
     maxArgs: 2,
   });
+  // The explicit numeric conversions (primitive-types.md: "int to float needs float(x); the
+  // conversion is explicit and total"): each takes an int or a float (numeric: true binds the
+  // parameter to the argument's type) and gives float or int.
+  const toFloat: BuiltinFn = {
+    name: "float",
+    params: [param("T")],
+    type: fnOf([param("T")], FLOAT),
+    numeric: true,
+    minArgs: 1,
+    maxArgs: 1,
+  };
+  const toInt: BuiltinFn = {
+    name: "int",
+    params: [param("T")],
+    type: fnOf([param("T")], prim("int")),
+    numeric: true,
+    minArgs: 1,
+    maxArgs: 1,
+  };
   return new Map<string, BuiltinFn>([
+    ["float", toFloat],
+    ["int", toInt],
     ["print", print],
     ["panic", panic],
     ["assert", assert],
