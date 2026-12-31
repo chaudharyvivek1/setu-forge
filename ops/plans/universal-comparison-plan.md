@@ -1,7 +1,7 @@
 # Universal comparison and Setu positioning — the plan
 
 **Created:** 2026-12-31
-**Status:** phase 1 in progress
+**Status:** phases 1–6 done; 7–8 pending
 **Why:** the site and the docs describe Setu, but nothing puts it beside the languages,
 frameworks and platforms people actually use. This plan builds that comparison as a
 document set on the website, keeps every claim checkable, and turns the gaps it finds into
@@ -76,3 +76,18 @@ Each page follows the same sections:
    `src/build/capabilities.ts`), which constructs emit, which report a diagnostic, and what Setu
    has no answer for yet.
 7. **A probe** — a small Setu program that checks clean, and the command that runs it.
+
+## Phase 7 findings (probes that found a gap)
+
+The probes written for the comparison pages turned up these gaps. Each is a real difference
+between what the specification says and what the compiler does today:
+
+| Finding | Evidence | Status |
+|---|---|---|
+| `float(x)` — the specified int → float conversion (`primitive-types.md`: "int to float needs float(x); the conversion is explicit and total") | `let x = float(3)` → `E4018 Cannot call a non-function` | open |
+| `int(f)` — the reverse conversion | `let i = int(f)` on a float → `E4018` | open |
+| `.push` on a list — named in the stdlib collections complexity table (`03-stdlib/collections.md`), not in the language reference | `xs.push(3)` → `E4019 Field access on a non-struct` | open — needs a language-reference entry first |
+| No `std.*` modules, no FFI, no package manager | see the [integration pages](docs/compare/integration-ffi.md) | by design, recorded on every page |
+
+`Some` / `None` / `Ok` / `Err` were on this list too — fixed in PR #94: the constructors are
+now prelude items and the type checker types them and their methods.

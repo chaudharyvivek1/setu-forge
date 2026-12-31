@@ -4,6 +4,11 @@ All notable changes to Setu Forge. One line per merged work package, newest firs
 
 ## Unreleased
 
+- docs(compare): the comparison section — a hub, 32 language pages, 10 domain pages (frontend, backend/APIs, databases, deployment, server management, data, security, systems, webassembly, AI), 10 compiler pages (pipeline, types, effects, ownership, concurrency, contracts, SIR + verifier, passes, backends, choosing a target), 5 integration pages and an evidence ledger; the Compare sidebar group
+- feat(tests): test groups — `tools/test-groups.mjs` (`--list`, `<group>`, `--all`), `npm run test:group`, and the Tests page on the site
+- fix(check): `Some`, `None`, `Ok`, `Err` are prelude constructors — setuc check no longer reports E3001/E4018 on them; Option and Result methods are typed
+- docs(guides): two build-apps.md examples now check (effect[io]; task inside an agent block)
+
 - feat(cli): `setuc targets [--format text|json]` — a capability record per build target (`src/build/capabilities.ts`): evidence level (runtime-verified js/py, compile-only ts, toolchain-checked 11, structural-only kotlin/dart/zig), toolchain, known limit; the JSON document is versioned (`schemaVersion: 1`); the backend feature matrix carries the same levels
 - feat(cli): `setuc conformance <corpus-directory> [--targets a,b,c] [--format text|json]` — the multi-target conformance runner behind a command: per target cases, ran, passed, failed, skipped and the skip reason
 - refactor: the 15 agent-fleet and long-task modules move from `src/` to `process/` (benchmark, fleet, gates, ledger, replay, contextpack, checkpoint, handoff, selfcheck, dashboard, budget, postmortem, assumptions, release, summary); the compiler stays in `src/`

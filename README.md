@@ -145,6 +145,7 @@ python3 tools/ledger.py status   # where the project is
 | [`docs/guides/`](docs/guides/README.md) | **what Setu Forge is**, pitfalls by construct, stdlib effects, the migration guide, the recovery runbook |
 | [`docs/teaching/`](docs/teaching/README.md) | 200 runnable examples for model prompts |
 | [`docs/backends/`](docs/backends/feature-matrix.md) | the generated backend feature matrix |
+| [`docs/compare/`](docs/compare/index.md) | **Setu beside other languages**: 32 language pages, 10 domain pages, 10 compiler pages, 5 integration pages and the evidence ledger — how each language runs, its security model, its ecosystem, and what Setu emits for it at what evidence level |
 | [`docs/benchmark/`](docs/benchmark/README.md) | the token benchmark reports (v1: the module summary; v2: the 40-turn agent task, the structured diagnostics, the pack hash cache and the compact grammar beside it) |
 | [`docs/fleet/`](docs/fleet/README.md) | fleet agent metrics from a recorded trace |
 | [`docs/README.md`](docs/README.md) | the index of all of the above, and what each check verifies |
