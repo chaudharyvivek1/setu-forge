@@ -259,7 +259,14 @@ export function landingPage(ctx) {
     )
     .join('\n');
 
+  let sample = '';
+  try {
+    sample = readFileSync(path.join(ctx.root, 'examples', 'hello.setu'), 'utf8').trimEnd();
+  } catch {
+    sample = '';
+  }
   return `<section class="hero">
+  <div class="hero-copy">
   <p class="eyebrow">Setu language · MIT · ${targets.length} targets · v${esc(version)}</p>
   <h1>One typed source.<br />${targets.length} targets.<br />Built for AI agents.</h1>
   <p class="lead">Setu is an experimental programming language for AI agents. <code>setuc</code> checks
@@ -279,6 +286,12 @@ export function landingPage(ctx) {
     <div class="stat"><b>${esc(tests ?? '—')}</b><span>tests</span></div>
     <div class="stat"><b>${pages.length}</b><span>docs pages</span></div>
   </div>
+  </div>${sample ? `
+  <div class="hero-code">
+    <div class="hero-code-head"><span>examples/hello.setu</span><span>Setu</span></div>
+    <pre class="code"><code>${esc(sample)}</code></pre>
+    <p class="muted">The program the repository ships: <code>setuc run examples/hello.setu</code>.</p>
+  </div>` : ''}
 </section>
 
 <h2 class="section">Get started</h2>
@@ -573,6 +586,65 @@ ${row('Handoff queue', 'src/runtime/handoff-queue.ts', 'library-only', 'Queues h
 </article>`;
 }
 
+/** The capability records of src/build/capabilities.ts — the same data `setuc targets` prints. */
+export function readCapabilities(root) {
+  const file = path.join(root, 'src', 'build', 'capabilities.ts');
+  if (!existsSync(file)) return [];
+  const text = readFileSync(file, 'utf8');
+  const out = [];
+  const re = /\{ id: "([^"]+)", name: "([^"]+)", level: "([^"]+)", toolchain: "([^"]+)", notes: "([^"]+)" \}/g;
+  let m;
+  while ((m = re.exec(text)) !== null) out.push({ id: m[1], name: m[2], level: m[3], toolchain: m[4], notes: m[5] });
+  return out;
+}
+
+const LEVEL_BADGE = {
+  'runtime-verified': 'ok',
+  'compile-only': 'info',
+  'toolchain-checked': 'info',
+  'structural-only': 'dim',
+};
+
+export function capabilitiesPage(ctx) {
+  const caps = readCapabilities(ctx.root);
+  const rows = caps
+    .map(
+      (c) =>
+        `<tr><td><a href="languages-${c.id}.html"><b>${esc(c.name)}</b></a> <code>${c.id}</code></td><td><span class="badge ${LEVEL_BADGE[c.level] ?? 'dim'}">${esc(c.level)}</span></td><td><code>${esc(c.toolchain)}</code></td><td>${esc(c.notes)}</td></tr>`,
+    )
+    .join('\n');
+  const counts = {};
+  for (const c of caps) counts[c.level] = (counts[c.level] ?? 0) + 1;
+  const summary = Object.entries(LEVEL_LABEL)
+    .map(([level, label]) => `<tr><td><b>${esc(label)}</b></td><td>${counts[level] ?? 0}</td><td>${esc(LEVEL_MEANING[level])}</td></tr>`)
+    .join('\n');
+  return `<article class="md">
+<h1>Capabilities</h1>
+<p class="lead">What each of the ${caps.length} build targets can do today — one record per target, read
+  from <code>src/build/capabilities.ts</code> at build time. The same data <code>setuc targets</code>
+  prints and the <a href="backends-feature-matrix.html">feature matrix</a> carries.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Target</th><th>Level</th><th>Toolchain</th><th>Limit</th></tr></thead>
+<tbody>
+${rows}
+</tbody></table></div>
+
+<h2>What the levels mean</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Level</th><th>Targets</th><th>Evidence</th></tr></thead>
+<tbody>
+${summary}
+</tbody></table></div>
+
+<p class="muted">A level is evidence, not a promise: <code>runtime-verified</code> means the conformance
+  corpus runs on the target; <code>compile-only</code> means the emitted code is compiled and judged but
+  never executed; <code>toolchain-checked</code> means one probe fixture is compiled and run by
+  <code>tools/check-backends.sh</code> when the toolchain is on PATH; <code>structural-only</code> means the
+  emitted text is inspected and no toolchain runs it.</p>
+</article>`;
+}
+
 export function cliPage(ctx) {
   const { targets } = ctx;
   const row = (cmd, flags, what) =>
@@ -580,8 +652,8 @@ export function cliPage(ctx) {
   return `<article class="md">
 <h1>Command-line reference</h1>
 <p class="lead">Everything <code>setuc</code> accepts today, read from the CLI's own usage text.
-  There is no <code>setuc test</code>, <code>init</code>, <code>new</code>, <code>pkg</code> or
-  <code>targets</code> command yet; those are listed at the bottom.</p>
+  There is no <code>setuc test</code>, <code>init</code>, <code>new</code> or <code>pkg</code>
+  command yet; those are listed at the bottom.</p>
 
 <div class="table-wrap"><table>
 <tr><th>Command</th><th>Options</th><th>What it does</th></tr>
@@ -595,6 +667,8 @@ ${row('setuc duplicates &lt;file.setu&gt;', '', 'Print the duplicate-helper repo
 ${row('setuc fmt &lt;file.setu&gt;', '--check | --write', 'Lay the file out in the canonical Setu style, print the result, or check/rewrite it in place.')}
 ${row('setuc sir &lt;file.setu&gt;', '--passes &lt;a,b,c&gt; [--verify|--no-verify] [--format text|json]', 'Lower to SIR, run the named passes in order and verify the module.')}
 ${row('setuc ledger add|verify|status', '--file --check [--span] [--note] [--id]', 'The progress ledger of a long task: append a planned line, move one to verified, print the status.')}
+${row('setuc targets', '--format text|json', 'What each of the 17 build targets can do today: its evidence level, the toolchain that runs its output and the known limit. JSON is one versioned document (<code>schemaVersion: 1</code>).')}
+${row('setuc conformance &lt;corpus-directory&gt;', '--targets &lt;a,b,c&gt; --format text|json', 'Run the conformance corpus on the targets the runner registers (js and py run, ts is compile-only) and print, per target, how many cases ran, passed, failed and were skipped, with the skip reason.')}
 </table></div>
 
 <h2>Targets</h2>
@@ -616,7 +690,7 @@ ${row('setuc ledger add|verify|status', '--file --check [--span] [--note] [--id]
 <p>These exist only as libraries or as npm scripts, not as <code>setuc</code> commands:
   <code>test</code> (run <code>npm test</code>), <code>init</code>, <code>new</code>, <code>bench</code>,
   <code>doc</code>, <code>lint</code>, <code>clean</code>, <code>pkg</code>, <code>env</code>,
-  <code>doctor</code>, <code>targets</code>, <code>capabilities</code>, <code>symbols</code>,
+  <code>doctor</code>, <code>capabilities</code>, <code>symbols</code>,
   <code>outline</code>, <code>dependencies</code>, <code>context</code> and <code>lsp</code>.</p>
 </article>`;
 }
