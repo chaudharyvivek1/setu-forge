@@ -78,8 +78,8 @@ registers (js and py run, ts is compile-only) and prints, per target, how many c
 failed and were skipped, with the skip reason.
 
 `setuc targets` prints what each of the 17 build targets can do today — its conformance level
-(`runtime-verified`, `compile-only` or `emits-only`), the toolchain that runs its output and the
-known limit; `--format json` prints the same as a versioned document (`schemaVersion: 1`).
+(`runtime-verified`, `compile-only`, `toolchain-checked` or `structural-only`), the toolchain that
+runs its output and the known limit; `--format json` prints the same as a versioned document (`schemaVersion: 1`).
 
 What is *not* there yet is written down, not hidden: see **Known gaps** below.
 

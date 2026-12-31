@@ -7,9 +7,11 @@
  *                             (`src/conformance/multi-target.ts` registers js and py)
  *   level "compile-only"      the runner compiles it and judges the compile, never executes
  *                             (ts: node 20 cannot run TypeScript)
- *   level "emits-only"        an emitter exists and the generated feature matrix
- *                             (docs/backends/feature-matrix.md) shows probes that emit;
- *                             no execution evidence
+ *   level "toolchain-checked" `tools/check-backends.sh` (`.github/workflows/backends.yml`)
+ *                             compiles and runs ONE probe fixture with the real toolchain when
+ *                             it is on PATH; a single fixture, not a corpus run
+ *   level "structural-only"   the emitted text is inspected by tests and no toolchain runs it
+ *                             (kotlin, dart, zig)
  *
  * `toolchain` names what a user needs to run the emitted code; `notes` states the limit in
  * words. This module holds data only — no pipeline, no disk.
@@ -18,7 +20,7 @@
 import { BUILD_TARGETS } from "./targets.js";
 
 /** What a target has been shown to do. */
-export type TargetLevel = "runtime-verified" | "compile-only" | "emits-only";
+export type TargetLevel = "runtime-verified" | "compile-only" | "toolchain-checked" | "structural-only";
 
 /** One target's capability record. */
 export interface TargetCapability {
@@ -39,20 +41,20 @@ export const TARGET_CAPABILITIES: readonly TargetCapability[] = [
   { id: "js", name: "JavaScript", level: "runtime-verified", toolchain: "node", notes: "the conformance runner compiles and runs the corpus under node" },
   { id: "py", name: "Python 3", level: "runtime-verified", toolchain: "python3", notes: "the conformance runner runs it when python3 is on PATH" },
   { id: "ts", name: "TypeScript", level: "compile-only", toolchain: "none", notes: "compiled and judged, never executed (node 20 cannot run TypeScript)" },
-  { id: "java", name: "Java", level: "emits-only", toolchain: "jdk", notes: "no conformance-corpus run; a probe test compiles and runs the emitted code when jdk is on PATH" },
-  { id: "go", name: "Go", level: "emits-only", toolchain: "go", notes: "no conformance-corpus run; a probe test compiles and runs the emitted code when go is on PATH" },
-  { id: "rust", name: "Rust", level: "emits-only", toolchain: "rustc", notes: "no conformance-corpus run; a probe test compiles and runs the emitted code when rustc is on PATH" },
-  { id: "cs", name: "C#", level: "emits-only", toolchain: "dotnet", notes: "no conformance-corpus run; a probe test compiles and runs the emitted code when dotnet is on PATH" },
-  { id: "cpp", name: "C++", level: "emits-only", toolchain: "clang++ or g++", notes: "no conformance-corpus run; a probe test compiles and runs the emitted code when clang++ or g++ is on PATH" },
-  { id: "swift", name: "Swift", level: "emits-only", toolchain: "swiftc", notes: "no conformance-corpus run; a probe test compiles and runs the emitted code when swiftc is on PATH" },
-  { id: "kotlin", name: "Kotlin", level: "emits-only", toolchain: "kotlinc", notes: "no conformance-corpus run; a probe test compiles and runs the emitted code when kotlinc is on PATH" },
-  { id: "wasm", name: "WebAssembly", level: "emits-only", toolchain: "wasm-ld", notes: "emits 5 of 12 probe features; structural check of the .wat text only" },
-  { id: "sql", name: "SQL", level: "emits-only", toolchain: "none", notes: "emits 0 of 12 probe features (E9602 / E9604); structural check of the SQL text only" },
-  { id: "php", name: "PHP", level: "emits-only", toolchain: "php", notes: "no conformance-corpus run; a probe test compiles and runs the emitted code when php is on PATH" },
-  { id: "ruby", name: "Ruby", level: "emits-only", toolchain: "ruby", notes: "no conformance-corpus run; a probe test compiles and runs the emitted code when ruby is on PATH" },
-  { id: "lua", name: "Lua 5.4", level: "emits-only", toolchain: "lua", notes: "no conformance-corpus run; a probe test compiles and runs the emitted code when lua is on PATH" },
-  { id: "dart", name: "Dart", level: "emits-only", toolchain: "dart", notes: "no conformance-corpus run; a probe test compiles and runs the emitted code when dart is on PATH" },
-  { id: "zig", name: "Zig", level: "emits-only", toolchain: "zig", notes: "no conformance-corpus run; a probe test compiles and runs the emitted code when zig is on PATH" },
+  { id: "java", name: "Java", level: "toolchain-checked", toolchain: "jdk", notes: "one probe fixture compiled and run by tools/check-backends.sh when the jdk is on PATH; structs need the native types option" },
+  { id: "go", name: "Go", level: "toolchain-checked", toolchain: "go", notes: "one probe fixture compiled and run by tools/check-backends.sh when go is on PATH" },
+  { id: "rust", name: "Rust", level: "toolchain-checked", toolchain: "rustc", notes: "one probe fixture compiled and run by tools/check-backends.sh when rustc is on PATH" },
+  { id: "cs", name: "C#", level: "toolchain-checked", toolchain: "dotnet", notes: "one probe fixture compiled and run by tools/check-backends.sh when dotnet is on PATH" },
+  { id: "cpp", name: "C++", level: "toolchain-checked", toolchain: "clang++ or g++", notes: "one probe fixture compiled and run by tools/check-backends.sh when clang++ or g++ is on PATH" },
+  { id: "swift", name: "Swift", level: "toolchain-checked", toolchain: "swiftc", notes: "one probe fixture compiled and run by tools/check-backends.sh when swiftc is on PATH" },
+  { id: "kotlin", name: "Kotlin", level: "structural-only", toolchain: "kotlinc", notes: "structural check of the emitted text only; no toolchain in the CI runner image" },
+  { id: "wasm", name: "WebAssembly", level: "toolchain-checked", toolchain: "wat2wasm", notes: "emits 5 of 12 probe features; one fixture assembled and run by tools/check-backends.sh when wat2wasm is on PATH" },
+  { id: "sql", name: "SQL", level: "toolchain-checked", toolchain: "sqlite3", notes: "emits 0 of 12 probe features (E9602 / E9604); sqlite3 executes the emitted statements" },
+  { id: "php", name: "PHP", level: "toolchain-checked", toolchain: "php", notes: "one probe fixture run by tools/check-backends.sh when php is on PATH" },
+  { id: "ruby", name: "Ruby", level: "toolchain-checked", toolchain: "ruby", notes: "one probe fixture run by tools/check-backends.sh when ruby is on PATH" },
+  { id: "lua", name: "Lua 5.4", level: "toolchain-checked", toolchain: "lua", notes: "one probe fixture run by tools/check-backends.sh when lua is on PATH" },
+  { id: "dart", name: "Dart", level: "structural-only", toolchain: "dart", notes: "structural check of the emitted text only; no toolchain in the CI runner image" },
+  { id: "zig", name: "Zig", level: "structural-only", toolchain: "zig", notes: "structural check of the emitted text only; no toolchain in the CI runner image" },
 ];
 
 /** The capability record of one target id, or undefined for an unknown id. */

@@ -213,8 +213,9 @@ Commands:
            ts is compile-only) and print, per target, how many cases ran, passed, failed and
            were skipped, with the skip reason. --targets <a,b,c> narrows the list; --format
            json prints the whole report as one document.
-  targets  Print what each build target can do today: its conformance level (runtime-verified,
-           compile-only, emits-only), the toolchain that runs its output and the known limit.
+  targets  Print what each build target can do today: its evidence level (runtime-verified,
+           compile-only, toolchain-checked, structural-only), the toolchain that runs its
+           output and the known limit.
            --format json prints one versioned document (schemaVersion 1).
   duplicates  Print the duplicate-helper report: module-level functions with the same body, or
            the same name shape (parse_a / parse_b). A report, not a diagnostic: exit 0 when the

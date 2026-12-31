@@ -43,20 +43,20 @@ From `src/build/capabilities.ts` — the same record `setuc targets` prints: the
 | js | runtime-verified | node | the conformance runner compiles and runs the corpus under node |
 | py | runtime-verified | python3 | the conformance runner runs it when python3 is on PATH |
 | ts | compile-only | none | compiled and judged, never executed (node 20 cannot run TypeScript) |
-| java | emits-only | jdk | no conformance-corpus run; a probe test compiles and runs the emitted code when jdk is on PATH |
-| go | emits-only | go | no conformance-corpus run; a probe test compiles and runs the emitted code when go is on PATH |
-| rust | emits-only | rustc | no conformance-corpus run; a probe test compiles and runs the emitted code when rustc is on PATH |
-| cs | emits-only | dotnet | no conformance-corpus run; a probe test compiles and runs the emitted code when dotnet is on PATH |
-| cpp | emits-only | clang++ or g++ | no conformance-corpus run; a probe test compiles and runs the emitted code when clang++ or g++ is on PATH |
-| swift | emits-only | swiftc | no conformance-corpus run; a probe test compiles and runs the emitted code when swiftc is on PATH |
-| kotlin | emits-only | kotlinc | no conformance-corpus run; a probe test compiles and runs the emitted code when kotlinc is on PATH |
-| wasm | emits-only | wasm-ld | emits 5 of 12 probe features; structural check of the .wat text only |
-| sql | emits-only | none | emits 0 of 12 probe features (E9602 / E9604); structural check of the SQL text only |
-| php | emits-only | php | no conformance-corpus run; a probe test compiles and runs the emitted code when php is on PATH |
-| ruby | emits-only | ruby | no conformance-corpus run; a probe test compiles and runs the emitted code when ruby is on PATH |
-| lua | emits-only | lua | no conformance-corpus run; a probe test compiles and runs the emitted code when lua is on PATH |
-| dart | emits-only | dart | no conformance-corpus run; a probe test compiles and runs the emitted code when dart is on PATH |
-| zig | emits-only | zig | no conformance-corpus run; a probe test compiles and runs the emitted code when zig is on PATH |
+| java | toolchain-checked | jdk | one probe fixture compiled and run by tools/check-backends.sh when the jdk is on PATH; structs need the native types option |
+| go | toolchain-checked | go | one probe fixture compiled and run by tools/check-backends.sh when go is on PATH |
+| rust | toolchain-checked | rustc | one probe fixture compiled and run by tools/check-backends.sh when rustc is on PATH |
+| cs | toolchain-checked | dotnet | one probe fixture compiled and run by tools/check-backends.sh when dotnet is on PATH |
+| cpp | toolchain-checked | clang++ or g++ | one probe fixture compiled and run by tools/check-backends.sh when clang++ or g++ is on PATH |
+| swift | toolchain-checked | swiftc | one probe fixture compiled and run by tools/check-backends.sh when swiftc is on PATH |
+| kotlin | structural-only | kotlinc | structural check of the emitted text only; no toolchain in the CI runner image |
+| wasm | toolchain-checked | wat2wasm | emits 5 of 12 probe features; one fixture assembled and run by tools/check-backends.sh when wat2wasm is on PATH |
+| sql | toolchain-checked | sqlite3 | emits 0 of 12 probe features (E9602 / E9604); sqlite3 executes the emitted statements |
+| php | toolchain-checked | php | one probe fixture run by tools/check-backends.sh when php is on PATH |
+| ruby | toolchain-checked | ruby | one probe fixture run by tools/check-backends.sh when ruby is on PATH |
+| lua | toolchain-checked | lua | one probe fixture run by tools/check-backends.sh when lua is on PATH |
+| dart | structural-only | dart | structural check of the emitted text only; no toolchain in the CI runner image |
+| zig | structural-only | zig | structural check of the emitted text only; no toolchain in the CI runner image |
 
 ### What each feature's probe is
 
