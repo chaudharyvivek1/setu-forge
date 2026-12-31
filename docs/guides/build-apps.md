@@ -11,7 +11,7 @@ An application is a program with an entry file — the file you run.
 
 ```setu
 // app.setu
-fn main() -> unit {
+fn main() -> unit effect[io] {
   print("hello from the app")
 }
 
@@ -72,11 +72,11 @@ A framework is a library that calls your code: it fixes the shape of a program a
 in. In Setu that shape is a `task` or an `agent` block — the compiler knows their structure.
 
 ```setu
-task summarise(text: string) -> string {
-  return "summary: " + text
-}
-
 agent Writer {
+  task summarise(text: string) -> string {
+    return "summary: " + text
+  }
+
   fn write(topic: string) -> string {
     return "a paragraph about " + topic
   }

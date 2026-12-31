@@ -138,7 +138,7 @@ it is an application, a library or a framework.</p>
 <h2 id="an-application">An application</h2>
 <p>An application is a program with an entry file — the file you run.</p>
 <div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">// app.setu
-fn main() -&gt; unit {
+fn main() -&gt; unit effect[io] {
   print(&quot;hello from the app&quot;)
 }
 
@@ -187,11 +187,11 @@ and checks what it prints.</p>
 <h2 id="a-framework">A framework</h2>
 <p>A framework is a library that calls your code: it fixes the shape of a program and you fill it
 in. In Setu that shape is a <code>task</code> or an <code>agent</code> block — the compiler knows their structure.</p>
-<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">task summarise(text: string) -&gt; string {
-  return &quot;summary: &quot; + text
-}
+<div class="codeblock"><div class="code-head"><span>setu</span><button type="button" class="code-copy" aria-label="Copy code">Copy</button></div><pre><code class="language-setu">agent Writer {
+  task summarise(text: string) -&gt; string {
+    return &quot;summary: &quot; + text
+  }
 
-agent Writer {
   fn write(topic: string) -&gt; string {
     return &quot;a paragraph about &quot; + topic
   }
