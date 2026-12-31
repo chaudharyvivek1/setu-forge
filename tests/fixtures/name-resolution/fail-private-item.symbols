@@ -7,30 +7,34 @@ sym 5 bytes builtinType public prelude
 sym 6 unit builtinType public prelude
 sym 7 Option preludeItem public prelude
 sym 8 Result preludeItem public prelude
-sym 9 list preludeItem public prelude
-sym 10 map preludeItem public prelude
-sym 11 print preludeItem public prelude
-sym 12 panic preludeItem public prelude
-sym 13 assert preludeItem public prelude
-sym 14 abs preludeItem public prelude
-sym 15 min preludeItem public prelude
-sym 16 max preludeItem public prelude
-sym 17 floor preludeItem public prelude
-sym 18 ceil preludeItem public prelude
-sym 19 round preludeItem public prelude
-sym 20 sqrt preludeItem public prelude
-sym 21 ln preludeItem public prelude
-sym 22 cos preludeItem public prelude
-sym 23 sin preludeItem public prelude
-sym 24 invoice import private module
-sym 25 total fn public block
-sym 26 secret fn private block
-sym 27 shared fn crate block
-sym 28 main fn private module
+sym 9 Some preludeItem public prelude
+sym 10 None preludeItem public prelude
+sym 11 Ok preludeItem public prelude
+sym 12 Err preludeItem public prelude
+sym 13 list preludeItem public prelude
+sym 14 map preludeItem public prelude
+sym 15 print preludeItem public prelude
+sym 16 panic preludeItem public prelude
+sym 17 assert preludeItem public prelude
+sym 18 abs preludeItem public prelude
+sym 19 min preludeItem public prelude
+sym 20 max preludeItem public prelude
+sym 21 floor preludeItem public prelude
+sym 22 ceil preludeItem public prelude
+sym 23 round preludeItem public prelude
+sym 24 sqrt preludeItem public prelude
+sym 25 ln preludeItem public prelude
+sym 26 cos preludeItem public prelude
+sym 27 sin preludeItem public prelude
+sym 28 invoice import private module
+sym 29 total fn public block
+sym 30 secret fn private block
+sym 31 shared fn crate block
+sym 32 main fn private module
 # bindings: span name -> symbol role scope
-bind 64-99 invoice -> 24 declaration 1
-bind 101-147 main -> 28 declaration 1
+bind 64-99 invoice -> 28 declaration 1
+bind 101-147 main -> 32 declaration 1
 bind 114-117 int -> 1 use 3
-bind 129-136 invoice -> 24 use 4
+bind 129-136 invoice -> 28 use 4
 # diagnostics: code span detail
 diag E3001 137-143 `secret` is private to its module; mark it pub to use it here

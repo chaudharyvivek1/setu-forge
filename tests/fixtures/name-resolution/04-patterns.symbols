@@ -7,45 +7,49 @@ sym 5 bytes builtinType public prelude
 sym 6 unit builtinType public prelude
 sym 7 Option preludeItem public prelude
 sym 8 Result preludeItem public prelude
-sym 9 list preludeItem public prelude
-sym 10 map preludeItem public prelude
-sym 11 print preludeItem public prelude
-sym 12 panic preludeItem public prelude
-sym 13 assert preludeItem public prelude
-sym 14 abs preludeItem public prelude
-sym 15 min preludeItem public prelude
-sym 16 max preludeItem public prelude
-sym 17 floor preludeItem public prelude
-sym 18 ceil preludeItem public prelude
-sym 19 round preludeItem public prelude
-sym 20 sqrt preludeItem public prelude
-sym 21 ln preludeItem public prelude
-sym 22 cos preludeItem public prelude
-sym 23 sin preludeItem public prelude
-sym 24 Point struct private module
-sym 25 first fn private module
-sym 26 x field private block
-sym 27 y field private block
-sym 28 points param private function
-sym 29 i local private block
-sym 30 total local private block
-sym 31 x local private block
+sym 9 Some preludeItem public prelude
+sym 10 None preludeItem public prelude
+sym 11 Ok preludeItem public prelude
+sym 12 Err preludeItem public prelude
+sym 13 list preludeItem public prelude
+sym 14 map preludeItem public prelude
+sym 15 print preludeItem public prelude
+sym 16 panic preludeItem public prelude
+sym 17 assert preludeItem public prelude
+sym 18 abs preludeItem public prelude
+sym 19 min preludeItem public prelude
+sym 20 max preludeItem public prelude
+sym 21 floor preludeItem public prelude
+sym 22 ceil preludeItem public prelude
+sym 23 round preludeItem public prelude
+sym 24 sqrt preludeItem public prelude
+sym 25 ln preludeItem public prelude
+sym 26 cos preludeItem public prelude
+sym 27 sin preludeItem public prelude
+sym 28 Point struct private module
+sym 29 first fn private module
+sym 30 x field private block
+sym 31 y field private block
+sym 32 points param private function
+sym 33 i local private block
+sym 34 total local private block
+sym 35 x local private block
 # bindings: span name -> symbol role scope
-bind 55-86 Point -> 24 declaration 1
-bind 70-76 x -> 26 declaration 2
+bind 55-86 Point -> 28 declaration 1
+bind 70-76 x -> 30 declaration 2
 bind 73-76 int -> 1 use 2
-bind 78-84 y -> 27 declaration 2
+bind 78-84 y -> 31 declaration 2
 bind 81-84 int -> 1 use 2
-bind 88-217 first -> 25 declaration 1
-bind 97-110 points -> 28 declaration 3
-bind 105-110 Point -> 24 use 3
+bind 88-217 first -> 29 declaration 1
+bind 97-110 points -> 32 declaration 3
+bind 105-110 Point -> 28 use 3
 bind 115-118 int -> 1 use 3
-bind 127-128 i -> 29 declaration 5
-bind 132-138 points -> 28 use 4
-bind 145-158 total -> 30 declaration 6
-bind 157-158 i -> 29 use 6
-bind 171-177 points -> 28 use 4
-bind 184-195 Point -> 24 use 7
-bind 192-193 x -> 31 declaration 7
-bind 199-200 x -> 31 use 7
+bind 127-128 i -> 33 declaration 5
+bind 132-138 points -> 32 use 4
+bind 145-158 total -> 34 declaration 6
+bind 157-158 i -> 33 use 6
+bind 171-177 points -> 32 use 4
+bind 184-195 Point -> 28 use 7
+bind 192-193 x -> 35 declaration 7
+bind 199-200 x -> 35 use 7
 # diagnostics: code span detail

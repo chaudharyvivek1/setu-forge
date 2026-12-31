@@ -10,6 +10,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test dist/tests/",
+    "test:group": "node tools/test-groups.mjs",
     "verify": "bash tools/verify.sh"
   },
   "devDependencies": {
