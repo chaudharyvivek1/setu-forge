@@ -112,23 +112,23 @@ export function gitLog(root, limit = 40) {
 
 /** How a target is checked in CI, by the level of proof it has today. */
 const CI_STATUS = {
-  js: { level: 'full', text: 'the conformance corpus is compiled and run under node in CI' },
-  py: { level: 'full', text: 'the conformance corpus is compiled and run under python3 in CI' },
-  ts: { level: 'compile', text: 'the emitted TypeScript is type-checked with tsc in CI; it is not executed' },
-  java: { level: 'probe', text: 'tools/check-backends.sh compiles and runs one probe fixture when the jdk is on PATH (backends workflow)' },
-  go: { level: 'probe', text: 'tools/check-backends.sh compiles and runs one probe fixture when go is on PATH (backends workflow)' },
-  rust: { level: 'probe', text: 'tools/check-backends.sh compiles and runs one probe fixture when rustc is on PATH (backends workflow)' },
-  cs: { level: 'probe', text: 'tools/check-backends.sh compiles and runs one probe fixture when dotnet is on PATH (backends workflow)' },
-  php: { level: 'probe', text: 'tools/check-backends.sh runs one probe fixture when php is on PATH (backends workflow)' },
-  ruby: { level: 'probe', text: 'tools/check-backends.sh runs one probe fixture when ruby is on PATH (backends workflow)' },
-  cpp: { level: 'probe', text: 'tools/check-backends.sh compiles and runs one probe fixture when clang++ or g++ is on PATH (backends workflow)' },
-  swift: { level: 'probe', text: 'tools/check-backends.sh compiles and runs one probe fixture when swiftc is on PATH (backends workflow)' },
-  lua: { level: 'probe', text: 'tools/check-backends.sh runs one probe fixture when lua is on PATH (backends workflow)' },
-  wasm: { level: 'structural', text: 'tools/check-backends.sh assembles one fixture with wat2wasm when it is on PATH (backends workflow)' },
-  sql: { level: 'structural', text: 'tools/check-backends.sh runs the emitted statements through sqlite3 when it is on PATH (backends workflow)' },
-  kotlin: { level: 'structural', text: 'structural check only: no toolchain in the runner image yet' },
-  dart: { level: 'structural', text: 'structural check only: no toolchain in the runner image yet' },
-  zig: { level: 'structural', text: 'structural check only: no toolchain in the runner image yet' },
+  js: { level: 'runtime-verified', text: 'the conformance corpus is compiled and run under node in CI' },
+  py: { level: 'runtime-verified', text: 'the conformance corpus is compiled and run under python3 in CI' },
+  ts: { level: 'compile-only', text: 'the emitted TypeScript is type-checked with tsc in CI; it is not executed' },
+  java: { level: 'toolchain-checked', text: 'tools/check-backends.sh compiles and runs one probe fixture when the jdk is on PATH (backends workflow)' },
+  go: { level: 'toolchain-checked', text: 'tools/check-backends.sh compiles and runs one probe fixture when go is on PATH (backends workflow)' },
+  rust: { level: 'toolchain-checked', text: 'tools/check-backends.sh compiles and runs one probe fixture when rustc is on PATH (backends workflow)' },
+  cs: { level: 'toolchain-checked', text: 'tools/check-backends.sh compiles and runs one probe fixture when dotnet is on PATH (backends workflow)' },
+  php: { level: 'toolchain-checked', text: 'tools/check-backends.sh runs one probe fixture when php is on PATH (backends workflow)' },
+  ruby: { level: 'toolchain-checked', text: 'tools/check-backends.sh runs one probe fixture when ruby is on PATH (backends workflow)' },
+  cpp: { level: 'toolchain-checked', text: 'tools/check-backends.sh compiles and runs one probe fixture when clang++ or g++ is on PATH (backends workflow)' },
+  swift: { level: 'toolchain-checked', text: 'tools/check-backends.sh compiles and runs one probe fixture when swiftc is on PATH (backends workflow)' },
+  lua: { level: 'toolchain-checked', text: 'tools/check-backends.sh runs one probe fixture when lua is on PATH (backends workflow)' },
+  wasm: { level: 'toolchain-checked', text: 'tools/check-backends.sh assembles one fixture with wat2wasm when it is on PATH (backends workflow)' },
+  sql: { level: 'toolchain-checked', text: 'tools/check-backends.sh runs the emitted statements through sqlite3 when it is on PATH (backends workflow)' },
+  kotlin: { level: 'structural-only', text: 'structural check only: no toolchain in the runner image yet' },
+  dart: { level: 'structural-only', text: 'structural check only: no toolchain in the runner image yet' },
+  zig: { level: 'structural-only', text: 'structural check only: no toolchain in the runner image yet' },
 };
 
 /** The display name of a target. */
@@ -196,16 +196,16 @@ const TARGET_NOTE = {
 
 /** The level of proof a target has in CI: a label, and what the label means. */
 const LEVEL_LABEL = {
-  full: 'Core corpus tested',
-  compile: 'Type-checked in CI',
-  probe: 'Probe tested',
-  structural: 'Structurally tested',
+  'runtime-verified': 'Runtime verified',
+  'compile-only': 'Compile only',
+  'toolchain-checked': 'Toolchain checked',
+  'structural-only': 'Structural only',
 };
 const LEVEL_MEANING = {
-  full: 'the conformance corpus is compiled and run against this target in CI',
-  compile: 'the emitted TypeScript is type-checked with tsc in CI; it is not run',
-  probe: 'tools/check-backends.sh compiles and runs one probe fixture when the target toolchain is on PATH (backends workflow), and skips the target when it is not',
-  structural: 'the emitted text is inspected by tests; no toolchain step runs it',
+  'runtime-verified': 'the conformance corpus is compiled and run against this target in CI (js, py)',
+  'compile-only': 'the emitted TypeScript is type-checked with tsc in CI; it is not run',
+  'toolchain-checked': 'tools/check-backends.sh compiles and runs one probe fixture when the target toolchain is on PATH (backends workflow), and skips the target when it is not',
+  'structural-only': 'the emitted text is inspected by tests; no toolchain step runs it (kotlin, dart, zig)',
 };
 
 /** The file name the target's toolchain requires, where it is fixed. */

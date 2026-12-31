@@ -128,17 +128,17 @@
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-kotlin.html">Kotlin</a> / Tests</p>
 <h1>How the Kotlin backend is tested</h1>
-<p class="lead">Structurally tested — structural check only: no toolchain in the runner image yet.</p>
+<p class="lead">Structural only — structural check only: no toolchain in the runner image yet.</p>
 
 <div class="kv">
-  <div><span>Status</span><b>Structurally tested</b></div>
+  <div><span>Status</span><b>Structural only</b></div>
   <div><span>Fixtures</span><b>8</b></div>
   <div><span>Probe programs in CI</span><b>none</b></div>
   <div><span>Emitter tests</span><b>578 lines</b></div>
 </div>
 
 <h2 id="what-the-level-means">What the level means</h2>
-<p>the emitted text is inspected by tests; no toolchain step runs it.</p>
+<p>the emitted text is inspected by tests; no toolchain step runs it (kotlin, dart, zig).</p>
 
 <h2 id="where-the-tests-are">Where the tests are</h2>
 <ul>

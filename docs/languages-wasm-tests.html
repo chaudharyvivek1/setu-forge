@@ -128,17 +128,17 @@
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-wasm.html">WebAssembly</a> / Tests</p>
 <h1>How the WebAssembly backend is tested</h1>
-<p class="lead">Structurally tested — tools/check-backends.sh assembles one fixture with wat2wasm when it is on PATH (backends workflow).</p>
+<p class="lead">Toolchain checked — tools/check-backends.sh assembles one fixture with wat2wasm when it is on PATH (backends workflow).</p>
 
 <div class="kv">
-  <div><span>Status</span><b>Structurally tested</b></div>
+  <div><span>Status</span><b>Toolchain checked</b></div>
   <div><span>Fixtures</span><b>5</b></div>
   <div><span>Probe programs in CI</span><b>3</b></div>
   <div><span>Emitter tests</span><b>650 lines</b></div>
 </div>
 
 <h2 id="what-the-level-means">What the level means</h2>
-<p>the emitted text is inspected by tests; no toolchain step runs it.</p>
+<p>tools/check-backends.sh compiles and runs one probe fixture when the target toolchain is on PATH (backends workflow), and skips the target when it is not.</p>
 
 <h2 id="where-the-tests-are">Where the tests are</h2>
 <ul>

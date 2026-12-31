@@ -142,119 +142,119 @@
   <td><code>.js</code></td>
   <td>12 / 12</td>
   <td>6</td>
-  <td><b>Core corpus tested</b><br /><span class="muted">the conformance corpus is compiled and run under node in CI</span></td>
+  <td><b>Runtime verified</b><br /><span class="muted">the conformance corpus is compiled and run under node in CI</span></td>
 </tr>
 <tr>
   <td><a href="languages-py.html"><b>Python</b></a> <code>py</code></td>
   <td><code>.py</code></td>
   <td>11 / 12</td>
   <td>6</td>
-  <td><b>Core corpus tested</b><br /><span class="muted">the conformance corpus is compiled and run under python3 in CI</span></td>
+  <td><b>Runtime verified</b><br /><span class="muted">the conformance corpus is compiled and run under python3 in CI</span></td>
 </tr>
 <tr>
   <td><a href="languages-ts.html"><b>TypeScript</b></a> <code>ts</code></td>
   <td><code>.ts</code></td>
   <td>11 / 12</td>
   <td>8</td>
-  <td><b>Type-checked in CI</b><br /><span class="muted">the emitted TypeScript is type-checked with tsc in CI; it is not executed</span></td>
+  <td><b>Compile only</b><br /><span class="muted">the emitted TypeScript is type-checked with tsc in CI; it is not executed</span></td>
 </tr>
 <tr>
   <td><a href="languages-java.html"><b>Java</b></a> <code>java</code></td>
   <td><code>.java</code></td>
   <td>9 / 12</td>
   <td>6</td>
-  <td><b>Probe tested</b><br /><span class="muted">tools/check-backends.sh compiles and runs one probe fixture when the jdk is on PATH (backends workflow)</span></td>
+  <td><b>Toolchain checked</b><br /><span class="muted">tools/check-backends.sh compiles and runs one probe fixture when the jdk is on PATH (backends workflow)</span></td>
 </tr>
 <tr>
   <td><a href="languages-go.html"><b>Go</b></a> <code>go</code></td>
   <td><code>.go</code></td>
   <td>8 / 12</td>
   <td>6</td>
-  <td><b>Probe tested</b><br /><span class="muted">tools/check-backends.sh compiles and runs one probe fixture when go is on PATH (backends workflow)</span></td>
+  <td><b>Toolchain checked</b><br /><span class="muted">tools/check-backends.sh compiles and runs one probe fixture when go is on PATH (backends workflow)</span></td>
 </tr>
 <tr>
   <td><a href="languages-rust.html"><b>Rust</b></a> <code>rust</code></td>
   <td><code>.rs</code></td>
   <td>10 / 12</td>
   <td>7</td>
-  <td><b>Probe tested</b><br /><span class="muted">tools/check-backends.sh compiles and runs one probe fixture when rustc is on PATH (backends workflow)</span></td>
+  <td><b>Toolchain checked</b><br /><span class="muted">tools/check-backends.sh compiles and runs one probe fixture when rustc is on PATH (backends workflow)</span></td>
 </tr>
 <tr>
   <td><a href="languages-cs.html"><b>C#</b></a> <code>cs</code></td>
   <td><code>.cs</code></td>
   <td>12 / 12</td>
   <td>7</td>
-  <td><b>Probe tested</b><br /><span class="muted">tools/check-backends.sh compiles and runs one probe fixture when dotnet is on PATH (backends workflow)</span></td>
+  <td><b>Toolchain checked</b><br /><span class="muted">tools/check-backends.sh compiles and runs one probe fixture when dotnet is on PATH (backends workflow)</span></td>
 </tr>
 <tr>
   <td><a href="languages-cpp.html"><b>C++</b></a> <code>cpp</code></td>
   <td><code>.cpp</code></td>
   <td>11 / 12</td>
   <td>6</td>
-  <td><b>Probe tested</b><br /><span class="muted">tools/check-backends.sh compiles and runs one probe fixture when clang++ or g++ is on PATH (backends workflow)</span></td>
+  <td><b>Toolchain checked</b><br /><span class="muted">tools/check-backends.sh compiles and runs one probe fixture when clang++ or g++ is on PATH (backends workflow)</span></td>
 </tr>
 <tr>
   <td><a href="languages-swift.html"><b>Swift</b></a> <code>swift</code></td>
   <td><code>.swift</code></td>
   <td>10 / 12</td>
   <td>6</td>
-  <td><b>Probe tested</b><br /><span class="muted">tools/check-backends.sh compiles and runs one probe fixture when swiftc is on PATH (backends workflow)</span></td>
+  <td><b>Toolchain checked</b><br /><span class="muted">tools/check-backends.sh compiles and runs one probe fixture when swiftc is on PATH (backends workflow)</span></td>
 </tr>
 <tr>
   <td><a href="languages-kotlin.html"><b>Kotlin</b></a> <code>kotlin</code></td>
   <td><code>.kt</code></td>
   <td>12 / 12</td>
   <td>8</td>
-  <td><b>Structurally tested</b><br /><span class="muted">structural check only: no toolchain in the runner image yet</span></td>
+  <td><b>Structural only</b><br /><span class="muted">structural check only: no toolchain in the runner image yet</span></td>
 </tr>
 <tr>
   <td><a href="languages-wasm.html"><b>WebAssembly</b></a> <code>wasm</code></td>
   <td><code>.wat</code></td>
   <td>5 / 12</td>
   <td>5</td>
-  <td><b>Structurally tested</b><br /><span class="muted">tools/check-backends.sh assembles one fixture with wat2wasm when it is on PATH (backends workflow)</span></td>
+  <td><b>Toolchain checked</b><br /><span class="muted">tools/check-backends.sh assembles one fixture with wat2wasm when it is on PATH (backends workflow)</span></td>
 </tr>
 <tr>
   <td><a href="languages-sql.html"><b>SQL</b></a> <code>sql</code></td>
   <td><code>.sql</code></td>
   <td>0 / 12</td>
   <td>4</td>
-  <td><b>Structurally tested</b><br /><span class="muted">tools/check-backends.sh runs the emitted statements through sqlite3 when it is on PATH (backends workflow)</span></td>
+  <td><b>Toolchain checked</b><br /><span class="muted">tools/check-backends.sh runs the emitted statements through sqlite3 when it is on PATH (backends workflow)</span></td>
 </tr>
 <tr>
   <td><a href="languages-php.html"><b>PHP</b></a> <code>php</code></td>
   <td><code>.php</code></td>
   <td>11 / 12</td>
   <td>7</td>
-  <td><b>Probe tested</b><br /><span class="muted">tools/check-backends.sh runs one probe fixture when php is on PATH (backends workflow)</span></td>
+  <td><b>Toolchain checked</b><br /><span class="muted">tools/check-backends.sh runs one probe fixture when php is on PATH (backends workflow)</span></td>
 </tr>
 <tr>
   <td><a href="languages-ruby.html"><b>Ruby</b></a> <code>ruby</code></td>
   <td><code>.rb</code></td>
   <td>11 / 12</td>
   <td>7</td>
-  <td><b>Probe tested</b><br /><span class="muted">tools/check-backends.sh runs one probe fixture when ruby is on PATH (backends workflow)</span></td>
+  <td><b>Toolchain checked</b><br /><span class="muted">tools/check-backends.sh runs one probe fixture when ruby is on PATH (backends workflow)</span></td>
 </tr>
 <tr>
   <td><a href="languages-lua.html"><b>Lua</b></a> <code>lua</code></td>
   <td><code>.lua</code></td>
   <td>9 / 12</td>
   <td>6</td>
-  <td><b>Probe tested</b><br /><span class="muted">tools/check-backends.sh runs one probe fixture when lua is on PATH (backends workflow)</span></td>
+  <td><b>Toolchain checked</b><br /><span class="muted">tools/check-backends.sh runs one probe fixture when lua is on PATH (backends workflow)</span></td>
 </tr>
 <tr>
   <td><a href="languages-dart.html"><b>Dart</b></a> <code>dart</code></td>
   <td><code>.dart</code></td>
   <td>11 / 12</td>
   <td>6</td>
-  <td><b>Structurally tested</b><br /><span class="muted">structural check only: no toolchain in the runner image yet</span></td>
+  <td><b>Structural only</b><br /><span class="muted">structural check only: no toolchain in the runner image yet</span></td>
 </tr>
 <tr>
   <td><a href="languages-zig.html"><b>Zig</b></a> <code>zig</code></td>
   <td><code>.zig</code></td>
   <td>11 / 12</td>
   <td>6</td>
-  <td><b>Structurally tested</b><br /><span class="muted">structural check only: no toolchain in the runner image yet</span></td>
+  <td><b>Structural only</b><br /><span class="muted">structural check only: no toolchain in the runner image yet</span></td>
 </tr>
 </tbody></table></div>
 <p class="muted">“Features emitted” counts the rows of the
@@ -264,10 +264,10 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
 <tbody>
-<tr><td><b>Core corpus tested</b></td><td>the conformance corpus is compiled and run against this target in CI</td></tr>
-<tr><td><b>Type-checked in CI</b></td><td>the emitted TypeScript is type-checked with tsc in CI; it is not run</td></tr>
-<tr><td><b>Probe tested</b></td><td>tools/check-backends.sh compiles and runs one probe fixture when the target toolchain is on PATH (backends workflow), and skips the target when it is not</td></tr>
-<tr><td><b>Structurally tested</b></td><td>the emitted text is inspected by tests; no toolchain step runs it</td></tr>
+<tr><td><b>Runtime verified</b></td><td>the conformance corpus is compiled and run against this target in CI (js, py)</td></tr>
+<tr><td><b>Compile only</b></td><td>the emitted TypeScript is type-checked with tsc in CI; it is not run</td></tr>
+<tr><td><b>Toolchain checked</b></td><td>tools/check-backends.sh compiles and runs one probe fixture when the target toolchain is on PATH (backends workflow), and skips the target when it is not</td></tr>
+<tr><td><b>Structural only</b></td><td>the emitted text is inspected by tests; no toolchain step runs it (kotlin, dart, zig)</td></tr>
 </tbody></table></div>
 </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="guides-stdlib-effects.html"><span>Previous</span><b>Stdlib effects and complexity</b></a><a class="next" href="backends.html"><span>Next</span><b>Backends — generated documentation</b></a></nav>
