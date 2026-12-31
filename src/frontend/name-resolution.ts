@@ -120,6 +120,10 @@ export const PRIMITIVE_TYPES: readonly string[] = ["int", "float", "string", "bo
 export const PRELUDE_ITEMS: readonly string[] = [
   "Option",
   "Result",
+  "Some",
+  "None",
+  "Ok",
+  "Err",
   "list",
   "map",
   "print",

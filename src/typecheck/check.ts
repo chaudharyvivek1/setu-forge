@@ -1067,12 +1067,44 @@ class Checker {
         this.symbolTypes.set(symbol.id, builtin.type);
         return builtin.type;
       }
+      // `None` is the empty Option (LANG-102): a value, not a call.
+      if (symbol.name === "None") {
+        const t = optionalOf(freshVar(this.supply, "T"));
+        this.symbolTypes.set(symbol.id, t);
+        return t;
+      }
     }
     return freshVar(this.supply, ident.name);
   }
 
   /** The prelude function a callee names, when it is one: `print`, `panic` or `assert` and not a
    *  local that shadows the name. */
+  /** The prelude constructor a callee names — `Some`, `Ok` or `Err` — when it is one and no
+   *  local shadows the name. `None` is a value, not a call; see `identType`. */
+  private preludeCtor(callee: Expr): "Some" | "Ok" | "Err" | undefined {
+    if (callee.kind !== "ident") return undefined;
+    const binding = bindingAt(this.resolution, callee.span);
+    if (binding === null) return undefined;
+    const symbol = this.resolution.symbols.symbol(binding.symbol);
+    if (symbol.kind !== "preludeItem") return undefined;
+    return symbol.name === "Some" || symbol.name === "Ok" || symbol.name === "Err" ? symbol.name : undefined;
+  }
+
+  /** `Some(x)` is `T?`; `Ok(x)` is `Result[T, E]` and `Err(x)` is `Result[T, E]` with the other
+   *  side still a variable. One argument each (LANG-102). */
+  private preludeCtorType(call: Call, ctor: "Some" | "Ok" | "Err", ctx: Ctx): SType {
+    const arg = call.args[0];
+    if (call.args.length !== 1 || arg === undefined) {
+      for (const a of call.args) this.typeOf(a.value, ctx);
+      this.report("E4018", call.span, `\`${ctor}\` takes exactly one argument.`);
+      return NEVER;
+    }
+    const argType = this.typeOf(arg.value, ctx);
+    if (ctor === "Some") return optionalOf(argType);
+    const other = freshVar(this.supply, ctor === "Ok" ? "E" : "T");
+    return named("Result", ctor === "Ok" ? [argType, other] : [other, argType]);
+  }
+
   private builtinFor(callee: Expr): BuiltinFn | undefined {
     if (callee.kind !== "ident") return undefined;
     const binding = bindingAt(this.resolution, callee.span);
@@ -1085,6 +1117,8 @@ class Checker {
   // ---- calls ---------------------------------------------------------------------------------
 
   private callType(call: Call, ctx: Ctx): SType {
+    const ctor = this.preludeCtor(call.callee);
+    if (ctor !== undefined) return this.preludeCtorType(call, ctor, ctx);
     const builtin = this.builtinFor(call.callee);
     if (builtin !== undefined) return this.builtinCallType(call, builtin, ctx);
 
@@ -1618,6 +1652,32 @@ class Checker {
     // gives an `int`. The JS backend lowers the call to the runtime shim's `len` helper.
     if ((object.kind === "list" || isString(object)) && expr.name === "len") {
       return fnOf([], INT);
+    }
+    // The Result methods the emitter lowers to the shim (see RESULT_METHODS in
+    // src/backend/js/emit.ts): isOk, isErr, unwrap, expect, unwrapOr, unwrapOrElse, unwrapErr.
+    if (object.kind === "named" && object.name === "Result" && object.args.length === 2) {
+      const okT = object.args[0];
+      const errT = object.args[1];
+      if (okT !== undefined && errT !== undefined) {
+        if (expr.name === "isOk" || expr.name === "isErr") return fnOf([], BOOL);
+        if (expr.name === "unwrap") return fnOf([], okT);
+        if (expr.name === "expect") return fnOf([STRING], okT);
+        if (expr.name === "unwrapOr") return fnOf([okT], okT);
+        if (expr.name === "unwrapOrElse") return fnOf([fnOf([errT], okT)], okT);
+        if (expr.name === "unwrapErr") return fnOf([], errT);
+      }
+    }
+    // The Option methods LANG-102 names: isSome, isNone, unwrap, unwrapOr, map and andThen.
+    if (object.kind === "optional") {
+      const inner = object.inner;
+      if (expr.name === "isSome" || expr.name === "isNone") return fnOf([], BOOL);
+      if (expr.name === "unwrap") return fnOf([], inner);
+      if (expr.name === "unwrapOr") return fnOf([inner], inner);
+      if (expr.name === "map" || expr.name === "andThen") {
+        const out = freshVar(this.supply, "U");
+        const param = expr.name === "map" ? out : optionalOf(out);
+        return fnOf([fnOf([inner], param)], optionalOf(out));
+      }
     }
     this.report(
       "E4019",
