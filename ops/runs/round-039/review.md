@@ -12,3 +12,8 @@ Records: `ops/reviews/WP-5.3.4.md`, `ops/reviews/WP-5.4.1.md`, `ops/reviews/WP-5
 
 WP-5.3.4 (5.3 = high risk) carried a second reviewer pass. WP-5.2.4 became `verified` (round 039
 verify, 7e76de7a) after this run's limit-3 pick; left for the next review round.
+
+Follow-up review run (same round, after WP-5.2.4 became `verified`): `ledger.py next --status
+verified` returned **WP-5.2.4** (re-review after fix round 3, 764ea5e6) — SHIP, 0 blockers (5
+nits; both round-037 blockers closed at `src/cli.ts:1150-1156` and `:356-360`/`:387`; second
+reviewer pass, high-risk 5.2) -> `reviewed`. Record: `ops/reviews/WP-5.2.4.md`.
