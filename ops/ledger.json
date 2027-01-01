@@ -1555,9 +1555,9 @@
    "area": "stdlib-fs",
    "title": "WP-4.2.2 - stat",
    "estimate": "1 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 13,
+   "cycle": 18,
    "note": "review: SHIP"
   },
   "WP-4.2.3": {
@@ -1565,10 +1565,10 @@
    "area": "stdlib-fs",
    "title": "WP-4.2.3 - read_at",
    "estimate": "1 engineer-days",
-   "status": "implemented",
+   "status": "needs-fix",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "fix round 1: read_at guards closeSync in finally — a failing close no longer throws out of readAt (read-at.ts:168)"
+   "note": "no test: read-at.test.ts passes at base f25fe978 (4/4) — the closeSync fix has no failing-first regression test; fix itself confirmed by probe"
   },
   "WP-4.2.4": {
    "phase": 4,
@@ -1675,19 +1675,19 @@
    "area": "typecheck",
    "title": "WP-4.5.2 - Borrow rules",
    "estimate": "3 engineer-days",
-   "status": "implemented",
+   "status": "verified",
    "branch": "ai/phase-4-5",
    "cycle": 18,
-   "note": "feat(ownership) 784adcfd on ai/phase-4-5: a buffer view is a shared borrow of its parent (VIEW_OPERATIONS); tests/ownership/view-borrow.test.ts 2 tests, 4 cases; gate green round 18 (verify.sh exit 0, 2444 tests 0 fail)"
+   "note": "gate green"
   },
   "WP-4.5.3": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.3 - Pass to a kernel",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "in-progress",
    "branch": "ai/phase-4-5",
-   "cycle": null,
+   "cycle": 19,
    "note": "brief written, verified against ROADMAP-PHASE-4-5 and 02-compiler passes type-checker + borrow-checker, 01-language primitive-types; no plan page exists"
   },
   "WP-4.5.4": {
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T13:29:05Z",
+ "updated_at": "2027-01-01T13:37:06Z",
  "order": [
   "WP-001",
   "WP-002",
