@@ -23,4 +23,4 @@
 
 ## Drive
 
-- pending mirror.
+- mirrored: `state/latest.json` (updated), `state/state-round-014.json` (1UOwjxxEY8YloDNYTM2xiTBAfeSnaBtN2), `ledger/latest.json` (updated), `ledger/ledger-round-014.json` (1QdSi7-MIQx9R0dqQ2BKmzeiYAepv5ExJ), `reports/round-014.md` (1nlHUKcidK_Cg92uVT65sCqPKuyhUMamq).
