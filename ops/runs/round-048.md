@@ -23,4 +23,4 @@
 - `python3 tools/cycle.py deadline` → 1192074s left (~13.8 days), exit 0 — not over. Round 48 → 49.
 
 ## Drive
-- mirrored: (see the Drive ids commit)
+- mirrored: `state/latest.json` (16s09jnkx8LsN78OBuRlDerReGPb1AYH4, overwritten in place), `state/state-round-048.json` (1rfOX_i7rhxRRefIY0bqOPhxejxvv7t1S, created), `ledger/latest.json` (1pv1zX_i_4OzQqV7BJ1g2agXL6rCkRFeu, overwritten in place), `ledger/ledger-round-048.json` (1AuUUoLDPw6peFj7XdXY6vJtNlPH4cRDz, created), `reports/round-048.md` (1GIWTqw3J28gWlQ_Qh8RbxpN5hg3N2KGV, created).
