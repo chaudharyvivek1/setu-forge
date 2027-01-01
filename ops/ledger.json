@@ -1745,10 +1745,10 @@
    "area": "stdlib-sync",
    "title": "WP-5.2.1 - Pool",
    "estimate": "3 engineer-days",
-   "status": "implemented",
+   "status": "blocked",
    "branch": "ai/phase-4-5",
-   "cycle": 34,
-   "note": "fix round 3 (77b916a7): worker serializes its tasks (per-worker promise queue) and reports per job, so a promise-returning task's value reaches its own join; added pool test for two promise-returning tasks on Pool.new(1)"
+   "cycle": 38,
+   "note": "blocked after 3 fix rounds: src/stdlib/sync/pool.ts:203 fail() reads the module-level current job, so a detached rejection from a finished task fails the next task on the same worker and its value is lost (round-037 review BLOCK)"
   },
   "WP-5.2.2": {
    "phase": 5,
@@ -1775,10 +1775,10 @@
    "area": "stdlib-sync",
    "title": "WP-5.2.4 - Thread-count flag",
    "estimate": "1 engineer-days",
-   "status": "implemented",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": 34,
-   "note": "fix round 2 (b7f005fc): runNode passes activeThreadCount() to the child node process as SETU_THREAD_COUNT; activeThreadCount() reads it back; added child-process test"
+   "cycle": 38,
+   "note": "gate green"
   },
   "WP-5.3.1": {
    "phase": 5,
@@ -1805,40 +1805,40 @@
    "area": "numeric",
    "title": "WP-5.3.3 - Parallel reduction",
    "estimate": "2 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 33,
-   "note": "review: SHIP (round 037 verdict re-applied: 87a26d3a stale ledger write reverted it to verified; reviewed files unchanged since cd89e98c)"
+   "cycle": 37,
+   "note": "already on main at ea634a00 (code rode the WP-5.3.2 squash 47961ca6; main and branch src/tests identical); ledger regressed to reviewed by 0d5d977a stale write (round 037 verify) — repaired round 038 integrate, ledger repair only, no merge commit; verify.sh exit 0 on main af2166d1 (VERIFY PASSED, 2545 tests, 0 fail)"
   },
   "WP-5.3.4": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.3.4 - Benchmark page",
    "estimate": "1 engineer-days",
-   "status": "needs-fix",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 35,
-   "note": "review: BLOCK tools/gen-scaling-benchmark.mjs:68-72 --out guard fails open when --out is the last argument (round 037 verdict re-applied after 87a26d3a stale ledger write)"
+   "note": "review: SHIP"
   },
   "WP-5.4.1": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.4.1 - Atomic type",
    "estimate": "3 engineer-days",
-   "status": "implemented",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "round 036 implement (fda92ed9, code bedaf8ed); status restored by review lane after 87a26d3a stale ledger write reverted it to briefed -- ops/runs/round-036/implement.md"
+   "note": "review: SHIP"
   },
   "WP-5.4.2": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.4.2 - Ordering annotations",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.4 (medium), 01-language/reference/atomic.md, 03-stdlib/sync.md, 02-compiler/ir/atomic_rmw.md, 04-backends rust/cpp; plan page exists on ai/phase-4-5; acceptance tests/typecheck/atomic-ordering.test.ts"
+   "cycle": 38,
+   "note": "review: SHIP"
   },
   "WP-5.4.3": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T19:45:14Z",
+ "updated_at": "2027-01-01T20:29:43Z",
  "order": [
   "WP-001",
   "WP-002",
