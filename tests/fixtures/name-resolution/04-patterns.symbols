@@ -29,30 +29,31 @@ sym 27 ln preludeItem public prelude
 sym 28 cos preludeItem public prelude
 sym 29 sin preludeItem public prelude
 sym 30 atomic preludeItem public prelude
-sym 31 Point struct private module
-sym 32 first fn private module
-sym 33 x field private block
-sym 34 y field private block
-sym 35 points param private function
-sym 36 i local private block
-sym 37 total local private block
-sym 38 x local private block
+sym 31 memory_order preludeItem public prelude
+sym 32 Point struct private module
+sym 33 first fn private module
+sym 34 x field private block
+sym 35 y field private block
+sym 36 points param private function
+sym 37 i local private block
+sym 38 total local private block
+sym 39 x local private block
 # bindings: span name -> symbol role scope
-bind 55-86 Point -> 31 declaration 1
-bind 70-76 x -> 33 declaration 2
+bind 55-86 Point -> 32 declaration 1
+bind 70-76 x -> 34 declaration 2
 bind 73-76 int -> 1 use 2
-bind 78-84 y -> 34 declaration 2
+bind 78-84 y -> 35 declaration 2
 bind 81-84 int -> 1 use 2
-bind 88-217 first -> 32 declaration 1
-bind 97-110 points -> 35 declaration 3
-bind 105-110 Point -> 31 use 3
+bind 88-217 first -> 33 declaration 1
+bind 97-110 points -> 36 declaration 3
+bind 105-110 Point -> 32 use 3
 bind 115-118 int -> 1 use 3
-bind 127-128 i -> 36 declaration 5
-bind 132-138 points -> 35 use 4
-bind 145-158 total -> 37 declaration 6
-bind 157-158 i -> 36 use 6
-bind 171-177 points -> 35 use 4
-bind 184-195 Point -> 31 use 7
-bind 192-193 x -> 38 declaration 7
-bind 199-200 x -> 38 use 7
+bind 127-128 i -> 37 declaration 5
+bind 132-138 points -> 36 use 4
+bind 145-158 total -> 38 declaration 6
+bind 157-158 i -> 37 use 6
+bind 171-177 points -> 36 use 4
+bind 184-195 Point -> 32 use 7
+bind 192-193 x -> 39 declaration 7
+bind 199-200 x -> 39 use 7
 # diagnostics: code span detail

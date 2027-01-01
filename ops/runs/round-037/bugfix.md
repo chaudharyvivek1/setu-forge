@@ -30,3 +30,16 @@ Lane: bug-fix (`ops/lanes/bugfix.md`). Branch: `ai/phase-4-5` @ cd89e98c, two pa
   on a temp module printing the variable -> "3").
 - **Gate:** `bash tools/verify.sh` -> exit 0 (VERIFY PASSED).
 - **Verdict:** fixed; status -> `implemented`.
+
+## WP-5.3.4 — Benchmark page
+
+- **Finding (blocker):** `tools/gen-scaling-benchmark.mjs:68-72` — the `--out` guard failed open
+  when `--out` was the last argument: `args[outFlag + 1] ?? ""` resolved to the cwd, so
+  `--render --out` wrote `matmul-scaling.md` into the cwd and exited 0.
+- **Fix (370de939, fix round 1):** the guard now also fires when `outFlag + 1 >= args.length` or
+  the next token is blank (`trim() === ""`) or starts with `--`; exits 1 with the existing
+  `--out needs a directory` message. Reproduced: `--render --out` from a scratch dir -> exit 1,
+  no file written; `--render --out ""` -> exit 1; `--check` -> exit 0.
+- **Gate:** `bash tools/verify.sh` -> exit 0 (VERIFY PASSED, 22 checks ok, determinism
+  2a351e1f…).
+- **Verdict:** fixed; status -> `implemented`. Nits not addressed (not blocking).

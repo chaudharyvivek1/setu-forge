@@ -29,26 +29,27 @@ sym 27 ln preludeItem public prelude
 sym 28 cos preludeItem public prelude
 sym 29 sin preludeItem public prelude
 sym 30 atomic preludeItem public prelude
-sym 31 main fn private module
-sym 32 double fn private module
-sym 33 seed const private module
-sym 34 Rate struct private module
-sym 35 n param private function
-sym 36 percent field private block
+sym 31 memory_order preludeItem public prelude
+sym 32 main fn private module
+sym 33 double fn private module
+sym 34 seed const private module
+sym 35 Rate struct private module
+sym 36 n param private function
+sym 37 percent field private block
 # bindings: span name -> symbol role scope
-bind 78-135 main -> 31 declaration 1
+bind 78-135 main -> 32 declaration 1
 bind 91-94 int -> 1 use 2
-bind 106-112 double -> 32 use 3
-bind 113-117 seed -> 33 use 3
-bind 121-125 Rate -> 34 use 3
-bind 137-171 double -> 32 declaration 1
-bind 147-153 n -> 35 declaration 4
+bind 106-112 double -> 33 use 3
+bind 113-117 seed -> 34 use 3
+bind 121-125 Rate -> 35 use 3
+bind 137-171 double -> 33 declaration 1
+bind 147-153 n -> 36 declaration 4
 bind 150-153 int -> 1 use 4
 bind 158-161 int -> 1 use 4
-bind 164-165 n -> 35 use 5
-bind 168-169 n -> 35 use 5
-bind 173-188 seed -> 33 declaration 1
-bind 190-218 Rate -> 34 declaration 1
-bind 204-216 percent -> 36 declaration 6
+bind 164-165 n -> 36 use 5
+bind 168-169 n -> 36 use 5
+bind 173-188 seed -> 34 declaration 1
+bind 190-218 Rate -> 35 declaration 1
+bind 204-216 percent -> 37 declaration 6
 bind 213-216 int -> 1 use 6
 # diagnostics: code span detail

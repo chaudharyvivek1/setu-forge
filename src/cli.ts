@@ -160,7 +160,7 @@ import {
   type PassName,
 } from "./sir/lower.js";
 import { printModule } from "./sir/text.js";
-import { THREAD_COUNT_ENV, activeThreadCount, resolveThreadCount, setThreadCount } from "./stdlib/sync/threads.js";
+import { THREAD_COUNT_ENV, recordedThreadCount, resetThreadCount, resolveThreadCount, setThreadCount } from "./stdlib/sync/threads.js";
 import { checkExpressions } from "./typecheck/check.js";
 import { checkDeclarations } from "./typecheck/decls.js";
 import { compareTypeCheckDiagnostics } from "./typecheck/diagnostics.js";
@@ -353,6 +353,12 @@ export interface CliIo {
 }
 
 /** The real filesystem and the real node binary. */
+/** The child environment of `setuc run`: the thread count is exported only when a flag recorded one. */
+function envWithThreadCount(): NodeJS.ProcessEnv {
+  const recorded = recordedThreadCount();
+  return recorded === undefined ? { ...process.env } : { ...process.env, [THREAD_COUNT_ENV]: String(recorded) };
+}
+
 export const defaultIo: CliIo = {
   readFile(path: string): string {
     return readFileSync(path, "utf8");
@@ -378,7 +384,7 @@ export const defaultIo: CliIo = {
       encoding: "utf8",
       timeout: RUN_TIMEOUT_MS,
       maxBuffer: 16 * 1024 * 1024,
-      env: { ...process.env, [THREAD_COUNT_ENV]: String(activeThreadCount()) },
+      env: envWithThreadCount(),
     });
     const error = spawned.error;
     const timedOut = error !== undefined && (error as NodeJS.ErrnoException).code === "ETIMEDOUT";
@@ -1141,9 +1147,13 @@ function runProgram(argv: readonly string[], io: CliIo): CliResult {
   // The thread count of the std.sync pool (WP-5.2.4): -t <n> / --threads <n>, a whole number
   // from 1 to 8. A bad value is the usage error (exit 2), never a throw and never a clamp; no
   // flag at all is the CPU-count default of WP-5.2.3 (a logical, available CPU count).
-  const threads = resolveThreadCount(parsed.options.get("threads"));
-  if (threads.tag === "err") return usageError(`setuc run: ${threads.error.message}`);
-  setThreadCount(threads.value);
+  resetThreadCount();
+  const rawThreads = parsed.options.get("threads");
+  if (rawThreads !== undefined) {
+    const threads = resolveThreadCount(rawThreads);
+    if (threads.tag === "err") return usageError(`setuc run: ${threads.error.message}`);
+    setThreadCount(threads.value);
+  }
 
   const source = readSource("run", file, io);
   if (isErrorResult(source)) return usageError(source.error);

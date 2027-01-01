@@ -29,15 +29,16 @@ sym 27 ln preludeItem public prelude
 sym 28 cos preludeItem public prelude
 sym 29 sin preludeItem public prelude
 sym 30 atomic preludeItem public prelude
-sym 31 invoice import private module
-sym 32 total fn public block
-sym 33 secret fn private block
-sym 34 shared fn crate block
-sym 35 main fn private module
+sym 31 memory_order preludeItem public prelude
+sym 32 invoice import private module
+sym 33 total fn public block
+sym 34 secret fn private block
+sym 35 shared fn crate block
+sym 36 main fn private module
 # bindings: span name -> symbol role scope
-bind 74-109 invoice -> 31 declaration 1
-bind 111-156 main -> 35 declaration 1
+bind 74-109 invoice -> 32 declaration 1
+bind 111-156 main -> 36 declaration 1
 bind 124-127 int -> 1 use 3
-bind 139-146 invoice -> 31 use 4
-bind 147-152 total -> 32 use 4
+bind 139-146 invoice -> 32 use 4
+bind 147-152 total -> 33 use 4
 # diagnostics: code span detail

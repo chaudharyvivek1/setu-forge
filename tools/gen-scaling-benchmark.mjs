@@ -66,7 +66,7 @@ const check = args.includes("--check");
 const renderOnly = args.includes("--render");
 const outFlag = args.indexOf("--out");
 const outDir = outFlag === -1 ? DEFAULT_OUT : resolve(args[outFlag + 1] ?? "");
-if (outFlag !== -1 && (args[outFlag + 1] ?? "").startsWith("--")) {
+if (outFlag !== -1 && (outFlag + 1 >= args.length || args[outFlag + 1].trim() === "" || args[outFlag + 1].startsWith("--"))) {
   console.error("--out needs a directory: node tools/gen-scaling-benchmark.mjs --out <dir>");
   process.exit(1);
 }

@@ -144,6 +144,11 @@ export function activeThreadCount(): number {
   return active ?? envThreadCount() ?? defaultPoolSize();
 }
 
+/** The count a flag recorded in this process, or undefined when no flag was given. */
+export function recordedThreadCount(): number | undefined {
+  return active;
+}
+
 /** Forget the recorded count: back to the CPU-count default. */
 export function resetThreadCount(): void {
   active = undefined;

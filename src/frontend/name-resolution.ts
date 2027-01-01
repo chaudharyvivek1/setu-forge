@@ -147,6 +147,10 @@ export const PRELUDE_ITEMS: readonly string[] = [
   // type in the prelude scope like `list` and `map`, so `let counter: atomic[int] = 0` resolves.
   // Last in the list, so the symbol ids of the items above do not move.
   "atomic",
+  // LANG-077 (WP-5.4.2): the namespace of the three orderings an atomic method takes as its
+  // optional argument — `memory_order.relaxed`, `.acquire_release`, `.seq_cst`. Last again,
+  // so the symbol ids of the items above do not move.
+  "memory_order",
 ];
 
 /** One item an imported module exports, as the import resolver (PASS-005) records it. */

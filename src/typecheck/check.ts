@@ -1091,6 +1091,13 @@ class Checker {
         this.symbolTypes.set(symbol.id, t);
         return t;
       }
+      // `memory_order` (LANG-077, WP-5.4.2): the namespace of the three orderings an atomic
+      // method takes as its optional argument — a value whose members are the orderings, like
+      // an enum namespace (see memberTypeOn).
+      if (symbol.name === "memory_order") {
+        this.symbolTypes.set(symbol.id, MEMORY_ORDER);
+        return MEMORY_ORDER;
+      }
     }
     return freshVar(this.supply, ident.name);
   }
@@ -1151,7 +1158,24 @@ class Checker {
       if (info !== undefined) return this.structCtorType(call, info, ctx);
     }
 
-    const calleeType = this.typeOf(call.callee, ctx);
+    // `c.fetch_add(1, memory_order.relaxed)` (LANG-077, WP-5.4.2): an atomic method takes an
+    // optional memory_order argument, which the fixed parameter list of a method's function
+    // type cannot express, so an atomic method call is typed here. Any other member callee
+    // takes the ordinary path, its member type computed once.
+    if (call.callee.kind === "member") {
+      const object = this.typeOf(call.callee.object, ctx);
+      const atomic = this.atomicCallType(call, call.callee, object, ctx);
+      if (atomic !== null) return atomic;
+      const memberType = this.memberTypeOn(object, call.callee, ctx);
+      this.record(call.callee, memberType);
+      return this.calleeCallType(call, memberType, ctx);
+    }
+    return this.calleeCallType(call, this.typeOf(call.callee, ctx), ctx);
+  }
+
+  /** A call whose callee's type is already known: a `never` callee swallows its arguments, a
+   *  callee that is not a function is E4018, and a function type is an ordinary call. */
+  private calleeCallType(call: Call, calleeType: SType, ctx: Ctx): SType {
     if (calleeType.kind === "never") {
       for (const arg of call.args) this.typeOf(arg.value, ctx);
       return NEVER;
@@ -1162,6 +1186,51 @@ class Checker {
       return NEVER;
     }
     return this.userCallType(call, instantiate(calleeType, this.supply), ctx);
+  }
+
+  /** The type of a call of one of the three atomic methods (LANG-077, WP-5.4.2): `load()` and
+   *  `fetch_add(n)` take an optional memory_order argument, `store(v)` takes the value and the
+   *  optional ordering. The ordering is a `memory_order` value, and omitting it is sequentially
+   *  consistent, the default (atomic.md). `null` when the callee is not an atomic method, so
+   *  the caller takes the ordinary path. */
+  private atomicCallType(call: Call, member: Member, object: SType, ctx: Ctx): SType | null {
+    const element = atomicElement(object);
+    if (element === null) return null;
+    const method = member.name;
+    if (method !== "load" && method !== "store" && method !== "fetch_add") return null;
+    // The value argument is required by store and fetch_add and absent from load; the ordering
+    // is the optional last argument of all three.
+    const least = method === "load" ? 0 : 1;
+    const most = least + 1;
+    if (call.args.length < least || call.args.length > most) {
+      for (const arg of call.args) this.typeOf(arg.value, ctx);
+      this.report(
+        "E4005",
+        call.span,
+        `Expected ${least === most ? `${least}` : `${least} or ${most}`} argument(s), found ${call.args.length}.`,
+      );
+      return NEVER;
+    }
+    let substitution: Substitution = EMPTY_SUBSTITUTION;
+    const value = call.args[0];
+    if (method !== "load" && value !== undefined) {
+      substitution = this.unifyArgument(
+        this.typeOf(value.value, ctx),
+        element,
+        value.value.span,
+        substitution,
+      );
+    }
+    const ordering = method === "load" ? call.args[0] : call.args[1];
+    if (ordering !== undefined) {
+      substitution = this.unifyArgument(
+        this.typeOf(ordering.value, ctx),
+        MEMORY_ORDER,
+        ordering.value.span,
+        substitution,
+      );
+    }
+    return resolve(method === "store" ? UNIT : element, substitution);
   }
 
   /** `Point(1, 2)`: a struct name called as its constructor. The fields, in declaration order,
@@ -1719,7 +1788,12 @@ class Checker {
    *  have is E4007; `.` on a value that is not a struct is E4019 (which is also what reading
    *  through an optional is: LANG-020, a field read through an optional needs `??` or `match`). */
   private memberType(expr: Member, ctx: Ctx): SType {
-    const object = this.typeOf(expr.object, ctx);
+    return this.memberTypeOn(this.typeOf(expr.object, ctx), expr, ctx);
+  }
+
+  /** `object.name` for an object whose type is already computed, so a caller that holds the
+   *  object's type (an atomic method call) does not type the expression twice. */
+  private memberTypeOn(object: SType, expr: Member, ctx: Ctx): SType {
     if (object.kind === "never") return NEVER;
     // `m.double` where `m` is an import alias: the member is the imported item, and its type is
     // the item's signature from the imported module's declarations (A-11, A-07a).
@@ -1782,6 +1856,14 @@ class Checker {
         const param = expr.name === "map" ? out : optionalOf(out);
         return fnOf([fnOf([inner], param)], optionalOf(out));
       }
+    }
+    // `memory_order.relaxed` (LANG-077, WP-5.4.2): the three orderings an atomic method takes
+    // as its optional argument. Like an enum's unit variant each has the type `memory_order`;
+    // a name that is not one of the three is E4007, the code an unknown variant is.
+    if (object.kind === "named" && object.name === "memory_order" && object.args.length === 0) {
+      if (MEMORY_ORDERINGS.has(expr.name)) return object;
+      this.report("E4007", expr.span, `\`memory_order\` has no ordering \`${expr.name}\`.`);
+      return NEVER;
     }
     // The atomic type (LANG-077, WP-5.4.1): `atomic[T]` has the three methods the reference
     // page names. load() gives the element type, store(v) takes it and gives unit, and
@@ -1869,6 +1951,14 @@ class Checker {
     if (!result.ok) this.reportMismatch("E4015", span, index, expected);
   }
 }
+
+/** The three orderings the `memory_order` namespace names (LANG-077, WP-5.4.2): relaxed,
+ *  acquire_release and seq_cst, the last being the default an omitted argument means. */
+const MEMORY_ORDERINGS: ReadonlySet<string> = new Set(["relaxed", "acquire_release", "seq_cst"]);
+
+/** The type of an ordering value, `memory_order` — what `memory_order.relaxed` and its two
+ *  siblings have and what the optional ordering argument of an atomic method takes. */
+const MEMORY_ORDER: SType = named("memory_order", []);
 
 /** The element type of `atomic[T]` (LANG-077, WP-5.4.1), or `null` for any other type. An
  *  atomic is initialised from a plain value of its element type — `let counter: atomic[int] = 0`
