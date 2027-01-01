@@ -1535,30 +1535,30 @@
    "area": "stdlib-memory",
    "title": "WP-4.1.4 - Leak check in tests",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: medium | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib fs/io/memory"
   },
   "WP-4.2.1": {
    "phase": 4,
    "area": "stdlib-fs",
    "title": "WP-4.2.1 - File handle",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: low | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib fs/io/memory"
   },
   "WP-4.2.2": {
    "phase": 4,
    "area": "stdlib-fs",
    "title": "WP-4.2.2 - stat",
    "estimate": "1 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: low | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib fs/io/memory"
   },
   "WP-4.2.3": {
    "phase": 4,
@@ -1901,7 +1901,7 @@
    "note": "risk: medium | shared branch ai/phase-4-5"
   }
  },
- "updated_at": "2027-01-01T08:39:43Z",
+ "updated_at": "2027-01-01T08:55:25Z",
  "order": [
   "WP-001",
   "WP-002",
