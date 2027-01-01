@@ -10,7 +10,7 @@
  *
  * Sections:
  *   1. "fleet: owner check in CI — every document has an owner" — the acceptance test on the
- *      repository itself: all 2,210 Markdown files under `docs/setu-plan` are read, the 2,191
+ *      repository itself: all 2,250 Markdown files under `docs/setu-plan` are read, the 2,231
  *      content pages have exactly one owner each (the 1,017 pages of `05-agents` by the registry
  *      agent whose `doc` is that page, the other 1,174 by the `**Owner:**` field of their own
  *      front matter), the 19 index and README pages are structural, no document is unowned, no
@@ -50,11 +50,11 @@ test("fleet: owner check in CI — every document has an owner", () => {
   const registry = loadRegistry();
   assert.equal(registry.agents.length, 1017);
 
-  // Every Markdown file under docs/setu-plan is read: 2,210 of them.
+  // Every Markdown file under docs/setu-plan is read: 2,250 of them.
   const documents = loadPlanDocuments(REPO_ROOT);
-  assert.equal(documents.length, 2210);
+  assert.equal(documents.length, 2250);
   assert.equal(documents[0]?.path.startsWith(`${PLAN_DOCS_DIR}/`), true);
-  assert.equal(new Set(documents.map((document) => document.path)).size, 2210);
+  assert.equal(new Set(documents.map((document) => document.path)).size, 2250);
 
   const report = runOwnerCheck(REPO_ROOT);
 
@@ -66,19 +66,19 @@ test("fleet: owner check in CI — every document has an owner", () => {
   assert.equal(report.ok, true);
   assert.equal(renderOwnerCheckReport(report), "");
 
-  // The counts: 2,210 documents, 2,191 owned, 19 structural (the folder indexes, the master
+  // The counts: 2,250 documents, 2,231 owned, 19 structural (the folder indexes, the master
   // index and the README — the pages that carry no **Doc ID:**).
-  assert.equal(report.checked, 2210);
-  assert.equal(report.owned, 2191);
+  assert.equal(report.checked, 2250);
+  assert.equal(report.owned, 2231);
   assert.equal(report.structural.length, 19);
   assert.equal(report.checked, report.owned + report.structural.length);
   assert.equal(report.agents, 1017);
 
-  // Of the 2,191 owned documents, 1,017 are owned by the registry agent whose `doc` is that
-  // page — the whole of docs/setu-plan/05-agents — and 1,174 by the **Owner:** field of their
+  // Of the 2,231 owned documents, 1,017 are owned by the registry agent whose `doc` is that
+  // page — the whole of docs/setu-plan/05-agents — and 1,214 by the **Owner:** field of their
   // own front matter.
   assert.equal(report.registryOwned, 1017);
-  assert.equal(report.declaredOwned, 1174);
+  assert.equal(report.declaredOwned, 1214);
   assert.equal(report.registryOwned + report.declaredOwned, report.owned);
 
   // The registry's 1,017 `doc` paths are exactly the 1,017 agent pages, one page per agent.
@@ -97,11 +97,11 @@ test("fleet: owner check in CI — every document has an owner", () => {
     assert.equal(/^(INDEX|README)\.md$/.test(path.slice(path.lastIndexOf("/") + 1)), true, `${path} is neither an index nor the README`);
   }
 
-  // The master index claims the same counts: 2,210 documents in the set, 2,191 content pages.
+  // The master index claims the same counts: 2,250 documents in the set, 2,231 content pages.
   const masterIndex = readFileSync(join(REPO_ROOT, PLAN_DOCS_DIR, "INDEX.md"), "utf8");
-  assert.equal(/\*\*Documents in this set:\*\*\s*(\d+)/.exec(masterIndex)?.[1], "2210");
-  assert.equal(/\*\*Content pages:\*\*\s*(\d+)/.exec(masterIndex)?.[1], "2191");
-  assert.equal(report.owned, 2191);
+  assert.equal(/\*\*Documents in this set:\*\*\s*(\d+)/.exec(masterIndex)?.[1], "2250");
+  assert.equal(/\*\*Content pages:\*\*\s*(\d+)/.exec(masterIndex)?.[1], "2231");
+  assert.equal(report.owned, 2231);
 
   // Every content page carries an owner: its registry agent, or a non-empty **Owner:** field.
   for (const document of documents) {
@@ -116,7 +116,7 @@ test("fleet: owner check in CI — every document has an owner", () => {
 
   // The one-line summary the gate prints, and the gate step it is wired into.
   const summary = ownerCheckSummary(report);
-  assert.match(summary, /^owner check: 2210 documents, 2191 owned \(1017 by a registry agent, 1174 by the document's own Owner\), 0 unowned, 0 duplicate, 0 missing, 19 structural, 1017 agents: ok$/);
+  assert.match(summary, /^owner check: 2250 documents, 2231 owned \(1017 by a registry agent, 1214 by the document's own Owner\), 0 unowned, 0 duplicate, 0 missing, 19 structural, 1017 agents: ok$/);
   const gate = readFileSync(join(REPO_ROOT, "tools", "verify.sh"), "utf8");
   assert.match(gate, /node tools\/check-fleet-owners\.mjs/);
   assert.match(gate, /owner check/);

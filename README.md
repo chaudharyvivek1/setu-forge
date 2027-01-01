@@ -139,7 +139,7 @@ python3 tools/ledger.py status   # where the project is
 
 | Where | What is in it |
 |---|---|
-| [`docs/setu-plan/`](docs/setu-plan/INDEX.md) | the plan — **2,210 linked pages**: language, compiler, stdlib, backends, agents, verification, engineering, testing, process, research, long-task reliability. Read-only: it is the specification. |
+| [`docs/setu-plan/`](docs/setu-plan/INDEX.md) | the plan — **2,250 linked pages**: language, compiler, stdlib, backends, agents, verification, engineering, testing, process, research, long-task reliability. Read-only: it is the specification. |
 | [`docs/Setu_Master_Plan.pdf`](docs/Setu_Master_Plan.pdf) | the 25-page master plan (v0.2) |
 | [`docs/diagnostics/`](docs/diagnostics/README.md) | **495 catalogue pages**: 310 generated from the compiler's 40 record tables (E10xx–E40xx, E50xx, E60xx, E88xx, E89xx, E9xxx, W10xx) and 185 pages for plan codes the compiler does not implement yet (marked so); the message style guide, `messages.md` (288 codes · 296 records · 40 tables) and the per-family guide |
 | [`docs/guides/`](docs/guides/README.md) | **what Setu Forge is**, pitfalls by construct, stdlib effects, the migration guide, the recovery runbook |

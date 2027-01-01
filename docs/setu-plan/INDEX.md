@@ -1,6 +1,6 @@
 # Setu Forge documentation set - master index
 
-**Documents in this set:** 2210 | **Folders:** 17 | **Content pages:** 2191
+**Documents in this set:** 2250 | **Folders:** 17 | **Content pages:** 2231
 
 | Folder | Documents | What it holds |
 |---|---|---|

@@ -40,8 +40,8 @@
   {
    "id": "T-DOCS",
    "metric": "documentation pages",
-   "target": 2210,
-   "current": 2210,
+   "target": 2250,
+   "current": 2250,
    "measure": "find docs/setu-plan -name '*.md' | wc -l"
   },
   {
