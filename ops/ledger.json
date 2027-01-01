@@ -1885,10 +1885,10 @@
    "area": "numeric",
    "title": "WP-5.5.3 - Repro test",
    "estimate": "1 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 46,
-   "note": "review: SHIP (round 049 review; 0 blockers, 4 nits)"
+   "cycle": 51,
+   "note": "merged on main round 051 integrate (source already on main, squash of ai/phase-4-5); gate green on main"
   },
   "WP-5.5.4": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "review: SHIP (round 049 review; 0 blockers, 4 nits)"
   }
  },
- "updated_at": "2027-01-01T23:27:41Z",
+ "updated_at": "2027-01-01T23:31:57Z",
  "order": [
   "WP-001",
   "WP-002",
