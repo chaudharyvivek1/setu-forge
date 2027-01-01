@@ -1625,30 +1625,30 @@
    "area": "stdlib-io",
    "title": "WP-4.4.1 - mmap shim",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written"
   },
   "WP-4.4.2": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.4.2 - GGUF header parse",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written"
   },
   "WP-4.4.3": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.4.3 - Tensor table",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written"
   },
   "WP-4.4.4": {
    "phase": 4,
@@ -1901,7 +1901,7 @@
    "note": "risk: medium | shared branch ai/phase-4-5"
   }
  },
- "updated_at": "2027-01-01T11:23:35Z",
+ "updated_at": "2027-01-01T12:18:42Z",
  "order": [
   "WP-001",
   "WP-002",
