@@ -57,7 +57,7 @@ def parse_agent(path: Path) -> dict:
 def parse_wp(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
     title = next((l[2:].strip() for l in text.splitlines() if l.startswith("# ")), path.stem)
-    m = re.search(r"\*\*Doc ID:\*\*\s*([A-Z]+-\d+)", text)
+    m = re.search(r"\*\*Doc ID:\*\*\s*([A-Z]+-\d+(?:\.\d+)*)", text)
     return {
         "id": m.group(1) if m else path.stem,
         "title": title,

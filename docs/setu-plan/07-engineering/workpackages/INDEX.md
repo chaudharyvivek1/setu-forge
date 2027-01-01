@@ -1,6 +1,6 @@
 # Work packages
 
-**Folder:** `07-engineering/workpackages` | **Documents:** 150
+**Folder:** `07-engineering/workpackages` | **Documents:** 190
 
 | Document | Title | Summary |
 |---|---|---|
@@ -158,3 +158,43 @@
 ---
 
 [Back to the master index](../../INDEX.md)
+| [WP-4.1.1 - Allocator interface](WP-4.1.1.md) | WP-4.1.1 - Allocator interface | Allocator interface |
+| [WP-4.1.2 - Arena](WP-4.1.2.md) | WP-4.1.2 - Arena | Arena |
+| [WP-4.1.3 - Aligned allocation](WP-4.1.3.md) | WP-4.1.3 - Aligned allocation | Aligned allocation |
+| [WP-4.1.4 - Leak check in tests](WP-4.1.4.md) | WP-4.1.4 - Leak check in tests | Leak check in tests |
+| [WP-4.2.1 - File handle](WP-4.2.1.md) | WP-4.2.1 - File handle | File handle |
+| [WP-4.2.2 - stat](WP-4.2.2.md) | WP-4.2.2 - stat | stat |
+| [WP-4.2.3 - read_at](WP-4.2.3.md) | WP-4.2.3 - read_at | read_at |
+| [WP-4.2.4 - Path handling](WP-4.2.4.md) | WP-4.2.4 - Path handling | Path handling |
+| [WP-4.3.1 - Byte cursor](WP-4.3.1.md) | WP-4.3.1 - Byte cursor | Byte cursor |
+| [WP-4.3.2 - Typed reads](WP-4.3.2.md) | WP-4.3.2 - Typed reads | Typed reads |
+| [WP-4.3.3 - String read](WP-4.3.3.md) | WP-4.3.3 - String read | String read |
+| [WP-4.3.4 - Writer](WP-4.3.4.md) | WP-4.3.4 - Writer | Writer |
+| [WP-4.4.1 - mmap shim](WP-4.4.1.md) | WP-4.4.1 - mmap shim | mmap shim |
+| [WP-4.4.2 - GGUF header parse](WP-4.4.2.md) | WP-4.4.2 - GGUF header parse | GGUF header parse |
+| [WP-4.4.3 - Tensor table](WP-4.4.3.md) | WP-4.4.3 - Tensor table | Tensor table |
+| [WP-4.4.4 - Tensor view](WP-4.4.4.md) | WP-4.4.4 - Tensor view | Tensor view |
+| [WP-4.5.1 - View type](WP-4.5.1.md) | WP-4.5.1 - View type | View type |
+| [WP-4.5.2 - Borrow rules](WP-4.5.2.md) | WP-4.5.2 - Borrow rules | Borrow rules |
+| [WP-4.5.3 - Pass to a kernel](WP-4.5.3.md) | WP-4.5.3 - Pass to a kernel | Pass to a kernel |
+| [WP-4.5.4 - Copy-count test](WP-4.5.4.md) | WP-4.5.4 - Copy-count test | Copy-count test |
+| [WP-5.1.1 - Thread spawn and join](WP-5.1.1.md) | WP-5.1.1 - Thread spawn and join | Thread spawn and join |
+| [WP-5.1.2 - Mutex](WP-5.1.2.md) | WP-5.1.2 - Mutex | Mutex |
+| [WP-5.1.3 - Channels](WP-5.1.3.md) | WP-5.1.3 - Channels | Channels |
+| [WP-5.1.4 - Backend emit](WP-5.1.4.md) | WP-5.1.4 - Backend emit | Backend emit |
+| [WP-5.2.1 - Pool](WP-5.2.1.md) | WP-5.2.1 - Pool | Pool |
+| [WP-5.2.2 - Work-stealing queue](WP-5.2.2.md) | WP-5.2.2 - Work-stealing queue | Work-stealing queue |
+| [WP-5.2.3 - Physical core default](WP-5.2.3.md) | WP-5.2.3 - Physical core default | Physical core default |
+| [WP-5.2.4 - Thread-count flag](WP-5.2.4.md) | WP-5.2.4 - Thread-count flag | Thread-count flag |
+| [WP-5.3.1 - Row split](WP-5.3.1.md) | WP-5.3.1 - Row split | Row split |
+| [WP-5.3.2 - Chunk sizing](WP-5.3.2.md) | WP-5.3.2 - Chunk sizing | Chunk sizing |
+| [WP-5.3.3 - Parallel reduction](WP-5.3.3.md) | WP-5.3.3 - Parallel reduction | Parallel reduction |
+| [WP-5.3.4 - Benchmark page](WP-5.3.4.md) | WP-5.3.4 - Benchmark page | Benchmark page |
+| [WP-5.4.1 - Atomic type](WP-5.4.1.md) | WP-5.4.1 - Atomic type | Atomic type |
+| [WP-5.4.2 - Ordering annotations](WP-5.4.2.md) | WP-5.4.2 - Ordering annotations | Ordering annotations |
+| [WP-5.4.3 - Backend emit](WP-5.4.3.md) | WP-5.4.3 - Backend emit | Backend emit |
+| [WP-5.4.4 - Model documentation](WP-5.4.4.md) | WP-5.4.4 - Model documentation | Model documentation |
+| [WP-5.5.1 - Fixed reduction order](WP-5.5.1.md) | WP-5.5.1 - Fixed reduction order | Fixed reduction order |
+| [WP-5.5.2 - Seed plumbing](WP-5.5.2.md) | WP-5.5.2 - Seed plumbing | Seed plumbing |
+| [WP-5.5.3 - Repro test](WP-5.5.3.md) | WP-5.5.3 - Repro test | Repro test |
+| [WP-5.5.4 - Document the guarantee](WP-5.5.4.md) | WP-5.5.4 - Document the guarantee | Document the guarantee |

@@ -1,14 +1,14 @@
 {
  "generated_by": "tools/gen_registry.py",
  "source": "docs/setu-plan/07-engineering/workpackages",
- "count": 150,
+ "count": 190,
  "by_phase": {
   "0": 8,
   "1": 24,
   "2": 22,
   "3": 44,
-  "4": 28,
-  "5": 24
+  "4": 48,
+  "5": 44
  },
  "workpackages": [
   {
@@ -1210,6 +1210,326 @@
    "area": "docs",
    "phase": "3",
    "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.1.1",
+   "title": "WP-4.1.1 - Allocator interface",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.1.1.md",
+   "area": "stdlib-memory",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.1.2",
+   "title": "WP-4.1.2 - Arena",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.1.2.md",
+   "area": "stdlib-memory",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.1.3",
+   "title": "WP-4.1.3 - Aligned allocation",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.1.3.md",
+   "area": "stdlib-memory",
+   "phase": "4",
+   "estimate": "1 engineer-days"
+  },
+  {
+   "id": "WP-4.1.4",
+   "title": "WP-4.1.4 - Leak check in tests",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.1.4.md",
+   "area": "stdlib-memory",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.2.1",
+   "title": "WP-4.2.1 - File handle",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.2.1.md",
+   "area": "stdlib-fs",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.2.2",
+   "title": "WP-4.2.2 - stat",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.2.2.md",
+   "area": "stdlib-fs",
+   "phase": "4",
+   "estimate": "1 engineer-days"
+  },
+  {
+   "id": "WP-4.2.3",
+   "title": "WP-4.2.3 - read_at",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.2.3.md",
+   "area": "stdlib-fs",
+   "phase": "4",
+   "estimate": "1 engineer-days"
+  },
+  {
+   "id": "WP-4.2.4",
+   "title": "WP-4.2.4 - Path handling",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.2.4.md",
+   "area": "stdlib-fs",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.3.1",
+   "title": "WP-4.3.1 - Byte cursor",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.3.1.md",
+   "area": "stdlib-io",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.3.2",
+   "title": "WP-4.3.2 - Typed reads",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.3.2.md",
+   "area": "stdlib-io",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.3.3",
+   "title": "WP-4.3.3 - String read",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.3.3.md",
+   "area": "stdlib-io",
+   "phase": "4",
+   "estimate": "1 engineer-days"
+  },
+  {
+   "id": "WP-4.3.4",
+   "title": "WP-4.3.4 - Writer",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.3.4.md",
+   "area": "stdlib-io",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.4.1",
+   "title": "WP-4.4.1 - mmap shim",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.4.1.md",
+   "area": "stdlib-io",
+   "phase": "4",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-4.4.2",
+   "title": "WP-4.4.2 - GGUF header parse",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.4.2.md",
+   "area": "stdlib-io",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.4.3",
+   "title": "WP-4.4.3 - Tensor table",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.4.3.md",
+   "area": "stdlib-io",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.4.4",
+   "title": "WP-4.4.4 - Tensor view",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.4.4.md",
+   "area": "stdlib-io",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.5.1",
+   "title": "WP-4.5.1 - View type",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.5.1.md",
+   "area": "typecheck",
+   "phase": "4",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-4.5.2",
+   "title": "WP-4.5.2 - Borrow rules",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.5.2.md",
+   "area": "typecheck",
+   "phase": "4",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-4.5.3",
+   "title": "WP-4.5.3 - Pass to a kernel",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.5.3.md",
+   "area": "typecheck",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-4.5.4",
+   "title": "WP-4.5.4 - Copy-count test",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-4.5.4.md",
+   "area": "typecheck",
+   "phase": "4",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-5.1.1",
+   "title": "WP-5.1.1 - Thread spawn and join",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.1.1.md",
+   "area": "stdlib-sync",
+   "phase": "5",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-5.1.2",
+   "title": "WP-5.1.2 - Mutex",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.1.2.md",
+   "area": "stdlib-sync",
+   "phase": "5",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-5.1.3",
+   "title": "WP-5.1.3 - Channels",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.1.3.md",
+   "area": "stdlib-sync",
+   "phase": "5",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-5.1.4",
+   "title": "WP-5.1.4 - Backend emit",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.1.4.md",
+   "area": "stdlib-sync",
+   "phase": "5",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-5.2.1",
+   "title": "WP-5.2.1 - Pool",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.2.1.md",
+   "area": "stdlib-sync",
+   "phase": "5",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-5.2.2",
+   "title": "WP-5.2.2 - Work-stealing queue",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.2.2.md",
+   "area": "stdlib-sync",
+   "phase": "5",
+   "estimate": "4 engineer-days"
+  },
+  {
+   "id": "WP-5.2.3",
+   "title": "WP-5.2.3 - Physical core default",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.2.3.md",
+   "area": "stdlib-sync",
+   "phase": "5",
+   "estimate": "1 engineer-days"
+  },
+  {
+   "id": "WP-5.2.4",
+   "title": "WP-5.2.4 - Thread-count flag",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.2.4.md",
+   "area": "stdlib-sync",
+   "phase": "5",
+   "estimate": "1 engineer-days"
+  },
+  {
+   "id": "WP-5.3.1",
+   "title": "WP-5.3.1 - Row split",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.3.1.md",
+   "area": "numeric",
+   "phase": "5",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-5.3.2",
+   "title": "WP-5.3.2 - Chunk sizing",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.3.2.md",
+   "area": "numeric",
+   "phase": "5",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-5.3.3",
+   "title": "WP-5.3.3 - Parallel reduction",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.3.3.md",
+   "area": "numeric",
+   "phase": "5",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-5.3.4",
+   "title": "WP-5.3.4 - Benchmark page",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.3.4.md",
+   "area": "numeric",
+   "phase": "5",
+   "estimate": "1 engineer-days"
+  },
+  {
+   "id": "WP-5.4.1",
+   "title": "WP-5.4.1 - Atomic type",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.4.1.md",
+   "area": "stdlib-sync",
+   "phase": "5",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-5.4.2",
+   "title": "WP-5.4.2 - Ordering annotations",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.4.2.md",
+   "area": "stdlib-sync",
+   "phase": "5",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-5.4.3",
+   "title": "WP-5.4.3 - Backend emit",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.4.3.md",
+   "area": "stdlib-sync",
+   "phase": "5",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-5.4.4",
+   "title": "WP-5.4.4 - Model documentation",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.4.4.md",
+   "area": "stdlib-sync",
+   "phase": "5",
+   "estimate": "1 engineer-days"
+  },
+  {
+   "id": "WP-5.5.1",
+   "title": "WP-5.5.1 - Fixed reduction order",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.5.1.md",
+   "area": "numeric",
+   "phase": "5",
+   "estimate": "3 engineer-days"
+  },
+  {
+   "id": "WP-5.5.2",
+   "title": "WP-5.5.2 - Seed plumbing",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.5.2.md",
+   "area": "numeric",
+   "phase": "5",
+   "estimate": "2 engineer-days"
+  },
+  {
+   "id": "WP-5.5.3",
+   "title": "WP-5.5.3 - Repro test",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.5.3.md",
+   "area": "numeric",
+   "phase": "5",
+   "estimate": "1 engineer-days"
+  },
+  {
+   "id": "WP-5.5.4",
+   "title": "WP-5.5.4 - Document the guarantee",
+   "doc": "docs/setu-plan/07-engineering/workpackages/WP-5.5.4.md",
+   "area": "numeric",
+   "phase": "5",
+   "estimate": "1 engineer-days"
   }
  ],
  "diagnostics": {
