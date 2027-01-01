@@ -1535,9 +1535,9 @@
    "area": "stdlib-memory",
    "title": "WP-4.1.4 - Leak check in tests",
    "estimate": "2 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 13,
+   "cycle": 18,
    "note": "review: SHIP"
   },
   "WP-4.2.1": {
@@ -1565,10 +1565,10 @@
    "area": "stdlib-fs",
    "title": "WP-4.2.3 - read_at",
    "estimate": "1 engineer-days",
-   "status": "verified",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.2.3.md"
+   "note": "fix round 1: read_at guards closeSync in finally — a failing close no longer throws out of readAt (read-at.ts:168)"
   },
   "WP-4.2.4": {
    "phase": 4,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T13:20:00Z",
+ "updated_at": "2027-01-01T13:24:15Z",
  "order": [
   "WP-001",
   "WP-002",

@@ -165,7 +165,11 @@ export function readAt(path: string, offset: number, n: number): Result<Uint8Arr
   } catch (error) {
     return err(ioError(path, error, "read_at"));
   } finally {
-    closeSync(fd);
+    try {
+      closeSync(fd);
+    } catch {
+      // the read result already decided the outcome
+    }
   }
 }
 
