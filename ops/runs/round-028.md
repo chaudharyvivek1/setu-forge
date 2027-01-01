@@ -25,4 +25,4 @@ Supersedes the 16:45Z draft of this report, written from a snapshot taken before
 - `python3 tools/cycle.py deadline` → 1213747s left (~14.0 days), exit 0 — not over. Round 28 → 29.
 
 ## Drive
-- pending mirror
+- mirrored (all five overwritten in place): `state/latest.json` (16s09jnkx8LsN78OBuRlDerReGPb1AYH4), `state/state-round-028.json` (1eSkizQ43yZrKm_D7Ws18kXUYihEaE_5p), `ledger/latest.json` (1pv1zX_i_4OzQqV7BJ1g2agXL6rCkRFeu), `ledger/ledger-round-028.json` (1wIKOhgbxRhopkVQnjvqGV4zV9wsN45oD), `reports/round-028.md` (1NjRA8nTgNbEWhxt1AmLIABgKcAKlWTn9)
