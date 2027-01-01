@@ -52,8 +52,9 @@
  *
  * A thread's isolate is bounded (256 MB old generation, 32 MB young, 16 MB code range) so that a
  * thread cannot reserve the process's whole address space — two threads in one process must both
- * fit. A thread that runs out of memory dies without reporting, so its join is a `join-failed`
- * err Result when the timeout expires.
+ * fit. A thread that runs out of memory, throws outside its promise chain, or exits without
+ * reporting is observed through the Worker's `error` and `exit` events, which wake a waiting
+ * join at once: its join is a `join-failed` err Result, and the caller process survives.
  *
  * What is not here
  * ----------------
@@ -117,6 +118,8 @@ function workerSource(source: string): string {
     "const { arg, port, done } = workerData;",
     "const flag = new Int32Array(done);",
     "const finish = (message) => {",
+    "  if (reported) return;",
+    "  reported = true;",
     "  try {",
     "    port.postMessage(message);",
     "  } catch (error) {",
@@ -125,11 +128,20 @@ function workerSource(source: string): string {
     "  Atomics.store(flag, 0, 1);",
     "  Atomics.notify(flag, 0);",
     "};",
+    "let reported = false;",
+    "const failed = (error) => finish({ ok: false, message: String((error && error.message) || error) });",
+    // The worker reports its own death: a throw outside the promise chain, an unhandled rejection,
+    // or a body that ends the worker. Otherwise the caller, blocked in Atomics.wait, would never
+    // see the Worker's 'error'/'exit' event (they need the caller's event loop) and join would sit
+    // out the whole timeout — or the process would die on an uncaught 'error' event.
+    'process.on("uncaughtException", failed);',
+    'process.on("unhandledRejection", failed);',
+    'process.on("exit", (code) => finish({ ok: false, message: "the thread exited with code " + code }));',
     "Promise.resolve()",
     "  .then(() => fn(arg))",
     "  .then(",
     "    (value) => finish({ ok: true, value }),",
-    '    (error) => finish({ ok: false, message: String((error && error.message) || error) }),',
+    "    (error) => failed(error),",
     "  );",
   ].join("\n");
 }
@@ -175,6 +187,28 @@ export function spawn<A, R>(fn: (arg: A) => R, arg?: A): Result<Thread<R>, LockE
     return lockError("spawn-failed", `spawn: the platform refused a thread (${detail})`);
   }
 
+  // The worker's own failures must not reach the caller as an uncaught 'error' event (Node
+  // re-throws one that has no listener, killing the caller process). Record the failure and
+  // wake a waiting join, so join returns a join-failed LockError Result instead.
+  let failure: string | undefined;
+  const failFast = (message: string): void => {
+    if (Atomics.load(done, 0) !== 0) return;
+    failure = message;
+    Atomics.store(done, 0, 1);
+    Atomics.notify(done, 0);
+  };
+  worker.on("error", (error: unknown) => {
+    const detail = error instanceof Error ? error.message : String(error);
+    failFast(`join: the thread threw ${detail}`);
+  });
+  worker.on("exit", (code: number) => {
+    failFast(
+      code === 0
+        ? "join: the thread ended without reporting a value"
+        : `join: the thread exited with code ${code}`,
+    );
+  });
+
   let joined = false;
   const handle: Thread<R> = {
     get id(): number {
@@ -193,6 +227,7 @@ export function spawn<A, R>(fn: (arg: A) => R, arg?: A): Result<Thread<R>, LockE
       port1.close();
       void worker.terminate().catch(() => {});
       if (status === "timed-out" || reply === undefined) {
+        if (failure !== undefined) return lockError("join-failed", failure);
         return lockError("join-failed", `join: the thread did not report within ${timeoutMs} ms`);
       }
       const message = reply.message as Reply;

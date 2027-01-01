@@ -23,7 +23,12 @@
  *      counter reads 2, and a second join on an already-joined handle is an err Result with a
  *      LockError — never a throw;
  *   2. "thread join: a body that throws joins with a LockError" — the worker's failure is a
- *      Result (`join-failed`), never a thrown exception in the caller.
+ *      Result (`join-failed`), never a thrown exception in the caller;
+ *   3. "thread join: a body that throws asynchronously joins with a LockError" — a worker that
+ *      dies outside its promise chain (an uncaught error event) does not take the caller
+ *      process down: join returns a `join-failed` err Result naming the failure;
+ *   4. "thread join: a body that exits without returning joins with a LockError" — a worker
+ *      that calls `process.exit` fails the join at once instead of blocking the timeout.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -91,4 +96,48 @@ test("thread join: a body that throws joins with a LockError", () => {
   assert.equal(joined?.tag, "err");
   assert.equal(joined?.tag === "err" ? joined.error.kind : null, "join-failed");
   assert.match(joined?.tag === "err" ? joined.error.message : "", /boom in the worker/);
+});
+
+test("thread join: a body that throws asynchronously joins with a LockError", () => {
+  // The throw happens in a timer, outside the module's promise chain: Node emits 'error' on the
+  // Worker, which without a listener re-throws on the calling thread and kills the process.
+  const handle = unwrap(
+    spawn(() => {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          throw new Error("late boom");
+        }, 10);
+        setTimeout(() => resolve(7), 5000);
+      });
+    }, undefined),
+    "spawn late-throwing thread",
+  );
+
+  let joined: ReturnType<typeof handle.join> | undefined;
+  assert.doesNotThrow(() => {
+    joined = handle.join(10000);
+  });
+  assert.equal(joined?.tag, "err");
+  assert.equal(joined?.tag === "err" ? joined.error.kind : null, "join-failed");
+  assert.match(joined?.tag === "err" ? joined.error.message : "", /late boom/);
+});
+
+test("thread join: a body that exits without returning joins with a LockError", () => {
+  const handle = unwrap(
+    spawn(() => {
+      process.exit(7);
+    }, undefined),
+    "spawn exiting thread",
+  );
+
+  const started = Date.now();
+  let joined: ReturnType<typeof handle.join> | undefined;
+  assert.doesNotThrow(() => {
+    joined = handle.join(10000);
+  });
+  assert.equal(joined?.tag, "err");
+  assert.equal(joined?.tag === "err" ? joined.error.kind : null, "join-failed");
+  assert.match(joined?.tag === "err" ? joined.error.message : "", /exited with code 7/);
+  // Fails fast on the worker's exit instead of waiting the whole timeout out.
+  assert.ok(Date.now() - started < 5000, "join returned without waiting the timeout");
 });
