@@ -1595,30 +1595,30 @@
    "area": "stdlib-io",
    "title": "WP-4.3.2 - Typed reads",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: low | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib io.md"
   },
   "WP-4.3.3": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.3.3 - String read",
    "estimate": "1 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: low | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib io.md"
   },
   "WP-4.3.4": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.3.4 - Writer",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: low | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib io.md"
   },
   "WP-4.4.1": {
    "phase": 4,
@@ -1901,7 +1901,7 @@
    "note": "risk: medium | shared branch ai/phase-4-5"
   }
  },
- "updated_at": "2027-01-01T09:10:21Z",
+ "updated_at": "2027-01-01T09:38:54Z",
  "order": [
   "WP-001",
   "WP-002",

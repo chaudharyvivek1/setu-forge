@@ -1,0 +1,7 @@
+# Research — round 006
+
+- WP-4.3.2 — picked pending; brief `ops/briefs/WP-4.3.2.md`; acceptance test `tests/stdlib/io/typed-reads.test.ts` — "typed reads: each reads the expected value" (little-endian buffer: read_u16 → 0x0102, read_u32, read_u64, read_f32 → 1.0, read_f64; position advances 2/4/8; a read crossing the limit is an IoError Result, not a throw).
+- WP-4.3.3 — picked pending; brief `ops/briefs/WP-4.3.3.md`; acceptance test `tests/stdlib/io/string-read.test.ts` — "string read: a 10 MB claim is rejected" (a 10 MB length prefix is an IoError Result with no large allocation and no throw; a valid short string reads back exactly; cap accepted, cap+1 rejected).
+- WP-4.3.4 — picked pending; brief `ops/briefs/WP-4.3.4.md`; acceptance test `tests/stdlib/io/writer.test.ts` — "writer: round-trip read then write is byte-identical" (write u8..f64 and a string, read back with the cursor, compare values and bytes to a hand-written little-endian literal; a write past the end is an IoError Result).
+
+All three briefs existed in seeded form; each was verified against ops/ROADMAP-PHASE-4-5.md and docs/setu-plan/03-stdlib/io.md, then tightened (spec quotes with doc paths, named test file and test name, diagnostics, out of scope, open questions). No plan page exists for any phase 4-5 package under docs/setu-plan/07-engineering/workpackages/ and the 320-code catalogue has no IO code — recorded as open questions, not answered here.
