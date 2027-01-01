@@ -24,4 +24,5 @@ The round number is `main`'s `ops/state.json` (30); the branch copy still reads 
 - `python3 tools/cycle.py deadline` → 1209141s left (~14.0 days), exit 0 — not over. Round 30 → 31.
 
 ## Drive
-- pending
+- mirrored: `state/latest.json` (16s09jnkx8LsN78OBuRlDerReGPb1AYH4, overwritten in place), `state/state-round-030.json` (1l85Y3vRpnrELBxED12u4Shi8fJUdG4fq), `ledger/latest.json` (1pv1zX_i_4OzQqV7BJ1g2agXL6rCkRFeu, overwritten in place), `ledger/ledger-round-030.json` (18UznMkPU8xw20JrDqNjuJK3RLk-R7X3L), `reports/round-030.md` (1s3IxjKmqdMX9jHjlHpwSx15KK7wn06bb)
+- `ops/state.json` `drive.ledger_folder_id` is stale (`…SCfcj…`, 404); the ledger files live in `1-_ifHFuuFjSCrfmcjLQMQa7e-aUkrFSC` — that folder was used.
