@@ -1895,13 +1895,13 @@
    "area": "numeric",
    "title": "WP-5.5.4 - Document the guarantee",
    "estimate": "1 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 46,
-   "note": "review: SHIP (round 049 review; 0 blockers, 4 nits)"
+   "cycle": 51,
+   "note": "merged on main round 051 integrate (source already on main, squash of ai/phase-4-5); gate green on main"
   }
  },
- "updated_at": "2027-01-01T23:31:57Z",
+ "updated_at": "2027-01-01T23:36:09Z",
  "order": [
   "WP-001",
   "WP-002",
