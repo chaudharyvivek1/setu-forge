@@ -24,4 +24,5 @@
 
 ## Drive
 
-- mirrored: `state/latest.json`, `state/state-round-011.json`, `ledger/latest.json`, `ledger/ledger-round-011.json`, `reports/round-011.md`.
+- mirrored: `state/latest.json` (updated), `state/state-round-011.json` (1XyM-Ybz), `ledger/latest.json` (updated), `reports/round-011.md` (1okN1Lt2).
+- failed: `ledger/ledger-round-011.json` — creating a child in the ledger folder returns 404 "File not found: 1-_ifHFuuFjSCfcjLQMQa7e-aUkrFSC" (the folder is searchable and its existing files update fine; only new children are refused). Noted; does not block.
