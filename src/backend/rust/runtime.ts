@@ -861,23 +861,242 @@ export const RUNTIME_LINES: readonly string[] = [
   "}",
 ];
 
+/** The concurrency helpers of the shim (WP-5.1.4), as Rust source: the std.sync mapping of
+ *  `src/backend/rust/concurrency.ts` reaches for these. They are a separate piece of source
+ *  because a module that uses no std.sync construct must emit exactly the WP-087 text: the
+ *  emitter splices this block in only when `runtimeLines({ concurrency: true })` is asked for it,
+ *  which it is when the module uses one of those constructs (`rustUsesSync`).
+ *
+ *  Two limits of the erased value model are stated here rather than hidden, because they shape
+ *  every helper below: `V` holds `std::rc::Rc`, so `V` is not `Send` — a thread body is a plain
+ *  `fn() -> V` item and a thread handle or a channel is an index into a table the shim keeps, not
+ *  a handle inside the `V`. */
+export const RUST_CONCURRENCY_SOURCE: string = [
+  "// ---- Setu concurrency helpers (WP-5.1.4) ----",
+  "",
+  "/// The threads a Thread.spawn started, by id. A V cannot hold a JoinHandle: the erased value",
+  "/// derives Clone, and a JoinHandle is neither Clone nor something a V can carry. The table",
+  "/// holds no V, so it can be a static: the body a spawn runs is a plain fn item, which is Send.",
+  "static SETU_THREADS: std::sync::Mutex<Vec<Option<std::thread::JoinHandle<()>>>> =",
+  "    std::sync::Mutex::new(Vec::new());",
+  "",
+  "/// Mutex.new(v): the shim's Shared form, Arc<std::sync::Mutex<V>> — the Arc<Mutex<T>> the Rust",
+  "/// plan names for a shared value. No new V variant is needed.",
+  "pub fn setu_mutex_new(value: &V) -> V {",
+  "    V::Shared(std::sync::Arc::new(std::sync::Mutex::new(value.clone())))",
+  "}",
+  "",
+  "/// m.value: the guarded value, read under the lock. A value that is not a Mutex is a failure",
+  "/// naming its type, never a silent clone.",
+  "pub fn setu_mutex_value(mutex: &V) -> V {",
+  "    match mutex {",
+  "        V::Shared(cell) => match cell.lock() {",
+  "            Ok(guard) => guard.clone(),",
+  "            Err(poisoned) => poisoned.into_inner().clone(),",
+  "        },",
+  "        other => setu_fail(&format!(",
+  "            \"Mutex.value: not a Mutex but {}\",",
+  "            setu_type_name(other)",
+  "        )),",
+  "    }",
+  "}",
+  "",
+  "/// m.with(f): take the lock, apply f to the guarded value, store what it returned and yield it.",
+  "/// The guard is dropped when this returns, so the lock is released even when f panics (the",
+  "/// poison is recovered rather than re-raised).",
+  "pub fn setu_mutex_with(mutex: &V, body: &V) -> V {",
+  "    match mutex {",
+  "        V::Shared(cell) => {",
+  "            let mut guard = match cell.lock() {",
+  "                Ok(guard) => guard,",
+  "                Err(poisoned) => poisoned.into_inner(),",
+  "            };",
+  "            let current = guard.clone();",
+  "            let updated = setu_call(body, &[&current]);",
+  "            *guard = updated.clone();",
+  "            updated",
+  "        }",
+  "        other => setu_fail(&format!(",
+  "            \"Mutex.with: not a Mutex but {}\",",
+  "            setu_type_name(other)",
+  "        )),",
+  "    }",
+  "}",
+  "",
+  "/// Thread.spawn(f): start the function item f on a std::thread and return its handle as an index",
+  "/// into the thread table. f is a fn() -> V, which is Send; a Setu closure is a V::Func over Rc",
+  "/// and is not, so the emitter reports that (E9102) instead of emitting it.",
+  "pub fn setu_thread_spawn(body: fn() -> V) -> V {",
+  "    let handle = std::thread::spawn(move || {",
+  "        body();",
+  "    });",
+  "    let mut table = match SETU_THREADS.lock() {",
+  "        Ok(guard) => guard,",
+  "        Err(poisoned) => poisoned.into_inner(),",
+  "    };",
+  "    table.push(Some(handle));",
+  "    V::Int((table.len() - 1) as i64)",
+  "}",
+  "",
+  "/// t.join(): wait for the thread a spawn started, and take its handle out of the table so that",
+  "/// a second join is a failure rather than a silent second wait.",
+  "pub fn setu_thread_join(handle: &V) -> V {",
+  "    let id = match handle {",
+  "        V::Int(index) if *index >= 0 => *index as usize,",
+  "        other => setu_fail(&format!(",
+  "            \"Thread.join: not a thread handle but {}\",",
+  "            setu_type_name(other)",
+  "        )),",
+  "    };",
+  "    let taken = {",
+  "        let mut table = match SETU_THREADS.lock() {",
+  "            Ok(guard) => guard,",
+  "            Err(poisoned) => poisoned.into_inner(),",
+  "        };",
+  "        match table.get_mut(id) {",
+  "            Some(slot) => slot.take(),",
+  "            None => None,",
+  "        }",
+  "    };",
+  "    match taken {",
+  "        Some(handle) => {",
+  "            let _ = handle.join();",
+  "            V::None",
+  "        }",
+  "        None => setu_fail(\"Thread.join: the handle is not a live thread\"),",
+  "    }",
+  "}",
+  "",
+  "/// A Setu channel: the two ends of a std::sync::mpsc channel. The sender is an Option so that a",
+  "/// close can drop it, which is what closes the channel.",
+  "struct SetuChannel {",
+  "    sender: Option<std::sync::mpsc::SyncSender<V>>,",
+  "    receiver: std::sync::mpsc::Receiver<V>,",
+  "}",
+  "",
+  "// The channels of this thread, by id. A channel carries V values and V is not Send, so the",
+  "// table cannot be a static; a channel handle is therefore usable only on the thread that",
+  "// created it, and a receive holds the table's borrow while it blocks.",
+  "thread_local! {",
+  "    static SETU_CHANNELS: std::cell::RefCell<Vec<Option<SetuChannel>>> =",
+  "        std::cell::RefCell::new(Vec::new());",
+  "}",
+  "",
+  "/// The index a channel handle names, or a failure naming the value that was passed instead.",
+  "fn setu_channel_id(channel: &V, what: &str) -> usize {",
+  "    match channel {",
+  "        V::Int(index) if *index >= 0 => *index as usize,",
+  "        other => setu_fail(&format!(",
+  "            \"channel.{}: not a channel but {}\",",
+  "            what,",
+  "            setu_type_name(other)",
+  "        )),",
+  "    }",
+  "}",
+  "",
+  "/// channel[T](capacity: n): a bounded channel — capacity 0 is the unbuffered rendezvous",
+  "/// channel — returned as the id of its entry in this thread's channel table.",
+  "pub fn setu_channel_new(capacity: &V) -> V {",
+  "    let size = match capacity {",
+  "        V::Int(n) if *n > 0 => *n as usize,",
+  "        V::Int(_) => 0,",
+  "        other => setu_fail(&format!(",
+  "            \"channel: the capacity is not an int but {}\",",
+  "            setu_type_name(other)",
+  "        )),",
+  "    };",
+  "    let (sender, receiver) = std::sync::mpsc::sync_channel::<V>(size);",
+  "    SETU_CHANNELS.with(|table| {",
+  "        let mut table = table.borrow_mut();",
+  "        table.push(Some(SetuChannel {",
+  "            sender: Some(sender),",
+  "            receiver,",
+  "        }));",
+  "        V::Int((table.len() - 1) as i64)",
+  "    })",
+  "}",
+  "",
+  "/// c.send(v): a blocking send on the channel. A send on a closed channel is a failure, which is",
+  "/// what the channels reference asks for.",
+  "pub fn setu_channel_send(channel: &V, value: &V) -> V {",
+  "    let id = setu_channel_id(channel, \"send\");",
+  "    let sender = SETU_CHANNELS.with(|table| {",
+  "        let table = table.borrow();",
+  "        match table.get(id) {",
+  "            Some(Some(ends)) => ends.sender.clone(),",
+  "            _ => None,",
+  "        }",
+  "    });",
+  "    match sender {",
+  "        Some(sender) => match sender.send(value.clone()) {",
+  "            Ok(()) => V::None,",
+  "            Err(_) => setu_fail(\"channel.send: the channel is closed\"),",
+  "        },",
+  "        None => setu_fail(\"channel.send: the channel is closed\"),",
+  "    }",
+  "}",
+  "",
+  "/// c.recv(): a blocking receive. A receive on a drained, closed channel yields V::None, which is",
+  "/// what the channels reference asks for.",
+  "pub fn setu_channel_recv(channel: &V) -> V {",
+  "    let id = setu_channel_id(channel, \"recv\");",
+  "    SETU_CHANNELS.with(|table| {",
+  "        let table = table.borrow();",
+  "        match table.get(id) {",
+  "            Some(Some(ends)) => match ends.receiver.recv() {",
+  "                Ok(value) => value,",
+  "                Err(_) => V::None,",
+  "            },",
+  "            _ => setu_fail(\"channel.recv: not a live channel\"),",
+  "        }",
+  "    })",
+  "}",
+  "",
+  "/// c.close(): drop the sender, which is what closes a std::sync::mpsc channel. A second close is",
+  "/// a no-op.",
+  "pub fn setu_channel_close(channel: &V) -> V {",
+  "    let id = setu_channel_id(channel, \"close\");",
+  "    SETU_CHANNELS.with(|table| {",
+  "        let mut table = table.borrow_mut();",
+  "        match table.get_mut(id) {",
+  "            Some(Some(ends)) => {",
+  "                ends.sender = None;",
+  "                V::None",
+  "            }",
+  "            _ => setu_fail(\"channel.close: not a live channel\"),",
+  "        }",
+  "    })",
+  "}",
+].join("\n");
+
 /** The runtime shim as one text: the lines of `RUNTIME_LINES`, newline separated, no trailing
  *  newline. This is the file a caller writes as `src/setu_runtime.rs` when it emits with
  *  `runtime: "none"`. */
 export const RUST_RUNTIME_SOURCE: string = RUNTIME_LINES.join("\n");
 
+/** What `runtimeLines` may add to the shim. */
+export interface RustRuntimeOptions {
+  /** True to splice the concurrency helpers (`RUST_CONCURRENCY_SOURCE`) into the shim. The
+   *  emitter asks for them only when the module uses a std.sync construct (WP-5.1.4), so a module
+   *  that does not emits exactly the shim it emitted before. */
+  readonly concurrency?: boolean;
+}
+
 /** The lines of the runtime shim, for the emitter to write into the emitted file. A fresh array
- *  each call, so a caller cannot mutate the shared table. */
-export function runtimeLines(): string[] {
-  return [...RUNTIME_LINES];
+ *  each call, so a caller cannot mutate the shared table. With `concurrency: true` the
+ *  concurrency helpers are appended after the base shim. */
+export function runtimeLines(options: RustRuntimeOptions = {}): string[] {
+  if (options.concurrency !== true) return [...RUNTIME_LINES];
+  return [...RUNTIME_LINES, ...RUST_CONCURRENCY_SOURCE.split("\n")];
 }
 
 /** The names the shim defines: every function it declares (public or private) and every `pub
  *  enum` / `pub type` name. The emitter's tests use it to check that the emitted code calls no
  *  helper the shim does not define. */
-export function runtimeDefines(): string[] {
+export function runtimeDefines(options: RustRuntimeOptions = {}): string[] {
   const names: string[] = [];
-  for (const line of RUNTIME_LINES) {
+  const source = options.concurrency === true ? RUST_CONCURRENCY_SOURCE : "";
+  for (const line of [...RUNTIME_LINES, ...source.split("\n")]) {
     const fn = /^(?:pub )?fn ([A-Za-z0-9_]+)\(/.exec(line);
     if (fn !== null && fn[1] !== undefined) {
       names.push(fn[1]);

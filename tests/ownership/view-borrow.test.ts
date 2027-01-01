@@ -175,3 +175,40 @@ test("borrow rules: a view is a shared borrow of its parent", () => {
   assert.deepEqual(codes(two), []);
   assert.equal(two.functions[0]?.borrows, 2);
 });
+
+test("borrow rules: only std.memory.bufferView is the view constructor", () => {
+  // A method named `bufferView` on some other receiver is an ordinary call: no borrow.
+  const other = check(`struct Holder {
+  memory: Buffer
+}
+
+fn main() -> unit {
+  let mut a: Buffer = Buffer.new()
+  let x: Holder = Holder.new()
+  let v = x.memory.bufferView(a, 0, 8)
+  a.size = 4
+  print(v)
+}`);
+  assert.deepEqual(codes(other), []);
+  assert.equal(other.functions[0]?.borrows, 0);
+
+  // `std.bufferView` is not the module path either.
+  const bareStd = check(`fn main() -> unit {
+  let mut a: Buffer = Buffer.new()
+  let v = std.bufferView(a, 0, 8)
+  a.size = 4
+  print(v)
+}`);
+  assert.deepEqual(codes(bareStd), []);
+  assert.equal(bareStd.functions[0]?.borrows, 0);
+
+  // The qualified `std.memory.bufferView` is the constructor: the view is a borrow of `a`.
+  const qualified = check(`fn main() -> unit {
+  let mut a: Buffer = Buffer.new()
+  let v = std.memory.bufferView(a, 0, 8)
+  a.size = 4
+  print(v)
+}`);
+  assert.deepEqual(codes(qualified), ["E6002"]);
+  assert.equal(qualified.functions[0]?.borrows, 1);
+});

@@ -1866,9 +1866,25 @@ function escapesByName(node: unknown, name: string, asBase: boolean): boolean {
   if (record["kind"] === "ident" && record["name"] === name) return !asBase;
   const kind = record["kind"];
   for (const [key, value] of Object.entries(record)) {
+    // A member or index on the parameter is a read only while nothing writes through it or
+    // calls a method on it: the target of an assignment and the callee of a call escape.
+    if (kind === "assign" && key === "target" && isBaseOfName(value, name)) return true;
+    if (kind === "call" && key === "callee" && isBaseOfName(value, name)) return true;
     const childBase = (kind === "member" || kind === "index") && key === "object";
     if (escapesByName(value, name, childBase)) return true;
   }
+  return false;
+}
+
+/** True when `node` is the identifier `name` itself, or a member or index chain whose base is
+ *  `name` (`w.size`, `w[i]`, `w.a.b`). */
+function isBaseOfName(node: unknown, name: string): boolean {
+  if (node === null || typeof node !== "object") return false;
+  const record = node as Record<string, unknown>;
+  const kind = record["kind"];
+  if (kind === "ident") return record["name"] === name;
+  if (kind === "member" || kind === "index") return isBaseOfName(record["object"], name);
+  if (kind === "group") return isBaseOfName(record["expression"], name);
   return false;
 }
 

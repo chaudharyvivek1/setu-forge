@@ -1117,8 +1117,9 @@ class FnChecker {
     if (callee.kind === "member") {
       if (!VIEW_OPERATIONS.includes(callee.name)) return false;
       const receiver = ungroup(callee.object);
-      if (receiver.kind === "ident") return receiver.name === "std";
-      return receiver.kind === "member" && receiver.name === "memory";
+      if (receiver.kind !== "member" || receiver.name !== "memory") return false;
+      const module = ungroup(receiver.object);
+      return module.kind === "ident" && module.name === "std";
     }
     if (callee.kind !== "ident") return false;
     if (!VIEW_OPERATIONS.includes(callee.name)) return false;

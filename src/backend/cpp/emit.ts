@@ -65,12 +65,33 @@
  *   print(x)                setu_rt::print(x)
  *   len(x)                  setu_rt::len(x)
  *   a |> f                  f(a);  a |> f(b)  f(a, b)
+ *   Mutex.new(v)            setu_rt::mutex_new(v)        a setu_rt::Mutex<T> over std::mutex
+ *   m.with(f) / m.value     m.with(f) / m.value()        lock, apply, store / read under the lock
+ *   Thread.spawn(f)         setu_rt::thread_spawn(f)     a setu_rt::Thread over std::thread
+ *   t.join()                t.join()                     std::thread::join
+ *   channel[T](cap: n)      setu_rt::channel_new<T>(n)   a setu_rt::Channel<T>, a bounded queue
+ *   c.send(v)/recv()/close()  c.send(v) / c.recv() / c.close()   mutex + condition_variable
  *
  * The emitted file is one translation unit: the includes the shim needs, the runtime shim
  * (`src/backend/cpp/runtime.ts`, in `namespace setu_rt`), then `namespace setu` holding the
  * module's structs and enums in dependency order, its type aliases, the prototypes of its
  * functions, its constants, the function definitions and `setu_init()` / `setu_run()`, and
  * finally `int main()` at global scope, which runs the module's top-level statements.
+ *
+ * ## Concurrency (WP-5.1.4)
+ *
+ * The std.sync mapping is `src/backend/cpp/concurrency.ts`. The front end parses the std.sync
+ * operations as ordinary member calls (there is no `spawn` node: the parser rejects the keyword,
+ * E2001), so the emitter dispatches on those names, and on the receiver's type — a mutex is a
+ * `setu_rt::Mutex<T>` and a channel a `setu_rt::Channel<T>`, so a `.with` on a struct is never
+ * mistaken for a mutex's. The helpers live in `CPP_CONCURRENCY_SOURCE`, spliced into the shim by
+ * `runtimeLines({ concurrency: true })` together with the standard headers they need
+ * (`CPP_CONCURRENCY_HEADERS`), and only when the module uses a std.sync construct
+ * (`cppUsesSync`): a module that uses none emits byte-identical text to what WP-090 emitted,
+ * headers included. Because this backend is typed, a closure can cross a thread here
+ * (`std::thread` copies it), so `Thread.spawn(fn() { ... })` is emitted rather than reported;
+ * the emitted lambda captures by reference, so a thread started from a closure must be joined in
+ * the scope that created it.
  *
  * ## Types the source leaves out
  *
@@ -159,10 +180,33 @@ import {
 } from "./diagnostics.js";
 import {
   CPP_NAMESPACE,
+  CPP_CONCURRENCY_HEADERS,
+  CPP_CONCURRENCY_SOURCE,
   CPP_RUNTIME_HEADERS,
   CPP_RUNTIME_NAMESPACE,
   CPP_RUNTIME_SOURCE,
 } from "./runtime.js";
+import {
+  CHANNEL_CAPACITY_ARG,
+  CHANNEL_RECV_METHOD,
+  CHANNEL_TYPE_NAME,
+  CPP_CHANNEL_CLASS,
+  CPP_MUTEX_CLASS,
+  CPP_THREAD_TYPE,
+  MUTEX_CONSTRUCTOR_METHOD,
+  MUTEX_CONSTRUCTOR_OBJECT,
+  MUTEX_VALUE_MEMBER,
+  THREAD_OBJECT,
+  THREAD_SPAWN_METHOD,
+  cppChannelNew,
+  cppChannelType,
+  cppMutexNew,
+  cppMutexType,
+  cppSyncMethodCall,
+  cppThreadSpawn,
+  cppUsesSync,
+  isChannelCtor,
+} from "./concurrency.js";
 
 export { CPP_BACKEND_DIAGNOSTIC_RECORDS };
 export type { CppBackendDiagnosticCode };
@@ -564,12 +608,23 @@ class CppEmitter {
       0,
     );
     this.push("", 0);
-    for (const header of CPP_RUNTIME_HEADERS) this.push(`#include <${header}>`, 0);
+    // The concurrency block of the shim and the standard headers it needs are spliced in only
+    // when the module uses a std.sync construct, so a module that uses none emits exactly the
+    // WP-090 text — headers and shim included.
+    const concurrency = cppUsesSync(module);
+    const headers = concurrency
+      ? [...new Set([...CPP_RUNTIME_HEADERS, ...CPP_CONCURRENCY_HEADERS])].sort()
+      : CPP_RUNTIME_HEADERS;
+    for (const header of headers) this.push(`#include <${header}>`, 0);
     this.push("", 0);
     if (this.inlineRuntime) {
       this.push(`namespace ${RT} {`, 0);
       this.push("", 0);
       this.push(CPP_RUNTIME_SOURCE, 0);
+      if (concurrency) {
+        this.push("", 0);
+        this.push(CPP_CONCURRENCY_SOURCE, 0);
+      }
       this.push("", 0);
       this.push(`}  // namespace ${RT}`, 0);
       this.push("", 0);
@@ -1246,6 +1301,9 @@ class CppEmitter {
   }
 
   private callText(node: HirCall, expected: HirType | null): string {
+    // `channel[T](capacity: n)`: intercepted before the named-argument report, because `capacity`
+    // is the argument the channels reference writes and the constructor consumes it.
+    if (isChannelCtor(node) && !this.declaresName(CHANNEL_TYPE_NAME)) return this.channelNew(node);
     for (const arg of node.args) {
       if (arg.name !== null) this.report("E9306", arg.span, `argument '${arg.name}'`);
     }
@@ -1276,7 +1334,24 @@ class CppEmitter {
       if (receiver.kind === "ident" && this.enums.has(receiver.name)) {
         return `${cppIdent(receiver.name)}::${cppIdent(callee.name)}(${args.join(", ")})`;
       }
+      // The std.sync constructors (WP-5.1.4): `Mutex.new(v)` and `Thread.spawn(f)`.
+      if (receiver.kind === "ident" && !this.declaresName(receiver.name)) {
+        if (receiver.name === MUTEX_CONSTRUCTOR_OBJECT && callee.name === MUTEX_CONSTRUCTOR_METHOD) {
+          if (args.length !== 1) this.report("E9302", node.span, `Mutex.new with ${args.length} arguments`);
+          return cppMutexNew(args[0] ?? `${RT}::Value{}`);
+        }
+        if (receiver.name === THREAD_OBJECT && callee.name === THREAD_SPAWN_METHOD) {
+          if (args.length !== 1) this.report("E9302", node.span, `Thread.spawn with ${args.length} arguments`);
+          return cppThreadSpawn(args[0] ?? "[]() {}");
+        }
+      }
       const receiverText = this.expr(receiver, null);
+      // A method of a mutex, a channel or a thread handle: the receiver's type says so, so a
+      // `.with` on a struct is never mistaken for a mutex's.
+      if (this.syncClassOf(this.inferType(receiver)) !== null) {
+        const call = cppSyncMethodCall(receiverText, callee.name, args);
+        if (call !== null) return call;
+      }
       return this.methodText(receiverText, callee.name, args, node.span);
     }
 
@@ -1444,6 +1519,13 @@ class CppEmitter {
         this.report("E9305", node.span, `enum '${object.name}' has no variant '${node.name}'`);
         return this.unsupportedText(`${object.name}.${node.name}`, []);
       }
+    }
+    // `m.value` on a mutex: the guarded value, read under the lock.
+    if (
+      node.name === MUTEX_VALUE_MEMBER &&
+      this.syncClassOf(this.inferType(object)) === "Mutex"
+    ) {
+      return `${this.expr(object, null)}.${MUTEX_VALUE_MEMBER}()`;
     }
     const struct = this.structs.get(this.structNameOf(this.inferType(object)) ?? "");
     if (struct !== undefined && struct.fields.some((field) => field.name === node.name)) {
@@ -1850,6 +1932,27 @@ class CppEmitter {
         ) {
           return cppIdent(callee.object.name);
         }
+        // The std.sync constructors and the channel's receive, whose element type the emitter
+        // knows from the constructor or from the receiver's type.
+        if (callee.kind === "member" && callee.object.kind === "ident") {
+          const object = callee.object.name;
+          if (!this.declaresName(object)) {
+            if (object === MUTEX_CONSTRUCTOR_OBJECT && callee.name === MUTEX_CONSTRUCTOR_METHOD) {
+              const inner = this.inferType(node.args[0]?.value ?? null);
+              return inner === null ? null : cppMutexType(inner);
+            }
+            if (object === THREAD_OBJECT && callee.name === THREAD_SPAWN_METHOD) {
+              return CPP_THREAD_TYPE;
+            }
+          }
+        }
+        if (callee.kind === "member" && callee.name === CHANNEL_RECV_METHOD) {
+          const receiverType = this.inferType(callee.object);
+          if (this.syncClassOf(receiverType) === "Channel") return this.syncElementOf(receiverType);
+        }
+        if (callee.kind === "index" && isChannelCtor(node)) {
+          return cppChannelType(this.channelElementType(node));
+        }
         return null;
       }
       case "binary":
@@ -1881,6 +1984,10 @@ class CppEmitter {
       case "index":
         return this.elementTypeOf(this.inferType(node.object));
       case "member": {
+        if (node.name === MUTEX_VALUE_MEMBER) {
+          const receiverType = this.inferType(node.object);
+          if (this.syncClassOf(receiverType) === "Mutex") return this.syncElementOf(receiverType);
+        }
         const struct = this.structs.get(this.structNameOf(this.inferType(node.object)) ?? "");
         if (struct === undefined) return null;
         const field = struct.fields.find((candidate) => candidate.name === node.name);
@@ -1902,6 +2009,73 @@ class CppEmitter {
       case "lambda":
         return null;
     }
+  }
+
+  // ---- std.sync (WP-5.1.4) -----------------------------------------------------------------
+
+  /** True when the module itself declares `name` as a function, a constant, an alias, a struct or
+   *  an enum, in which case the ident is that declaration and not a std.sync constructor object. */
+  private declaresName(name: string): boolean {
+    return (
+      this.functions.has(name) ||
+      this.structs.has(name) ||
+      this.enums.has(name) ||
+      this.aliases.has(name) ||
+      this.constTypes.has(name)
+    );
+  }
+
+  /** Which std.sync class a C++ type text is: `Mutex`, `Channel`, `Thread`, or `null` for any
+   *  other type. */
+  private syncClassOf(type: string | null): "Mutex" | "Channel" | "Thread" | null {
+    if (type === null) return null;
+    if (type === CPP_THREAD_TYPE) return "Thread";
+    const application = typeApplication(type);
+    if (application === null) return null;
+    if (application.base === CPP_MUTEX_CLASS) return "Mutex";
+    if (application.base === CPP_CHANNEL_CLASS) return "Channel";
+    return null;
+  }
+
+  /** The element type of a `setu_rt::Mutex<T>` or a `setu_rt::Channel<T>`, or `null`. */
+  private syncElementOf(type: string | null): string | null {
+    if (type === null) return null;
+    return typeApplication(type)?.args[0] ?? null;
+  }
+
+  /** The element type of a channel constructor `channel[T](capacity: n)`. The index of the callee
+   *  is an expression the parser lowered from the type argument, so a primitive or a type this
+   *  module declares is read from its name; anything else falls back to the erased runtime value,
+   *  which is a legal element type for the shim's template. */
+  private channelElementType(node: HirCall): string {
+    const callee = node.callee;
+    if (callee.kind === "index") {
+      const index = callee.index;
+      if (index.kind === "ident") {
+        const primitive = PRIMITIVE_TYPES[index.name];
+        if (primitive !== undefined) return primitive;
+        if (this.structs.has(index.name) || this.enums.has(index.name)) {
+          return cppIdent(index.name);
+        }
+      }
+    }
+    return `${RT}::Value`;
+  }
+
+  /** `channel[T](capacity: n)`: a `setu_rt::Channel<T>` — a bounded queue over std::mutex and
+   *  std::condition_variable. The `capacity` named argument is the one the channels reference
+   *  writes, so it is consumed here rather than reported E9306. */
+  private channelNew(node: HirCall): string {
+    const element = this.channelElementType(node);
+    if (node.args.length > 1) {
+      this.report("E9302", node.span, `channel constructor with ${node.args.length} arguments`);
+    }
+    const first = node.args[0];
+    if (first === undefined) return cppChannelNew(element, "std::size_t(0)");
+    if (first.name !== null && first.name !== CHANNEL_CAPACITY_ARG) {
+      this.report("E9306", first.span, `argument '${first.name}'`);
+    }
+    return cppChannelNew(element, this.expr(first.value, null));
   }
 
   /** The struct name a type text names, with any template arguments stripped: `Box<int>` is

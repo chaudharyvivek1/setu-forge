@@ -104,6 +104,17 @@ export const CPP_RUNTIME_HEADERS: readonly string[] = [
   "vector",
 ];
 
+/** The standard headers the concurrency block of the shim needs (WP-5.1.4), in the order the
+ *  emitter writes them. They are a separate list from `CPP_RUNTIME_HEADERS`, and the emitter adds
+ *  them — merged with the base list and sorted — only when the module uses a std.sync construct,
+ *  so a module that uses none emits exactly the include block WP-090 emitted. */
+export const CPP_CONCURRENCY_HEADERS: readonly string[] = [
+  "chrono",
+  "condition_variable",
+  "mutex",
+  "thread",
+];
+
 /** The runtime shim, as C++ source. Emitted verbatim (one line per array entry) after the
  *  include block of the emitted file when the emitter runs with `runtime: "inline"`. */
 export const CPP_RUNTIME_SOURCE: string = `// ---- Setu runtime shim (src/backend/cpp/runtime.ts) ----
@@ -370,7 +381,135 @@ Defer defer(F action) {
 
 // ---- end of the Setu runtime shim ----`;
 
-/** The runtime shim as the lines the emitter writes, one per array entry. */
-export function runtimeLines(): string[] {
-  return CPP_RUNTIME_SOURCE.split("\n");
+/** The concurrency helpers of the shim (WP-5.1.4), as C++ source: the std.sync mapping of
+ *  `src/backend/cpp/concurrency.ts` reaches for these. They are a separate piece of source
+ *  because a module that uses no std.sync construct must emit exactly the WP-090 text, headers
+ *  included: the emitter splices this block in — and adds `CPP_CONCURRENCY_HEADERS` — only when
+ *  `runtimeLines({ concurrency: true })` is asked for it, which it is when the module uses one of
+ *  those constructs (`cppUsesSync`).
+ *
+ *  Every state member is `mutable`, because the emitter writes a Setu `let` as a `const` binding
+ *  and a mutex, a channel or a thread handle must still be usable through it. */
+export const CPP_CONCURRENCY_SOURCE: string = `// ---- Setu concurrency helpers (WP-5.1.4) ----
+
+// Mutex: the std::mutex and the value it guards. The mutex and the value are mutable, so a
+// binding the emitter writes \`const\` (a Setu \`let\`) can still take the lock.
+template <class T>
+class Mutex {
+ public:
+  explicit Mutex(T value) : value_(std::move(value)) {}
+
+  T value() const {
+    std::lock_guard<std::mutex> guard(mutex_);
+    return value_;
+  }
+
+  template <class F>
+  T with(F body) const {
+    std::lock_guard<std::mutex> guard(mutex_);
+    value_ = body(value_);
+    return value_;
+  }
+
+ private:
+  mutable std::mutex mutex_;
+  mutable T value_;
+};
+
+template <class T>
+Mutex<T> mutex_new(T value) {
+  return Mutex<T>(std::move(value));
+}
+
+// Thread: a std::thread whose join is a const member (a Setu \`let\` is a const binding) and
+// whose destructor detaches a thread that was never joined, rather than terminating the program.
+class Thread {
+ public:
+  explicit Thread(std::thread handle) : handle_(std::move(handle)) {}
+  Thread(Thread&&) = default;
+  Thread(const Thread&) = delete;
+  Thread& operator=(Thread&&) = default;
+  Thread& operator=(const Thread&) = delete;
+
+  void join() const {
+    if (handle_.joinable()) handle_.join();
+  }
+
+  ~Thread() {
+    if (handle_.joinable()) handle_.detach();
+  }
+
+ private:
+  mutable std::thread handle_;
+};
+
+template <class F>
+Thread thread_spawn(F body) {
+  return Thread(std::thread(body));
+}
+
+// Channel: a bounded queue over std::mutex and std::condition_variable. A send blocks while the
+// queue is full and a receive blocks while it is empty; a close wakes every waiter, after which a
+// send fails and a receive of the drained queue yields the element type's default value.
+template <class T>
+class Channel {
+ public:
+  explicit Channel(std::size_t capacity) : capacity_(capacity) {}
+
+  void send(T value) const {
+    std::unique_lock<std::mutex> lock(mutex_);
+    not_full_.wait(lock, [this] { return closed_ || queue_.size() < capacity_; });
+    if (closed_) fail("channel.send: the channel is closed");
+    queue_.push_back(std::move(value));
+    not_empty_.notify_one();
+  }
+
+  T recv() const {
+    std::unique_lock<std::mutex> lock(mutex_);
+    not_empty_.wait(lock, [this] { return closed_ || !queue_.empty(); });
+    if (queue_.empty()) return T{};
+    T value = std::move(queue_.front());
+    queue_.pop_front();
+    not_full_.notify_one();
+    return value;
+  }
+
+  void close() const {
+    std::lock_guard<std::mutex> guard(mutex_);
+    closed_ = true;
+    not_empty_.notify_all();
+    not_full_.notify_all();
+  }
+
+ private:
+  mutable std::mutex mutex_;
+  mutable std::condition_variable not_full_;
+  mutable std::condition_variable not_empty_;
+  mutable std::deque<T> queue_;
+  std::size_t capacity_;
+  mutable bool closed_ = false;
+};
+
+template <class T>
+Channel<T> channel_new(std::size_t capacity) {
+  return Channel<T>(capacity);
+}
+
+// ---- end of the Setu concurrency helpers ----`;
+
+/** What `runtimeLines` may add to the shim. */
+export interface CppRuntimeOptions {
+  /** True to splice the concurrency helpers (`CPP_CONCURRENCY_SOURCE`) into the shim. The emitter
+   *  asks for them only when the module uses a std.sync construct (WP-5.1.4), so a module that
+   *  does not emits exactly the shim it emitted before. */
+  readonly concurrency?: boolean;
+}
+
+/** The runtime shim as the lines the emitter writes, one per array entry. With
+ *  `concurrency: true` the concurrency helpers are appended after the base shim, separated by one
+ *  blank line. */
+export function runtimeLines(options: CppRuntimeOptions = {}): string[] {
+  const base = CPP_RUNTIME_SOURCE.split("\n");
+  if (options.concurrency !== true) return base;
+  return [...base, "", ...CPP_CONCURRENCY_SOURCE.split("\n")];
 }

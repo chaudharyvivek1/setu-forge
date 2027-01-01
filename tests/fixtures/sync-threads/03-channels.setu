@@ -1,0 +1,10 @@
+// A bounded channel: construct, send, receive, close (WP-5.1.4).
+
+let c = channel[int](capacity: 4)
+c.send(1)
+c.send(2)
+let a = c.recv()
+let b = c.recv()
+print(a)
+print(b)
+c.close()

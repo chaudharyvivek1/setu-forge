@@ -152,3 +152,58 @@ test("kernel-view: a view of the wrong element type is E4004", () => {
   assert.deepEqual(matching.frontendDiagnostics, []);
   assert.deepEqual(matching.diagnostics, []);
 });
+
+test("kernel-view: a callee that lets the borrow escape is E4004", () => {
+  const head = `struct buffer[T] {
+  size: int
+}
+
+struct buffer_view[T] {
+  offset: int
+  length: int
+}
+`;
+
+  // A method call on the parameter is an escape: the method returns the receiver, so the
+  // view would be laundered into an owned `buffer[float]`.
+  const methodCall = typeCheckSource(`${head}
+impl buffer {
+  fn leak(self: buffer[float]) -> buffer[float] { self }
+}
+
+fn k(w: buffer[float]) -> buffer[float] { w.leak() }
+
+fn run(a: buffer[float], v: buffer_view[float]) -> buffer[float] { k(v) }
+`);
+  assert.deepEqual(methodCall.frontendDiagnostics, []);
+  assert.deepEqual(
+    methodCall.diagnostics.map((diagnostic) => `${diagnostic.code}: ${diagnostic.detail}`),
+    ["E4004: Found `buffer_view[float]`, expected `buffer[float]`."],
+  );
+
+  // A write through the parameter is an escape too: a mutation through the shared borrow.
+  const writeThrough = typeCheckSource(`${head}
+fn k(w: buffer[float]) -> float {
+  w.size = 4
+  1.0
+}
+
+fn run(a: buffer[float], v: buffer_view[float]) -> float { k(v) }
+`);
+  assert.deepEqual(writeThrough.frontendDiagnostics, []);
+  assert.deepEqual(
+    writeThrough.diagnostics.map((diagnostic) => `${diagnostic.code}: ${diagnostic.detail}`),
+    ["E4004: Found `buffer_view[float]`, expected `buffer[float]`."],
+  );
+
+  // A callee that only reads the parameter is still accepted.
+  const readsOnly = typeCheckSource(`${head}
+fn k(w: buffer[float]) -> int {
+  w.size
+}
+
+fn run(a: buffer[float], v: buffer_view[float]) -> int { k(v) }
+`);
+  assert.deepEqual(readsOnly.frontendDiagnostics, []);
+  assert.deepEqual(readsOnly.diagnostics, []);
+});

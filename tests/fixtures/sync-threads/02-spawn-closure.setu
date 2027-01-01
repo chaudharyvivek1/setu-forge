@@ -1,0 +1,9 @@
+// Thread.spawn applied to a closure rather than a named function.
+//
+// The Rust backend reports this (E9102): a Setu closure is a `V::Func` over `Rc`, which is not
+// Send, so it cannot cross a std::thread boundary. The C++ backend emits it: a std::thread
+// captures the closure by value.
+
+let t = Thread.spawn(fn() { print("in thread") })
+t.join()
+print("joined")

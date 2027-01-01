@@ -38,3 +38,29 @@ on that branch.
   0 fail, byte-identical rebuild `7925eaca…66d02af`).
 - **Verdict:** blocker fixed; the review's nits are untouched (not blocking). Ledger:
   `WP-5.1.1 -> implemented` (fix round 1).
+
+## WP-4.5.2 — Borrow rules (typecheck, phase 4) — fix round 2
+
+- **Input:** `ops/reviews/WP-4.5.2.md` — BLOCK, 1 blocker.
+- **Finding (blocker):** `src/ownership/check.ts:1121` — `isViewCall` accepted any
+  `<expr>.memory.bufferView(...)` and the bare `std.bufferView(...)` as the view constructor.
+- **Fix:** the receiver must be the whole `std.memory` path — `receiver` is a `member` named
+  `memory` whose `object` is the ident `std`; the bare-`std` branch is dropped.
+- **Tests added** (`tests/ownership/view-borrow.test.ts`): `x.memory.bufferView(a, 0, 8)` and
+  `std.bufferView(a, 0, 8)` give no diagnostic and `borrows: 0`; `std.memory.bufferView(a, 0, 8)`
+  is a borrow (`E6002`, `borrows: 1`).
+- **Gate:** `bash tools/verify.sh` -> exit 0, `VERIFY PASSED`.
+- **Verdict:** blocker fixed; nits untouched. Ledger: `WP-4.5.2 -> implemented` (fix round 2).
+
+## WP-4.5.3 — Pass to a kernel (typecheck, phase 4) — fix round 2
+
+- **Input:** `ops/reviews/WP-4.5.3.md` — BLOCK, 1 blocker (two shapes of the same gate).
+- **Finding (blocker):** `src/typecheck/check.ts:1869` — `escapesByName` treated every member or
+  index on the parameter as a read, so `w.leak()` (a method call) and `w.size = 4` (a write
+  through the parameter) were not escapes and the view argument was accepted.
+- **Fix:** in the walk, a `member`/`index` whose base is the parameter is an escape when it is
+  the `target` of an `assign` or the `callee` of a `call` (new helper `isBaseOfName`).
+- **Tests added** (`tests/stdlib/memory/kernel-view.test.ts`): the method-returning-receiver
+  program and the write-through program are E4004; a callee that only reads `w.size` is accepted.
+- **Gate:** `bash tools/verify.sh` -> exit 0, `VERIFY PASSED`.
+- **Verdict:** blocker fixed; nits untouched. Ledger: `WP-4.5.3 -> implemented` (fix round 2).

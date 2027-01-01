@@ -71,6 +71,34 @@
  * the WP-087 E9104 report, so the WP-087 text is preserved byte for byte for a module that uses
  * them.
  *
+ * ## Concurrency (WP-5.1.4)
+ *
+ * The std.sync mapping is `src/backend/rust/concurrency.ts`. The front end parses the std.sync
+ * operations as ordinary member calls (there is no `spawn` node: the parser rejects the keyword,
+ * E2001), so the emitter dispatches on those names over the places it can see hold one of the
+ * three values — a `let m = Mutex.new(v)` binds a mutex, `channel[T](capacity: n)` a channel and
+ * `Thread.spawn(f)` a thread handle, and a type annotation says the same for a parameter:
+ *
+ *   - `Mutex.new(v)` is the shim's `setu_mutex_new` — the existing `V::Shared(Arc<Mutex<V>>)`,
+ *     the `Arc<Mutex<T>>` BACK-006 names for `Shared`, so no new `V` variant is added;
+ *   - `m.with(f)` is `setu_mutex_with` (take the lock, apply `f`, store the result) and
+ *     `m.value` is `setu_mutex_value` (the value read under the lock);
+ *   - `Thread.spawn(f)` is `setu_thread_spawn` and `t.join()` is `setu_thread_join`;
+ *   - `channel[T](capacity: n)` is `setu_channel_new`, and `c.send(v)` / `c.recv()` /
+ *     `c.close()` are `setu_channel_send` / `setu_channel_recv` / `setu_channel_close`.
+ *
+ * The helpers live in `RUST_CONCURRENCY_SOURCE`, spliced into the shim by
+ * `runtimeLines({ concurrency: true })` only when the module uses a std.sync construct
+ * (`rustUsesSync`), so a module that uses none emits byte-identical text to what WP-087 emitted.
+ *
+ * **The `Send` limit.** The erased value `V` holds `Rc` (in `List`, `Record`, `Func` and
+ * `Struct`), so `V` is neither `Send` nor `Sync` and a Setu closure — a `V::Func` over `Rc` —
+ * cannot cross a `std::thread` boundary. `Thread.spawn` therefore takes a *module-level function
+ * item* `fn() -> V`, which is `Send`; a closure, or a function that takes parameters, is reported
+ * E9102 (the backend's existing code) and emitted as the shim's `setu_unsupported`, never as code
+ * that cannot compile. The same limit is why a thread handle and a channel are a `V::Int` index
+ * into a shim-side table rather than a handle inside the `V`.
+ *
  * ## What is emitted
  *
  *   - the header comment, then the crate attribute `#![allow(...)]` for the lints the erased
@@ -160,7 +188,9 @@
  *   E9102  an expression or statement this package does not emit (`defer`, `guard`, `throw`,
  *          `try`, an `async fn`, an assignment used as an expression, a compound assignment to an
  *          index or a field, a for-loop pattern other than a name or `_`, a pipe whose right side
- *          is not callable, a byte literal the emitter cannot read)
+ *          is not callable, a byte literal the emitter cannot read, an assignment to a mutex
+ *          value, and a `Thread.spawn` whose body is not a module function of no parameters —
+ *          a Setu closure is `Rc`-based and so not `Send`)
  *   E9103  an operator with no Rust mapping
  *   E9104  a call target with no Rust form: the callee is not a function this module declares, a
  *          lambda binding, a runtime helper or a builtin the backend maps. The call is still
@@ -271,6 +301,32 @@ import {
   RUST_BACKEND_DIAGNOSTIC_RECORDS,
   type RustBackendDiagnosticCode,
 } from "./diagnostics.js";
+import {
+  CHANNEL_CAPACITY_ARG,
+  CHANNEL_CLOSE_METHOD,
+  CHANNEL_RECV_METHOD,
+  CHANNEL_SEND_METHOD,
+  CHANNEL_TYPE_NAME,
+  MUTEX_VALUE_MEMBER,
+  MUTEX_WITH_METHOD,
+  THREAD_JOIN_METHOD,
+  THREAD_OBJECT,
+  THREAD_SPAWN_METHOD,
+  isChannelCtor,
+  rustChannelClose,
+  rustChannelNew,
+  rustChannelRecv,
+  rustChannelSend,
+  rustMutexNew,
+  rustMutexValue,
+  rustMutexWith,
+  rustSyncCtorKind,
+  rustSyncKindOfType,
+  rustThreadJoin,
+  rustThreadSpawn,
+  rustUsesSync,
+  type RustSyncKind,
+} from "./concurrency.js";
 import {
   BORROW_METHOD,
   BORROW_MUT_METHOD,
@@ -525,6 +581,12 @@ class RustEmitter {
    *  written at the top of the file only for a module that needs it. */
   private usesOwnership = false;
 
+  /** The std.sync value each scope binds, innermost last: a `let m = Mutex.new(v)` binds a mutex,
+   *  a `let c = channel[int](...)` a channel and a `let t = Thread.spawn(f)` a thread handle. The
+   *  emitter keys `m.with(...)`, `m.value`, `t.join()` and `c.send/recv/close` on it, so a method
+   *  of another receiver is still the WP-087 E9104 report. Pushed and popped with `scopes`. */
+  private readonly syncPlaces: Map<string, RustSyncKind>[] = [];
+
   /** The line the ownership mapping table is spliced at: just after the header comments. */
   private tableIndex = 0;
 
@@ -552,10 +614,13 @@ class RustEmitter {
       }
     }
     this.emitImports(module);
+    // The concurrency helpers of the shim are spliced in only when the module uses a std.sync
+    // construct, so a module that uses none emits exactly the WP-087 text.
+    const concurrency = rustUsesSync(module);
     if (this.inlineRuntime) {
       this.line("");
       this.line("// ---- Setu runtime shim (src/backend/rust/runtime.ts) ----");
-      for (const runtimeLine of runtimeLines()) this.line(runtimeLine);
+      for (const runtimeLine of runtimeLines({ concurrency })) this.line(runtimeLine);
     } else {
       this.line("");
       this.line("// The Setu runtime shim (src/backend/rust/runtime.ts) is compiled as the module");
@@ -662,6 +727,8 @@ class RustEmitter {
     for (const param of fn.params) {
       if (param.type !== null && param.type.kind === "fnType") this.bindFunction(param.name);
       if (this.isSharedType(param.type)) this.bindShared(param.name);
+      const sync = rustSyncKindOfType(param.type);
+      if (sync !== null) this.bindSync(param.name, sync);
     }
     this.emitBlockValue(fn.body, 1);
     this.popScope();
@@ -783,6 +850,8 @@ class RustEmitter {
         }
         if (this.isCallable(initializer)) this.bindFunction(stmt.name);
         if (this.isSharedValue(stmt, initializer)) this.bindShared(stmt.name);
+        const sync = this.syncValueKind(stmt, initializer);
+        if (sync !== null) this.bindSync(stmt.name, sync);
         const rendered = this.expr(initializer);
         // A parameter is `&V`, so `let out = text` must clone: the local is a `V` and it is
         // assigned and returned as one (rustc E0308 otherwise). A bare variable name is the only
@@ -912,6 +981,11 @@ class RustEmitter {
         return;
       }
       if (target.kind === "member") {
+        // `m.value = v` has no form: a mutex is written through `m.with(f)`, never assigned to.
+        if (this.mutexValueOf(target) !== null) {
+          this.report("E9102", node.span, "assignment to a mutex value");
+          return;
+        }
         this.line(
           `let _ = setu_field_set(&${this.expr(target.object)}, ${rustString(target.name)}, &${this.expr(node.value)});`,
           depth,
@@ -987,6 +1061,9 @@ class RustEmitter {
         if (enumName !== null) {
           return `setu_enum_of(${rustString(enumName)}, ${rustString(node.name)}, &[])`;
         }
+        // `m.value`: the guarded value of a mutex, read under the lock.
+        const guarded = this.mutexValueOf(node);
+        if (guarded !== null) return guarded;
         return `setu_field(&${this.expr(node.object)}, ${rustString(node.name)})`;
       }
       case "index":
@@ -1043,6 +1120,13 @@ class RustEmitter {
    *  An argument string is already a reference (`&expr`), so a direct call is `f(&a, &b)` and an
    *  indirect one is `setu_call(&f, &[&a, &b])`. */
   private call(node: HirCall, prefix: readonly string[] = []): string {
+    // The std.sync constructs (WP-5.1.4) are dispatched first: `Thread.spawn(f)` takes a fn item
+    // and not a `&V`, so it cannot go through the ordinary argument rendering, and the channel
+    // constructor's `capacity` is a named argument the ordinary path would report.
+    if (prefix.length === 0) {
+      const sync = this.syncCall(node);
+      if (sync !== null) return sync;
+    }
     const args = [...prefix];
     for (const arg of node.args) this.argument(arg, args);
     // A borrow used as a value: `x.borrow()` / `x.borrow_mut()` and their free-call forms. At an
@@ -1353,6 +1437,153 @@ class RustEmitter {
     if (scope !== undefined) scope.add(name);
   }
 
+  // ---- std.sync (WP-5.1.4) -----------------------------------------------------------------
+
+  /** True when the module itself declares `name` as a function, a constant or an enum, in which
+   *  case the ident is that declaration and not a std.sync constructor object. */
+  private declaresName(name: string): boolean {
+    return this.functions.has(name) || this.constants.has(name) || this.enums.has(name);
+  }
+
+  /** The std.sync kind a `let` binds, or `null`: a mutex for `Mutex.new(v)`, a channel for
+   *  `channel[T](...)`, a thread handle for `Thread.spawn(f)`, and for an annotated binding the
+   *  type annotation. */
+  private syncValueKind(stmt: HirLetStmt, initializer: HirExpr): RustSyncKind | null {
+    const annotated = rustSyncKindOfType(stmt.type);
+    if (annotated !== null) return annotated;
+    if (initializer.kind !== "call") return null;
+    const callee = initializer.callee;
+    if (callee.kind === "member") {
+      if (callee.object.kind !== "ident" || this.declaresName(callee.object.name)) return null;
+      return rustSyncCtorKind(callee, initializer.args.length);
+    }
+    if (isChannelCtor(initializer) && !this.declaresName(CHANNEL_TYPE_NAME)) return "channel";
+    return null;
+  }
+
+  private bindSync(name: string, kind: RustSyncKind): void {
+    const scope = this.syncPlaces[this.syncPlaces.length - 1];
+    if (scope !== undefined) scope.set(name, kind);
+  }
+
+  /** The std.sync kind a name holds, innermost scope first, or `null`. */
+  private syncKindOf(name: string): RustSyncKind | null {
+    for (let index = this.syncPlaces.length - 1; index >= 0; index -= 1) {
+      const kind = this.syncPlaces[index]?.get(name);
+      if (kind !== undefined) return kind;
+    }
+    return null;
+  }
+
+  /** `m.value` on a mutex place, as the shim's read under the lock; `null` for any other member
+   *  access, which stays a `setu_field`. */
+  private mutexValueOf(node: HirMember): string | null {
+    if (node.name !== MUTEX_VALUE_MEMBER) return null;
+    if (node.object.kind !== "ident") return null;
+    if (this.syncKindOf(node.object.name) !== "mutex") return null;
+    return rustMutexValue(rustIdent(node.object.name));
+  }
+
+  /** True when a member callee is `Thread.spawn` of a module that declares no `Thread`. */
+  private isThreadSpawn(callee: HirMember): boolean {
+    return (
+      callee.object.kind === "ident" &&
+      callee.object.name === THREAD_OBJECT &&
+      callee.name === THREAD_SPAWN_METHOD &&
+      !this.declaresName(callee.object.name)
+    );
+  }
+
+  /** The std.sync call a call expression is, or `null` when it is an ordinary call. */
+  private syncCall(node: HirCall): string | null {
+    // channel[T](capacity: n) / channel[T](): the callee is an index of the ident `channel`.
+    if (isChannelCtor(node) && !this.declaresName(CHANNEL_TYPE_NAME)) return this.channelNew(node);
+    const callee = node.callee;
+    if (callee.kind !== "member") return null;
+    if (this.isThreadSpawn(callee)) return this.threadSpawn(node);
+    if (callee.object.kind !== "ident") return null;
+    // Mutex.new(v): the constructor object is an ident the module does not declare.
+    if (!this.declaresName(callee.object.name) && rustSyncCtorKind(callee, node.args.length) === "mutex") {
+      return rustMutexNew(this.renderedArgs(node).join(", "));
+    }
+    const kind = this.syncKindOf(callee.object.name);
+    if (kind === null) return null;
+    const place = rustIdent(callee.object.name);
+    if (kind === "thread" && callee.name === THREAD_JOIN_METHOD && node.args.length === 0) {
+      return rustThreadJoin(place);
+    }
+    if (kind === "mutex" && callee.name === MUTEX_WITH_METHOD && node.args.length === 1) {
+      return rustMutexWith(place, this.renderedArgs(node).join(", "));
+    }
+    if (kind === "channel") {
+      if (callee.name === CHANNEL_SEND_METHOD && node.args.length === 1) {
+        return rustChannelSend(place, this.renderedArgs(node).join(", "));
+      }
+      if (callee.name === CHANNEL_RECV_METHOD && node.args.length === 0) {
+        return rustChannelRecv(place);
+      }
+      if (callee.name === CHANNEL_CLOSE_METHOD && node.args.length === 0) {
+        return rustChannelClose(place);
+      }
+    }
+    return null;
+  }
+
+  /** The argument list of a call, rendered the way `call()` renders it: one `&expr` per argument,
+   *  with a named argument reported E9107. */
+  private renderedArgs(node: HirCall): string[] {
+    const args: string[] = [];
+    for (const arg of node.args) this.argument(arg, args);
+    return args;
+  }
+
+  /** `Thread.spawn(f)`: the shim's `setu_thread_spawn` over a module-level function item, which
+   *  is `Send`. A closure — or a function that takes parameters, or a binding that is neither —
+   *  cannot cross a std::thread boundary on this target, because `V` holds `Rc` and is not
+   *  `Send`: it is reported E9102 and emitted as the shim's `setu_unsupported`, so the text still
+   *  compiles and the failure is a panic at the point of the call. */
+  private threadSpawn(node: HirCall): string {
+    const arg = node.args[0];
+    const name =
+      node.args.length === 1 && arg !== undefined && arg.name === null && arg.value.kind === "ident"
+        ? arg.value.name
+        : null;
+    const usable =
+      name !== null &&
+      this.functions.has(name) &&
+      !this.isLocalFunction(name) &&
+      (this.arities.get(name) ?? 0) === 0;
+    if (usable && name !== null) return rustThreadSpawn(rustIdent(name));
+    const what =
+      name === null
+        ? "a closure"
+        : !this.functions.has(name)
+          ? `'${name}'`
+          : (this.arities.get(name) ?? 0) !== 0
+            ? `'${name}', which takes parameters`
+            : `'${name}'`;
+    this.report(
+      "E9102",
+      node.span,
+      `Thread.spawn with ${what}: a Rust thread body must be a module function of no parameters, because a Setu closure is Rc-based and not Send`,
+    );
+    return `setu_unsupported(${[rustString("Thread.spawn"), `&[${this.renderedArgs(node).join(", ")}]`].join(", ")})`;
+  }
+
+  /** `channel[T](capacity: n)`: the shim's bounded channel. The `capacity` named argument is the
+   *  one the channels reference writes, so it is consumed here rather than reported E9107. */
+  private channelNew(node: HirCall): string {
+    if (node.args.length > 1) {
+      this.report("E9102", node.span, `channel constructor with ${node.args.length} arguments`);
+    }
+    const first = node.args[0];
+    if (first === undefined) return rustChannelNew(null);
+    if (first.name !== null && first.name !== CHANNEL_CAPACITY_ARG) {
+      this.report("E9107", first.span, `argument '${first.name}'`);
+    }
+    return rustChannelNew(`&${this.expr(first.value)}`);
+  }
+
   private isLocalFunction(name: string): boolean {
     return this.scopes.some((scope) => scope.has(name));
   }
@@ -1360,11 +1591,13 @@ class RustEmitter {
   private pushScope(): void {
     this.scopes.push(new Set<string>());
     this.sharedPlaces.push(new Set<string>());
+    this.syncPlaces.push(new Map<string, RustSyncKind>());
   }
 
   private popScope(): void {
     this.scopes.pop();
     this.sharedPlaces.pop();
+    this.syncPlaces.pop();
   }
 
   /** True when a type annotation names a Setu `Shared[T]`. */

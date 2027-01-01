@@ -1,48 +1,68 @@
 # WP-5.1.1 verify
 
 - **Package:** WP-5.1.1 — Thread spawn and join (stdlib-sync, phase 5)
-- **Branch:** `ai/phase-4-5` (shared branch, head 81f037d7)
-- **Implementing commit:** cac0a470 (base c8c696fa)
-- **Verified:** 2027-01-01, round 021, verify lane
+- **Branch:** `ai/phase-4-5` (shared branch, head c07108df)
+- **Implementing commit:** 46d94ba7 (base 738feb29) — fix round 1
+- **Verified:** 2027-01-01, round 027, verify lane
 
 ```
 WP-5.1.1 verify
   gate: bash tools/verify.sh -> exit 0 (20 of 20 checks ok)
-  before: tests/stdlib/sync/thread.test.ts -> fail (as expected) — the test file and
-          src/stdlib/sync/thread.ts do not exist at c8c696fa; `node --test
-          dist/tests/stdlib/sync/thread.test.js` -> exit 1,
-          `Could not find '.../dist/tests/stdlib/sync/thread.test.js'`
-  after:  tests/stdlib/sync/thread.test.ts -> pass (exit 0, `# tests 2 / # pass 2 / # fail 0`)
+  before: tests/stdlib/sync/thread.test.ts -> fail (as expected) — at base 738feb29,
+          4 tests: 2 pass, 2 fail (`# tests 4 / # pass 2 / # fail 2`), first failure
+          `not ok 3 - thread join: a body that throws asynchronously joins with a
+          LockError` — actual `join: the thread did not report within 10000 ms`,
+          expected to match /late boom/
+  after:  tests/stdlib/sync/thread.test.ts -> pass (exit 0, `# tests 4 / # pass 4 / # fail 0`)
   code:   node dist/src/main.js --version -> setuc 0.0.4
   failed checks: none
 ```
 
-## Gate — `bash tools/verify.sh` on ai/phase-4-5 @ 81f037d7
+## Gate — `bash tools/verify.sh` on ai/phase-4-5 @ c07108df
 
-All 20 checks ok, result line `VERIFY PASSED`, exit 0: node >= 20 (v20.20.2); registry in sync;
-docs/setu-plan consistent; docs outside the plan consistent; docs site links; public site; HEAD
-authored as the owner (Vivek Chaudhary <vivekchaudhary.b@gmail.com>); ledger valid (150
-entries); tsc --noEmit; tsc build; node --test (2453 tests, 2447 pass, 6 skipped, 0 fail);
-fleet owner check; fleet metrics; diagnostic style + the three catalogue sync checks;
-real-program token benchmark; determinism — byte-identical rebuild
-d3a41ee7533ff94052f861172983017624751780311f0e62c88b8e08fa82bbd6. (`npm install` was already
-present from the earlier round-021 verify run on this clone.)
+Exit 0, result line `VERIFY PASSED`, 20 of 20 checks ok, 0 `GATE FAILED` lines: node >= 20
+(v20.20.2); registry in sync with the plan docs; docs/setu-plan internally consistent; docs
+outside the plan consistent; docs site links; public site; HEAD authored as the owner (Vivek
+Chaudhary <vivekchaudhary.b@gmail.com>); ledger valid (190 entries, 0 missing, 0 invalid
+status); tsc --noEmit; tsc build; node --test (2462 tests, 2456 pass, 6 skipped, 0 fail, 0
+cancelled); fleet owner check; fleet metrics; diagnostic style + the three catalogue sync
+checks; real-program token benchmark; determinism — byte-identical rebuild
+7925eacaffc5ee419807a9648ab40564a6282f3bbd5c2de581b34157566d02af.
 
-## Before / after evidence
+The gate's `node --test` run includes the acceptance test:
+`ok 1717 - thread spawn and join: two threads run and join`,
+`ok 1718 - thread join: a body that throws joins with a LockError`,
+`ok 1719 - thread join: a body that throws asynchronously joins with a LockError`,
+`ok 1720 - thread join: a body that exits without returning joins with a LockError`.
 
-- **Before:** checked out c8c696fa (cac0a470^). Neither `src/stdlib/sync/thread.ts` nor
-  `tests/stdlib/sync/thread.test.ts` exists there (`ls`: No such file or directory for both).
-  `npm run build` -> exit 0. `node --test dist/tests/stdlib/sync/thread.test.js` -> exit 1,
-  `Could not find '/scratch/work/setu-forge/dist/tests/stdlib/sync/thread.test.js'` — there is
-  no thread module at the base, so the acceptance test is red.
-- **After:** on ai/phase-4-5 @ 81f037d7, `node --test dist/tests/stdlib/sync/thread.test.js`
-  -> exit 0, `# tests 2 / # pass 2 / # fail 0`:
+## Before / after evidence (fix round 1)
+
+- **Before:** detached worktree at base 738feb29 (46d94ba7^) with
+  `tests/stdlib/sync/thread.test.ts` copied from 46d94ba7 (the two new tests: "throws
+  asynchronously", "exits without returning"). `npx tsc -p tsconfig.json` -> exit 0 (the test
+  compiles against the old thread module). `node --test
+  dist/tests/stdlib/sync/thread.test.js` -> exit 1, `# tests 4 / # pass 2 / # fail 2`:
+  - `not ok 3 - thread join: a body that throws asynchronously joins with a LockError` —
+    AssertionError, actual `'join: the thread did not report within 10000 ms'`, expected to
+    match `/late boom/` (duration 10044 ms);
+  - `not ok 4 - thread join: a body that exits without returning joins with a LockError` —
+    AssertionError, actual `'join: the thread did not report within 10000 ms'`, expected to
+    match `/exited with code 7/` (duration 10038 ms).
+  Both new tests are red at the base.
+- **After:** on ai/phase-4-5 @ c07108df, `node --test dist/tests/stdlib/sync/thread.test.js`
+  -> exit 0, `# tests 4 / # pass 4 / # fail 0`:
   - `thread spawn and join: two threads run and join` — two `spawn(...)` threads each
     `Atomics.add` a shared `Int32Array` over a `SharedArrayBuffer` and return 11 and 22; both
-    joins are ok with their values, the counter reads 2, `joined` is true, and a second join is
-    an err Result (`kind: "already-joined"`, `code: "ELOCK"`) with no throw;
+    joins are ok with their values, the counter reads 2, `joined` is true, and a second join
+    is an err Result (`kind: "already-joined"`, `code: "ELOCK"`) with no throw;
   - `thread join: a body that throws joins with a LockError` — a throwing body joins with
-    `kind: "join-failed"`, `code: "ELOCK"`, message matching `boom in the worker`, no throw.
+    `kind: "join-failed"`, `code: "ELOCK"`, message matching `boom in the worker`, no throw;
+  - `thread join: a body that throws asynchronously joins with a LockError` — a timer throw in
+    the body joins `join-failed` matching `/late boom/` in ~30 ms and the caller process
+    survives;
+  - `thread join: a body that exits without returning joins with a LockError` —
+    `process.exit(7)` in the body joins `join-failed` matching `/exited with code 7/` in
+    ~16 ms, not the timeout.
 
 ## Code run
 
@@ -51,19 +71,23 @@ present from the earlier round-021 verify run on this clone.)
 
 ## Scope check
 
-- cac0a470 touches `src/stdlib/sync/thread.ts` (new: `spawn(fn, arg)` -> `Result<Thread,
-  LockError>` over `node:worker_threads`, `Thread.join()`, `joined`, bounded worker resource
-  limits), `tests/stdlib/sync/thread.test.ts` (new, 2 tests) and `CHANGELOG.md`. No
-  `docs/setu-plan/**` edit, no new diagnostic code (a failed join is a LockError value), no new
-  dependency, and it does not reuse `src/concurrency/check.ts`.
+- 46d94ba7 (fix round 1) touches `src/stdlib/sync/thread.ts` (the worker body reports its own
+  death through `uncaughtException` / `unhandledRejection` / `exit` into `finish`, guarded by
+  a `reported` flag; `spawn` keeps `worker.on("error")` / `worker.on("exit")` listeners so no
+  uncaught `'error'` reaches the caller; `join` returns the recorded failure message else the
+  timeout message), `tests/stdlib/sync/thread.test.ts` (2 → 4 tests) and the round-027 ops
+  records. No `docs/setu-plan/**` edit, no new diagnostic code (a failed join is a LockError
+  Result, code `ELOCK`), no new dependency, and it does not touch
+  `src/concurrency/check.ts`.
 - The brief's open questions stand and are recorded, not answered: no plan page exists for
   this package; `join()` returns `Result<value, LockError>`; the thread is a Node worker
   thread, not the language `spawn`/Task[T] lowering; the no-threads backends (lua.md, php.md)
   are a backend-shim question left to the backend lanes.
-- Out of scope, untouched: Mutex, channel, atomic, Once, Barrier (WP-5.1.2–WP-5.1.4), the
-  concurrency checker (`src/concurrency/check.ts`), the language `spawn`/Task[T] lowering, the
-  thread pool (WP-5.2.x), atomics (WP-5.4.x), parallel matmul (WP-5.3.x).
+- Out of scope, untouched: Mutex (WP-5.1.2), channel (WP-5.1.3), atomic (WP-5.4.x), Once,
+  Barrier, the concurrency checker (`src/concurrency/check.ts`), the language `spawn`/Task[T]
+  lowering, the thread pool (WP-5.2.x), parallel matmul (WP-5.3.x).
 
 ## Verdict
 
-**verified** — gate green, fails-before / passes-after proven on the acceptance test, CLI runs.
+**verified** — gate green, the two new tests fail at base 738feb29 and pass at head, CLI runs.
+The review's blocker (`ops/reviews/WP-5.1.1.md`) is addressed at head.

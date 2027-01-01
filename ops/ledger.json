@@ -1648,7 +1648,7 @@
    "status": "merged",
    "branch": "ai/phase-4-5",
    "cycle": 27,
-   "note": "review: SHIP"
+   "note": "already in main at 46d94ba7 (round 027 integrate); branch ledger had regressed to reviewed — repaired round 028 integrate"
   },
   "WP-4.4.4": {
    "phase": 4,
@@ -1668,37 +1668,37 @@
    "status": "merged",
    "branch": "ai/phase-4-5",
    "cycle": 27,
-   "note": "review: SHIP"
+   "note": "already in main at a1d3beda (round 027 integrate); branch ledger had regressed to reviewed — repaired round 028 integrate"
   },
   "WP-4.5.2": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.2 - Borrow rules",
    "estimate": "3 engineer-days",
-   "status": "verified",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
    "cycle": 18,
-   "note": "gate green"
+   "note": "fix round 2: isViewCall requires the full std.memory path (bare std.bufferView and x.memory.bufferView are ordinary calls); qualified form test added"
   },
   "WP-4.5.3": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.3 - Pass to a kernel",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
    "cycle": 19,
-   "note": "gate green"
+   "note": "fix round 2: escapesByName treats a member/index base as an escape when it is an assign target or a call callee; method-receiver and write-through tests added"
   },
   "WP-4.5.4": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.4 - Copy-count test",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 21,
-   "note": "gate green"
+   "note": "review: SHIP"
   },
   "WP-5.1.1": {
    "phase": 5,
@@ -1735,10 +1735,10 @@
    "area": "stdlib-sync",
    "title": "WP-5.1.4 - Backend emit",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.1 (high), 04-backends rust.md and cpp.md threads row std::thread (Targets 2), sync.md target support; no plan page exists"
+   "cycle": 27,
+   "note": "Rust + C++ std.sync emit: std::thread/JoinHandle, std::sync::Mutex over V::Shared, mpsc channel, C++ Mutex<T>/Channel<T>; closure to Thread.spawn is E9102 (V is not Send); gate green"
   },
   "WP-5.2.1": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T15:52:31Z",
+ "updated_at": "2027-01-01T16:17:07Z",
  "order": [
   "WP-001",
   "WP-002",

@@ -1,0 +1,17 @@
+// A thread that increments a mutex-guarded counter, then is joined (WP-5.1.4).
+//
+// The counter lives inside the function the thread runs: the Rust backend's erased value `V` is
+// Rc-backed and therefore not Send, so no Setu value may cross a thread boundary, and a spawned
+// thread body is a module-level function of no parameters (see the concurrency mapping note).
+
+fn bump() -> unit {
+  let m = Mutex.new(0)
+  m.with(fn(x: int) { x + 1 })
+  m.with(fn(x: int) { x + 1 })
+  m.with(fn(x: int) { x + 1 })
+  print(m.value)
+}
+
+let t = Thread.spawn(bump)
+t.join()
+print("joined")
