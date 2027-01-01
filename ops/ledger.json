@@ -1875,10 +1875,10 @@
    "area": "numeric",
    "title": "WP-5.5.2 - Seed plumbing",
    "estimate": "2 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 44,
-   "note": "review: SHIP (round 046 re-review; 0 blockers, 6 nits)"
+   "cycle": 51,
+   "note": "merged on main 943df233 (round 049 squash of ai/phase-4-5); gate green on main round 051 integrate"
   },
   "WP-5.5.3": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "review: SHIP (round 049 review; 0 blockers, 4 nits)"
   }
  },
- "updated_at": "2027-01-01T23:18:54Z",
+ "updated_at": "2027-01-01T23:27:41Z",
  "order": [
   "WP-001",
   "WP-002",
