@@ -19,3 +19,9 @@ Gate on `main` before merging (`ab9ef3e6`): `bash tools/verify.sh` -> exit 0, VE
 - status: `reviewed` -> `merged` (cycle 27)
 - commit: `46d94ba7` `feat(stdlib-io): Tensor table` on `main` (squash merge of `ai/phase-4-5` @ `ce92316d`)
 - gate result on `main`: `bash tools/verify.sh` -> exit 0, **VERIFY PASSED**
+
+## WP-4.5.1 — View type
+
+- status: `reviewed` -> `merged` (cycle 27)
+- commit: `a1d3beda` `feat(typecheck): View type` on `main` (squash merge of `ai/phase-4-5` @ `c07108df`)
+- gate result on `main`: `bash tools/verify.sh` -> exit 0, **VERIFY PASSED**
