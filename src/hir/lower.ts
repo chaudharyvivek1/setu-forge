@@ -895,7 +895,11 @@ class Lowerer {
     if (this.resolution === null) return PRELUDE_ITEMS.includes(callee.name);
     const binding = bindingAt(this.resolution, callee.span);
     if (binding === null) return false;
-    return this.resolution.symbols.symbol(binding.symbol).kind === "preludeItem";
+    const kind = this.resolution.symbols.symbol(binding.symbol).kind;
+    // `float` and `int` are both the primitive type name (builtinType) and the explicit
+    // conversion function (primitive-types.md); a call to one is a prelude call.
+    if (kind === "builtinType") return PRELUDE_ITEMS.includes(callee.name);
+    return kind === "preludeItem";
   }
 
   private arg(node: Arg): HirArg {

@@ -16,25 +16,27 @@ sym 14 map preludeItem public prelude
 sym 15 print preludeItem public prelude
 sym 16 panic preludeItem public prelude
 sym 17 assert preludeItem public prelude
-sym 18 abs preludeItem public prelude
-sym 19 min preludeItem public prelude
-sym 20 max preludeItem public prelude
-sym 21 floor preludeItem public prelude
-sym 22 ceil preludeItem public prelude
-sym 23 round preludeItem public prelude
-sym 24 sqrt preludeItem public prelude
-sym 25 ln preludeItem public prelude
-sym 26 cos preludeItem public prelude
-sym 27 sin preludeItem public prelude
-sym 28 invoice import private module
-sym 29 total fn public block
-sym 30 secret fn private block
-sym 31 shared fn crate block
-sym 32 main fn private module
+sym 18 float preludeItem public prelude
+sym 19 int preludeItem public prelude
+sym 20 abs preludeItem public prelude
+sym 21 min preludeItem public prelude
+sym 22 max preludeItem public prelude
+sym 23 floor preludeItem public prelude
+sym 24 ceil preludeItem public prelude
+sym 25 round preludeItem public prelude
+sym 26 sqrt preludeItem public prelude
+sym 27 ln preludeItem public prelude
+sym 28 cos preludeItem public prelude
+sym 29 sin preludeItem public prelude
+sym 30 invoice import private module
+sym 31 total fn public block
+sym 32 secret fn private block
+sym 33 shared fn crate block
+sym 34 main fn private module
 # bindings: span name -> symbol role scope
-bind 74-109 invoice -> 28 declaration 1
-bind 111-156 main -> 32 declaration 1
+bind 74-109 invoice -> 30 declaration 1
+bind 111-156 main -> 34 declaration 1
 bind 124-127 int -> 1 use 3
-bind 139-146 invoice -> 28 use 4
-bind 147-152 total -> 29 use 4
+bind 139-146 invoice -> 30 use 4
+bind 147-152 total -> 31 use 4
 # diagnostics: code span detail

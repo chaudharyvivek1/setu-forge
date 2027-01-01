@@ -226,6 +226,9 @@ const MATH_BUILTINS: Readonly<Record<string, string>> = {
   ln: "globalThis.Math.log",
   cos: "globalThis.Math.cos",
   sin: "globalThis.Math.sin",
+  // the explicit numeric conversions (primitive-types.md)
+  float: "Number",
+  int: "globalThis.Math.trunc",
 };
 
 /** The Option/Result constructors that map to the runtime shim. */

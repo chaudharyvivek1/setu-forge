@@ -16,22 +16,24 @@ sym 14 map preludeItem public prelude
 sym 15 print preludeItem public prelude
 sym 16 panic preludeItem public prelude
 sym 17 assert preludeItem public prelude
-sym 18 abs preludeItem public prelude
-sym 19 min preludeItem public prelude
-sym 20 max preludeItem public prelude
-sym 21 floor preludeItem public prelude
-sym 22 ceil preludeItem public prelude
-sym 23 round preludeItem public prelude
-sym 24 sqrt preludeItem public prelude
-sym 25 ln preludeItem public prelude
-sym 26 cos preludeItem public prelude
-sym 27 sin preludeItem public prelude
-sym 28 total fn private module
-sym 29 total fn private module
+sym 18 float preludeItem public prelude
+sym 19 int preludeItem public prelude
+sym 20 abs preludeItem public prelude
+sym 21 min preludeItem public prelude
+sym 22 max preludeItem public prelude
+sym 23 floor preludeItem public prelude
+sym 24 ceil preludeItem public prelude
+sym 25 round preludeItem public prelude
+sym 26 sqrt preludeItem public prelude
+sym 27 ln preludeItem public prelude
+sym 28 cos preludeItem public prelude
+sym 29 sin preludeItem public prelude
+sym 30 total fn private module
+sym 31 total fn private module
 # bindings: span name -> symbol role scope
-bind 55-78 total -> 28 declaration 1
+bind 55-78 total -> 30 declaration 1
 bind 69-72 int -> 1 use 2
-bind 80-103 total -> 29 declaration 1
+bind 80-103 total -> 31 declaration 1
 bind 94-97 int -> 1 use 4
 # diagnostics: code span detail
 diag E3003 80-103 `total` is already declared in this module as a fn

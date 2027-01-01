@@ -129,6 +129,9 @@ export const PRELUDE_ITEMS: readonly string[] = [
   "print",
   "panic",
   "assert",
+  // the explicit numeric conversions (primitive-types.md): float(x) and int(x)
+  "float",
+  "int",
   // std.math (STD-005): the numeric functions the JS backend lowers to Math.*
   "abs",
   "min",

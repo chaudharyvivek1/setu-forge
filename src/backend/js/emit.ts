@@ -433,6 +433,8 @@ const MATH_BUILTINS: Readonly<Record<string, string>> = {
   ln: "ln",
   cos: "cos",
   sin: "sin",
+  float: "toFloat",
+  int: "toInt",
 };
 
 const OPTION_CTORS: Readonly<Record<string, string>> = {
