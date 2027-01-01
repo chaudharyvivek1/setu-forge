@@ -1,7 +1,7 @@
 {
  "project": "setu-forge",
  "model": "lanes",
- "note": "One scheduled task per lane. A round is one pass through all eight lanes in this order (ops/CYCLE.md).",
+ "note": "One scheduled task per lane, one shared branch for the whole phase 4-5 schedule (ai/phase-4-5). A round is one pass through all eight lanes (ops/CYCLE.md).",
  "lanes": [
   {
    "id": "research",
@@ -98,5 +98,7 @@
    "runbook": "ops/lanes/report.md",
    "cron_id": "01MAKS74RXK25ZSXTGMDAS3X10"
   }
- ]
+ ],
+ "scope": "phases 4-5",
+ "shared_branch": "ai/phase-4-5"
 }

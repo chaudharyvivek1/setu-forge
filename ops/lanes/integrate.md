@@ -16,15 +16,18 @@
 2. `python3 tools/ledger.py next --status reviewed --limit 3`
    Empty → say "integrate: nothing to merge" and stop.
 3. For each package, **one at a time** (verify `main` after each):
+   All phase 4-5 packages share one branch, `ai/phase-4-5`:
    ```bash
    git checkout main && git pull
-   git merge --squash <branch>
+   git merge --squash ai/phase-4-5
    git commit -m "feat(<area>): <title>" -m "WP: <wp-id>" -m "Round: <NNN>"
    bash tools/verify.sh          # must exit 0 on main
    git push origin main
    python3 tools/ledger.py set <wp-id> merged --cycle <round>
-   git push origin --delete <branch>
    ```
+   Never delete `ai/phase-4-5` — it is the one shared branch for the whole schedule.
+   After the squash merge, rebase the shared branch on `main` and push it with `--force-with-lease`
+   so the next package starts from the merged state.
 4. If `verify.sh` fails on `main` after the merge: `git revert --no-edit HEAD && git push origin main`,
    `python3 tools/ledger.py set <wp-id> blocked --note "broke main: <check>"`, keep the branch.
 5. Write `ops/runs/round-<NNN>/integrate.md`: package, commit, gate result on main.

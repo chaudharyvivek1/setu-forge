@@ -3,9 +3,9 @@
  "repo": "chaudharyvivek1/setu-forge",
  "cycle": 1,
  "status": "running",
- "started_at": "2026-12-24T10:09:23Z",
- "deadline": "2026-12-24T19:09:23Z",
- "cron_schedule": "8 lanes, staggered minutes 0,2,5,7,9,11,13,14 of every 15-minute round",
+ "started_at": "2027-01-01T08:00:00Z",
+ "deadline": "2027-01-15T18:00:00Z",
+ "cron_schedule": "8 lanes, staggered minutes 0,2,5,7,9,11,13,14 of every 15-minute round, on one shared branch ai/phase-4-5",
  "cron_id": "",
  "cron_timezone": "Asia/Kolkata",
  "last_cycle": {
@@ -34,5 +34,7 @@
  "last_round": {
   "round": 2,
   "ended_at": "2026-12-24T11:05:27Z"
- }
+ },
+ "scope": "phases 4-5 (Memory and IO, Concurrency)",
+ "shared_branch": "ai/phase-4-5"
 }
