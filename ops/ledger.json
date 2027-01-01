@@ -1505,390 +1505,390 @@
    "area": "stdlib-memory",
    "title": "WP-4.1.1 - Allocator interface",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.1.1.md"
   },
   "WP-4.1.2": {
    "phase": 4,
    "area": "stdlib-memory",
    "title": "WP-4.1.2 - Arena",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.1.2.md"
   },
   "WP-4.1.3": {
    "phase": 4,
    "area": "stdlib-memory",
    "title": "WP-4.1.3 - Aligned allocation",
    "estimate": "1 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.1.3.md"
   },
   "WP-4.1.4": {
    "phase": 4,
    "area": "stdlib-memory",
    "title": "WP-4.1.4 - Leak check in tests",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib fs/io/memory"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.1.4.md"
   },
   "WP-4.2.1": {
    "phase": 4,
    "area": "stdlib-fs",
    "title": "WP-4.2.1 - File handle",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib fs/io/memory"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.2.1.md"
   },
   "WP-4.2.2": {
    "phase": 4,
    "area": "stdlib-fs",
    "title": "WP-4.2.2 - stat",
    "estimate": "1 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib fs/io/memory"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.2.2.md"
   },
   "WP-4.2.3": {
    "phase": 4,
    "area": "stdlib-fs",
    "title": "WP-4.2.3 - read_at",
    "estimate": "1 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib fs/io/path"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.2.3.md"
   },
   "WP-4.2.4": {
    "phase": 4,
    "area": "stdlib-fs",
    "title": "WP-4.2.4 - Path handling",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib fs/io/path"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.2.4.md"
   },
   "WP-4.3.1": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.3.1 - Byte cursor",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib fs/io/path"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.3.1.md"
   },
   "WP-4.3.2": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.3.2 - Typed reads",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib io.md"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.3.2.md"
   },
   "WP-4.3.3": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.3.3 - String read",
    "estimate": "1 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib io.md"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.3.3.md"
   },
   "WP-4.3.4": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.3.4 - Writer",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib io.md"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.3.4.md"
   },
   "WP-4.4.1": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.4.1 - mmap shim",
    "estimate": "3 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.4.1.md"
   },
   "WP-4.4.2": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.4.2 - GGUF header parse",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.4.2.md"
   },
   "WP-4.4.3": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.4.3 - Tensor table",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written"
+   "cycle": 13,
+   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.4.3.md"
   },
   "WP-4.4.4": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.4.4 - Tensor view",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "cycle": 16,
+   "note": "gate green on ai/phase-4-5 (round 16): verify.sh exit 0, 17/17 checks, 2436 tests 0 fail; test red on base 73ab363d, green 5/5 after; ops/verifies/WP-4.4.4.md"
   },
   "WP-4.5.1": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.1 - View type",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 02-compiler/passes/borrow-checker.md, 10-research/borrow-checking-light.md; acceptance tests/stdlib/memory/view.test.ts"
   },
   "WP-4.5.2": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.2 - Borrow rules",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 02-compiler/passes/borrow-checker.md, diagnostics/E6001.md, 08-testing/T-012.md; acceptance tests/ownership/view-borrow.test.ts"
   },
   "WP-4.5.3": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.3 - Pass to a kernel",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 02-compiler passes type-checker + borrow-checker, 01-language primitive-types; no plan page exists"
   },
   "WP-4.5.4": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.4 - Copy-count test",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib io + memory, borrow-checker; no plan page exists"
   },
   "WP-5.1.1": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.1.1 - Thread spawn and join",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib/sync, 01-language spawn, 04-backends js/py/lua/php threads row; no plan page exists"
   },
   "WP-5.1.2": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.1.2 - Mutex",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.1 (high), 03-stdlib/sync.md, 01-language/reference/mutex.md, 04-backends threads rows; no plan page exists"
   },
   "WP-5.1.3": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.1.3 - Channels",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.1 (high), 03-stdlib/sync.md, 01-language/reference/channels.md, E6008/E6009; no plan page exists"
   },
   "WP-5.1.4": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.1.4 - Backend emit",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.1 (high), 04-backends rust.md and cpp.md threads row std::thread (Targets 2), sync.md target support; no plan page exists"
   },
   "WP-5.2.1": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.2.1 - Pool",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.2 (high), 03-stdlib/sync.md, 01-language/reference/spawn.md and parallel-for.md, 04-backends threads rows; no plan page exists"
   },
   "WP-5.2.2": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.2.2 - Work-stealing queue",
    "estimate": "4 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.2 (high), 03-stdlib/sync.md, 01-language/reference/parallel-for.md, 04-backends threads rows; no plan page exists"
   },
   "WP-5.2.3": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.2.3 - Physical core default",
    "estimate": "1 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.2 (high), 03-stdlib/sync.md, 03-stdlib/os.md, 04-backends threads rows; no plan page exists"
   },
   "WP-5.2.4": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.2.4 - Thread-count flag",
    "estimate": "1 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written (round 013)"
   },
   "WP-5.3.1": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.3.1 - Row split",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written (round 013)"
   },
   "WP-5.3.2": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.3.2 - Chunk sizing",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written (round 013)"
   },
   "WP-5.3.3": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.3.3 - Parallel reduction",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written"
   },
   "WP-5.3.4": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.3.4 - Benchmark page",
    "estimate": "1 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: high | shared branch ai/phase-4-5"
+   "note": "brief written"
   },
   "WP-5.4.1": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.4.1 - Atomic type",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: medium | shared branch ai/phase-4-5"
+   "note": "brief written"
   },
   "WP-5.4.2": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.4.2 - Ordering annotations",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: medium | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.4 (medium), 01-language/reference/atomic.md, 03-stdlib/sync.md, 02-compiler/ir/atomic_rmw.md, 04-backends rust/cpp; plan page exists on ai/phase-4-5; acceptance tests/typecheck/atomic-ordering.test.ts"
   },
   "WP-5.4.3": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.4.3 - Backend emit",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: medium | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.4 (medium), 01-language/reference/atomic.md, 03-stdlib/sync.md, 02-compiler/ir/atomic_rmw.md, 04-backends rust/cpp; plan page exists on ai/phase-4-5; acceptance tests/backend/{rust,cpp}-atomics.test.ts"
   },
   "WP-5.4.4": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.4.4 - Model documentation",
    "estimate": "1 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: medium | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.4 (medium), 01-language/reference/atomic.md, 03-stdlib/sync.md, docs/guides README owner rule; plan page exists on ai/phase-4-5; acceptance tests/docs/memory-model.test.ts"
   },
   "WP-5.5.1": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.5.1 - Fixed reduction order",
    "estimate": "3 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: medium | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.1.md (on ai/phase-4-5), 00-overview/principles.md, 06-verification/determinism.md, 01-language/reference/parallel-for.md (LANG-084), random-effect.md (LANG-093); acceptance tests/stdlib/num/reduction-order.test.ts"
   },
   "WP-5.5.2": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.5.2 - Seed plumbing",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: medium | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.2.md (on ai/phase-4-5), 03-stdlib/rand.md (STD-040), 01-language/reference/random-effect.md (LANG-093); acceptance tests/stdlib/rand/seed.test.ts"
   },
   "WP-5.5.3": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.5.3 - Repro test",
    "estimate": "1 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: medium | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.3.md (on ai/phase-4-5), 06-verification/determinism.md, 08-testing/T-049.md, 00-overview/principles.md; acceptance tests/stdlib/num/repro.test.ts"
   },
   "WP-5.5.4": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "risk: medium | shared branch ai/phase-4-5"
   }
  },
- "updated_at": "2027-01-01T12:18:42Z",
+ "updated_at": "2027-01-01T12:31:46Z",
  "order": [
   "WP-001",
   "WP-002",

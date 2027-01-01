@@ -5,6 +5,8 @@
 **Output status:** `implemented`
 **Writes:** the shared branch `ai/phase-4-5` (every phase 4-5 package commits here), `ops/ledger.json`, `ops/runs/round-<NNN>/implement.md`
 
+**Ledger of record:** `ops/ledger.json` on the shared branch `ai/phase-4-5` — check that branch out first (`git fetch origin && git checkout ai/phase-4-5 && git pull`) and read and write the ledger there. `main`'s copy is a snapshot taken at merge time; never pick work from it.
+
 **Before you commit:** `bash tools/git-identity.sh` (once per clone). Every commit is authored as the owner in `ops/owner.json` — never as a lane-specific identity.
 
 ## Do
