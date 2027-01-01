@@ -13,3 +13,9 @@ Gate on `main` before merging (`ab9ef3e6`): `bash tools/verify.sh` -> exit 0, VE
 - note: `origin/main` moved twice while this run was in flight (round-025 report `e7550978`,
   round-026 report `be6db568`); the squash commit was rebased onto `be6db568` and the gate re-run
   green on the rebased head before the push.
+
+## WP-4.4.3 — Tensor table
+
+- status: `reviewed` -> `merged` (cycle 27)
+- commit: `46d94ba7` `feat(stdlib-io): Tensor table` on `main` (squash merge of `ai/phase-4-5` @ `ce92316d`)
+- gate result on `main`: `bash tools/verify.sh` -> exit 0, **VERIFY PASSED**

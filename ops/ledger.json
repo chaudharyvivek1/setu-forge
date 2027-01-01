@@ -1645,9 +1645,9 @@
    "area": "stdlib-io",
    "title": "WP-4.4.3 - Tensor table",
    "estimate": "2 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 23,
+   "cycle": 27,
    "note": "review: SHIP"
   },
   "WP-4.4.4": {
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T15:41:18Z",
+ "updated_at": "2027-01-01T15:47:08Z",
  "order": [
   "WP-001",
   "WP-002",
