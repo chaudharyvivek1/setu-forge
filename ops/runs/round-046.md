@@ -20,4 +20,4 @@
 - `python3 tools/cycle.py deadline` → 1193854s left (~13.8 days), exit 0 — not over. Round 46 → 47.
 
 ## Drive
-- mirrored: pending.
+- mirrored: `state/latest.json` (16s09jnkx8LsN78OBuRlDerReGPb1AYH4, overwritten in place), `state/state-round-046.json` (1xekBPca97WriYvGLwuAlCIF8I4cwjQCp, created), `ledger/latest.json` (1pv1zX_i_4OzQqV7BJ1g2agXL6rCkRFeu, overwritten in place), `ledger/ledger-round-046.json` (1P4V9TA7wEKhQS08rIrKCcabVwkwhXECd, created), `reports/round-046.md` (1T9Nc2JI8FNIfkMqYiR-xjJ4UG0f9UjSN, created).
