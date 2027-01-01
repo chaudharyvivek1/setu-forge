@@ -1825,10 +1825,10 @@
    "area": "stdlib-sync",
    "title": "WP-5.4.1 - Atomic type",
    "estimate": "3 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "review: SHIP"
+   "cycle": 40,
+   "note": "merged round 040 integrate; main 2af5d34f feat(stdlib-sync): Atomic type; verify.sh exit 0 on main (VERIFY PASSED, 2546 tests, 0 fail)"
   },
   "WP-5.4.2": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T20:45:29Z",
+ "updated_at": "2027-01-01T20:50:10Z",
  "order": [
   "WP-001",
   "WP-002",

@@ -33,3 +33,17 @@ Gate result on `main`: **VERIFY PASSED** (exit 0).
 WP-5.2.4 Thread-count flag, WP-5.4.1 Atomic type, WP-5.4.2 Ordering annotations — next run.
 
 `ai/phase-4-5` rebased on `main` and pushed with `--force-with-lease`; the branch is not deleted.
+
+## WP-5.4.1 — Atomic type
+
+- area `stdlib-sync`, ledger status `reviewed` (review: SHIP). `next --status reviewed` also lists
+  WP-5.2.4 and WP-5.4.2.
+- `git merge --squash ai/phase-4-5` on `main` @ `7005aa3b`: clean, no conflict. The branch now
+  carries only `ops/` changes over `main` (the WP-5.4.1 and WP-5.4.2 code rode the WP-5.3.4
+  squash `7005aa3b`), so this commit is the ledger and review records only.
+- commit `2af5d34f` `feat(stdlib-sync): Atomic type` / `WP: WP-5.4.1` / `Round: 040`.
+- `bash tools/verify.sh` on `main` -> exit 0, **VERIFY PASSED** (2546 tests, 2538 pass, 0 fail,
+  8 skipped). Pushed: `main` @ `2af5d34f`.
+- ledger: `python3 tools/ledger.py set WP-5.4.1 merged --cycle 40` on `ai/phase-4-5`.
+
+Gate result on `main`: **VERIFY PASSED** (exit 0).
