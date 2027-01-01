@@ -1615,9 +1615,9 @@
    "area": "stdlib-io",
    "title": "WP-4.3.4 - Writer",
    "estimate": "2 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 13,
+   "cycle": 18,
    "note": "review: SHIP — ops/reviews/WP-4.3.4.md"
   },
   "WP-4.4.1": {
@@ -1635,30 +1635,30 @@
    "area": "stdlib-io",
    "title": "WP-4.4.2 - GGUF header parse",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.4.2.md"
+   "note": "review: SHIP — ops/reviews/WP-4.4.2.md (0 blockers, 3 nits; high-risk second pass agrees)"
   },
   "WP-4.4.3": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.4.3 - Tensor table",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "needs-fix",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.4.3.md"
+   "note": "review: BLOCK — src/stdlib/io/gguf.ts:294 skipMetadataValue recurses on nested GGUF_TYPE_ARRAY metadata with no depth bound, so a malformed file throws RangeError out of parseTensorTable (breaks 'never a panic'); fix: refuse an ARRAY element type + make the walk iterative; also gguf.ts:370 offset-past-end reports invalid/EINVAL where tensorView:513 says out-of-range/EIO — ops/reviews/WP-4.4.3.md"
   },
   "WP-4.4.4": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.4.4 - Tensor view",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 16,
-   "note": "gate green on ai/phase-4-5 (round 16): verify.sh exit 0, 17/17 checks, 2436 tests 0 fail; test red on base 73ab363d, green 5/5 after; ops/verifies/WP-4.4.4.md"
+   "note": "review: SHIP — ops/reviews/WP-4.4.4.md (0 blockers, 4 nits; high-risk second pass agrees)"
   },
   "WP-4.5.1": {
    "phase": 4,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T14:04:51Z",
+ "updated_at": "2027-01-01T14:11:42Z",
  "order": [
   "WP-001",
   "WP-002",

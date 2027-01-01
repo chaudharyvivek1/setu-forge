@@ -139,3 +139,19 @@ test("mmap: withMapping releases the mapping at scope end", (t) => {
   assert.equal(failure.tag, "err");
   assert.equal(failed?.closed, true, "the mapping is released on the error path too");
 });
+
+test("mmap: a release that fails on an ok body turns the result into that err", (t) => {
+  const path = patternFile(t);
+
+  // The body releases the mapping itself; the scope's release then fails (EBADF), and that
+  // err is the result — the ok body does not hide a release that did not happen.
+  const result = withMapping(path, (mapping) => {
+    assert.equal(mapping.close().tag, "ok");
+    return { tag: "ok" as const, value: mapping.closed };
+  });
+  assert.equal(result.tag, "err");
+  if (result.tag === "err") {
+    assert.equal(result.error.kind, "io");
+    assert.equal(result.error.code, "EBADF");
+  }
+});

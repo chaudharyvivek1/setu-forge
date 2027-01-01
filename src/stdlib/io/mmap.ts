@@ -177,7 +177,11 @@ export function mmap(path: string): Result<Mapping, IoError> {
   } catch (error) {
     return { tag: "err", error: ioError(path, error, "mmap") };
   } finally {
-    closeSync(fd);
+    try {
+      closeSync(fd);
+    } catch {
+      /* the map result already decided the outcome */
+    }
   }
 }
 
@@ -196,9 +200,14 @@ export function withMapping<T>(
   const mapped = mmap(path);
   if (mapped.tag === "err") return mapped;
   const mapping = mapped.value;
+  let result: Result<T, IoError>;
   try {
-    return use(mapping);
-  } finally {
+    result = use(mapping);
+  } catch (error) {
     unmap(mapping);
+    throw error;
   }
+  const released = unmap(mapping);
+  if (result.tag === "ok" && released.tag === "err") return released;
+  return result;
 }
