@@ -29,3 +29,10 @@ on `ai/phase-4-5` at `c56f3d39`.
 - commit: `3e626ea2` `feat(stdlib-sync): Mutex` on `main` (squash merge of `ai/phase-4-5` @ `02c1ef17`)
 - gate result on `main`: `bash tools/verify.sh` -> exit 0, **VERIFY PASSED** (20/20 checks;
   2504 tests, 2496 pass, 0 fail, 8 skipped; determinism `f221451c…b167d2`)
+
+## WP-5.1.3 — Channels
+
+- status: `reviewed` -> `merged` (cycle 28)
+- commit: `ee11d4ff` `feat(stdlib-sync): Channels` on `main` (squash merge of `ai/phase-4-5` @ `57816bc9`)
+- gate result on `main`: `bash tools/verify.sh` -> exit 0, **VERIFY PASSED** (20/20 checks;
+  2508 tests, 2500 pass, 0 fail, 8 skipped; determinism `bd598a63…c7c0af0`)

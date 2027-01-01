@@ -1675,20 +1675,20 @@
    "area": "typecheck",
    "title": "WP-4.5.2 - Borrow rules",
    "estimate": "3 engineer-days",
-   "status": "implemented",
+   "status": "verified",
    "branch": "ai/phase-4-5",
    "cycle": 18,
-   "note": "fix round 2: isViewCall requires the full std.memory path (bare std.bufferView and x.memory.bufferView are ordinary calls); qualified form test added"
+   "note": "gate green"
   },
   "WP-4.5.3": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.3 - Pass to a kernel",
    "estimate": "2 engineer-days",
-   "status": "implemented",
+   "status": "verified",
    "branch": "ai/phase-4-5",
    "cycle": 19,
-   "note": "fix round 2: escapesByName treats a member/index base as an escape when it is an assign target or a call callee; method-receiver and write-through tests added"
+   "note": "gate green"
   },
   "WP-4.5.4": {
    "phase": 4,
@@ -1705,10 +1705,10 @@
    "area": "stdlib-sync",
    "title": "WP-5.1.1 - Thread spawn and join",
    "estimate": "3 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 21,
-   "note": "gate green"
+   "note": "review: SHIP"
   },
   "WP-5.1.2": {
    "phase": 5,
@@ -1725,9 +1725,9 @@
    "area": "stdlib-sync",
    "title": "WP-5.1.3 - Channels",
    "estimate": "3 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 24,
+   "cycle": 28,
    "note": "review: SHIP"
   },
   "WP-5.1.4": {
@@ -1735,20 +1735,20 @@
    "area": "stdlib-sync",
    "title": "WP-5.1.4 - Backend emit",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "needs-fix",
    "branch": "ai/phase-4-5",
    "cycle": 27,
-   "note": "gate green"
+   "note": "review: BLOCK - src/backend/cpp/runtime.ts:461 (capacity-0 channel send deadlocks; Rust maps to rendezvous) and src/backend/rust/runtime.ts:1075 + src/backend/cpp/runtime.ts:120 (concurrency shim missing on runtime:none path)"
   },
   "WP-5.2.1": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.2.1 - Pool",
    "estimate": "3 engineer-days",
-   "status": "implemented",
+   "status": "verified",
    "branch": "ai/phase-4-5",
    "cycle": 28,
-   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.2 (high), 03-stdlib/sync.md, 01-language/reference/spawn.md and parallel-for.md, 04-backends threads rows; no plan page exists"
+   "note": "gate green"
   },
   "WP-5.2.2": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T16:27:13Z",
+ "updated_at": "2027-01-01T16:43:26Z",
  "order": [
   "WP-001",
   "WP-002",
