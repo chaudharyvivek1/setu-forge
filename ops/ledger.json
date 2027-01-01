@@ -1795,40 +1795,40 @@
    "area": "numeric",
    "title": "WP-5.3.2 - Chunk sizing",
    "estimate": "2 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 32,
-   "note": "review: SHIP"
+   "cycle": 37,
+   "note": "merged on main 47961ca6; verify passed (2545 tests, 2537 pass, 0 fail, 8 skipped)"
   },
   "WP-5.3.3": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.3.3 - Parallel reduction",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 33,
-   "note": "gate green (verify.sh exit 0); fails-before at b82bcf5e (TS2307 no module src/stdlib/num/reduce.js) / passes-after at head (4 tests, 4 pass); round 034 verify, ops/verifies/WP-5.3.3.md"
+   "note": "review: SHIP (round 037 verdict re-applied: 87a26d3a stale ledger write reverted it to verified; reviewed files unchanged since cd89e98c)"
   },
   "WP-5.3.4": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.3.4 - Benchmark page",
    "estimate": "1 engineer-days",
-   "status": "verified",
+   "status": "needs-fix",
    "branch": "ai/phase-4-5",
    "cycle": 35,
-   "note": "gate green"
+   "note": "review: BLOCK tools/gen-scaling-benchmark.mjs:68-72 --out guard fails open when --out is the last argument (round 037 verdict re-applied after 87a26d3a stale ledger write)"
   },
   "WP-5.4.1": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.4.1 - Atomic type",
    "estimate": "3 engineer-days",
-   "status": "briefed",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "brief written"
+   "note": "round 036 implement (fda92ed9, code bedaf8ed); status restored by review lane after 87a26d3a stale ledger write reverted it to briefed -- ops/runs/round-036/implement.md"
   },
   "WP-5.4.2": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T19:36:47Z",
+ "updated_at": "2027-01-01T19:45:14Z",
  "order": [
   "WP-001",
   "WP-002",
