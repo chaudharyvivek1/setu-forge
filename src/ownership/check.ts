@@ -41,6 +41,12 @@
  *        call;
  *     3. a *move* is `let y = x` from an owned place, and `return x` from an owned place.
  *
+ *   A `buffer_view` (WP-4.5.1, `bufferView(parent, offset, length)`) is a *shared borrow of its
+ *   parent*: the view reads the parent's bytes and cannot outlive it, so the borrow rules below
+ *   apply to a view unchanged (`VIEW_OPERATIONS`). A view taken of a temporary — a parent that is
+ *   not a place — is E6001 when the view is bound or returned, because the temporary is dropped
+ *   at the end of the statement that made the view (WP-4.5.2).
+ *
  *   A place is *owned* — its value can move — when its type annotation names a type outside the
  *   copy primitives `int`, `float`, `bool`, `bytes` and `unit` (`COPY_TYPES`), and also when it has
  *   no annotation but its initializer moves an owned place into it: ownership propagates through a
@@ -226,6 +232,14 @@ export const BORROW_OPERATIONS: Readonly<Record<string, BorrowKind>> = Object.fr
   borrow: "shared" as const,
   borrow_mut: "mutable" as const,
 });
+
+/** The view constructors the pass recognises, by name: `bufferView(parent, offset, length)` of
+ *  WP-4.5.1 (`src/stdlib/memory/view.ts`) and its snake_case spelling `buffer_view`. A call to one
+ *  is a shared borrow of its parent argument (WP-4.5.2). */
+export const VIEW_OPERATIONS: readonly string[] = Object.freeze([
+  "bufferView",
+  "buffer_view",
+] as const);
 
 /** A diagnostic of the ownership checker: the record, the span, and the specific cause as text. */
 export interface OwnershipDiagnostic extends Diagnostic {
@@ -722,6 +736,7 @@ class FnChecker {
           false,
         );
       } else {
+        if (this.viewOfTemporary(init)) this.reportTemporaryView(init.span);
         const source = this.placeOfIdent(init);
         if (source === null) {
           this.walkExpr(init, false);
@@ -951,6 +966,7 @@ class FnChecker {
       this.takeBorrow(borrow.place, borrow.kind, call.span, null, escaping);
       return;
     }
+    if (escaping && this.viewOfTemporary(call)) this.reportTemporaryView(call.span);
     this.walkExpr(call.callee, escaping);
     for (const arg of call.args) this.walkExpr(arg.value, escaping);
   }
@@ -1033,6 +1049,7 @@ class FnChecker {
           escaping,
         );
       } else {
+        if (this.viewOfTemporary(expr.value)) this.reportTemporaryView(expr.value.span);
         this.walkExpr(expr.value, escaping);
       }
       const live = this.liveBorrowsOf(place.symbol);
@@ -1088,8 +1105,43 @@ class FnChecker {
     return this.borrowOperation(inner);
   }
 
+  /** A view constructor call: `bufferView(parent, ...)` or `buffer_view(parent, ...)`, and the
+   *  qualified `std.memory.bufferView(parent, ...)`. A callee name that resolves to a declaration
+   *  of the file is a user function, not the constructor. */
+  private isViewCall(call: Call): boolean {
+    const callee = ungroup(call.callee);
+    if (callee.kind === "member") return VIEW_OPERATIONS.includes(callee.name);
+    if (callee.kind !== "ident") return false;
+    if (!VIEW_OPERATIONS.includes(callee.name)) return false;
+    return symbolIdAt(this.resolution, callee.span) === null;
+  }
+
+  /** True when `expr` is a view taken of a temporary: the parent argument is not a place, so the
+   *  temporary is dropped at the end of the statement that made the view (E6001). */
+  private viewOfTemporary(expr: Expr): boolean {
+    const inner = ungroup(expr);
+    if (inner.kind !== "call" || !this.isViewCall(inner)) return false;
+    const parent = inner.args[0];
+    return parent !== undefined && this.placeOfIdent(parent.value) === null;
+  }
+
+  private reportTemporaryView(span: Span): void {
+    this.file.emit(
+      "E6001",
+      span,
+      `the view in \`${this.fnName}\` is taken of a temporary, which is dropped at the end of the statement.`,
+    );
+  }
+
   private borrowOperation(call: Call): { readonly place: Place; readonly kind: BorrowKind } | null {
     const callee = ungroup(call.callee);
+    if (this.isViewCall(call)) {
+      // A view is a shared borrow of its parent: the first argument is the parent place.
+      const parent = call.args[0];
+      if (parent === undefined) return null;
+      const place = this.placeOfIdent(parent.value);
+      return place === null ? null : { place, kind: "shared" };
+    }
     if (callee.kind === "member") {
       const kind = BORROW_OPERATIONS[callee.name];
       if (kind === undefined || call.args.length !== 0) return null;

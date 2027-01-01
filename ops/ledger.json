@@ -1545,9 +1545,9 @@
    "area": "stdlib-fs",
    "title": "WP-4.2.1 - File handle",
    "estimate": "2 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 13,
+   "cycle": 18,
    "note": "review: SHIP"
   },
   "WP-4.2.2": {
@@ -1575,30 +1575,30 @@
    "area": "stdlib-fs",
    "title": "WP-4.2.4 - Path handling",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.2.4.md"
+   "note": "review: SHIP — ops/reviews/WP-4.2.4.md"
   },
   "WP-4.3.1": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.3.1 - Byte cursor",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.3.1.md"
+   "note": "review: SHIP — ops/reviews/WP-4.3.1.md"
   },
   "WP-4.3.2": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.3.2 - Typed reads",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.3.2.md"
+   "note": "review: SHIP — ops/reviews/WP-4.3.2.md"
   },
   "WP-4.3.3": {
    "phase": 4,
@@ -1675,10 +1675,10 @@
    "area": "typecheck",
    "title": "WP-4.5.2 - Borrow rules",
    "estimate": "3 engineer-days",
-   "status": "briefed",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 02-compiler/passes/borrow-checker.md, diagnostics/E6001.md, 08-testing/T-012.md; acceptance tests/ownership/view-borrow.test.ts"
+   "cycle": 18,
+   "note": "feat(ownership) 784adcfd on ai/phase-4-5: a buffer view is a shared borrow of its parent (VIEW_OPERATIONS); tests/ownership/view-borrow.test.ts 2 tests, 4 cases; gate green round 18 (verify.sh exit 0, 2444 tests 0 fail)"
   },
   "WP-4.5.3": {
    "phase": 4,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T13:24:15Z",
+ "updated_at": "2027-01-01T13:29:05Z",
  "order": [
   "WP-001",
   "WP-002",
