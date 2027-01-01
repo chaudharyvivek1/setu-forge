@@ -628,6 +628,13 @@ class CppEmitter {
       this.push("", 0);
       this.push(`}  // namespace ${RT}`, 0);
       this.push("", 0);
+    } else if (concurrency) {
+      // A std.sync module emitted without the inline shim calls helpers CPP_RUNTIME_SOURCE does
+      // not define, so the file records which runtime source the caller must compile (WP-5.1.4).
+      this.push("// This module uses std.sync: the runtime shim compiled as the setu_rt namespace must", 0);
+      this.push("// include the concurrency helpers — cppRuntimeSource({ concurrency: true }) of", 0);
+      this.push("// src/backend/cpp/runtime.ts; CPP_RUNTIME_SOURCE alone does not define them.", 0);
+      this.push("", 0);
     }
     this.push(`namespace ${NS} {`, 0);
     this.push("", 0);

@@ -1263,12 +1263,49 @@ class Checker {
   /** True when the argument at `index` of a call to `decl` may be a `buffer_view` where the
    *  parameter is an owned `buffer` (WP-4.5.3): only when the callee is a same-file function
    *  whose body only reads that parameter, so the borrow cannot leave the call. Conservative:
-   *  no declaration, or any use of the parameter other than a member or index base, is false. */
+   *  no declaration, or any use of the parameter other than a data-field read or an index
+   *  base, is false. */
   private viewArgumentAllowed(decl: FnDecl | null, index: number): boolean {
     if (decl === null) return false;
     const param = decl.params[index];
     if (param === undefined) return false;
-    return !escapesByName(decl.body, param.name, false);
+    const generics = new Set(decl.generics.map((one) => one.name));
+    const paramType = param.type === null ? null : typeFromAst(param.type, this.env, generics);
+    return !escapesByName(decl.body, param.name, false, (member) =>
+      this.isFieldRead(member, param.name, paramType),
+    );
+  }
+
+  /** True when the `member` node is a plain read of a data field of the parameter `name`: every
+   *  step of the chain is a field of the struct its base has as its type, and no step names a
+   *  method. A method value (`let f = w.leak`) carries the receiver out as an owned value, so
+   *  it is not a read. Conservative: an unknown name, a method, a chain through a non-struct
+   *  or a parameter type that is not a struct is not a field read. */
+  private isFieldRead(node: unknown, name: string, paramType: SType | null): boolean {
+    if (paramType === null) return false;
+    return this.fieldReadType(node, name, paramType) !== null;
+  }
+
+  /** The type of the member chain `node` when every step is a data-field read rooted at the
+   *  parameter `name` of type `type`, and `null` otherwise. */
+  private fieldReadType(node: unknown, name: string, type: SType): SType | null {
+    if (node === null || typeof node !== "object") return null;
+    const record = node as Record<string, unknown>;
+    const kind = record["kind"];
+    if (kind === "group") return this.fieldReadType(record["expression"], name, type);
+    if (kind === "ident") return record["name"] === name ? type : null;
+    if (kind !== "member") return null;
+    const base = this.fieldReadType(record["object"], name, type);
+    if (base === null) return null;
+    const resolved = resolve(base, EMPTY_SUBSTITUTION);
+    if (resolved.kind !== "named") return null;
+    const info = this.env.structs.get(resolved.name);
+    if (info === undefined) return null;
+    const memberName = record["name"];
+    if (typeof memberName !== "string") return null;
+    if (info.methods.has(memberName)) return null;
+    const field = info.fields.get(memberName);
+    return field === undefined ? null : field;
   }
 
   /** For each argument, the index of the parameter it fills, when the call uses named arguments
@@ -1858,22 +1895,49 @@ function ungroupExpr(expr: Expr): Expr {
  *  access or an index — the positions that read the value without moving it. A returned value, an
  *  assignment, an argument of another call, an element of a literal and a field of a struct
  *  constructor all count as an escape. The walk is generic over the AST node's fields and is
- *  conservative: a shadowing binding of the same name is counted too. */
-function escapesByName(node: unknown, name: string, asBase: boolean): boolean {
-  if (Array.isArray(node)) return node.some((child) => escapesByName(child, name, false));
+ *  conservative: a shadowing binding of the same name is counted too.
+ *
+ *  `isFieldRead` says whether a `member` node on the parameter is a plain data-field read;
+ *  a member that is not (a method value, `let f = w.leak`) escapes, and so does a closure or
+ *  a nested function that names the parameter: the closure converter captures the binding by
+ *  value into an environment struct, so the borrow outlives the call. */
+function escapesByName(
+  node: unknown,
+  name: string,
+  asBase: boolean,
+  isFieldRead: (member: unknown) => boolean,
+): boolean {
+  if (Array.isArray(node)) {
+    return node.some((child) => escapesByName(child, name, false, isFieldRead));
+  }
   if (node === null || typeof node !== "object") return false;
   const record = node as Record<string, unknown>;
   if (record["kind"] === "ident" && record["name"] === name) return !asBase;
   const kind = record["kind"];
+  if ((kind === "lambda" || kind === "fnDecl") && namesIdent(node, name)) return true;
   for (const [key, value] of Object.entries(record)) {
     // A member or index on the parameter is a read only while nothing writes through it or
     // calls a method on it: the target of an assignment and the callee of a call escape.
     if (kind === "assign" && key === "target" && isBaseOfName(value, name)) return true;
     if (kind === "call" && key === "callee" && isBaseOfName(value, name)) return true;
+    // A member on the parameter is a read only when it is a data-field read: a method value
+    // carries the receiver out of the call as an owned value.
+    if (kind === "member" && key === "object" && isBaseOfName(value, name) && !isFieldRead(node)) {
+      return true;
+    }
     const childBase = (kind === "member" || kind === "index") && key === "object";
-    if (escapesByName(value, name, childBase)) return true;
+    if (escapesByName(value, name, childBase, isFieldRead)) return true;
   }
   return false;
+}
+
+/** True when the identifier `name` appears anywhere in `node`. */
+function namesIdent(node: unknown, name: string): boolean {
+  if (Array.isArray(node)) return node.some((child) => namesIdent(child, name));
+  if (node === null || typeof node !== "object") return false;
+  const record = node as Record<string, unknown>;
+  if (record["kind"] === "ident" && record["name"] === name) return true;
+  return Object.values(record).some((value) => namesIdent(value, name));
 }
 
 /** True when `node` is the identifier `name` itself, or a member or index chain whose base is

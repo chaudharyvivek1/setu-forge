@@ -9,6 +9,7 @@
  *   01-counter.setu        a mutex-guarded counter incremented in a spawned thread, joined
  *   02-spawn-closure.setu  Thread.spawn applied to a closure instead of a named function
  *   03-channels.setu       channel[int](capacity: n): send, recv, close
+ *   04-rendezvous.setu     channel[int](capacity: 0): the unbuffered rendezvous channel
  *
  * ## What the HIR can carry
  *
@@ -98,7 +99,13 @@ import {
   rustUsesSync,
 } from "../../src/backend/rust/concurrency.js";
 import { emitRustModule, RUST_EMITTER_LOCALS, type RustEmitResult } from "../../src/backend/rust/emit.js";
-import { RUNTIME_LINES, RUST_CONCURRENCY_SOURCE, RUST_RUNTIME_SOURCE } from "../../src/backend/rust/runtime.js";
+import {
+  RUNTIME_IMPORT_LINE,
+  RUNTIME_LINES,
+  RUST_CONCURRENCY_SOURCE,
+  RUST_RUNTIME_SOURCE,
+  rustRuntimeSource,
+} from "../../src/backend/rust/runtime.js";
 import { lower as lowerCstToAst } from "../../src/frontend/cst-to-ast.js";
 import { lex } from "../../src/frontend/lexer.js";
 import { parse } from "../../src/frontend/parser.js";
@@ -111,7 +118,12 @@ const FIXTURES = join(here, "..", "..", "..", "tests", "fixtures", "sync-threads
 
 /** Every fixture of this package, in the order the test walks them. The C++ test walks the same
  *  list, because the two backends are handed the same program. */
-const FIXTURE_NAMES = ["01-counter.setu", "02-spawn-closure.setu", "03-channels.setu"];
+const FIXTURE_NAMES = [
+  "01-counter.setu",
+  "02-spawn-closure.setu",
+  "03-channels.setu",
+  "04-rendezvous.setu",
+];
 
 /** What the emitted program of the acceptance fixture prints, on both backends: the counter the
  *  thread incremented three times under the mutex, then the word the joined main prints. */
@@ -150,6 +162,13 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     "let a = setu_channel_recv(&c);",
     "let _ = setu_channel_close(&c);",
   ],
+  // Capacity 0 is sync_channel(0), the unbuffered rendezvous channel.
+  "04-rendezvous.setu": [
+    "let c = setu_channel_new(&V::Int(0));",
+    "let _ = setu_channel_close(&c);",
+    "setu_print(&[&V::Text(\"closed\".to_string())]);",
+    "std::sync::mpsc::sync_channel::<V>(size)",
+  ],
 };
 
 /** The diagnostics each fixture emits. Only 02 is reported: a Setu closure is Rc-backed and so
@@ -158,6 +177,7 @@ const EXPECTED_CODES: Readonly<Record<string, readonly string[]>> = {
   "01-counter.setu": [],
   "02-spawn-closure.setu": ["E9102"],
   "03-channels.setu": [],
+  "04-rendezvous.setu": [],
 };
 
 /** The marker the concurrency helpers of the shim start with. */
@@ -533,6 +553,27 @@ test("rust threads: the shim splice", async (t) => {
       rustUsesSync(hirOf(["fn double(x: int) -> int {", "  x * 2", "}", "print(double(4))"].join("\n"))),
       false,
     );
+  });
+
+  await t.test("a std.sync module emitted with runtime: none records the helpers it needs", () => {
+    // The emitted module calls the shim's concurrency helpers, and RUST_RUNTIME_SOURCE alone does
+    // not define them, so the file says which runtime source the caller must compile.
+    const none = emitRustModule(hirOf(readFileSync(join(FIXTURES, "01-counter.setu"), "utf8")), {
+      runtime: "none",
+    });
+    assert.ok(!none.code.includes("pub fn setu_thread_spawn"), "the inline shim must be absent");
+    assert.ok(none.code.includes(RUNTIME_IMPORT_LINE));
+    assert.ok(
+      none.code.includes("rustRuntimeSource({ concurrency: true })"),
+      "the emitted file must name the runtime source that carries the concurrency helpers",
+    );
+    // The named source is the one that defines them; the plain one is not.
+    assert.ok(rustRuntimeSource({ concurrency: true }).includes("pub fn setu_thread_spawn"));
+    assert.ok(!RUST_RUNTIME_SOURCE.includes("pub fn setu_thread_spawn"));
+    assert.equal(rustRuntimeSource(), RUST_RUNTIME_SOURCE);
+    // A module that uses no std.sync construct is untouched: no note, same text as before.
+    const plain = emitRustModule(hirOf("print(1)\n"), { runtime: "none" });
+    assert.ok(!plain.code.includes("rustRuntimeSource"));
   });
 
   await t.test("the emitter is deterministic", () => {

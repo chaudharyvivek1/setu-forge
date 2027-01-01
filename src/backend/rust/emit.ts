@@ -626,6 +626,14 @@ class RustEmitter {
       this.line("// The Setu runtime shim (src/backend/rust/runtime.ts) is compiled as the module");
       this.line("// `setu_runtime` of this crate.");
       this.line(RUNTIME_IMPORT_LINE);
+      if (concurrency) {
+        // A std.sync module emitted without the inline shim calls helpers RUST_RUNTIME_SOURCE does
+        // not define, so the file records which runtime source the caller must compile (WP-5.1.4).
+        this.line("");
+        this.line("// This module uses std.sync: the runtime source compiled as `setu_runtime` must");
+        this.line("// include the concurrency helpers — rustRuntimeSource({ concurrency: true }) of");
+        this.line("// src/backend/rust/runtime.ts; RUST_RUNTIME_SOURCE alone does not define them.");
+      }
     }
     if (module.declarations.length > 0) {
       this.line("");

@@ -73,3 +73,74 @@ it was a cherry-pick, not a rebase) and pushed as `7b014580`.
   dies is marked not alive and skipped by the dispatcher; its pending jobs join `join-failed`.
 - A target with "| threads | no |" (lua.md, php.md) is a backend-shim question: no diagnostic
   code was added here.
+
+---
+
+## WP-5.2.2 — Work-stealing queue (stdlib-sync) — second implement run of round 028
+
+Lane: implement (`ops/lanes/implement.md`), branch `ai/phase-4-5` (shared, no per-package
+branch). Scope: phases 4-5. `python3 tools/ledger.py next --status briefed,in-progress --limit 2`
+returned WP-5.2.2 and WP-5.2.3; both are in the high-risk tier (5.2), so one package per run:
+WP-5.2.2 only. The brief's proposed split (a) deque alone / (b) wiring into the pool was not
+taken: the brief's files-to-touch list is `deque.ts`, its test and CHANGELOG only, and the pool
+is out of scope, so the whole package is the deque plus its own 4-worker acceptance test.
+
+- status: `briefed` -> `in-progress` -> `implemented` (cycle 28)
+- commit: `4a683d43` on `ai/phase-4-5` (deque, test, CHANGELOG), pushed; the ledger and this
+  report in the `chore(ledger)` commit that follows it
+- files changed:
+  - `src/stdlib/sync/deque.ts` (new) — `WorkStealingDeque`: a per-thread deque of int32 task ids
+    in a `SharedArrayBuffer` of `(4 + capacity) * 4` bytes (word 0 head, 1 tail, 2 lock,
+    3 capacity, then a power-of-two ring; head/tail are monotonic so empty and full cannot be
+    confused). `WorkStealingDeque.new(capacity?)` -> `Result<WorkStealingDeque, LockError>`
+    (default `DEFAULT_DEQUE_CAPACITY` 1024), `WorkStealingDeque.fromShared(buffer)` re-attaches
+    the same deque in another thread, `push(value)` at the owner's end (tail), `pop()` at the
+    owner's end (LIFO), `steal()` at the far end (head, FIFO) — the call a thief makes on
+    another worker's handle — plus `length`, `empty`, `capacity`, `buffer`. A pop or a steal
+    from an empty deque is an ok Result holding `undefined`, not an error (brief, Diagnostics);
+    a push on a full deque is a `full` LockError Result and leaves the deque unchanged; a
+    capacity that is not a positive power of two, a buffer that is not a deque and a value that
+    is not an int32 are `invalid` LockError Results — nothing throws. Fairness and memory order
+    are documented in the header: every operation takes the deque's one lock word with
+    `Atomics.compareExchange` and `Atomics.wait` when contended, releases with
+    `Atomics.store`/`Atomics.notify`, all sequentially consistent; stealing is mutex-protected,
+    not lock-free; the owner is given no priority and no starvation bound is promised.
+  - `tests/stdlib/sync/deque.test.ts` (new) — the acceptance test and the error paths
+  - `CHANGELOG.md` — one line. No dependency added, no new E-code, `docs/setu-plan/**` untouched.
+- test:
+  - "work stealing: uneven tasks finish in balanced time" — the acceptance test (metric:
+    Structures 1): four worker threads, worker 0's deque holds 1000 one-millisecond tasks and
+    workers 1-3 one short task each; each worker pops its own deque, then steals round-robin
+    from the others; `ran[i] === 1` for all 1003 tasks, `taken` 1003, the four counts sum to
+    1003 and each is within a factor of 2 of the mean (250.75), worker 0 < 1000, and the run
+    finishes faster than the serial 1000 ms
+  - "deque: push and pop are the owner's end, steal is the other end" — LIFO pop, FIFO steal,
+    empty pop/steal are ok Results holding `undefined`
+  - "deque: a full deque and a bad capacity are LockError Results" — `full` on overflow with the
+    length unchanged, `invalid` for capacity 0, -4, 3, 5, 1.5, NaN and for a non-int32 value
+  - "deque: fromShared re-attaches the same deque in another thread" — the same buffer in a
+    second handle sees the same items; a buffer that is not a deque is `invalid`
+- failing-first evidence: with the test file in and the module absent, `tsc -p tsconfig.json
+  --noEmit` reported `tests/stdlib/sync/deque.test.ts(41,35): error TS2307: Cannot find module
+  '../../../src/stdlib/sync/deque.js'` (plus the TS18046/TS2339 follow-ons on the unknown
+  `deque`). After the module: `node --test dist/tests/stdlib/sync/deque.test.js` -> 4 tests,
+  4 pass, 0 fail, 0 skipped, ~0.45 s; run 21 times in a row, 21 green (the balance assertion is
+  not flaky at factor 2).
+- note: the first run of the worker test died with `Fatal process OOM in Failed to reserve
+  virtual memory for CodeRange` — the sandbox's 1.6 GB memory limit; the test now passes the
+  same `resourceLimits` (`codeRangeSizeMb: 16`, `maxOldGenerationSizeMb: 256`) that `pool.ts`
+  gives its workers.
+- gate: `bash tools/verify.sh` -> exit 0, VERIFY PASSED (typecheck, build, 2512 tests / 2504
+  pass / 0 fail / 8 skipped, the docs and registry checks, the byte-identical rebuild).
+
+### Limits a reviewer should know
+
+- No plan page exists for this package and `03-stdlib/sync.md`'s Key API names no deque; the
+  brief's seed ("A per-thread deque with stealing") is the spec. The brief's open questions were
+  answered by choice, not invented spec: the deque is a `WorkStealingDeque` class over a
+  `SharedArrayBuffer` (a structure, matching the "Structures 1" metric), stealing is
+  mutex-protected rather than lock-free, the balance threshold is a factor (2) of the mean
+  rather than a wall-clock bound, and the deque is not wired into `pool.ts` (out of scope —
+  its public shape is unchanged).
+- A target with "| threads | no |" (lua.md, php.md) is a backend-shim question: no diagnostic
+  code was added here.

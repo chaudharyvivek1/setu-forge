@@ -58,3 +58,20 @@ primitives, the agent scheduler `src/runtime/scheduler.ts` (WP-078), any plan do
   Does `-t` override the WP-5.2.3 physical-core default, and where is the value kept?
 - Backends with "| threads | no |" (lua.md, php.md): accept and ignore, default 1, or an error?
 - **Size:** 1 engineer-day — fits one cycle; the CLI-vs-API ambiguity is what changes the files.
+
+## 8. Implementer note (round 030)
+
+- Files touched: `src/cli.ts` (the `short` field on `OptionSpec` and its match in `parseArgs`, the
+  `run` option spec `{ name: "threads", short: "t", takesValue: true }`, the resolve + set in
+  `runProgram`, the usage line `setuc run <file.setu> [-t <n>]` and the `run` help paragraph),
+  `src/stdlib/sync/threads.ts` (new), `tests/cli/thread-flag.test.ts` (new), `CHANGELOG.md`.
+- Open questions answered the only way the brief allowed: `-t` is on `run` only; the long form is
+  `--threads`; 1 to 8 is a hard range (9 is refused, never clamped); "the API" is the parse
+  functions in `src/stdlib/sync/threads.ts` (`parseThreadCount`, `resolveThreadCount`) and the
+  active count (`setThreadCount`, `activeThreadCount`, `resetThreadCount`), which falls back to
+  `defaultPoolSize()` when no flag is given.
+- Follow-up, not done here (out of the brief's file list): `Pool.new()` in `src/stdlib/sync/pool.ts`
+  still defaults to `defaultPoolSize()`. Wiring that default to `activeThreadCount()` so the flag
+  sizes the pool itself is a one-line change in WP-5.2.1's file — recorded here, not made.
+- Backends with "| threads | no |" (lua.md, php.md) are untouched: the flag is a CLI/runtime
+  count, not a backend emission.

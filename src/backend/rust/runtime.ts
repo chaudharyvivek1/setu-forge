@@ -1071,8 +1071,18 @@ export const RUST_CONCURRENCY_SOURCE: string = [
 
 /** The runtime shim as one text: the lines of `RUNTIME_LINES`, newline separated, no trailing
  *  newline. This is the file a caller writes as `src/setu_runtime.rs` when it emits with
- *  `runtime: "none"`. */
+ *  `runtime: "none"`, for a module that uses no std.sync construct. A module that does use one
+ *  calls `rustRuntimeSource({ concurrency: true })` instead: the emitted file names the helpers,
+ *  and this source is the one that defines them (WP-5.1.4). */
 export const RUST_RUNTIME_SOURCE: string = RUNTIME_LINES.join("\n");
+
+/** The runtime shim as one text for a `runtime: "none"` caller that compiles it as the module
+ *  `setu_runtime`. With `concurrency: true` the std.sync helpers (`RUST_CONCURRENCY_SOURCE`) are
+ *  appended after the base shim — the text an emitted std.sync module calls into, and the one
+ *  `RUST_RUNTIME_SOURCE` alone does not carry. */
+export function rustRuntimeSource(options: RustRuntimeOptions = {}): string {
+  return runtimeLines(options).join("\n");
+}
 
 /** What `runtimeLines` may add to the shim. */
 export interface RustRuntimeOptions {

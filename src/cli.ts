@@ -160,6 +160,7 @@ import {
   type PassName,
 } from "./sir/lower.js";
 import { printModule } from "./sir/text.js";
+import { resolveThreadCount, setThreadCount } from "./stdlib/sync/threads.js";
 import { checkExpressions } from "./typecheck/check.js";
 import { checkDeclarations } from "./typecheck/decls.js";
 import { compareTypeCheckDiagnostics } from "./typecheck/diagnostics.js";
@@ -190,7 +191,7 @@ Usage:
   setuc --help
   setuc check <file.setu> [--format text|json|sarif]
   setuc build <file.setu> --target <target> [--out <path>]
-  setuc run <file.setu>
+  setuc run <file.setu> [-t <n>]
   setuc explain <file.setu>
   setuc duplicates <file.setu>
   setuc fmt <file.setu> [--check] [--write]
@@ -207,7 +208,9 @@ Commands:
            The target is required. Targets: js, py, ts, java, go, rust, cs, cpp, swift,
            kotlin, wasm, sql, php, ruby, lua, dart, zig.
   run      Build JavaScript and run it with node. The program's stdout and stderr are forwarded
-           and the command exits with the program's exit code.
+           and the command exits with the program's exit code. -t <n> (long form --threads <n>)
+           sets the size of the std.sync thread pool: a whole number from 1 to 8; without it the
+           pool is sized to the physical core count. Any other value is a usage error (exit 2).
   explain  Print a compact JSON description of the module: its items and their types.
   conformance  Run the conformance corpus on the targets the runner registers (js and py run,
            ts is compile-only) and print, per target, how many cases ran, passed, failed and
@@ -789,6 +792,8 @@ interface OptionSpec {
   readonly name: string;
   /** True when the option takes a value: `--name value` or `--name=value`. */
   readonly takesValue: boolean;
+  /** The one-letter form, without the dash: `short: "t"` also accepts `-t`. Optional. */
+  readonly short?: string;
 }
 
 type ParsedArgs =
@@ -813,7 +818,9 @@ function parseArgs(argv: readonly string[], specs: readonly OptionSpec[]): Parse
     }
     const equals = arg.indexOf("=");
     const name = equals === -1 ? arg : arg.slice(0, equals);
-    const spec = specs.find((candidate) => `--${candidate.name}` === name);
+    const spec = specs.find(
+      (candidate) => `--${candidate.name}` === name || (candidate.short !== undefined && `-${candidate.short}` === name),
+    );
     if (spec === undefined) return { ok: false, message: `unknown option '${arg}'` };
     if (!spec.takesValue) {
       if (equals !== -1) return { ok: false, message: `option '${name}' takes no value` };
@@ -1123,10 +1130,17 @@ function runBuild(argv: readonly string[], io: CliIo): CliResult {
 }
 
 function runProgram(argv: readonly string[], io: CliIo): CliResult {
-  const parsed = parseArgs(argv, []);
+  const parsed = parseArgs(argv, [{ name: "threads", short: "t", takesValue: true }]);
   if (!parsed.ok) return usageError(`setuc run: ${parsed.message}`);
   const file = singleFile("run", parsed.positional);
   if (typeof file !== "string") return usageError(file.error);
+
+  // The thread count of the std.sync pool (WP-5.2.4): -t <n> / --threads <n>, a whole number
+  // from 1 to 8. A bad value is the usage error (exit 2), never a throw and never a clamp; no
+  // flag at all is the physical-core default of WP-5.2.3.
+  const threads = resolveThreadCount(parsed.options.get("threads"));
+  if (threads.tag === "err") return usageError(`setuc run: ${threads.error.message}`);
+  setThreadCount(threads.value);
 
   const source = readSource("run", file, io);
   if (isErrorResult(source)) return usageError(source.error);

@@ -84,6 +84,7 @@ import { MessageChannel, Worker, receiveMessageOnPort } from "node:worker_thread
 import type { MessagePort } from "node:worker_threads";
 
 import type { Result } from "../fs/read-at.js";
+import { defaultPoolSize } from "./cores.js";
 
 /** The one code a LockError carries; `kind` says which failure it is. */
 const LOCK_CODE = "ELOCK";
@@ -93,6 +94,10 @@ export const DEFAULT_JOIN_TIMEOUT_MS = 30_000;
 
 /** How long shutdown waits for one worker to confirm that it stopped, in milliseconds. */
 const SHUTDOWN_TIMEOUT_MS = 30_000;
+
+/** One slice of a join's wait: the caller drains the port between slices, so a worker's death
+ *  reaches the jobs queued behind it while their join is still waiting. */
+const JOIN_SLICE_MS = 50;
 
 /** The bounds of one worker's isolate, so a pool of four cannot reserve the whole address space. */
 const WORKER_RESOURCE_LIMITS = {
@@ -137,12 +142,32 @@ interface Slot {
   alive: boolean;
   /** Tasks handed to this worker whose join has not returned yet. */
   pending: number;
+  /** The done words of the tasks handed to this worker and not yet joined, so that the
+   *  worker's death can raise each of them and wake every waiting join. */
+  readonly inflight: Set<Int32Array>;
+  /** What killed the worker, when it died; `join` reports it instead of the timeout text. */
+  failure: string | undefined;
+}
+
+/**
+ * Mark `slot` dead and raise the done word of every task it still holds — the one it was running
+ * and every job queued in its port behind that one — so each waiting join wakes at once with a
+ * join-failed LockError Result that names the death instead of the timeout.
+ */
+function failSlot(slot: Slot, message: string): void {
+  slot.alive = false;
+  if (slot.failure === undefined) slot.failure = message;
+  for (const done of slot.inflight) {
+    if (Atomics.load(done, 0) !== 0) continue;
+    Atomics.store(done, 0, 1);
+    Atomics.notify(done, 0);
+  }
 }
 
 /** The message a worker posts back: its value, or the text of what went wrong. */
 type Reply =
   | { readonly type: "done"; readonly id: number; readonly ok: true; readonly value: unknown }
-  | { readonly type: "done"; readonly id: number; readonly ok: false; readonly message: string };
+  | { readonly type: "done"; readonly id: number; readonly ok: false; readonly message: string; readonly dead?: boolean };
 
 /** A scratch word to sleep on while a reply that the done flag promised is read. */
 const PAUSE = new Int32Array(new SharedArrayBuffer(4));
@@ -178,6 +203,10 @@ function poolWorkerSource(): string {
     // instead of leaving the caller blocked in Atomics.wait until the timeout.
     'process.on("uncaughtException", fail);',
     'process.on("unhandledRejection", fail);',
+    // A task that ends the worker reports its own death: the caller is blocked in Atomics.wait
+    // and cannot service the Worker's 'exit' event, so the joiner would sit out the whole
+    // timeout and be told it timed out rather than that the worker died.
+    'process.on("exit", (code) => report({ type: "done", id: current === null ? 0 : current.id, ok: false, dead: true, message: "join-failed: the worker exited with code " + code }));',
     'port.on("message", (message) => {',
     '  if (message.type === "shutdown") {',
     "    port.close();",
@@ -227,8 +256,12 @@ export class Pool {
     this.#size = size;
   }
 
-  /** A new pool of `size` worker threads. A size that is not a positive integer is `invalid`. */
-  static new(size: number): Result<Pool, LockError> {
+  /**
+   * A new pool of `size` worker threads. A size that is not a positive integer is `invalid`.
+   * With no size the pool defaults to the physical core count (WP-5.2.3,
+   * `defaultPoolSize` in `cores.ts`).
+   */
+  static new(size: number = defaultPoolSize()): Result<Pool, LockError> {
     if (typeof size !== "number" || !Number.isInteger(size) || size < 1) {
       return lockError("invalid", `Pool.new: the pool size must be a positive integer, got ${String(size)}`);
     }
@@ -278,15 +311,30 @@ export class Pool {
       const detail = error instanceof Error ? error.message : String(error);
       return lockError("spawn-failed", `Pool.new: the platform refused a thread (${detail})`);
     }
-    const slot: Slot = { worker, port: port1, exit: exitFlag, alive: true, pending: 0 };
+    const slot: Slot = {
+      worker,
+      port: port1,
+      exit: exitFlag,
+      alive: true,
+      pending: 0,
+      inflight: new Set(),
+      failure: undefined,
+    };
     // A worker's own failure must not reach the caller as an uncaught 'error' event (Node
     // re-throws one with no listener, killing the caller process): mark it dead, so a submit
-    // skips it and a waiting join reports a join-failed LockError Result.
-    worker.on("error", () => {
-      slot.alive = false;
+    // skips it, and raise the done word of every task it still holds, so a waiting join wakes
+    // at once with a join-failed LockError Result that names the death instead of the timeout.
+    worker.on("error", (error: unknown) => {
+      const detail = error instanceof Error ? error.message : String(error);
+      failSlot(slot, `join: the worker died (${detail})`);
     });
-    worker.on("exit", () => {
-      slot.alive = false;
+    worker.on("exit", (code: number) => {
+      failSlot(
+        slot,
+        code === 0
+          ? "join: the worker ended without reporting a value"
+          : `join: the worker exited with code ${code}`,
+      );
     });
     // The pool, not the event loop, owns the threads: an idle pool does not keep the process up.
     worker.unref();
@@ -318,6 +366,9 @@ export class Pool {
       if (received === undefined) return;
       const reply = received.message as Reply;
       if (reply !== null && typeof reply === "object" && typeof reply.id === "number") {
+        // The worker reported its own death: the slot is gone, so the next submit skips it, and
+        // every job still queued behind the dead one wakes with the death named, not the timeout.
+        if (reply.ok === false && reply.dead === true) failSlot(slot, reply.message);
         this.#replies.set(reply.id, reply);
       }
     }
@@ -360,6 +411,7 @@ export class Pool {
       return lockError("invalid", `submit: the argument could not be sent to the worker (${detail})`);
     }
     slot.pending++;
+    slot.inflight.add(done);
 
     const pool = this;
     let joined = false;
@@ -377,7 +429,19 @@ export class Pool {
         if (Atomics.load(done, 0) === 0 && pool.#closed) {
           return lockError("join-failed", "join: the pool was shut down before this task finished");
         }
-        const status = Atomics.wait(done, 0, 0, timeoutMs);
+        // Wait in short slices, draining the port between them: the done word of a job queued
+        // behind a dead worker is only raised once the main side has read the death off the
+        // port, which a caller blocked in one long Atomics.wait cannot do.
+        const deadline = Date.now() + timeoutMs;
+        let status = Atomics.load(done, 0) === 0 ? "timed-out" : "not-equal";
+        while (status === "timed-out") {
+          const left = deadline - Date.now();
+          if (left <= 0) break;
+          status = Atomics.wait(done, 0, 0, Math.min(left, JOIN_SLICE_MS));
+          pool.#drain(slot);
+          if (status === "timed-out" && slot.failure !== undefined) break;
+        }
+        slot.inflight.delete(done);
         pool.#drain(slot);
         let reply = pool.#replies.get(id);
         // The done flag is stored after the reply is posted, so the reply is already queued; spin
@@ -389,9 +453,13 @@ export class Pool {
         }
         if (reply === undefined) {
           if (status === "timed-out") {
+            if (slot.failure !== undefined) return lockError("join-failed", slot.failure);
             return lockError("join-failed", `join: the task did not finish within ${timeoutMs} ms`);
           }
-          return lockError("join-failed", "join: the worker did not report a value");
+          return lockError(
+            "join-failed",
+            slot.failure ?? "join: the worker did not report a value",
+          );
         }
         pool.#replies.delete(id);
         if (reply.ok) return ok(reply.value as R);

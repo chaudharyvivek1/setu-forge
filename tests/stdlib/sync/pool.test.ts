@@ -28,7 +28,11 @@
  *   3. "pool: submit on a shut-down pool is a LockError Result" — the error path of shutdown,
  *      on its own, and shutdown is idempotent;
  *   4. "pool: Pool.new refuses a size that is not a positive integer" — a bad size is an
- *      `invalid` LockError Result, never a throw.
+ *      `invalid` LockError Result, never a throw;
+ *   5. "pool: a worker that dies mid-task joins with a LockError at once" — a task that ends
+ *      its worker is reported as a `join-failed` LockError that names the death, not as a
+ *      timeout, and the dead slot takes no more work — and a job queued behind it on the same
+ *      slot joins with the death too, joined after it or before it.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -64,6 +68,18 @@ function writeSlot(a: TaskArg): number {
     if (seen === 0 && Atomics.compareExchange(a.threads, k, 0, threadId) === 0) break;
   }
   return a.index;
+}
+
+/** A task that ends its worker thread outright (`process.exit(3)` in the worker). */
+function exiter(_a: number): number {
+  process.exit(3);
+  return 0;
+}
+
+/** A task that would run for a while: queued behind a dying task it must never be waited on. */
+function slow(_a: number): number {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);
+  return 0;
 }
 
 /** A task body that throws: the pool must report it as a LockError Result, never a throw. */
@@ -139,6 +155,80 @@ test("pool: a task that throws joins with a LockError", () => {
     const next = unwrap(pool.submit(writeSlot, { index: 0, slots, ran, threads }), "submit after throw");
     assert.equal(unwrap(next.join(30000), "join after throw"), 0);
     assert.equal(Atomics.load(ran, 0), 1);
+  } finally {
+    pool.shutdown();
+  }
+  assert.equal(pool.workersAlive, 0);
+});
+
+test("pool: a worker that dies mid-task joins with a LockError at once", () => {
+  const pool = unwrap(Pool.new(1), "Pool.new(1)");
+  try {
+    const job = unwrap(pool.submit(exiter, 0), "submit exiting task");
+    // A second job queued behind it on the same slot: it never runs, and its join must name the
+    // death at once rather than sit out the timeout.
+    const queued = unwrap(pool.submit(slow, 0), "submit queued task");
+    const started = Date.now();
+    let joined: ReturnType<typeof job.join> | undefined;
+    assert.doesNotThrow(() => {
+      joined = job.join(30000);
+    });
+    const elapsed = Date.now() - started;
+    assert.equal(joined?.tag, "err");
+    assert.equal(joined?.tag === "err" ? joined.error.kind : null, "join-failed");
+    assert.equal(joined?.tag === "err" ? joined.error.code : null, "ELOCK");
+    assert.match(joined?.tag === "err" ? joined.error.message : "", /the worker exited with code 3/);
+    assert.ok(elapsed < 5000, `join reported the death, not the timeout (${elapsed} ms)`);
+
+    // The queued job is joined too: the death reaches it, not the timeout.
+    const queuedStarted = Date.now();
+    let queuedJoined: ReturnType<typeof queued.join> | undefined;
+    assert.doesNotThrow(() => {
+      queuedJoined = queued.join(30000);
+    });
+    const queuedElapsed = Date.now() - queuedStarted;
+    assert.equal(queuedJoined?.tag, "err");
+    assert.equal(queuedJoined?.tag === "err" ? queuedJoined.error.kind : null, "join-failed");
+    assert.equal(queuedJoined?.tag === "err" ? queuedJoined.error.code : null, "ELOCK");
+    assert.match(
+      queuedJoined?.tag === "err" ? queuedJoined.error.message : "",
+      /the worker exited with code 3/,
+    );
+    assert.ok(queuedElapsed < 5000, `the queued job reported the death, not the timeout (${queuedElapsed} ms)`);
+
+    // The dead worker is not handed more work: the submit is a LockError Result, not a 30 s
+    // wait for a task that will never run.
+    const after = pool.submit(exiter, 0);
+    assert.equal(after.tag, "err");
+    assert.equal(after.tag === "err" ? after.error.code : null, "ELOCK");
+  } finally {
+    pool.shutdown();
+  }
+  assert.equal(pool.workersAlive, 0);
+});
+
+test("pool: a job queued behind a dead worker joins with the death, even when joined first", () => {
+  const pool = unwrap(Pool.new(1), "Pool.new(1)");
+  try {
+    const job = unwrap(pool.submit(exiter, 0), "submit exiting task");
+    const queued = unwrap(pool.submit(slow, 0), "submit queued task");
+    // Join the queued job first: nothing has drained the port yet, so the wait must wake up
+    // when the worker's death report arrives, not when the timeout runs out.
+    const started = Date.now();
+    let queuedJoined: ReturnType<typeof queued.join> | undefined;
+    assert.doesNotThrow(() => {
+      queuedJoined = queued.join(30000);
+    });
+    const elapsed = Date.now() - started;
+    assert.equal(queuedJoined?.tag, "err");
+    assert.equal(queuedJoined?.tag === "err" ? queuedJoined.error.kind : null, "join-failed");
+    assert.equal(queuedJoined?.tag === "err" ? queuedJoined.error.code : null, "ELOCK");
+    assert.match(
+      queuedJoined?.tag === "err" ? queuedJoined.error.message : "",
+      /the worker exited with code 3/,
+    );
+    assert.ok(elapsed < 5000, `the queued job reported the death, not the timeout (${elapsed} ms)`);
+    assert.equal(job.join(30000).tag, "err");
   } finally {
     pool.shutdown();
   }

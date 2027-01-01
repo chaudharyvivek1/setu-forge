@@ -36,3 +36,13 @@ on `ai/phase-4-5` at `c56f3d39`.
 - commit: `ee11d4ff` `feat(stdlib-sync): Channels` on `main` (squash merge of `ai/phase-4-5` @ `57816bc9`)
 - gate result on `main`: `bash tools/verify.sh` -> exit 0, **VERIFY PASSED** (20/20 checks;
   2508 tests, 2500 pass, 0 fail, 8 skipped; determinism `bd598a63…c7c0af0`)
+
+## WP-5.1.1 — Thread spawn and join
+
+- status: `reviewed` -> `merged` (cycle 28)
+- commit: `4e6729c6` `feat(stdlib-sync): Thread spawn and join` on `main` (squash merge of
+  `ai/phase-4-5` @ `cc3fa765`; `origin/main` had moved to `e9e183e0` while this run was in
+  flight, so the squash commit was rebased onto `e9e183e0` and the gate re-run green on the
+  rebased head before the push)
+- gate result on `main`: `bash tools/verify.sh` -> exit 0, **VERIFY PASSED** (2508 tests,
+  2500 pass, 0 fail, 8 skipped; determinism `bd598a63…c7c0af0`)

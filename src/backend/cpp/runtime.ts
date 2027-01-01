@@ -451,6 +451,11 @@ Thread thread_spawn(F body) {
 // Channel: a bounded queue over std::mutex and std::condition_variable. A send blocks while the
 // queue is full and a receive blocks while it is empty; a close wakes every waiter, after which a
 // send fails and a receive of the drained queue yields the element type's default value.
+//
+// Capacity 0 is the unbuffered rendezvous channel — the same form the Rust target maps to
+// sync_channel(0): the queue holds nothing, a send parks its value in the handoff slot and waits
+// until a receiver takes it, and a receive waits for a sender to offer one. A single send and a
+// single receive on capacity 0 therefore complete together, never one before the other.
 template <class T>
 class Channel {
  public:
@@ -458,6 +463,17 @@ class Channel {
 
   void send(T value) const {
     std::unique_lock<std::mutex> lock(mutex_);
+    if (capacity_ == 0) {
+      // The rendezvous: wait for the handoff slot to be free, offer the value, then wait for a
+      // receiver to take it. notify_all, because every sender parked on the slot must look at it.
+      not_full_.wait(lock, [this] { return closed_ || !handoff_.has_value(); });
+      if (closed_) fail("channel.send: the channel is closed");
+      handoff_ = std::move(value);
+      not_empty_.notify_all();
+      not_full_.wait(lock, [this] { return closed_ || !handoff_.has_value(); });
+      if (handoff_.has_value()) fail("channel.send: the channel is closed");
+      return;
+    }
     not_full_.wait(lock, [this] { return closed_ || queue_.size() < capacity_; });
     if (closed_) fail("channel.send: the channel is closed");
     queue_.push_back(std::move(value));
@@ -466,6 +482,15 @@ class Channel {
 
   T recv() const {
     std::unique_lock<std::mutex> lock(mutex_);
+    if (capacity_ == 0) {
+      // Take the value a sender parked in the handoff slot, and wake the senders waiting on it.
+      not_empty_.wait(lock, [this] { return closed_ || handoff_.has_value(); });
+      if (!handoff_.has_value()) return T{};
+      T value = std::move(*handoff_);
+      handoff_.reset();
+      not_full_.notify_all();
+      return value;
+    }
     not_empty_.wait(lock, [this] { return closed_ || !queue_.empty(); });
     if (queue_.empty()) return T{};
     T value = std::move(queue_.front());
@@ -488,6 +513,8 @@ class Channel {
   mutable std::deque<T> queue_;
   std::size_t capacity_;
   mutable bool closed_ = false;
+  // The value a send parks while it waits for a receiver: used only when capacity_ is 0.
+  mutable std::optional<T> handoff_;
 };
 
 template <class T>
@@ -496,6 +523,14 @@ Channel<T> channel_new(std::size_t capacity) {
 }
 
 // ---- end of the Setu concurrency helpers ----`;
+
+/** The runtime shim as one text for a `runtime: "none"` caller that compiles it as the
+ *  `setu_rt` namespace before the module. With `concurrency: true` the std.sync helpers
+ *  (`CPP_CONCURRENCY_SOURCE`) are appended after the base shim — the text an emitted std.sync
+ *  module calls into, and the one `CPP_RUNTIME_SOURCE` alone does not carry (WP-5.1.4). */
+export function cppRuntimeSource(options: CppRuntimeOptions = {}): string {
+  return runtimeLines(options).join("\n");
+}
 
 /** What `runtimeLines` may add to the shim. */
 export interface CppRuntimeOptions {

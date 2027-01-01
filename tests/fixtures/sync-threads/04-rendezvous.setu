@@ -1,0 +1,10 @@
+// An unbuffered channel: capacity 0 is the rendezvous channel (WP-5.1.4).
+//
+// `channel[int](capacity: 0)` is emitted as setu_rt::channel_new<std::int64_t>(std::int64_t(0)) on
+// the C++ target — the shim's Channel<T> handles capacity 0 as a handoff, the same rendezvous the
+// Rust target gets from sync_channel(0) — so a send waits for a receiver to take its value. The
+// fixture opens and closes the channel and never sends on it, so a single-threaded run terminates.
+
+let c = channel[int](capacity: 0)
+c.close()
+print("closed")

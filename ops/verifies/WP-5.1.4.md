@@ -1,115 +1,77 @@
 # WP-5.1.4 verify
 
-- **Package:** WP-5.1.4 — Backend emit (stdlib-sync, phase 5)
-- **Branch:** `ai/phase-4-5` (shared branch, head e6f43c75)
-- **Implementing commit:** 978cb8a0 (base 2c223706) — round 027
-- **Verified:** 2027-01-01, round 027, verify lane
+- **Package:** WP-5.1.4 — Backend emit (stdlib-sync, phase 5, risk high)
+- **Branch:** `ai/phase-4-5` @ a3a357c4 (gate run here)
+- **Implementing commit:** 7d9e8d7e (base 6e8f44ab), round 027; fix round 1: db286072
+  (pre-fix base 560ad13c), round 028
+- **Verified:** 2027-01-01, round 034, verify lane — re-verify at head after the round-032
+  ledger restore (`d13dcce7`)
 
 ```
 WP-5.1.4 verify
-  gate: bash tools/verify.sh -> exit 0 (20 of 20 checks ok)
+  gate: bash tools/verify.sh -> exit 0 (20 of 20 checks ok, VERIFY PASSED, no GATE FAILED line)
   before: tests/backend/rust-threads.test.ts + tests/backend/cpp-threads.test.ts
-          at base 2c223706 (worktree, the two test files + tests/fixtures/sync-threads
-          copied from 978cb8a0) -> fail (as expected):
-          tsc exit 2 — `tests/backend/rust-threads.test.ts(99,8): error TS2307: Cannot find
-          module '../../src/backend/rust/concurrency.js'`,
-          `TS2305: Module '"../../src/backend/rust/runtime.js"' has no exported member
-          'RUST_CONCURRENCY_SOURCE'` (and the same two errors on the C++ side);
-          node --test exit 1 — `# tests 2 / # pass 0 / # fail 2`, first failure
-          `not ok 2 - .../dist/tests/backend/rust-threads.test.js` —
-          `Error [ERR_MODULE_NOT_FOUND]: Cannot find module
-          '.../dist/src/backend/rust/concurrency.js'`
-  after:  same two files at head e6f43c75 -> exit 0,
-          `# tests 40 / # pass 38 / # fail 0 / # skipped 2` (the two compile-and-run
-          subtests skip: no rustc / g++ on PATH — never passed silently)
-  code:   node dist/src/main.js --version -> setuc 0.0.4
+          at 560ad13c (db286072^, worktree, the two head test files + tests/fixtures/sync-threads
+          copied from head) -> fail (as expected): npx tsc -p tsconfig.json exit 2,
+          `tests/backend/cpp-threads.test.ts(104,3): error TS2724: '"../../src/backend/cpp/runtime.js"'
+          has no exported member named 'cppRuntimeSource'`,
+          `tests/backend/rust-threads.test.ts(107,3): error TS2724: '"../../src/backend/rust/runtime.js"'
+          has no exported member named 'rustRuntimeSource'`;
+          node --test exit 1, `# tests 2 / # pass 0 / # fail 2`, `not ok 1 - .../cpp-threads.test.js`,
+          `not ok 2 - .../rust-threads.test.js`
+  after:  same two files at head a3a357c4 -> exit 0
+          (rust: `# tests 21 / # pass 20 / # fail 0 / # skipped 1`;
+           cpp:  `# tests 22 / # pass 21 / # fail 0 / # skipped 1` — the compile-and-run subtest
+           skips on both: no rustc / g++ on PATH, never passed silently)
+  code:   node dist/src/main.js --version -> setuc 0.0.4 (exit 0)
   failed checks: none
 ```
 
-## Gate — `bash tools/verify.sh` on ai/phase-4-5 @ e6f43c75
+## Gate — `bash tools/verify.sh` on ai/phase-4-5 @ a3a357c4
 
-Exit 0, result line `VERIFY PASSED`, 20 of 20 checks ok, 0 `GATE FAILED` lines: node >= 20
-(v20.20.2); registry in sync with the plan docs; docs/setu-plan internally consistent; docs
-outside the plan consistent; docs site links; public site; HEAD authored as the owner (Vivek
-Chaudhary <vivekchaudhary.b@gmail.com>); ledger valid (190 entries, 0 missing, 0 invalid
-status); tsc --noEmit; tsc build; node --test (2502 tests, 2494 pass, 8 skipped, 0 fail, 0
-cancelled); fleet owner check; fleet metrics; diagnostic style + the three catalogue sync
-checks; real-program token benchmark; determinism — byte-identical rebuild
-6cfb63d38a637bba2cd6a791306f7c364f892e074e6f87dba6d42c40f7b09598.
-
-The gate's `node --test` run includes the acceptance tests:
-`ok 132 - cpp threads: the fixture inventory`, `ok 133 - cpp threads: emitter`,
-`ok 134 - cpp threads: the concurrency mapping`, `ok 135 - cpp threads: an unmapped method is
-still reported`, `ok 136 - cpp threads: the shim splice`; `ok 377 - rust threads: the fixture
-inventory`, `ok 378 - rust threads: emitter`, `ok 379 - rust threads: the concurrency
-mapping`, `ok 380 - rust threads: the Send limit is reported, not faked`, `ok 381 - rust
-threads: the shim splice`.
+Wall clock 4 m 01 s, exit 0, result line `VERIFY PASSED`, 20 `ok:` lines, no `GATE FAILED`.
+Checks: node >= 20 (v20.20.2); registry in sync; docs/setu-plan consistent; docs outside the
+plan consistent; docs site links; public site; HEAD authored as the owner; ledger valid;
+tsc --noEmit; tsc build; node --test (2538 tests, 2530 pass, 0 fail, 8 skipped); fleet owner
+check; fleet metrics; diagnostic style + the three catalogue sync checks; real-program token
+benchmark; determinism — byte-identical rebuild
+d9f9f9504d5a73d89480bb50239ea600552fd11c3d9a185dab98ff724edb739e.
 
 ## Before / after evidence
 
-- **Before:** detached worktree at 2c223706 (978cb8a0^), `tests/backend/rust-threads.test.ts`,
-  `tests/backend/cpp-threads.test.ts` and `tests/fixtures/sync-threads/*` copied from 978cb8a0.
-  `npx tsc -p tsconfig.json` -> exit 2, 8 errors, all in the two new test files:
-  `TS2307: Cannot find module '../../src/backend/rust/concurrency.js'`,
-  `TS2305: Module '"../../src/backend/rust/runtime.js"' has no exported member
-  'RUST_CONCURRENCY_SOURCE'`, and the C++ equivalents
-  (`'../../src/backend/cpp/concurrency.js'`, `'CPP_CONCURRENCY_SOURCE'`,
-  `'CPP_CONCURRENCY_HEADERS'`). The emitted `dist/tests/backend/*-threads.test.js` were run:
-  `node --test dist/tests/backend/rust-threads.test.js dist/tests/backend/cpp-threads.test.js`
-  -> exit 1, `# tests 2 / # pass 0 / # fail 2`:
-  - `not ok 1 - .../dist/tests/backend/cpp-threads.test.js` — ERR_MODULE_NOT_FOUND
-    (`dist/src/backend/cpp/concurrency.js`);
-  - `not ok 2 - .../dist/tests/backend/rust-threads.test.js` — ERR_MODULE_NOT_FOUND
-    (`dist/src/backend/rust/concurrency.js`).
-  Both new test files are red at the base.
-- **After:** on ai/phase-4-5 @ e6f43c75, `node --test
-  dist/tests/backend/rust-threads.test.js dist/tests/backend/cpp-threads.test.js` -> exit 0,
-  `# tests 40 / # pass 38 / # fail 0 / # skipped 2`:
-  - `cpp threads: emitter` — the emitted C++ contains the expected text, emits no diagnostic,
-    names the `std::thread` and `std::mutex` primitives, is structurally sound;
-  - `rust threads: emitter` — the emitted Rust contains the expected text, emits no
-    diagnostic, is structurally sound;
-  - `cpp threads: the concurrency mapping` / `rust threads: the concurrency mapping` — every
-    std.sync member maps to its emitted form;
-  - `cpp threads: an unmapped method is still reported`;
-  - `rust threads: the Send limit is reported, not faked` — a closure argument to
-    `Thread.spawn` is E9102 naming the target;
-  - `cpp threads: the shim splice` / `rust threads: the shim splice` — the concurrency shim
-    is spliced only when the module uses std.sync (byte-identical text otherwise);
-  - the two compile-and-run subtests (`the emitted Rust compiles with rustc and prints the
-    expected output # SKIP no rustc on PATH`, C++ `g++` likewise) are skipped because neither
-    toolchain is on PATH — skipped, not passed.
+- **Before:** detached worktree at 560ad13c (db286072^) with the head's
+  `tests/backend/rust-threads.test.ts`, `tests/backend/cpp-threads.test.ts` and
+  `tests/fixtures/sync-threads/` copied in. `npx tsc -p tsconfig.json` -> exit 2, 2 errors
+  (TS2724 on `rustRuntimeSource` and `cppRuntimeSource`); `node --test` -> exit 1,
+  `# tests 2 / # pass 0 / # fail 2`. The runtime-source helpers the round-028 fix added
+  (`rustRuntimeSource`, `cppRuntimeSource`) are what the head tests name.
+- **After:** on ai/phase-4-5 @ a3a357c4, `node --test dist/tests/backend/rust-threads.test.js
+  dist/tests/backend/cpp-threads.test.js` -> exit 0: rust 21 tests / 20 pass / 0 fail / 1 skipped,
+  cpp 22 tests / 21 pass / 0 fail / 1 skipped. The suites cover the brief's acceptance line
+  ("same program runs on both"): one fixture emitted by `emitRustModule` and `emitCppModule`,
+  the emitted text names `std::thread`, the emitted output passes the suite's structural check
+  (the repo has no Rust/C++ parser, so the brief's "re-parse with the target's own parser" is a
+  structural check, as the test header states), the std.sync mapping
+  table is complete and every helper it names is one the shim defines, the Send limit is E9102
+  naming the target, and the shim is spliced only for std.sync modules. Note: the test titles
+  are "rust threads: …" / "cpp threads: …" (emitter, concurrency mapping, Send limit, shim
+  splice), not the brief's literal title "backend emit: same program runs on both" — the
+  acceptance line is the suite's stated subject.
+- **Fix round 1 at head:** the round-028 fix (db286072) is present: the C++ channel capacity 0
+  rendezvous (`04-rendezvous.setu` fixture) and the std.sync helpers on the `runtime: none`
+  path ("a std.sync module emitted with runtime: none records the helpers it needs").
 
 ## Code run
 
 - `node dist/src/main.js --version` -> `setuc 0.0.4` (exit 0).
-- No other command is named by the brief.
+- The brief names no CLI command.
 
 ## Scope check
 
-- 978cb8a0 touches `src/backend/rust/concurrency.ts`, `src/backend/cpp/concurrency.ts` (new
-  mapping tables), `src/backend/rust/{emit,runtime}.ts`,
-  `src/backend/cpp/{emit,runtime}.ts`, `tests/backend/{rust,cpp}-threads.test.ts`,
-  `tests/fixtures/sync-threads/*` and `CHANGELOG.md` (one line). No `docs/setu-plan/**` edit,
-  no new E-code (the closure-to-Thread.spawn limit uses the backend's existing E9102), no new
-  dependency, does not touch `src/concurrency/check.ts`.
-- The brief's open questions stand and are recorded, not answered: no plan page exists; the
-  HIR has no spawn/channel node so the fixtures use the member-call spelling; Rust's erased
-  `V` is not `Send` so a closure cannot cross `std::thread` (reported E9102); the compile
-  subtest skips without rustc / g++.
-- Out of scope, untouched: the std.sync module itself (WP-5.1.1–5.1.3), the other backends'
-  thread rows, the thread pool (WP-5.2.x), parallel matmul (WP-5.3.x), atomics (WP-5.4.x),
-  determinism (WP-5.5.x), any plan document.
-
-## Ledger note
-
-The review lane's commit 2c223706 (round 027) rewrote `ops/ledger.json` from a stale snapshot
-and reverted WP-5.1.1 from `verified` to `implemented` (and WP-4.4.4 / WP-4.5.1 from `merged`
-to `reviewed`). The verify lane re-verified WP-5.1.1 at head e6f43c75 in the same round (see
-`ops/verifies/WP-5.1.1.md`) and set it back to `verified`. The other reverted entries are
-outside the verify lane's write scope and are reported here, not patched.
+- Out of scope, untouched: the std.sync module (WP-5.1.1–5.1.3), the thread pool (WP-5.2.x),
+  parallel matmul (WP-5.3.x), the concurrency checker `src/concurrency/check.ts`, any plan
+  document under `docs/setu-plan/**`.
 
 ## Verdict
 
-**verified** — gate green, both new acceptance tests fail at base 2c223706 and pass at head
-e6f43c75, CLI runs.
+**verified** — gate green, fails-before / passes-after proven, CLI runs.

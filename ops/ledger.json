@@ -1675,20 +1675,20 @@
    "area": "typecheck",
    "title": "WP-4.5.2 - Borrow rules",
    "estimate": "3 engineer-days",
-   "status": "verified",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 18,
-   "note": "gate green"
+   "cycle": 28,
+   "note": "already on main (round 028 head 7d9e8d7e; main's blobs identical to ai/phase-4-5 — review WP-4.5.2.md diff note); ledger regressed to reviewed by 1fbc04d0 — repaired round 029 integrate"
   },
   "WP-4.5.3": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.3 - Pass to a kernel",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "needs-fix",
    "branch": "ai/phase-4-5",
    "cycle": 19,
-   "note": "gate green"
+   "note": "review: BLOCK — src/typecheck/check.ts:1308 fieldReadType accepts a data field whose type is buffer/buffer_view, so fn k(w: buffer[float]) -> buffer[float] { w.data } + k(v) is accepted (0 diagnostics); the borrow leaves the call"
   },
   "WP-4.5.4": {
    "phase": 4,
@@ -1705,10 +1705,10 @@
    "area": "stdlib-sync",
    "title": "WP-5.1.1 - Thread spawn and join",
    "estimate": "3 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 21,
-   "note": "review: SHIP"
+   "cycle": 28,
+   "note": "already on main at 4e6729c6 (round 028 integrate); ledger regressed to reviewed by 1fbc04d0 — repaired round 029 integrate"
   },
   "WP-5.1.2": {
    "phase": 5,
@@ -1735,80 +1735,80 @@
    "area": "stdlib-sync",
    "title": "WP-5.1.4 - Backend emit",
    "estimate": "2 engineer-days",
-   "status": "needs-fix",
+   "status": "verified",
    "branch": "ai/phase-4-5",
    "cycle": 27,
-   "note": "review: BLOCK - src/backend/cpp/runtime.ts:461 (capacity-0 channel send deadlocks; Rust maps to rendezvous) and src/backend/rust/runtime.ts:1075 + src/backend/cpp/runtime.ts:120 (concurrency shim missing on runtime:none path)"
+   "note": "gate green (verify.sh exit 0, 2538 tests, 0 fail, 20/20 checks); fails-before at 560ad13c (TS2724 rustRuntimeSource/cppRuntimeSource) / passes-after at head (rust 21 tests, cpp 22 tests, 0 fail, 2 skipped compile subtest - no rustc/g++); round 034 verify, ops/verifies/WP-5.1.4.md"
   },
   "WP-5.2.1": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.2.1 - Pool",
    "estimate": "3 engineer-days",
-   "status": "verified",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
-   "cycle": 28,
-   "note": "gate green"
+   "cycle": 34,
+   "note": "fix round 2: failSlot lifted onto the Slot; #drain treats a dead reply as a slot failure (alive=false, failure recorded, every done word in slot.inflight raised) so a job queued behind a dead worker wakes with the death; join waits in 50 ms slices and drains between them, so the queued job joined first also wakes; tests/stdlib/sync/pool.test.ts: the dead-worker test joins the queued job too plus a case that joins it first (6 tests)"
   },
   "WP-5.2.2": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.2.2 - Work-stealing queue",
    "estimate": "4 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.2 (high), 03-stdlib/sync.md, 01-language/reference/parallel-for.md, 04-backends threads rows; no plan page exists"
+   "note": "gate green"
   },
   "WP-5.2.3": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.2.3 - Physical core default",
    "estimate": "1 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.2 (high), 03-stdlib/sync.md, 03-stdlib/os.md, 04-backends threads rows; no plan page exists"
+   "cycle": 29,
+   "note": "gate green (verify.sh exit 0); fails-before at c8b7b8bc (TS2305 no exported member availableCoreCount) / passes-after at head (3 tests, 3 pass); round 034 verify after fix round 1, ops/verifies/WP-5.2.3.md"
   },
   "WP-5.2.4": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.2.4 - Thread-count flag",
    "estimate": "1 engineer-days",
-   "status": "briefed",
+   "status": "needs-fix",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written (round 013)"
+   "cycle": 30,
+   "note": "review: BLOCK - src/stdlib/sync/threads.ts:126-128 with src/cli.ts:1143 and src/stdlib/sync/pool.ts:236 (flag never reaches the pool: nothing in src/ reads activeThreadCount(), Pool.new() defaults to defaultPoolSize()), tests/cli/thread-flag.test.ts:57 (vacuous 'reaches the pool' assertion), src/cli.ts:211-213 + CHANGELOG.md:7 (help promises pool size it does not set), src/cli.ts:212-213 ('physical core count' is a logical count)"
   },
   "WP-5.3.1": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.3.1 - Row split",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written (round 013)"
+   "cycle": 31,
+   "note": "review: SHIP"
   },
   "WP-5.3.2": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.3.2 - Chunk sizing",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written (round 013)"
+   "cycle": 32,
+   "note": "gate green (verify.sh exit 0); fails-before at 2454e5f6 (TS2307 no module src/stdlib/num/chunk.js) / passes-after at head (4 tests, 4 pass); round 034 verify, ops/verifies/WP-5.3.2.md"
   },
   "WP-5.3.3": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.3.3 - Parallel reduction",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written"
+   "cycle": 33,
+   "note": "gate green (verify.sh exit 0); fails-before at b82bcf5e (TS2307 no module src/stdlib/num/reduce.js) / passes-after at head (4 tests, 4 pass); round 034 verify, ops/verifies/WP-5.3.3.md"
   },
   "WP-5.3.4": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T16:43:26Z",
+ "updated_at": "2027-01-01T18:55:57Z",
  "order": [
   "WP-001",
   "WP-002",

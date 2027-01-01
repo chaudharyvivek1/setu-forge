@@ -196,6 +196,41 @@ fn run(a: buffer[float], v: buffer_view[float]) -> float { k(v) }
     ["E4004: Found `buffer_view[float]`, expected `buffer[float]`."],
   );
 
+  // A method taken as a value is an escape: `let f = w.leak` reads a member that is a method,
+  // not a field, so the borrow leaves the call through `f`.
+  const methodValue = typeCheckSource(`${head}
+impl buffer {
+  fn leak(self: buffer[float]) -> buffer[float] { self }
+}
+
+fn k(w: buffer[float]) -> buffer[float] {
+  let f = w.leak
+  f()
+}
+
+fn run(a: buffer[float], v: buffer_view[float]) -> buffer[float] { k(v) }
+`);
+  assert.deepEqual(methodValue.frontendDiagnostics, []);
+  assert.deepEqual(
+    methodValue.diagnostics.map((diagnostic) => `${diagnostic.code}: ${diagnostic.detail}`),
+    ["E4004: Found `buffer_view[float]`, expected `buffer[float]`."],
+  );
+
+  // A lambda that captures the parameter is an escape: the closure holds the view after the
+  // call returns.
+  const captured = typeCheckSource(`${head}
+fn k(w: buffer[float]) -> fn() -> int {
+  fn() { w.size }
+}
+
+fn run(a: buffer[float], v: buffer_view[float]) -> fn() -> int { k(v) }
+`);
+  assert.deepEqual(captured.frontendDiagnostics, []);
+  assert.deepEqual(
+    captured.diagnostics.map((diagnostic) => `${diagnostic.code}: ${diagnostic.detail}`),
+    ["E4004: Found `buffer_view[float]`, expected `buffer[float]`."],
+  );
+
   // A callee that only reads the parameter is still accepted.
   const readsOnly = typeCheckSource(`${head}
 fn k(w: buffer[float]) -> int {

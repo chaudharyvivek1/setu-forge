@@ -9,6 +9,7 @@
  *   01-counter.setu        a mutex-guarded counter incremented in a spawned thread, joined
  *   02-spawn-closure.setu  Thread.spawn applied to a closure instead of a named function
  *   03-channels.setu       channel[int](capacity: n): send, recv, close
+ *   04-rendezvous.setu     channel[int](capacity: 0): the unbuffered rendezvous channel
  *
  * ## What the HIR can carry
  *
@@ -100,6 +101,7 @@ import {
   CPP_RUNTIME_HEADERS,
   CPP_RUNTIME_NAMESPACE,
   CPP_RUNTIME_SOURCE,
+  cppRuntimeSource,
 } from "../../src/backend/cpp/runtime.js";
 import { lower as lowerCstToAst } from "../../src/frontend/cst-to-ast.js";
 import { lex } from "../../src/frontend/lexer.js";
@@ -113,7 +115,12 @@ const FIXTURES = join(here, "..", "..", "..", "tests", "fixtures", "sync-threads
 
 /** Every fixture of this package, in the order the test walks them. The Rust test walks the same
  *  list, because the two backends are handed the same program. */
-const FIXTURE_NAMES = ["01-counter.setu", "02-spawn-closure.setu", "03-channels.setu"];
+const FIXTURE_NAMES = [
+  "01-counter.setu",
+  "02-spawn-closure.setu",
+  "03-channels.setu",
+  "04-rendezvous.setu",
+];
 
 /** What the emitted program of the acceptance fixture prints, on both backends: the counter the
  *  thread incremented three times under the mutex, then the word the joined main prints. */
@@ -148,6 +155,13 @@ const EXPECTED_TEXT: Readonly<Record<string, readonly string[]>> = {
     "const std::int64_t a = c.recv();",
     "c.close();",
   ],
+  // Capacity 0 is the rendezvous channel: the shim's Channel handles it with a handoff slot, the
+  // same rendezvous the Rust target gets from sync_channel(0).
+  "04-rendezvous.setu": [
+    "const setu_rt::Channel<std::int64_t> c = setu_rt::channel_new<std::int64_t>(std::int64_t(0));",
+    "c.close();",
+    "setu_rt::print(std::string(\"closed\"));",
+  ],
 };
 
 /** The diagnostics each fixture emits. Every one of them is clean on this target: unlike the Rust
@@ -156,6 +170,7 @@ const EXPECTED_CODES: Readonly<Record<string, readonly string[]>> = {
   "01-counter.setu": [],
   "02-spawn-closure.setu": [],
   "03-channels.setu": [],
+  "04-rendezvous.setu": [],
 };
 
 /** The marker the concurrency helpers of the shim start with. */
@@ -536,6 +551,37 @@ test("cpp threads: the shim splice", async (t) => {
       cppUsesSync(hirOf(["fn double(x: int) -> int {", "  x * 2", "}", "print(double(4))"].join("\n"))),
       false,
     );
+  });
+
+  await t.test("a capacity-0 channel is a rendezvous, not a deadlock", () => {
+    // capacity 0 is the unbuffered channel: the shim hands the value to a waiting receiver
+    // instead of waiting for room in a queue of size 0, the form Rust's sync_channel(0) has.
+    assert.ok(CPP_CONCURRENCY_SOURCE.includes("if (capacity_ == 0) {"));
+    assert.ok(CPP_CONCURRENCY_SOURCE.includes("std::optional<T> handoff_;"));
+    // The fixture's emitted module asks for the capacity-0 channel the shim now handles.
+    const code = emitFixture("04-rendezvous.setu").code;
+    assert.ok(
+      code.includes("setu_rt::channel_new<std::int64_t>(std::int64_t(0))"),
+      "capacity 0 must be emitted as a channel of capacity 0",
+    );
+    assert.deepEqual(emitFixture("04-rendezvous.setu").diagnostics, []);
+  });
+
+  await t.test("a std.sync module emitted with runtime: none records the helpers it needs", () => {
+    const none = emitCppModule(hirOf(readFileSync(join(FIXTURES, "01-counter.setu"), "utf8")), {
+      runtime: "none",
+    });
+    assert.ok(!none.code.includes("namespace setu_rt {"), "the inline shim must be absent");
+    assert.ok(
+      none.code.includes("cppRuntimeSource({ concurrency: true })"),
+      "the emitted file must name the runtime source that carries the concurrency helpers",
+    );
+    assert.ok(cppRuntimeSource({ concurrency: true }).includes("class Channel {"));
+    assert.ok(!CPP_RUNTIME_SOURCE.includes("class Channel {"));
+    assert.equal(cppRuntimeSource(), CPP_RUNTIME_SOURCE);
+    // A module that uses no std.sync construct is untouched: no note, same text as before.
+    const plain = emitCppModule(hirOf("print(1)\n"), { runtime: "none" });
+    assert.ok(!plain.code.includes("cppRuntimeSource"));
   });
 
   await t.test("the emitter is deterministic", () => {
