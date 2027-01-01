@@ -1845,10 +1845,10 @@
    "area": "stdlib-sync",
    "title": "WP-5.4.3 - Backend emit",
    "estimate": "2 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 46,
-   "note": "review: SHIP (round 046 review record stands, no src change since 86be4c01; status restored after verify commit f9822af2 wrote verified over reviewed)"
+   "cycle": 49,
+   "note": "merged on main c1efea68 (round 049 integrate)"
   },
   "WP-5.4.4": {
    "phase": 5,
@@ -1885,23 +1885,23 @@
    "area": "numeric",
    "title": "WP-5.5.3 - Repro test",
    "estimate": "1 engineer-days",
-   "status": "implemented",
+   "status": "verified",
    "branch": "ai/phase-4-5",
    "cycle": 46,
-   "note": "implemented (3191d074): tests/stdlib/num/repro.test.ts — fixed input/weights/seed through dotParallel per vocab row + sampleToken over Rand.fromSeed, run twice and compared: equal at 1 and 4 threads and across them, a different seed differs, golden [1,6,0,1] kept as regression (T-049); 2 tests. Status restored after verify commit f9822af2 clobbered implemented -> briefed; deliverables on ai/phase-4-5, gate green"
+   "note": "verified (round 049): gate green on ai/phase-4-5 @ 8937ec80 (VERIFY PASSED, 23 ok, 2612 tests / 2602 pass / 0 fail); repro.test.ts absent at base 86be4c01, passes 2/2 at head, seed change differs, golden [1,6,0,1] pinned"
   },
   "WP-5.5.4": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.5.4 - Document the guarantee",
    "estimate": "1 engineer-days",
-   "status": "implemented",
+   "status": "verified",
    "branch": "ai/phase-4-5",
    "cycle": 46,
-   "note": "implemented (55ba25f0): docs/guides/determinism.md — what is and is not deterministic (principles 5 / VER-009 byte-identical build, same tokens at any thread count WP-5.5.1 + WP-5.5.2, replay VER-010 / T-049, seeded randomness), Owner link to WP-5.5.4; guides index + docs/README count + site rebuilt; tests/docs/determinism.test.ts 1 test. Status restored after verify commit f9822af2 clobbered implemented -> briefed; deliverables on ai/phase-4-5, gate green"
+   "note": "verified (round 049): gate green on ai/phase-4-5 @ 8937ec80 (VERIFY PASSED, 23 ok, 2612 tests / 2602 pass / 0 fail); determinism.test.ts fails at base 3191d074 (guide missing), passes 1/1 at head; docs/guides/determinism.md GUIDE-005 with WP-5.5.4 owner link"
   }
  },
- "updated_at": "2027-01-01T22:46:28Z",
+ "updated_at": "2027-01-01T23:01:51Z",
  "order": [
   "WP-001",
   "WP-002",
