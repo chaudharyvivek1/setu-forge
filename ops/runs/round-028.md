@@ -21,4 +21,4 @@
 - `python3 tools/cycle.py deadline` → 1214633s left (~14.1 days), exit 0 — not over. Round bumped 28 → 29.
 
 ## Drive
-- pending mirror
+- mirrored: overwritten in place — `state/latest.json` (16s09jnkx8LsN78OBuRlDerReGPb1AYH4), `ledger/latest.json` (1pv1zX_i_4OzQqV7BJ1g2agXL6rCkRFeu); new — `state/state-round-028.json` (1eSkizQ43yZrKm_D7Ws18kXUYihEaE_5p), `ledger/ledger-round-028.json` (1wIKOhgbxRhopkVQnjvqGV4zV9wsN45oD), `reports/round-028.md` (1NjRA8nTgNbEWhxt1AmLIABgKcAKlWTn9).
