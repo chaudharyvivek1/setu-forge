@@ -1565,10 +1565,10 @@
    "area": "stdlib-fs",
    "title": "WP-4.2.3 - read_at",
    "estimate": "1 engineer-days",
-   "status": "needs-fix",
+   "status": "verified",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "no test: read-at.test.ts passes at base f25fe978 (4/4) — the closeSync fix has no failing-first regression test; fix itself confirmed by probe"
+   "note": "gate green; regression test red at 1a49b074 (EIO probe), 5/5 green at head"
   },
   "WP-4.2.4": {
    "phase": 4,
@@ -1605,9 +1605,9 @@
    "area": "stdlib-io",
    "title": "WP-4.3.3 - String read",
    "estimate": "1 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 13,
+   "cycle": 18,
    "note": "review: SHIP — ops/reviews/WP-4.3.3.md"
   },
   "WP-4.3.4": {
@@ -1685,20 +1685,20 @@
    "area": "typecheck",
    "title": "WP-4.5.3 - Pass to a kernel",
    "estimate": "2 engineer-days",
-   "status": "implemented",
+   "status": "verified",
    "branch": "ai/phase-4-5",
    "cycle": 19,
-   "note": "feat(typecheck) 6f66e9ce on ai/phase-4-5: a call argument of type buffer_view[U] is accepted where the parameter is an owned buffer[T] when U unifies with T (unifyBufferViewArgument in src/typecheck/check.ts, argument position only); tests/stdlib/memory/kernel-view.test.ts 2 tests; gate green round 19 (verify.sh exit 0, 2446 tests 0 fail)"
+   "note": "gate green; kernel-view red at 57b6cdc6 (E4004 Found buffer_view[float]), 2/2 green at head"
   },
   "WP-4.5.4": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.4 - Copy-count test",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib io + memory, borrow-checker; no plan page exists"
+   "cycle": 20,
+   "note": "feat(stdlib-memory) 4d69871f on ai/phase-4-5: copy counter src/stdlib/memory/copy-count.ts (recordCopy/copyCount/copySites/resetCopyCount), recorded by Arena.read and HeapAllocator.read; tests/stdlib/memory/copy-count.test.ts 2 tests (zero copies in a forward pass over a mapped GGUF fixture through tensorView+bufferView windows; an allocating read is counted); no 10M model or forward pass in the repo (brief open question) so the fixture is a 2-tensor test-local model; gate green round 20 (verify.sh exit 0, 20/20 checks, 2449 tests 0 fail)"
   },
   "WP-5.1.1": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T13:50:35Z",
+ "updated_at": "2027-01-01T14:04:51Z",
  "order": [
   "WP-001",
   "WP-002",

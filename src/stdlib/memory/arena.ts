@@ -53,6 +53,8 @@
  * allocators, which this package does not replace. Nothing in the compiler calls this module yet.
  */
 
+import { recordCopy } from "./copy-count.js";
+
 /** The null pointer: never a live block. Bytes `0 .. 7` of the arena are reserved for it. */
 export const NULL_POINTER = 0;
 
@@ -137,6 +139,7 @@ export class Arena {
   read(ptr: number, length: number, offset = 0): Uint8Array {
     const size = this.blockAt(ptr, "read");
     this.checkRange(size, offset, length, "read");
+    recordCopy(`arena.read(ptr=${ptr}, length=${length})`);
     return this.buffer.slice(ptr + offset, ptr + offset + length);
   }
 

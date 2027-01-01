@@ -1,72 +1,72 @@
 # WP-4.2.3 verify
 
-- **Package:** WP-4.2.3 — read_at (stdlib-fs, phase 4) — re-verify after fix round 1
-- **Branch:** `ai/phase-4-5` (shared branch, head a64e757a)
-- **Fix commit:** 1ae8a7a1 (base f25fe978); the package was first implemented in 4e1c52b0
-  (verified round 014) and blocked by the review lane in round 018
-- **Verified:** 2027-01-01, round 019, verify lane
+- **Package:** WP-4.2.3 — read_at (stdlib-fs, phase 4) — re-verify after fix round 2
+- **Branch:** `ai/phase-4-5` (shared branch, head 061f36bc)
+- **Change under test:** the guarded `closeSync` in 60eed91b (parent 1a49b074; the unguarded
+  form is also present at 6398a96b) plus the regression test 7a17078a (parent ddfaf514)
+- **Verified:** 2027-01-01, round 020, verify lane
 
 ```
 WP-4.2.3 verify
   gate: bash tools/verify.sh -> exit 0 (20 of 20 checks ok)
-  before: tests/stdlib/fs/read-at.test.ts -> pass at base f25fe978 (4 of 4) — BAD: no failing-first evidence, the fix commit adds no test
-  after:  tests/stdlib/fs/read-at.test.ts -> pass (exit 0, `# tests 4 / # pass 4 / # fail 0`)
+  before: tests/stdlib/fs/read-at.test.ts (head copy, base source 1a49b074) -> fail (as expected)
+          exit 1, `# tests 5 / # pass 4 / # fail 1`, `not ok 5 - read_at: a failing close does not
+          throw out of readAt`, `error: 'EIO probe: close failed'` / `code: 'EIO'`
+  after:  tests/stdlib/fs/read-at.test.ts -> pass (exit 0, `# tests 5 / # pass 5 / # fail 0`)
   code:   node dist/src/main.js --version -> setuc 0.0.4
-  failed checks: no regression test for the fix — read-at.test.ts is green at the base, so nothing in the suite makes closeSync fail
+  failed checks: none
 ```
 
-## Gate — `bash tools/verify.sh` on ai/phase-4-5 @ a64e757a
+## Gate — `bash tools/verify.sh` on ai/phase-4-5 @ 061f36bc
 
 All 20 checks ok, result line `VERIFY PASSED`, exit 0: node >= 20 (v20.20.2); registry in sync;
 docs/setu-plan consistent; docs outside the plan consistent; docs site links; public site; HEAD
-authored as the owner; ledger valid (150 entries); tsc --noEmit; tsc build; node --test (2444
-tests, 2438 pass, 6 skipped, 0 fail); fleet owner check; fleet metrics; diagnostic style + the
+authored as the owner; ledger valid (150 entries); tsc --noEmit; tsc build; node --test (2447
+tests, 2441 pass, 6 skipped, 0 fail); fleet owner check; fleet metrics; diagnostic style + the
 three catalogue sync checks; real-program token benchmark; determinism — byte-identical rebuild
-05696a3c58df261dad0b2ef07de55dee97e5b0b8cfb4d42e1e36a04e1df528f3.
-
-## What was re-verified
-
-The round-018 review blocked WP-4.2.3 on one blocker: `src/stdlib/fs/read-at.ts:168`,
-`closeSync(fd)` unguarded in the `finally`, so a failing close throws out of `readAt` and
-discards the Result. Fix 1ae8a7a1 wraps it: `finally { try { closeSync(fd); } catch { /* the read
-result already decided the outcome */ } }` — the shape `src/stdlib/fs/file.ts:146–150` uses.
-Scope of 1ae8a7a1: `src/stdlib/fs/read-at.ts` only (5 insertions, 1 deletion). No plan edit, no
-other code touched. The two nits of the review are not blockers and are not re-checked here.
+4ad47cb0f12bac74bfd76d145e2b78744ec2c21259a59c4ee4cd6b6a172236fd. (`npm install` ran before the
+gate — node_modules was absent in the fresh clone — so the gate's install step was a no-op.)
 
 ## Before / after evidence
 
-- **Before (the fix):** clean worktree at base f25fe978 (1ae8a7a1^), `npx tsc -p tsconfig.json`
-  -> exit 0, `node --test dist/tests/stdlib/fs/read-at.test.js` -> **exit 0, `# tests 4 / # pass 4
-  / # fail 0`**. The fix commit adds no test, so the acceptance test is green before the change:
-  no failing-first evidence from the suite. The round-018 review said as much — "the blocker at
-  `read-at.ts:168` is not caught by the suite — no test makes `closeSync` fail".
-- **Behaviour probe (mine, not committed, run against both builds):** `node:fs.closeSync` is
-  made to throw EIO (`fs.closeSync = …; syncBuiltinESMExports()`), then `readAt(path, 1008, 16)`
-  on a 1,024-byte file is called —
-  - base f25fe978: `THREW: EIO probe: close failed (EIO)` — the exception leaves `readAt`
-    instead of the Result (the blocker reproduced);
-  - head a64e757a: `returned: ok 16 bytes` — the Result survives the failing close (fix
-    confirmed).
-- **After:** on ai/phase-4-5 @ a64e757a, `node --test dist/tests/stdlib/fs/read-at.test.js` ->
-  exit 0, `# tests 4 / # pass 4 / # fail 0`; also covered by the gate's `node --test` run
-  (2444 tests, 2438 pass, 0 fail).
+- **Before (the fix):** clean worktree at 1a49b074 (60eed91b^) with the head copy of
+  `tests/stdlib/fs/read-at.test.ts` and the base `src/stdlib/fs/read-at.ts` (unguarded
+  `closeSync(fd)` in the `finally`). `npm run build` -> exit 0 (the head test compiles against
+  the base — `syncBuiltinESMExports` and the patched `closeSync` need nothing new in the source).
+  `node --test dist/tests/stdlib/fs/read-at.test.js` -> exit 1, `# tests 5 / # pass 4 / # fail 1`;
+  `ok 1..4`, then `not ok 5 - read_at: a failing close does not throw out of readAt`,
+  `error: 'EIO probe: close failed'`, `code: 'EIO'`. Same result at 6398a96b (also unguarded):
+  `# tests 5 / # pass 4 / # fail 1`, same failing test. So the new regression test is red before
+  the guarded close and green after.
+- **Before (the acceptance test, module absent):** clean worktree at 7e42d266 (6398a96b^, no
+  `src/stdlib/fs/` at all) with the head test copied in: `npm run build` -> `error TS2307: Cannot
+  find module '../../../src/stdlib/fs/read-at.js'`; `node --test` -> exit 1, `# tests 1 / # pass
+  0 / # fail 1`, `ERR_MODULE_NOT_FOUND … dist/src/stdlib/fs/read-at.js`. The acceptance test
+  "read_at: reads the last 16 bytes correctly" is red before the package and green after.
+- **After:** on ai/phase-4-5 @ 061f36bc, `node --test dist/tests/stdlib/fs/read-at.test.js` ->
+  exit 0, `# tests 5 / # pass 5 / # fail 0` — the acceptance test "read_at: reads the last 16
+  bytes correctly", "read_at: a missing path and an offset past the end are IoError Results",
+  "read_at: a short read at the end of the file", "read_at: the arguments are checked" and
+  "read_at: a failing close does not throw out of readAt". Also covered by the gate's
+  `node --test` run (2447 tests, 2441 pass, 0 fail).
 
 ## Code run
 
 - `node dist/src/main.js --version` -> `setuc 0.0.4` (exit 0).
+- No other command is named by the brief.
 
-## Failed check
+## Scope check
 
-- **no regression test.** The code fix is correct (probe above) but nothing in the suite guards
-  it: `tests/stdlib/fs/read-at.test.ts` is 4/4 green at the base f25fe978, so a later change can
-  put the unguarded `closeSync` back with the gate still green. The fix commit 1ae8a7a1 touches
-  only `src/stdlib/fs/read-at.ts` — no test file. Needed: one case in
-  `tests/stdlib/fs/read-at.test.ts` that makes `closeSync` fail (patch `node:fs.closeSync` and
-  `syncBuiltinESMExports()`, then `readAt(path, 1008, 16)` must return a Result and not throw) —
-  red at f25fe978, green at a64e757a.
+- 60eed91b touches `src/stdlib/fs/read-at.ts` only (the `finally` wraps `closeSync(fd)` in
+  try/catch, +5/-1), plus its ledger and round report lines; 7a17078a touches
+  `tests/stdlib/fs/read-at.test.ts` only (+32/-1, one new test). No `docs/setu-plan/**` edit, no
+  new diagnostic code, no new dependency.
+- The round-019 blocker (no failing-first evidence for the guarded close) is closed by 7a17078a:
+  the test makes `node:fs.closeSync` throw EIO and asserts `readAt` still returns the ok Result.
+- Out of scope, untouched: open/file handle (WP-4.2.1), stat (WP-4.2.2), path handling
+  (WP-4.2.4), std.io cursor (4.3), mmap (4.4).
 
 ## Verdict
 
-**needs-fix** — gate green and the fix confirmed by probe, but the fix ships with no test that
-fails before and passes after; the acceptance test is green at the base, so the blocker is not
-guarded by the suite.
+**verified** — gate green, the new regression test fails before the guarded close and passes
+after, the acceptance test is red before the module existed, CLI runs.

@@ -99,6 +99,8 @@
  * is the interface the rest of branch 4.1 is built on.
  */
 
+import { recordCopy } from "./copy-count.js";
+
 /** The null pointer: never a live block. Bytes `0 .. 7` of the heap are reserved for it. */
 export const NULL_POINTER = 0;
 
@@ -291,6 +293,7 @@ export class HeapAllocator implements Allocator {
   read(ptr: number, length: number, offset = 0): Uint8Array {
     const block = this.blockAt(ptr, "read");
     this.checkRange(block, offset, length, "read");
+    recordCopy(`allocator.read(ptr=${ptr}, length=${length})`);
     return this.buffer.slice(ptr + offset, ptr + offset + length);
   }
 
