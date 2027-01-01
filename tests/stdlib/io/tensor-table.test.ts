@@ -244,3 +244,37 @@ test("tensor table: a file with no tensors is an empty ok table", () => {
   assert.equal(result.value.count, 0);
   assert.deepEqual(result.value.tensors, []);
 });
+
+test("tensor table: a metadata array of arrays is an invalid Result, never a throw", () => {
+  // 20,000 nested ARRAY levels (a u32 element type and a u64 count each). A recursive skip
+  // grows the JS call stack once per level and throws RangeError out of a Result-returning
+  // function; the walk must stay a loop and answer with an err value.
+  const depth = 20000;
+  const nested: Uint8Array[] = [];
+  for (let i = 0; i < depth; i += 1) nested.push(u32(9), u64(1)); // GGUF_TYPE_ARRAY, 1 element
+  const bytes = concat([
+    encoder.encode("GGUF"),
+    u32(3),
+    u64(0), // tensor_count
+    u64(1), // metadata_kv_count
+    ggufString("nested.arrays"),
+    u32(9), // GGUF_TYPE_ARRAY
+    ...nested,
+    u32(4), // GGUF_TYPE_UINT32 — a scalar at the bottom of the nest
+    u32(0),
+  ]);
+
+  let thrown: unknown;
+  let result: ReturnType<typeof parseTensorTable> | undefined;
+  try {
+    result = parseTensorTable(bytes);
+  } catch (error) {
+    thrown = error;
+  }
+  assert.equal(thrown, undefined, "parseTensorTable must not throw");
+  assert.equal(result?.tag, "err");
+  if (result?.tag === "err") {
+    assert.equal(result.error.kind, "invalid");
+    assert.equal(result.error.code, "EINVAL");
+  }
+});

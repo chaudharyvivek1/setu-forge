@@ -1565,10 +1565,10 @@
    "area": "stdlib-fs",
    "title": "WP-4.2.3 - read_at",
    "estimate": "1 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green; regression test red at 1a49b074 (EIO probe), 5/5 green at head"
+   "note": "review: SHIP — ops/reviews/WP-4.2.3.md (0 blockers, 4 nits; guarded close fixed and pinned by the regression test)"
   },
   "WP-4.2.4": {
    "phase": 4,
@@ -1655,9 +1655,9 @@
    "area": "stdlib-io",
    "title": "WP-4.4.4 - Tensor view",
    "estimate": "2 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 16,
+   "cycle": 18,
    "note": "review: SHIP — ops/reviews/WP-4.4.4.md (0 blockers, 4 nits; high-risk second pass agrees)"
   },
   "WP-4.5.1": {
@@ -1665,20 +1665,20 @@
    "area": "typecheck",
    "title": "WP-4.5.1 - View type",
    "estimate": "3 engineer-days",
-   "status": "verified",
+   "status": "needs-fix",
    "branch": "ai/phase-4-5",
    "cycle": 17,
-   "note": "gate green"
+   "note": "review: BLOCK — src/stdlib/memory/view.ts:104-106 bytes() returns a writable subarray, so the acceptance line 'read-only (no write path)' is not met and the header at view.ts:27-29 is false; the read-only test at tests/stdlib/memory/view.test.ts:83-103 cannot fail for it"
   },
   "WP-4.5.2": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.2 - Borrow rules",
    "estimate": "3 engineer-days",
-   "status": "verified",
+   "status": "needs-fix",
    "branch": "ai/phase-4-5",
    "cycle": 18,
-   "note": "gate green"
+   "note": "review: BLOCK — src/ownership/check.ts:1113 the member branch of isViewCall takes any x.bufferView(...) for the constructor (a.bufferView(0,8) reports a spurious E6001); src/ownership/check.ts:1125 viewOfTemporary uses placeOfIdent so bufferView(a.x,0,8) reports a temporary and records no borrow"
   },
   "WP-4.5.3": {
    "phase": 4,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T14:16:07Z",
+ "updated_at": "2027-01-01T14:20:21Z",
  "order": [
   "WP-001",
   "WP-002",

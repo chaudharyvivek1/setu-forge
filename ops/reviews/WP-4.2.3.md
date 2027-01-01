@@ -1,57 +1,66 @@
 # WP-4.2.3 review
 
-- **Package:** WP-4.2.3 — read_at (stdlib-fs, phase 4)
-- **Branch:** `ai/phase-4-5` (implementing commit 4e1c52b0, base 7e42d266, reviewed at head 89d011cf)
-- **Reviewed:** 2027-01-01, round 018, review lane (reviewer sub-agent + lane check)
+- **Package:** WP-4.2.3 — read_at (stdlib-fs, phase 4, risk low)
+- **Branch:** `ai/phase-4-5` @ 0e68cd6b — `src/stdlib/fs/read-at.ts` (177 lines), `tests/stdlib/fs/read-at.test.ts` (5 tests)
+- **Reviewed:** 2027-01-01, round 022, review lane — first pass only (risk low,
+  ROADMAP-PHASE-4-5.md:13 `4.2 std.fs | low`)
+- **Re-review:** this package was blocked once (unguarded `closeSync` in the `finally`, review
+  round 018) and fixed in fix round 2 (061f36bc); this pass is of the fixed file.
 
 ## Verdict
 
-**BLOCK** — 1 blocker.
+**SHIP** — 0 blockers.
 
 ## Findings
 
-- [blocker] `src/stdlib/fs/read-at.ts:168` — `closeSync(fd)` sits unguarded in the `finally`
-  block (lines 167–169). A failing `close(2)` (EIO on a network or FUSE filesystem, EBADF, EINTR)
-  throws out of `readAt` and discards the `err(...)` the `catch` at lines 165–166 had already
-  built, so the function can throw where the header at lines 26–29 and 103–106 promises "Nothing
-  here throws", and where fs.md's acceptance line quoted in the brief says "Every function that
-  can fail returns Result, never a panic." The sibling module does it right: `src/stdlib/fs/file.ts:146–150`
-  wraps `closeSync` in `try/catch` and returns an `err` Result. Fix: wrap the close —
-  `finally { try { closeSync(fd); } catch { /* the read result already decided the outcome */ } }`.
-- [nit] `src/stdlib/fs/read-at.ts:90` — `ENOTDIR` is folded into `kind: "not-found"` and the
-  message at line 91 reads "no such file (ENOTDIR)"; a path like `/tmp/x.bin/sub` is not missing,
-  a component is not a directory. Either map it to `kind: "io"` with its own wording or say
-  "not a directory (ENOTDIR)".
-- [nit] `src/stdlib/fs/read-at.ts:97` — the generic message is `${call}: ${path}: ${detail}`
-  where Node's `detail` already contains the path and the syscall ("EACCES: permission denied,
-  open '/x/y'"), so the path appears twice.
+- [nit] `src/stdlib/fs/read-at.ts:53–67` — `Result`, `IoErrorKind` and `IoError` are declared
+  locally while the same shapes exist at `src/stdlib/io/cursor.ts:88–100` and
+  `src/stdlib/path/index.ts:48`; the local `IoErrorKind` widens the cursor's with `"not-found"`
+  and `"io"`. Not a new dependency (node builtins only, `:50`) and the brief puts no shared
+  module in scope, so this is recorded for the integrate pass, not blocking. Fix (later): one
+  shared `Result`/`IoError` module imported by fs, io and path.
+- [nit] `src/stdlib/fs/read-at.ts:87–99` — `ioError(path, error, call)` takes a `call` label
+  that every caller passes as `"read_at"` (`:132`, `:166`); the parameter is dead variation.
+  Fix: drop it and spell the prefix in the format string.
+- [nit] `src/stdlib/fs/read-at.ts:159–164` — the fill loop breaks on a 0-byte `readSync` and
+  returns `buffer.slice(0, filled)` as `ok`, so a read that stops short of `want` is reported
+  as a short read rather than an error. Documented at `:37–41` and tested
+  (`tests/stdlib/fs/read-at.test.ts:101–122`), so it is the stated contract; recording that
+  EOF and a truncated read are indistinguishable here.
+- [nit] `tests/stdlib/fs/read-at.test.ts:124–143` — the "arguments are checked" test covers
+  negative, fractional, `NaN` and `Infinity` offsets/lengths and a directory (`EISDIR`); a
+  non-number argument (`readAt(path, "0", 4)`) is the one refusal shape it does not pin, though
+  `Number.isInteger` at `read-at.ts:111` already refuses it.
 
 ## Scope check
 
-In brief: new file `src/stdlib/fs/read-at.ts` with `readAt(path, offset, n)` → `Result<Uint8Array, IoError>`
-and the brief's own alias `read_at` (line 173); `tests/stdlib/fs/read-at.test.ts` covers the
-acceptance test ("read_at: reads the last 16 bytes correctly", 1,024-byte pattern file,
-`read_at(path, 1008, 16)`), a missing path and an offset past the end as IoError Results, the
-short read at EOF, and the argument checks (negative/fractional/NaN/Infinity offset or n, a
-directory → EISDIR); one `CHANGELOG.md` line (CHANGELOG.md:19). No `docs/setu-plan/**` edit, no
-new dependency (`node:fs` only), no TODO, no commented-out code, no clock or randomness in `src/`.
-The sandbox-root check is left to the path layer and the fs capability, and documented at lines
-50–52. No off-by-one at the EOF/limit edge: `offset === size` is an empty ok read, `offset > size`
-is `out-of-range`, `n = 0` is an empty ok read, a short read returns the bytes that are there.
+In brief: `src/stdlib/fs/read-at.ts:110–174` — `readAt(path, offset, n) ->
+Result<Uint8Array, IoError>`: argument checks `:111–126`, open `:129–133`, `fstat` and the
+directory refusal `:136–144`, the past-the-end refusal `:146–153`, the bounded read
+`:154–164`, the guarded close `:167–173`, and the brief's own alias `read_at` at `:177`.
+Nothing throws out of the function: every failure path returns an `err` Result, and the
+`finally` at `:168–172` swallows a failing `closeSync` (the defect blocked in round 018) with
+the regression test `tests/stdlib/fs/read-at.test.ts:145–176` pinning it. No `mmap`, no cursor,
+no writer, no path layer (out of scope, brief §6). One `CHANGELOG.md` line (CHANGELOG.md:22).
+No `docs/setu-plan/**` edit, no new dependency (node:fs only), no TODO, no commented-out code,
+no clock, no randomness.
 
 Out of brief: none.
 
-Lane checks: tsc build clean; `node --test dist/tests/stdlib/fs/read-at.test.js` -> exit 0, 4 of
-4 pass. The blocker at `read-at.ts:168` is not caught by the suite — no test makes `closeSync`
-fail — so the suite stays green with the throw path present.
+Lane check: `npx tsc -p tsconfig.json` -> exit 0; `node --test
+dist/tests/stdlib/fs/read-at.test.js` -> 5 of 5 pass, 0 fail (re-run at head 0e68cd6b).
 
 ## Verifier block (quoted)
 
 ```
 WP-4.2.3 verify
   gate: bash tools/verify.sh -> exit 0 (20 of 20 checks ok)
-  before: tests/stdlib/fs/read-at.test.ts -> fail (as expected) — tsc: `error TS2307: Cannot find module '../../../src/stdlib/fs/read-at.js'`; `node --test dist/tests/stdlib/fs/read-at.test.js` -> exit 1, `# tests 1 / # pass 0 / # fail 1`, first failure `ERR_MODULE_NOT_FOUND: Cannot find module '.../dist/src/stdlib/fs/read-at.js'`
-  after:  tests/stdlib/fs/read-at.test.ts -> pass (exit 0, `# pass 4 / # fail 0`)
+  before: tests/stdlib/fs/read-at.test.ts (head copy, base source 1a49b074) -> fail (as expected)
+          exit 1, `# tests 5 / # pass 4 / # fail 1`, `not ok 5 - read_at: a failing close does not
+          throw out of readAt`, `error: 'EIO probe: close failed'` / `code: 'EIO'`
+  after:  tests/stdlib/fs/read-at.test.ts -> pass (exit 0, `# tests 5 / # pass 5 / # fail 0`)
   code:   node dist/src/main.js --version -> setuc 0.0.4
   failed checks: none
 ```
+
+(`ops/verifies/WP-4.2.3.md`, verified 2027-01-01 round 020.)

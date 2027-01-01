@@ -254,8 +254,44 @@ function readGgufString(cursor: Cursor): Result<string, IoError> {
 
 /** Skip one metadata value of `type` — the metadata section stands between the header and the
  *  tensor table, and only its size matters here. An array is walked element by element; an
- *  unknown type id is `invalid` rather than a guess at its width. */
+ *  unknown type id is `invalid` rather than a guess at its width. A GGUF array holds scalar or
+ *  string elements, never arrays, so an ARRAY element type is `invalid` and the elements are
+ *  walked in a loop: the depth is bounded by the buffer, not by the JS call stack. */
 function skipMetadataValue(cursor: Cursor, type: number): Result<null, IoError> {
+  if (type !== GGUF_TYPE_ARRAY) return skipScalarValue(cursor, type);
+
+  const typeAt = cursor.position;
+  const elementType = cursor.readU32();
+  if (elementType.tag === "err") return elementType;
+  if (elementType.value === GGUF_TYPE_ARRAY) {
+    return err({
+      kind: "invalid",
+      code: "EINVAL",
+      position: typeAt,
+      message: `parseTensorTable: a metadata array at position ${typeAt} has an ARRAY element type; a GGUF array holds scalar or string elements`,
+    });
+  }
+  const at = cursor.position;
+  const count = cursor.readU64();
+  if (count.tag === "err") return count;
+  if (count.value > BigInt(cursor.remaining)) {
+    return err({
+      kind: "out-of-range",
+      code: "EIO",
+      position: at,
+      message: `parseTensorTable: an array of ${count.value.toString()} elements at position ${at} is past the limit ${cursor.limit}`,
+    });
+  }
+  for (let i = 0; i < Number(count.value); i += 1) {
+    const skipped = skipScalarValue(cursor, elementType.value);
+    if (skipped.tag === "err") return skipped;
+  }
+  return ok(null);
+}
+
+/** Skip one scalar or string metadata value of `type`: its fixed width, or its GGUF string. An
+ *  unknown type id is `invalid` rather than a guess at its width. */
+function skipScalarValue(cursor: Cursor, type: number): Result<null, IoError> {
   switch (type) {
     case GGUF_TYPE_UINT8:
     case GGUF_TYPE_INT8:
@@ -275,26 +311,6 @@ function skipMetadataValue(cursor: Cursor, type: number): Result<null, IoError> 
     case GGUF_TYPE_STRING: {
       const value = readGgufString(cursor);
       return value.tag === "err" ? value : ok(null);
-    }
-    case GGUF_TYPE_ARRAY: {
-      const elementType = cursor.readU32();
-      if (elementType.tag === "err") return elementType;
-      const at = cursor.position;
-      const count = cursor.readU64();
-      if (count.tag === "err") return count;
-      if (count.value > BigInt(cursor.remaining)) {
-        return err({
-          kind: "out-of-range",
-          code: "EIO",
-          position: at,
-          message: `parseTensorTable: an array of ${count.value.toString()} elements at position ${at} is past the limit ${cursor.limit}`,
-        });
-      }
-      for (let i = 0; i < Number(count.value); i += 1) {
-        const skipped = skipMetadataValue(cursor, elementType.value);
-        if (skipped.tag === "err") return skipped;
-      }
-      return ok(null);
     }
     default:
       return err({

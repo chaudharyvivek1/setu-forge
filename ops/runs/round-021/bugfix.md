@@ -42,3 +42,25 @@
 - WP-4.2.3 — no regression test: fixed (on branch since round 019; verified in round 020)
 - WP-4.4.1 — blocker 1, unguarded `closeSync`: fixed
 - WP-4.4.1 — blocker 2, `withMapping` discards the release result: fixed
+
+## WP-4.4.3 — Tensor table (stdlib-io, phase 4) — fix round 1
+
+- **Finding** (`ops/reviews/WP-4.4.3.md`, BLOCK, 1 blocker): `src/stdlib/io/gguf.ts:294` —
+  `skipMetadataValue` recurses on every element of a `GGUF_TYPE_ARRAY` metadata value and never
+  refuses an ARRAY element type, so a malformed file of nested arrays throws
+  `RangeError: Maximum call stack size exceeded` out of `parseTensorTable`.
+- **Fix** (`src/stdlib/io/gguf.ts` only): an ARRAY element type is refused with
+  `kind: "invalid"`, `code: "EINVAL"`; the scalar and string cases moved to `skipScalarValue`
+  and the array elements are walked in a loop — no recursion, depth bounded by the buffer.
+- **Test:** one new case in `tests/stdlib/io/tensor-table.test.ts` — "tensor table: a metadata
+  array of arrays is an invalid Result, never a throw": 20,000 nested ARRAY levels. Red before
+  the fix (`not ok 5`, `RangeError: Maximum call stack size exceeded`), green after
+  (`# tests 5 / # pass 5 / # fail 0`). No existing test weakened, no plan edit, no refactoring.
+- **Verdict:** **fixed** — package set `implemented` (back to verify). The 6 nits were not
+  blockers and were left alone (one finding, one change).
+
+## Ledger note
+
+WP-4.4.1 was set `implemented` in this round, then the round-020 ledger merge pulled in by the
+remote (`5d6dd981`) took the older entry and reset it to `needs-fix`; it is set `implemented`
+again here.
