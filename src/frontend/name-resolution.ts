@@ -143,6 +143,10 @@ export const PRELUDE_ITEMS: readonly string[] = [
   "ln",
   "cos",
   "sin",
+  // LANG-077 (WP-5.4.1): `atomic[T]`, the atomic type of atomic.md, is a standard generic
+  // type in the prelude scope like `list` and `map`, so `let counter: atomic[int] = 0` resolves.
+  // Last in the list, so the symbol ids of the items above do not move.
+  "atomic",
 ];
 
 /** One item an imported module exports, as the import resolver (PASS-005) records it. */

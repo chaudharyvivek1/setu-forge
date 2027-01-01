@@ -28,12 +28,13 @@ sym 26 sqrt preludeItem public prelude
 sym 27 ln preludeItem public prelude
 sym 28 cos preludeItem public prelude
 sym 29 sin preludeItem public prelude
-sym 30 total fn private module
+sym 30 atomic preludeItem public prelude
 sym 31 total fn private module
+sym 32 total fn private module
 # bindings: span name -> symbol role scope
-bind 55-78 total -> 30 declaration 1
+bind 55-78 total -> 31 declaration 1
 bind 69-72 int -> 1 use 2
-bind 80-103 total -> 31 declaration 1
+bind 80-103 total -> 32 declaration 1
 bind 94-97 int -> 1 use 4
 # diagnostics: code span detail
 diag E3003 80-103 `total` is already declared in this module as a fn

@@ -28,21 +28,21 @@
  * never clamped and never rounded. A refused value is a LockError Result — `kind: "invalid"`,
  * `code: "ELOCK"`, a message — and never a throw (`sync.md` "Every function that can fail
  * returns Result, never a panic"). No flag at all is not a failure: the default is the
- * physical-core default of WP-5.2.3, `defaultPoolSize()` in `cores.ts`.
+ * CPU-count default of WP-5.2.3, `defaultPoolSize()` in `cores.ts` — a logical (available) CPU
+ * count, affinity- and container-quota aware.
  *
  * Where the count goes
  * --------------------
  * `setThreadCount` records the count in the process (`activeThreadCount()` reads it back, and
  * falls back to `defaultPoolSize()` when no flag was given). The CLI's `run` command sets it
- * from the flag before the program runs. `Pool.new()` with no size still defaults to
- * `defaultPoolSize()`: the pool itself is WP-5.2.1 and its file is out of this package's scope,
- * so the wiring of the pool's default to `activeThreadCount()` is recorded in the brief as a
- * follow-up rather than changed here.
+ * from the flag before the program runs, and `Pool.new()` with no size is sized to it:
+ * `Pool.new()` in `src/stdlib/sync/pool.ts` defaults to `activeThreadCount()`, so `-t N`
+ * reaches the pool.
  *
  * What is not here
  * ----------------
  * The pool and its submit/shutdown (WP-5.2.1), the work-stealing deque (WP-5.2.2), the
- * physical-core default (WP-5.2.3, which this module reads), parallel matmul (WP-5.3.x), any
+ * CPU-count default (WP-5.2.3, which this module reads), parallel matmul (WP-5.3.x), any
  * manifest setting, the WP-5.1.x primitives and the agent scheduler `src/runtime/scheduler.ts`.
  */
 import type { Result } from "../fs/read-at.js";
@@ -103,12 +103,15 @@ export function parseThreadCount(raw: string): Result<number, LockError> {
 
 /**
  * The thread count the pool is sized to: the flag's value when one was given (parsed and
- * validated by `parseThreadCount`), otherwise the physical-core default of `cores.ts`.
+ * validated by `parseThreadCount`), otherwise the CPU-count default of `cores.ts`.
  */
 export function resolveThreadCount(flag: string | undefined): Result<number, LockError> {
   if (flag === undefined) return ok(defaultPoolSize());
   return parseThreadCount(flag);
 }
+
+/** The environment variable `setuc run` hands the count to the program's child process in. */
+export const THREAD_COUNT_ENV = "SETU_THREAD_COUNT";
 
 /** The count the last accepted flag named; undefined means no flag has been accepted yet. */
 let active: number | undefined;
@@ -122,12 +125,26 @@ export function setThreadCount(count: number): void {
   if (parsed.tag === "ok") active = parsed.value;
 }
 
-/** The thread count the pool sizes to now: the accepted flag, or the physical-core default. */
-export function activeThreadCount(): number {
-  return active ?? defaultPoolSize();
+/**
+ * The count `setuc run` carried into this process's environment, when it is a value the flag
+ * would accept; undefined otherwise (the child then falls back to its own CPU-count default).
+ */
+function envThreadCount(): number | undefined {
+  const raw = process.env[THREAD_COUNT_ENV];
+  if (raw === undefined) return undefined;
+  const parsed = parseThreadCount(raw);
+  return parsed.tag === "ok" ? parsed.value : undefined;
 }
 
-/** Forget the recorded count: back to the physical-core default. */
+/**
+ * The thread count the pool sizes to now: the accepted flag, or the count the CLI handed this
+ * process in `SETU_THREAD_COUNT`, or the CPU-count default.
+ */
+export function activeThreadCount(): number {
+  return active ?? envThreadCount() ?? defaultPoolSize();
+}
+
+/** Forget the recorded count: back to the CPU-count default. */
 export function resetThreadCount(): void {
   active = undefined;
 }

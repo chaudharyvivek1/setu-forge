@@ -160,7 +160,7 @@ import {
   type PassName,
 } from "./sir/lower.js";
 import { printModule } from "./sir/text.js";
-import { resolveThreadCount, setThreadCount } from "./stdlib/sync/threads.js";
+import { THREAD_COUNT_ENV, activeThreadCount, resolveThreadCount, setThreadCount } from "./stdlib/sync/threads.js";
 import { checkExpressions } from "./typecheck/check.js";
 import { checkDeclarations } from "./typecheck/decls.js";
 import { compareTypeCheckDiagnostics } from "./typecheck/diagnostics.js";
@@ -210,7 +210,7 @@ Commands:
   run      Build JavaScript and run it with node. The program's stdout and stderr are forwarded
            and the command exits with the program's exit code. -t <n> (long form --threads <n>)
            sets the size of the std.sync thread pool: a whole number from 1 to 8; without it the
-           pool is sized to the physical core count. Any other value is a usage error (exit 2).
+           pool is sized to the available CPU count. Any other value is a usage error (exit 2).
   explain  Print a compact JSON description of the module: its items and their types.
   conformance  Run the conformance corpus on the targets the runner registers (js and py run,
            ts is compile-only) and print, per target, how many cases ran, passed, failed and
@@ -372,10 +372,13 @@ export const defaultIo: CliIo = {
     rmSync(path, { recursive: true, force: true });
   },
   runNode(modulePath: string): NodeRunResult {
+    // The program runs in a child process, so the thread count has to cross the boundary with
+    // it (WP-5.2.4): `activeThreadCount()` in the child reads this variable back.
     const spawned = spawnSync(process.execPath, [modulePath], {
       encoding: "utf8",
       timeout: RUN_TIMEOUT_MS,
       maxBuffer: 16 * 1024 * 1024,
+      env: { ...process.env, [THREAD_COUNT_ENV]: String(activeThreadCount()) },
     });
     const error = spawned.error;
     const timedOut = error !== undefined && (error as NodeJS.ErrnoException).code === "ETIMEDOUT";
@@ -1137,7 +1140,7 @@ function runProgram(argv: readonly string[], io: CliIo): CliResult {
 
   // The thread count of the std.sync pool (WP-5.2.4): -t <n> / --threads <n>, a whole number
   // from 1 to 8. A bad value is the usage error (exit 2), never a throw and never a clamp; no
-  // flag at all is the physical-core default of WP-5.2.3.
+  // flag at all is the CPU-count default of WP-5.2.3 (a logical, available CPU count).
   const threads = resolveThreadCount(parsed.options.get("threads"));
   if (threads.tag === "err") return usageError(`setuc run: ${threads.error.message}`);
   setThreadCount(threads.value);

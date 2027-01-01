@@ -268,3 +268,23 @@ test("pool: Pool.new refuses a size that is not a positive integer", () => {
     assert.equal(made?.tag === "err" ? made.error.code : null, "ELOCK");
   }
 });
+
+/** A task that returns a promise settling after `arg.ms` with `arg.tag`: one task at a time. */
+function delayed(a: { tag: string; ms: number }): Promise<string> {
+  return new Promise((resolve) => setTimeout(() => resolve(a.tag), a.ms));
+}
+
+test("pool: a worker serializes promise-returning tasks and each join returns its own value", () => {
+  const pool = unwrap(Pool.new(1), "Pool.new(1)");
+  try {
+    // Two promise-returning tasks on one worker: the second waits for the first to settle, so
+    // neither task's job is overwritten and each join returns the value its own task produced.
+    const first = unwrap(pool.submit(delayed, { tag: "AAA", ms: 200 }), "submit AAA");
+    const second = unwrap(pool.submit(delayed, { tag: "BBB", ms: 50 }), "submit BBB");
+    assert.equal(unwrap(first.join(30000), "join AAA"), "AAA");
+    assert.equal(unwrap(second.join(30000), "join BBB"), "BBB");
+  } finally {
+    pool.shutdown();
+  }
+  assert.equal(pool.workersAlive, 0);
+});

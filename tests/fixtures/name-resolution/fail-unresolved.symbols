@@ -28,9 +28,10 @@ sym 26 sqrt preludeItem public prelude
 sym 27 ln preludeItem public prelude
 sym 28 cos preludeItem public prelude
 sym 29 sin preludeItem public prelude
-sym 30 main fn private module
+sym 30 atomic preludeItem public prelude
+sym 31 main fn private module
 # bindings: span name -> symbol role scope
-bind 60-97 main -> 30 declaration 1
+bind 60-97 main -> 31 declaration 1
 bind 73-76 int -> 1 use 2
 # diagnostics: code span detail
 diag E3001 88-95 no declaration in scope has the name `missing`

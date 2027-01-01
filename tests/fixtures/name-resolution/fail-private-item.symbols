@@ -28,15 +28,16 @@ sym 26 sqrt preludeItem public prelude
 sym 27 ln preludeItem public prelude
 sym 28 cos preludeItem public prelude
 sym 29 sin preludeItem public prelude
-sym 30 invoice import private module
-sym 31 total fn public block
-sym 32 secret fn private block
-sym 33 shared fn crate block
-sym 34 main fn private module
+sym 30 atomic preludeItem public prelude
+sym 31 invoice import private module
+sym 32 total fn public block
+sym 33 secret fn private block
+sym 34 shared fn crate block
+sym 35 main fn private module
 # bindings: span name -> symbol role scope
-bind 64-99 invoice -> 30 declaration 1
-bind 101-147 main -> 34 declaration 1
+bind 64-99 invoice -> 31 declaration 1
+bind 101-147 main -> 35 declaration 1
 bind 114-117 int -> 1 use 3
-bind 129-136 invoice -> 30 use 4
+bind 129-136 invoice -> 31 use 4
 # diagnostics: code span detail
 diag E3001 137-143 `secret` is private to its module; mark it pub to use it here

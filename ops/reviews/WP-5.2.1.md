@@ -1,134 +1,120 @@
 # WP-5.2.1 review
 
 - **Package:** WP-5.2.1 — Pool (stdlib-sync, phase 5, risk **high**)
-- **Branch:** `ai/phase-4-5` @ 920d1c22 — `src/stdlib/sync/pool.ts` (475 lines),
-  `tests/stdlib/sync/pool.test.ts` (5 tests); implementing commit 3343b21c, fix round 1 at
-  16d5caea (the only change since the round-028 BLOCK)
-- **Reviewed:** 2027-01-01, round 033, review lane — re-review after the round-028 BLOCK, with a
-  second reviewer pass (independent reviewer sub-agent, high-risk tier,
+- **Branch:** `ai/phase-4-5` @ 1b8e811d — `src/stdlib/sync/pool.ts` (499 lines),
+  `tests/stdlib/sync/pool.test.ts` (6 tests)
+- **Reviewed:** 2027-01-01, round 036, review lane — re-review after the round-033 BLOCK (fix
+  round 2), with a second reviewer pass (independent reviewer sub-agent, high-risk tier,
   `ops/ROADMAP-PHASE-4-5.md` `5.2 thread pool = high`)
-- **Diff note:** `git diff main...ai/phase-4-5` for these paths is empty — main's snapshot
-  already carries the same blobs. The review is of the files as they stand on `ai/phase-4-5`
-  at head 920d1c22.
+- **Diff note:** the integrate lane rebased the branch, so the round-033 fix content
+  (`JOIN_SLICE_MS`, `failSlot`, `slot.inflight`, the worker's `dead` reply) now sits inside
+  commit 50da93be; the review is of the files as they stand at head 1b8e811d.
 
 ## Verdict
 
-**BLOCK** — 1 blocker: the round-028 blocker is only half closed. A job queued behind a dead
-worker still sits out the whole timeout and is told it timed out.
+**BLOCK** — 1 blocker. The round-033 blocker (a job queued behind a dead worker sat out the
+timeout) is closed, but a worker still does not serialize its tasks: two promise-returning
+tasks on one worker overwrite the single `current` job, so one task's value is lost and its
+join reports a timeout.
 
-## Prior blocker — partly closed
+## Prior blocker — closed at head
 
-- [fixed, in-flight task] `src/stdlib/sync/pool.ts:190` + `:308–316` — the worker now reports
-  its own death through the port and `failSlot` raises the done word of the in-flight task, so
-  the task that kills the worker wakes at once. Reproduced at head (`Pool.new(1)`, a task that
-  calls `process.exit(3)`, `join(400)`): 23 ms,
-  `join-failed: "join-failed: the worker exited with code 3"`, `workersAlive` 0, and a later
-  submit is `shutdown`/`ELOCK` ("the pool has no live worker left"). Round 028's measured
-  30 s stall for the in-flight task is gone.
-- [still open, queued job] `src/stdlib/sync/pool.ts:359` with `:308–316` and `:420` — the
-  round-028 review's own blocker text covered the queued job as well ("A second job queued
-  behind it on the same slot also sat out its own full timeout (400 ms, join-failed again), so
-  one dead worker costs the caller 30 s per queued job"). That half is unchanged at head; see
-  the finding below.
+- **Queued job behind a dead worker** (`src/stdlib/sync/pool.ts:157-165`, `:372`, `:436-444`) —
+  fixed. `failSlot` now runs from `#drain` when the worker posts its own `dead` reply (`:372`),
+  raises every done word in `slot.inflight`, and `join` waits in 50 ms slices draining the port
+  between them (`:441-442`). Reproduced at head 1b8e811d: `Pool.new(1)`, a task that calls
+  `process.exit(3)`, a second job queued behind it -> the queued join returns `join-failed` /
+  `ELOCK` "the worker exited with code 3" in ~100 ms, not the 30 s timeout. 6/6 pool tests pass
+  at head.
 
 ## Findings
 
-- [blocker] `src/stdlib/sync/pool.ts:359` (with `:308–316`, `:402`, `:420`) — a job queued
-  behind a dead worker still parks the caller for the full timeout and is misdiagnosed as a
-  timeout instead of the death. The wake-up the fix added lives in `failSlot` (:308), which only
-  runs from the main-side `worker.on("error")` / `worker.on("exit")` listeners (:317–327) — an
-  event-loop turn the caller cannot take while it is blocked in
-  `Atomics.wait(done, 0, 0, timeoutMs)` at :420. The worker's own exit report (:190) raises only
-  `current`, the one task it was running, never the jobs queued in its port behind it. `#drain`
-  does receive the dead reply, but :359 only sets `slot.alive = false`: it does not record
-  `slot.failure` and does not raise the done words in `slot.inflight` (:402) — the Set the fix
-  added for exactly this. Reproduced at head:
+- [blocker] `src/stdlib/sync/pool.ts:219` (with `:189-200`, `:227-232`) — **a worker does not
+  serialize its tasks; a promise-returning task's value is lost.** The worker body keeps one
+  module-level `current` job, overwritten the moment the next `run` message arrives (`:219`),
+  and dispatches the next task without waiting for the previous task's promise to settle
+  (`:227-232`, `.then(() => fn(message.arg))`). `report` (`:189-200`) reads the shared `current`
+  while each promise chain still closes over its own `message.id`, so task A's reply is posted
+  under A's id while task B's done word is raised — or the value is dropped outright when
+  `current` is null (`:191`). Reproduced at head 1b8e811d: pool of 1,
+  `submit(async (a) => { await new Promise(r => setTimeout(r, a.ms)); return a.tag }, { tag: "AAA", ms: 200 })`
+  then `{ tag: "BBB", ms: 50 }` -> job 1 joins `err join-failed "join: the task did not finish
+  within 2000 ms"` (value "AAA" gone), job 2 joins `ok "BBB"`. Reversed delays give
+  "the worker did not report a value" on job 2. This contradicts the module's own contract
+  (`:63-65`, "an unfinished task waits in its worker's queue") and is the same "told it timed
+  out instead of what happened" failure the round-033 blocker was about; every test in
+  `tests/stdlib/sync/pool.test.ts:61-88` uses a synchronous task, so the suite cannot see it.
+  Fix: report per job (pass the job `{ id, done }` into `report` instead of reading `current`)
+  and chain the tasks per worker (`let queue = Promise.resolve(); queue = queue.then(() =>
+  fn(message.arg))`), keeping `current` only for the uncaught/exit report; add a test that
+  submits two promise-returning tasks to `Pool.new(1)` and asserts both joins return their own
+  value.
 
-  ```
-  const pool = Pool.new(1).value;
-  const a = pool.submit(exiter, 0).value;   // process.exit(3) in the worker
-  const b = pool.submit(slow, 50).value;    // queued behind it on the same slot
-  a.join(400)  -> 28 ms  join-failed: "join-failed: the worker exited with code 3"
-  b.join(400)  -> 400 ms join-failed: "join: the task did not finish within 400 ms"
-  ```
+Nits (do not block):
 
-  With the default timeout that is a 30 s stall per queued job with a wrong diagnosis (the
-  second reviewer measured 30024 ms). It contradicts the module's own claim at :49–50 and the
-  fix's commit message ("raise the done word of every in-flight task on the slot"). Fix: (a)
-  lift `failSlot` onto the `Slot` and have `#drain` (:359) treat a `dead` reply as a slot
-  failure — set `slot.alive = false`, set `slot.failure`, `Atomics.store(1)` + `notify` every
-  done word in `slot.inflight`; (b) because the caller may join the queued job before anything
-  has drained the port (the second reviewer measured 402 ms with the join order reversed), wait
-  in short slices (`Atomics.wait(done, 0, 0, 50)` in a loop, `#drain` between slices, return
-  `slot.failure` as soon as it is set); (c) extend `tests/stdlib/sync/pool.test.ts:157` to
-  submit two tasks and join both — the current test only checks that a *new* submit is refused.
-
-Nits (do not block; the round-028 nits, unchanged unless noted):
-
-- [nit] `src/stdlib/sync/pool.ts:458` — `shutdown()` still does `if (!slot.alive) continue;`, so
-  a slot whose worker already died never gets `port.close()` (:467) or `worker.terminate()`
-  (:471).
-- [nit] `src/stdlib/sync/pool.ts:71–72` vs `:417–419` — the header says a job in flight at
-  shutdown joins with `join-failed`, but a task that finishes during `shutdown()` returns ok
-  (measured: 300 ms task + `shutdown()` + `join(1000)` -> `{"tag":"ok","value":300}`).
-- [nit] `src/stdlib/sync/pool.ts:174–181` — `Atomics.store(job.done, 0, 1)` at :179 is outside a
-  `finally`; if the fallback `postMessage` at :177 also throws, the done flag is never raised.
-- [nit] `src/stdlib/sync/pool.ts:106–113` — the module still declares its own
-  `PoolErrorKind`/`LockError` beside `thread.ts`'s in the same std.sync directory.
-- [nit] `src/stdlib/sync/pool.ts:411` — `join(timeoutMs)` is still unvalidated: `join(-1)`
-  consumes the handle and returns `join-failed: "…within -1 ms"`; `join(NaN)` blocks with no
-  bound at all (`Atomics.wait` treats NaN as +∞).
-- [nit] `src/stdlib/sync/pool.ts:231`, `:360`, `:441` — `#replies` is still pruned only on a
-  successful `join`.
-- [nit, new in the fix] `src/stdlib/sync/pool.ts:417–421` — when `join` returns early because
-  the pool was shut down, `slot.inflight.delete(done)` at :421 is never reached, so the done
-  word stays in the Set for the life of the pool.
-- [nit, new in the fix] `src/stdlib/sync/pool.ts:426–430` — the 100 x 1 ms reply spin runs even
-  when `slot.failure` is already set; break out of the loop when the slot is known dead.
+- [nit] `src/stdlib/sync/pool.ts:71-72` vs `:430-432` — the header says a job in flight at
+  shutdown joins with `join-failed`, but a 300 ms task submitted, then `shutdown()`, then
+  `join(1000)` returns `ok` — the worker finishes and posts its reply before it handles the
+  shutdown message. Either the doc or the early return should say which it is.
+- [nit] `src/stdlib/sync/pool.ts:430-432` — that early return skips `slot.inflight.delete(done)`
+  (`:445`), leaving the done word in the Set for the life of the pool.
+- [nit] `src/stdlib/sync/pool.ts:450-454` — the 100 x 1 ms reply spin still runs when
+  `slot.failure` is already set; break out when `slot.failure !== undefined`.
+- [nit] `src/stdlib/sync/pool.ts:424` — `join(timeoutMs)` is unvalidated: `join(-1)` / `join(0)`
+  consume the handle with a `join-failed ... within -1 ms` message, `join(NaN)` waits forever.
+- [nit] `src/stdlib/sync/pool.ts:488` — `shutdown()` blocks in `Atomics.wait` per slot; a worker
+  busy in a synchronous task cannot answer the shutdown message (up to 30 s per slot).
+- [nit] `src/stdlib/sync/pool.ts:482` — `if (!slot.alive) continue;` means a slot whose worker
+  already died never gets `port.close()` (`:491`) or `worker.terminate()` (`:495`).
+- [nit] `src/stdlib/sync/pool.ts:201-205` — a stray async throw from an already-finished task
+  fails whichever task is `current` (same `current`-based attribution family as the blocker).
+- [nit] `src/stdlib/sync/pool.ts:113` — pool.ts declares its own `LockError` beside thread.ts,
+  threads.ts, mutex.ts, channel.ts and deque.ts; six copies of the same error type will drift.
+- [nit] `src/stdlib/sync/pool.test.ts:201-203` — the post-death submit asserts only `tag`/`code`
+  (`ELOCK`), not `kind` ("shutdown").
+- [nit] `src/stdlib/sync/pool.ts:265` — `Pool.new()` now defaults to `activeThreadCount()` from
+  WP-5.2.4 fix round 1 (f887aa39), not from this brief; harmless on the shared branch.
 
 ## Scope check
 
-In brief: `src/stdlib/sync/pool.ts` and `tests/stdlib/sync/pool.test.ts` only, one
-`CHANGELOG.md:7` line. No new diagnostic code, no `docs/setu-plan/**` edit, no new dependency
-(`node:worker_threads` as `thread.ts`, plus the type-only `Result` import), no commented-out
-code, no TODO; `src/concurrency/check.ts` and `stringPool` are named in the header prose only.
-Out of brief and untouched: the work-stealing deque (WP-5.2.2), the core-count default
-(WP-5.2.3), pool sizing from a setting (WP-5.2.4), the WP-5.1.x primitives, parallel matmul
-(WP-5.3.x). The acceptance test meets the brief: pool of 4, 100 tasks, each run once with its
-own index in its own slot, 4 distinct worker thread ids, `shutdown()` stops them, submit on a
-shut-down pool is a `shutdown` LockError Result and does not throw. The fix's new test
-(`pool: a worker that dies mid-task joins with a LockError at once`) covers the in-flight task
-only.
+In brief: `src/stdlib/sync/pool.ts` (the pool: submit/join/shutdown, worker lifecycle, the
+LockError Results) and `tests/stdlib/sync/pool.test.ts` (the acceptance test "pool: tasks run
+and complete" plus the death/queue cases). No `docs/setu-plan/**` edit, no new dependency, no
+commented-out code, no TODO. Out of brief and untouched: the deque (WP-5.2.2), cores (WP-5.2.3),
+the `-t` flag (WP-5.2.4), WP-5.1.x, parallel matmul (WP-5.3.x).
 
 ## Verifier block (quoted)
 
 ```
 WP-5.2.1 verify
-  gate: bash tools/verify.sh -> exit 0 (20 of 20 checks ok, VERIFY PASSED, no GATE FAILED line)
-  before: tests/stdlib/sync/pool.test.ts -> fail (as expected) — worktree at 3343b21c with the test file from 16d5caea, `npx tsc -p tsconfig.json` exit 0, `node --test dist/tests/stdlib/sync/pool.test.js` -> exit 1, `# tests 5 / # pass 4 / # fail 1`, first failure `not ok 3 - pool: a worker that dies mid-task joins with a LockError at once` — "The input did not match the regular expression /the worker exited with code 3/" (the join hung to its timeout, ~60 s)
-  after:  tests/stdlib/sync/pool.test.ts -> pass (exit 0, `# tests 5 / # pass 5 / # fail 0`)
+  gate: bash tools/verify.sh -> exit 0 (21 of 21 checks ok, VERIFY PASSED, no GATE FAILED line)
+  before: tests/stdlib/sync/pool.test.ts at e227ab30 (5216a58d^) with the head's test file
+          -> fail (as expected): npx tsc -p tsconfig.json exit 0;
+          node --test dist/tests/stdlib/sync/pool.test.js exit 1,
+          `# tests 6 / # pass 4 / # fail 2`;
+          first failure `not ok 3 - pool: a worker that dies mid-task joins with a LockError at
+          once` — the input did not match the regular expression /the worker exited with code 3/,
+          actual 'join: the task did not finish within 30000 ms' (30 058 ms);
+          second `not ok 4 - pool: a job queued behind a dead worker joins with the death, even
+          when joined first` — same mismatch, 30 028 ms
+  after:  tests/stdlib/sync/pool.test.ts at head 8fb16647 -> pass (exit 0,
+          `# tests 6 / # pass 6 / # fail 0`)
   code:   node dist/src/main.js --version -> setuc 0.0.4 (exit 0)
   failed checks: none
 ```
 
-(`ops/verifies/WP-5.2.1.md`, verified 2027-01-01 round 031.)
+(`ops/verifies/WP-5.2.1.md`, verified 2027-01-01 round 034.)
 
 ## Lane run
 
-`npx tsc -p tsconfig.json` -> exit 0; `node --test dist/tests/stdlib/sync/pool.test.js` ->
-exit 0, `# tests 5 / # pass 5 / # fail 0` at head 920d1c22. Probes at the same head: one
-`process.exit(3)` task -> join in 23 ms with the death named, `workersAlive` 0, next submit
-`shutdown`/`ELOCK`; a second job queued behind it -> 400 ms and "did not finish within 400 ms"
-(the blocker above).
+At head 1b8e811d: `npx tsc -p tsconfig.json` exit 0; `node --test
+dist/tests/stdlib/sync/pool.test.js` -> 6 tests / 6 pass / 0 fail. Async-task repro (the
+blocker) fails as quoted above.
 
 ## Second reviewer pass (high-risk tier)
 
-An independent reviewer sub-agent, given the brief, the round-028 review and the files at
-`ai/phase-4-5`, built the module and returned **BLOCK** on the same point: `failSlot` runs only
-on an event-loop turn the blocked caller cannot take, and `#drain` at :359 does not record
-`slot.failure` or raise the done words of the queued jobs. It measured the queued job at
-30024 ms under the default timeout, 401 ms at `join(400)`, and 1526 ms in a pool of 4 for the
-one job that landed on the dying slot. It confirmed the in-flight case is fixed (60 consecutive
-dead-worker runs, 0 bad, max 26 ms) and that a worker dying while idle is handled. Its new nits
-(`slot.inflight` leak on the shutdown early return, the reply spin when the slot is already
-dead) and the round-028 nits it re-measured are folded in above.
+An independent reviewer sub-agent, given the brief, the prior review, the verify block and the
+files at `ai/phase-4-5`, confirmed the round-033 blocker is closed (queued join wakes in ~106 ms
+with "the worker exited with code 3"; 10/10 runs of the 6-test suite clean) and returned
+**BLOCK** on the `current`-job race above (`pool.ts:219` with `:189-200`, `:227-232`),
+reproduced deterministically. Its nits are folded in above. Verdict folded in: BLOCK.

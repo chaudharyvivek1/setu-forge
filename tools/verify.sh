@@ -110,6 +110,10 @@ step "real-program token benchmark in sync"
 node tools/gen-real-program-benchmark.mjs --check
 check $? "docs/benchmark/token-benchmark-real-program.md matches a run (A-10)"
 
+step "matmul scaling page in sync with its results"
+node tools/gen-scaling-benchmark.mjs --check
+check $? "docs/benchmark/matmul-scaling.md matches its recorded results (WP-5.3.4)"
+
 step "determinism (build twice, compare)"
 first=$(cd "$ROOT" && find dist -type f | sort | xargs sha256sum | sha256sum | cut -d' ' -f1)
 rm -rf dist && npm run --silent build >/dev/null 2>&1

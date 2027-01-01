@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "kind": "matmul-scaling",
+  "size": 128,
+  "runs": 3,
+  "machine": {
+    "node": "v20.20.2",
+    "platform": "linux",
+    "arch": "x64",
+    "cpuModel": "Intel(R) Xeon(R) Processor",
+    "cpus": 1
+  },
+  "reference": {
+    "bestMs": 3.2
+  },
+  "threads": [
+    {
+      "threads": 1,
+      "bestMs": 3.63,
+      "speedup": 1,
+      "matchesReference": true
+    },
+    {
+      "threads": 2,
+      "bestMs": 3.49,
+      "speedup": 1.04,
+      "matchesReference": true
+    },
+    {
+      "threads": 4,
+      "bestMs": 4.09,
+      "speedup": 0.89,
+      "matchesReference": true
+    }
+  ]
+}

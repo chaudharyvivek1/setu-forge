@@ -861,9 +861,12 @@ class Checker {
       if (annotation === null) {
         binding = initial;
       } else {
-        const result = unify(initial, annotation);
+        // `let counter: atomic[int] = 0` (LANG-077): an atomic is declared from a plain value
+        // of its element type, so the initialiser unifies with T, not with `atomic[T]`.
+        const expected = atomicElement(annotation) ?? annotation;
+        const result = unify(initial, expected);
         if (!result.ok) {
-          this.reportMismatch("E4001", stmt.initializer.span, initial, annotation);
+          this.reportMismatch("E4001", stmt.initializer.span, initial, expected);
         }
         binding = annotation;
       }
@@ -1780,6 +1783,18 @@ class Checker {
         return fnOf([fnOf([inner], param)], optionalOf(out));
       }
     }
+    // The atomic type (LANG-077, WP-5.4.1): `atomic[T]` has the three methods the reference
+    // page names. load() gives the element type, store(v) takes it and gives unit, and
+    // fetch_add(n) takes it and gives the old value (02-compiler/ir/atomic_rmw.md). The default
+    // ordering is sequentially consistent; the memory_order argument is WP-5.4.2.
+    if (object.kind === "named" && object.name === "atomic" && object.args.length === 1) {
+      const element = object.args[0];
+      if (element !== undefined) {
+        if (expr.name === "load") return fnOf([], element);
+        if (expr.name === "store") return fnOf([element], UNIT);
+        if (expr.name === "fetch_add") return fnOf([element], element);
+      }
+    }
     this.report(
       "E4019",
       expr.object.span,
@@ -1853,6 +1868,14 @@ class Checker {
     const result = unify(index, expected);
     if (!result.ok) this.reportMismatch("E4015", span, index, expected);
   }
+}
+
+/** The element type of `atomic[T]` (LANG-077, WP-5.4.1), or `null` for any other type. An
+ *  atomic is initialised from a plain value of its element type — `let counter: atomic[int] = 0`
+ *  is the Syntax line of atomic.md — so the initialiser unifies with T, not with `atomic[T]`. */
+function atomicElement(type: SType): SType | null {
+  if (type.kind !== "named" || type.name !== "atomic" || type.args.length !== 1) return null;
+  return type.args[0] ?? null;
 }
 
 /** The one rule of WP-4.5.3: an argument of type `buffer_view[U]` is accepted where the

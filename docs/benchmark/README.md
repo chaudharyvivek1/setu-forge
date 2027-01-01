@@ -13,6 +13,8 @@ All of the files are output — do not edit them by hand:
 | [`token-benchmark-v2.json`](token-benchmark-v2.json) | The same report as JSON. |
 | [`token-benchmark-real-program.md`](token-benchmark-real-program.md) | The module summary on a real program: `bootstrap/lexer.setu`, the Setu-written lexer (632 lines) — **62.8 %** fewer tokens (3,421 → 1,271). |
 | [`token-benchmark-real-program.json`](token-benchmark-real-program.json) | The same measurement as JSON. |
+| [`matmul-scaling.md`](matmul-scaling.md) | The scaling table for 1, 2 and 4 threads: the row-split matmul (`matmulRowSplit`, WP-5.3.1) over the thread pool (WP-5.2.1) against the single-threaded `matmul` on one N = 128 input — best of 3 wall-clock runs per thread count, each product checked bit for bit against the single-threaded result. |
+| [`matmul-scaling.json`](matmul-scaling.json) | The same measurement as JSON. |
 
 ## The five numbers
 

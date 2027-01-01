@@ -6,13 +6,18 @@
 // the API parse — never a throw, never a silent clamp); the help text lists the option.
 
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import { defaultIo, run, USAGE } from "../../src/cli.js";
 import { defaultPoolSize } from "../../src/stdlib/sync/cores.js";
+import { Pool } from "../../src/stdlib/sync/pool.js";
 import {
   MAX_THREAD_COUNT,
   MIN_THREAD_COUNT,
+  THREAD_COUNT_ENV,
   activeThreadCount,
   parseThreadCount,
   resetThreadCount,
@@ -54,7 +59,14 @@ test("thread flag: values 1 to 8 accepted", () => {
     const result = run(["run", "main.setu", "-t", String(n)], io);
     assert.equal(result.code, 0, `-t ${n} is accepted: ${result.stderr}`);
     assert.equal(runs(), 1, `-t ${n} still runs the program`);
-    assert.equal(activeThreadCount(), n, `-t ${n} reaches the pool`);
+    assert.equal(activeThreadCount(), n, `-t ${n} is parsed and held`);
+    // The flag reaches the pool: a pool with no size of its own is sized to it.
+    const pool = Pool.new();
+    assert.equal(pool.tag, "ok", `-t ${n} sizes Pool.new()`);
+    if (pool.tag === "ok") {
+      assert.equal(pool.value.size, n, `-t ${n} reaches the pool`);
+      pool.value.shutdown();
+    }
   }
 });
 
@@ -71,7 +83,7 @@ test("thread flag: the long form --threads is the same option", () => {
   assert.equal(activeThreadCount(), 5);
 });
 
-test("thread flag: no flag means the physical-core default", () => {
+test("thread flag: no flag means the available-CPU default", () => {
   resetThreadCount();
   const { io } = fixture();
   const result = run(["run", "main.setu"], io);
@@ -135,4 +147,21 @@ test("thread flag: the help text lists the option", () => {
   assert.match(USAGE, /setuc run <file\.setu>[^\n]*-t/, "the usage line names -t");
   assert.match(USAGE, /-t <n>|--threads/, "the option is documented");
   assert.match(USAGE, /threads/i);
+});
+
+test("thread flag: -t N reaches the child process the program runs in", () => {
+  resetThreadCount();
+  setThreadCount(3);
+  const dir = mkdtempSync(join(tmpdir(), "setuc-thread-env-"));
+  try {
+    // The program runs in a child node process: the count must cross the boundary with it.
+    const modulePath = join(dir, "module.mjs");
+    writeFileSync(modulePath, `console.log(process.env.${THREAD_COUNT_ENV} ?? "unset");\n`, "utf8");
+    const result = defaultIo.runNode(modulePath);
+    assert.equal(result.exitCode, 0, result.stderr);
+    assert.equal(result.stdout.trim(), "3", "the child process sees the count the flag named");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    resetThreadCount();
+  }
 });

@@ -107,6 +107,7 @@ export const STANDARD_TYPE_ARITY: ReadonlyMap<string, number> = new Map<string, 
   ["set", 1],
   ["queue", 1],
   ["deque", 1],
+  ["atomic", 1],
 ]);
 
 /** The standard effects the reference pages name (LANG-078 io, LANG-079 net, LANG-080 fs,

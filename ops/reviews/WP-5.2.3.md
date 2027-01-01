@@ -1,109 +1,105 @@
 # WP-5.2.3 review
 
 - **Package:** WP-5.2.3 — Physical core default (stdlib-sync, phase 5, risk **high**)
-- **Branch:** `ai/phase-4-5` — `src/stdlib/sync/cores.ts` (new, 114 lines),
-  `tests/stdlib/sync/cores.test.ts` (new, 125 lines), `src/stdlib/sync/pool.ts` (+9/−2,
-  `static new(size: number = defaultPoolSize())`), `CHANGELOG.md` one line (implement commit
-  c8b7b8bc, 4 files, 247 insertions)
-- **Reviewed:** 2027-01-01, round 029, review lane, with a second reviewer pass (independent
-  reviewer sub-agent, high-risk tier, `ops/ROADMAP-PHASE-4-5.md:18` `5.2 thread pool = high`)
-- **Diff note:** the branch diff `git diff main...ai/phase-4-5` is cumulative and also carries
-  WP-5.2.2, WP-5.2.4 (`threads.ts`, `-t N`) and other packages' ledger notes; this review is of
-  c8b7b8bc's four files.
+- **Branch:** `ai/phase-4-5` @ 4b06dfb2 — `src/stdlib/sync/cores.ts` (new, 120 lines),
+  `tests/stdlib/sync/cores.test.ts` (new, 124 lines, 3 tests), `src/stdlib/sync/pool.ts`
+  (`Pool.new(size = defaultPoolSize())`), `CHANGELOG.md` one line. Fix round 1: ecc5cfc7 (rename
+  to `availableCoreCount`), a7c1d990 (CHANGELOG line), 529de942 (drop the vacuous assertion)
+- **Reviewed:** 2027-01-01, round 035, review lane — re-review after fix round 1, with a second
+  reviewer pass (independent reviewer sub-agent, high-risk tier, `ops/ROADMAP-PHASE-4-5.md`
+  `5.2 thread pool = high`)
+- **Diff note:** `git diff main...ai/phase-4-5` is cumulative over the whole branch; this review
+  is of `cores.ts`, its test and the Pool default at head 4b06dfb2. The previous review
+  (round 029) returned BLOCK on 3 blockers; all three are closed at head (below). Since then
+  WP-5.2.4 (b7fdd56e) made `Pool.new()` default to `activeThreadCount()`, which falls back to
+  `defaultPoolSize()` when no `-t` flag was given — the WP-5.2.3 default still holds.
 
 ## Verdict
 
-**BLOCK** — 3 blockers.
+**SHIP** — no blocker; nits only.
+
+## Prior blockers — re-checked at head
+
+- **Naming** (`src/stdlib/sync/cores.ts:103`) — fixed: the exported reader is
+  `availableCoreCount()`, documented at `:14-17`, `:35-36`, `:101-102` as a logical CPU count
+  (`os.availableParallelism()`, affinity- and container-quota aware), not a physical-core count;
+  no `physicalCoreCount` symbol remains in `src/` or `tests/`.
+- **CHANGELOG line** (`CHANGELOG.md:11`) — fixed: says the value is the number of CPUs the
+  process may run on, a logical CPU count (4 on the reference laptop).
+- **Vacuous assertion** (`tests/stdlib/sync/cores.test.ts:52-59`, `:105-110`) — fixed: the
+  `assert.notEqual(..., 8)` line is gone; the test stubs the reader to 4 and asserts
+  `defaultPoolSize(stub) === 4` and one read, stubs to 1 and asserts 1, and asserts
+  `availableCoreCount() === normalizeCoreCount(availableParallelism())` and
+  `defaultPoolSize() === availableCoreCount()`.
 
 ## Findings
 
-- [blocker] `src/stdlib/sync/cores.ts:98` (with :16, :94–97 and the header at :22–32) — the
-  exported `physicalCoreCount()` is named and documented as "the host's physical core count",
-  but it returns `os.availableParallelism()` (:58) — a **logical CPU** count. The module's own
-  "Why" block says so: "Node exposes no physical-core count: `os.cpus()` and
-  `os.availableParallelism()` both report logical CPUs" (:24–25). The brief permits the call
-  ("say in the run note which call is used and why") but not the name; the result is that the
-  default pool size on a reference-laptop-shaped host (4 physical / 8 logical) is **8** — the
-  number the seed acceptance line ("Default is 4 on the reference laptop") and the brief's own
-  acceptance test say it must not be — and every caller (`pool.ts:236`, `threads.ts:109,127`)
-  and the WP-5.2.4 setting inherit a name that asserts a fact the code contradicts. Fix: rename
-  to `availableCoreCount()` (or `hostCoreCount()`) and state "logical CPUs, affinity- and
-  container-quota-aware" in the JSDoc and the header line at :16. The name is used only inside
-  `cores.ts` and its doc, so the rename is local to this package.
+Nits only (do not block):
 
-- [blocker] `CHANGELOG.md:8` — the user-facing line says `defaultPoolSize(read?)` "returns the
-  machine's physical core count (4 on the reference laptop, not its 8 logical CPUs) … via
-  `os.availableParallelism()`". The value *is* the logical CPU count; the sentence contradicts
-  the code and itself in the same line. Fix: "the number of CPUs the process may run on
-  (logical, container-quota and affinity aware), 4 on the reference laptop", dropping "not its
-  8 logical CPUs".
-
-- [blocker] `tests/stdlib/sync/cores.test.ts:58–59` (with :46–48, :106–110) — the acceptance
-  test's headline assertion proves nothing about the host read. `size` comes from the stub
-  (`defaultPoolSize(stub)`, :57) and `LOGICAL_CPUS` is `STUBBED_CORES * 2` (:48), so
-  `assert.notEqual(size, LOGICAL_CPUS)` (:59) cannot fail while :58 passes. The only assertion
-  about the real host (:106–110) asserts equality with
-  `normalizeCoreCount(availableParallelism())` — i.e. with the logical count. Nothing in the
-  test would fail if the implementation read logical CPUs, which it does, so the brief's
-  acceptance claim ("the default is 4, not 8 logical CPUs") is unproven. The brief's §4
-  prescribes the stub form, so the minimal fix is to drop the "not 8 logical CPUs" claim from
-  the test title, comment and assertion (and record the gap in the run note), or to expose the
-  host read through an injectable seam and assert the documented call chain.
-
-Nits (do not block):
-
-- [nit] `src/stdlib/sync/cores.ts:43` — `REFERENCE_LAPTOP_CORES = 4` is an exported production
-  constant used only by the test (`cores.test.ts:46`); a hardware literal in the stdlib's
-  public surface. Move it to the test.
-- [nit] `src/stdlib/sync/cores.ts:28–29` vs :66 — the header criticises `os.cpus().length` for
-  oversubscribing a container, then uses it as the fallback without noting the fallback gives
-  up that guarantee.
-- [nit] `src/stdlib/sync/cores.ts:76` — "The core count does not change under a running
-  process" is not guaranteed: a cgroup quota or affinity-mask change moves
-  `availableParallelism()` at runtime. Soften.
-- [nit] `tests/stdlib/sync/cores.test.ts:115` — `Pool.new()` with no size spawns
-  `availableParallelism()` workers, so the gate's cost is host-dependent (hundreds of threads
-  on a large host inside `node --test`).
-- [nit] `tests/stdlib/sync/cores.test.ts:33,108` — the test imports `availableParallelism`
-  unguarded and asserts equality with it; on a runtime where the documented `cpus().length`
-  fallback applies the test fails although the implementation is right.
-- [nit] `src/stdlib/sync/cores.ts:40–49` — the module exports `CoreReader`, `normalizeCoreCount`,
-  `coreCountSource`, `FALLBACK_POOL_SIZE` and `REFERENCE_LAPTOP_CORES` beyond the brief's
-  "export the default pool size"; useful, but public surface the plan does not name.
-
-## What was verified
-
-- At head: `npx tsc -p tsconfig.json` clean (exit 0), `node --test
-  dist/tests/stdlib/sync/cores.test.js` -> `# tests 3 / # pass 3 / # fail 0` (108 ms).
-- Read the whole diff: `cores.ts` reads the host through `node:os` only; the fallback chain is
-  `availableParallelism()` -> `cpus().length` -> 1; `normalizeCoreCount` floors and clamps to
-  >= 1; `coreCountSource` caches after the first read; `defaultPoolSize(read?)` normalises and
-  never throws (a throwing reader is caught at :110–115); `Pool.new(size = defaultPoolSize())`
-  is the only change to `pool.ts` and is allowed by brief §3.
-- Determinism: no timestamp, no randomness, no map-order dependence in the new code.
-- Second reviewer pass (high-risk tier): independent sub-agent over the diff, the brief and the
-  verify block; it returned **BLOCK** with the same naming, CHANGELOG and vacuous-assertion
-  findings, plus the nits recorded above.
+- [nit] `src/stdlib/sync/pool.ts:261` — `Pool.new`'s JSDoc still says "the physical core count";
+  stale wording after the rename (the default is `activeThreadCount()`, which falls back to the
+  logical CPU count `defaultPoolSize()`). Same wording at `src/stdlib/sync/threads.ts:31` and
+  `src/cli.ts:213`.
+- [nit] `src/stdlib/sync/cores.ts:43-47` — `REFERENCE_LAPTOP_CORES = 4` is an exported production
+  constant used only by the test.
+- [nit] `src/stdlib/sync/cores.ts:29-31` vs `:69-71` — the header criticises `os.cpus().length`
+  for oversubscribing a container, then uses it as the fallback without noting the fallback
+  gives up the affinity/quota guarantee.
+- [nit] `src/stdlib/sync/cores.ts:80` — "the core count does not change under a running process"
+  is not guaranteed (a cgroup quota or affinity-mask change moves `availableParallelism()`).
+- [nit] `tests/stdlib/sync/cores.test.ts:35`, `:107`, `:120` — the test imports
+  `availableParallelism` unguarded and asserts equality with it, so on a runtime where the
+  documented `cpus().length` fallback applies it would fail although the code is right.
+- [nit] `src/stdlib/sync/cores.ts:40-50` — exports `CoreReader`, `normalizeCoreCount`,
+  `coreCountSource`, `FALLBACK_POOL_SIZE`, `REFERENCE_LAPTOP_CORES` beyond the brief's "export
+  the default pool size"; and `:35` still names the old `physicalCoreCount` symbol in prose.
 
 ## Scope check
 
-In brief: `src/stdlib/sync/cores.ts` new, `tests/stdlib/sync/cores.test.ts` new, one
-`CHANGELOG.md` line, and the `Pool.new` default in `src/stdlib/sync/pool.ts` (brief §3: "if
-WP-5.2.1 has landed, its `Pool` default in `src/stdlib/sync/pool.ts` calls this"). No
-`docs/setu-plan/**` edit, no new dependency, no new E-code, no commented-out code, no TODO;
-`src/runtime/scheduler.ts` (WP-078) and `src/concurrency/check.ts` are not reused. Out of
-brief and untouched: the pool's submit/shutdown (WP-5.2.1), the deque (WP-5.2.2), the manifest
-setting (WP-5.2.4), the WP-5.1.x primitives, parallel matmul (WP-5.3.x), any plan document.
-Brief's open question "physical vs logical" is answered in the module header (:22–32) and the
-run note, as the brief asked; the answer is that the value is a logical count.
+In brief: `src/stdlib/sync/cores.ts` new (the core count read, the normalise rule, the cached
+default, documented why `os.availableParallelism()` is the call), `tests/stdlib/sync/cores.test.ts`
+new (the acceptance test), `Pool.new` default calling `defaultPoolSize()`, one `CHANGELOG.md`
+line. No new diagnostic code, no `docs/setu-plan/**` edit, no new dependency, no commented-out
+code, no TODO. Out of brief and untouched: the pool's submit/shutdown (WP-5.2.1), the deque
+(WP-5.2.2), the `-t N` setting (WP-5.2.4), WP-5.1.x, `src/runtime/scheduler.ts`, parallel
+matmul (WP-5.3.x).
 
-## Verifier block (ops/verifies/WP-5.2.3.md, quoted)
+The brief's acceptance test is present: "core default: the default pool size is the host core
+count" — a reader stubbed to 4 gives 4, stubbed to 1 gives 1, read once, and 0 / missing / NaN /
+negative / throwing all fall back to 1, never 0 and never a throw.
+
+## Verifier block (quoted)
 
 ```
 WP-5.2.3 verify
-  gate: bash tools/verify.sh -> exit 0 (20 of 20 checks ok, VERIFY PASSED, no GATE FAILED line); re-run after the rebase: exit 0, 20 of 20 ok
-  before: tests/stdlib/sync/cores.test.ts -> fail (as expected) — `npx tsc -p tsconfig.json --noEmit` -> exit 2, `tests/stdlib/sync/cores.test.ts(42,8): error TS2307: Cannot find module '../../../src/stdlib/sync/cores.js' or its corresponding type declarations.` then `tests/stdlib/sync/cores.test.ts(115,21): error TS2554: Expected 1 arguments, but got 0.`; `node --test dist/tests/stdlib/sync/cores.test.js` -> exit 1, `Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/scratch/work/base/dist/src/stdlib/sync/cores.js'`
-  after:  tests/stdlib/sync/cores.test.ts -> pass (exit 0, `# tests 3 / # pass 3 / # fail 0`)
+  gate: bash tools/verify.sh -> exit 0 (20 of 20 checks ok, VERIFY PASSED, no GATE FAILED line)
+  before: tests/stdlib/sync/cores.test.ts at c8b7b8bc (ecc5cfc7^, worktree, head test copied in)
+          -> fail (as expected): npx tsc -p tsconfig.json exit 2,
+          `tests/stdlib/sync/cores.test.ts(43,3): error TS2305: Module
+          '"../../../src/stdlib/sync/cores.js"' has no exported member 'availableCoreCount'.`;
+          node --test exit 1, `SyntaxError: The requested module
+          '../../../src/stdlib/sync/cores.js' does not provide an export named 'availableCoreCount'`,
+          `# tests 1 / # pass 0 / # fail 1`
+  after:  tests/stdlib/sync/cores.test.ts at head a3a357c4 -> pass (exit 0,
+          `# tests 3 / # pass 3 / # fail 0`): "core default: the default pool size is the host
+          core count", "cores: the host core count is read once and cached", "cores: Pool.new()
+          with no size defaults to the host core count"
   code:   node dist/src/main.js --version -> setuc 0.0.4 (exit 0)
   failed checks: none
 ```
+
+(`ops/verifies/WP-5.2.3.md`, verified 2027-01-01 round 034 after fix round 1.)
+
+## Lane run
+
+At head 4b06dfb2: `npx tsc -p tsconfig.json` exit 0; `node --test dist/tests/stdlib/sync/cores.test.js`
+-> exit 0, 3 tests, 3 pass, 0 fail. On this host (`availableParallelism() = 1`):
+`availableCoreCount() = 1`, `defaultPoolSize() = 1`, `Pool.new()` size 1.
+
+## Second reviewer pass (high-risk tier)
+
+An independent reviewer sub-agent, given the brief and the files at `ai/phase-4-5`, checked the
+three fixed blockers, read `Pool.new` and `activeThreadCount()`, and ran the cores test: no
+blocker, 8 nits (the stale "physical" JSDoc in `pool.ts:261`, the test-only exported constant,
+the fallback caveat, the caching assumption, the unguarded `availableParallelism` import in the
+test, extra exports, the old symbol name in prose). Verdict SHIP, folded in above.

@@ -1685,10 +1685,10 @@
    "area": "typecheck",
    "title": "WP-4.5.3 - Pass to a kernel",
    "estimate": "2 engineer-days",
-   "status": "needs-fix",
+   "status": "blocked",
    "branch": "ai/phase-4-5",
-   "cycle": 19,
-   "note": "review: BLOCK — src/typecheck/check.ts:1308 fieldReadType accepts a data field whose type is buffer/buffer_view, so fn k(w: buffer[float]) -> buffer[float] { w.data } + k(v) is accepted (0 diagnostics); the borrow leaves the call"
+   "cycle": 34,
+   "note": "blocked after 3 fix rounds (round 3 at 99ee0b31, reviewed round 033 BLOCK): surviving finding — src/typecheck/check.ts:1308 fieldReadType accepts a data field whose type is buffer/buffer_view, so fn k(w: buffer[float]) -> buffer[float] { w.data } + k(v) is accepted (0 diagnostics) and the borrow leaves the call"
   },
   "WP-4.5.4": {
    "phase": 4,
@@ -1735,10 +1735,10 @@
    "area": "stdlib-sync",
    "title": "WP-5.1.4 - Backend emit",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 27,
-   "note": "gate green (verify.sh exit 0, 2538 tests, 0 fail, 20/20 checks); fails-before at 560ad13c (TS2724 rustRuntimeSource/cppRuntimeSource) / passes-after at head (rust 21 tests, cpp 22 tests, 0 fail, 2 skipped compile subtest - no rustc/g++); round 034 verify, ops/verifies/WP-5.1.4.md"
+   "cycle": 34,
+   "note": "round 034 integrate: already on main at 50da93be (squash of ai/phase-4-5 @ 8fb16647); files identical main vs branch; ledger repair only, no merge commit"
   },
   "WP-5.2.1": {
    "phase": 5,
@@ -1748,57 +1748,57 @@
    "status": "implemented",
    "branch": "ai/phase-4-5",
    "cycle": 34,
-   "note": "fix round 2: failSlot lifted onto the Slot; #drain treats a dead reply as a slot failure (alive=false, failure recorded, every done word in slot.inflight raised) so a job queued behind a dead worker wakes with the death; join waits in 50 ms slices and drains between them, so the queued job joined first also wakes; tests/stdlib/sync/pool.test.ts: the dead-worker test joins the queued job too plus a case that joins it first (6 tests)"
+   "note": "fix round 3 (77b916a7): worker serializes its tasks (per-worker promise queue) and reports per job, so a promise-returning task's value reaches its own join; added pool test for two promise-returning tasks on Pool.new(1)"
   },
   "WP-5.2.2": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.2.2 - Work-stealing queue",
    "estimate": "4 engineer-days",
-   "status": "verified",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "gate green"
+   "cycle": 34,
+   "note": "round 034 integrate: already on main at 50da93be (squash of ai/phase-4-5 @ 8fb16647); files identical main vs branch; ledger repair only, no merge commit"
   },
   "WP-5.2.3": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.2.3 - Physical core default",
    "estimate": "1 engineer-days",
-   "status": "verified",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 29,
-   "note": "gate green (verify.sh exit 0); fails-before at c8b7b8bc (TS2305 no exported member availableCoreCount) / passes-after at head (3 tests, 3 pass); round 034 verify after fix round 1, ops/verifies/WP-5.2.3.md"
+   "cycle": 34,
+   "note": "round 034 integrate: already on main at 50da93be (squash of ai/phase-4-5 @ 8fb16647); files identical main vs branch; ledger repair only, no merge commit"
   },
   "WP-5.2.4": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.2.4 - Thread-count flag",
    "estimate": "1 engineer-days",
-   "status": "needs-fix",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
-   "cycle": 30,
-   "note": "review: BLOCK - src/stdlib/sync/threads.ts:126-128 with src/cli.ts:1143 and src/stdlib/sync/pool.ts:236 (flag never reaches the pool: nothing in src/ reads activeThreadCount(), Pool.new() defaults to defaultPoolSize()), tests/cli/thread-flag.test.ts:57 (vacuous 'reaches the pool' assertion), src/cli.ts:211-213 + CHANGELOG.md:7 (help promises pool size it does not set), src/cli.ts:212-213 ('physical core count' is a logical count)"
+   "cycle": 34,
+   "note": "fix round 2 (b7f005fc): runNode passes activeThreadCount() to the child node process as SETU_THREAD_COUNT; activeThreadCount() reads it back; added child-process test"
   },
   "WP-5.3.1": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.3.1 - Row split",
    "estimate": "2 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 31,
-   "note": "review: SHIP"
+   "cycle": 34,
+   "note": "round 034 integrate: squash-merged to main 50da93be; verify.sh exit 0 on main (2531 pass, 0 fail); ops/runs/round-034/integrate.md"
   },
   "WP-5.3.2": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.3.2 - Chunk sizing",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 32,
-   "note": "gate green (verify.sh exit 0); fails-before at 2454e5f6 (TS2307 no module src/stdlib/num/chunk.js) / passes-after at head (4 tests, 4 pass); round 034 verify, ops/verifies/WP-5.3.2.md"
+   "note": "review: SHIP"
   },
   "WP-5.3.3": {
    "phase": 5,
@@ -1815,10 +1815,10 @@
    "area": "numeric",
    "title": "WP-5.3.4 - Benchmark page",
    "estimate": "1 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written"
+   "cycle": 35,
+   "note": "gate green"
   },
   "WP-5.4.1": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T18:55:57Z",
+ "updated_at": "2027-01-01T19:36:47Z",
  "order": [
   "WP-001",
   "WP-002",

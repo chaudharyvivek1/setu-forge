@@ -73,8 +73,8 @@
  *
  * What is not here
  * ----------------
- * The work-stealing deque (WP-5.2.2), the physical-core default size (WP-5.2.3), the pool size
- * from a setting or flag (WP-5.2.4), the primitives of WP-5.1.x (thread, mutex, channel, atomic,
+ * The work-stealing deque (WP-5.2.2), the CPU-count default itself (WP-5.2.3, read through
+ * `activeThreadCount()` of WP-5.2.4), the primitives of WP-5.1.x (thread, mutex, channel, atomic,
  * Once, Barrier), the language `par for` lowering, the compiler-side concurrency checker
  * `src/concurrency/check.ts` (WP-069) and `stringPool` in `src/backend/wasm/emit.ts` — all
  * unrelated. A target with "| threads | no |" (lua.md, php.md) is a backend-shim question, not
@@ -84,7 +84,7 @@ import { MessageChannel, Worker, receiveMessageOnPort } from "node:worker_thread
 import type { MessagePort } from "node:worker_threads";
 
 import type { Result } from "../fs/read-at.js";
-import { defaultPoolSize } from "./cores.js";
+import { activeThreadCount } from "./threads.js";
 
 /** The one code a LockError carries; `kind` says which failure it is. */
 const LOCK_CODE = "ELOCK";
@@ -185,11 +185,10 @@ function poolWorkerSource(): string {
     "const { port, exitFlag } = workerData;",
     "const exitWords = new Int32Array(exitFlag);",
     "let current = null;",
-    // Report the finished task: post its reply, then raise its done flag and wake the joiner.
-    "const report = (message) => {",
-    "  const job = current;",
+    "let queue = Promise.resolve();",
+    // Report one finished task: post its reply, then raise its done flag and wake its joiner.
+    "const report = (job, message) => {",
     "  if (job === null) return;",
-    "  current = null;",
     "  try {",
     "    port.postMessage(message);",
     "  } catch (error) {",
@@ -198,15 +197,23 @@ function poolWorkerSource(): string {
     "  Atomics.store(job.done, 0, 1);",
     "  Atomics.notify(job.done, 0);",
     "};",
-    "const fail = (error) => report({ type: \"done\", id: current === null ? 0 : current.id, ok: false, message: String((error && error.message) || error) });",
-    // A task that throws outside its promise chain, or ends the worker, fails its join at once
-    // instead of leaving the caller blocked in Atomics.wait until the timeout.
+    // A task that throws outside its promise chain, or ends the worker, fails the task in
+    // flight at once instead of leaving the caller blocked in Atomics.wait until the timeout.
+    "const fail = (error) => {",
+    "  const job = current;",
+    "  if (job === null) return;",
+    "  current = null;",
+    '  report(job, { type: "done", id: job.id, ok: false, message: String((error && error.message) || error) });',
+    "};",
     'process.on("uncaughtException", fail);',
     'process.on("unhandledRejection", fail);',
     // A task that ends the worker reports its own death: the caller is blocked in Atomics.wait
     // and cannot service the Worker's 'exit' event, so the joiner would sit out the whole
     // timeout and be told it timed out rather than that the worker died.
-    'process.on("exit", (code) => report({ type: "done", id: current === null ? 0 : current.id, ok: false, dead: true, message: "join-failed: the worker exited with code " + code }));',
+    'process.on("exit", (code) => {',
+    "  if (current === null) return;",
+    '  report(current, { type: "done", id: current.id, ok: false, dead: true, message: "join-failed: the worker exited with code " + code });',
+    "});",
     'port.on("message", (message) => {',
     '  if (message.type === "shutdown") {',
     "    port.close();",
@@ -216,20 +223,26 @@ function poolWorkerSource(): string {
     "  }",
     '  if (message.type !== "run") return;',
     "  const done = new Int32Array(message.done);",
-    "  current = { id: message.id, done };",
-    "  let fn;",
-    "  try {",
-    '    fn = new Function("require", "return (" + message.source + ");")(require);',
-    "  } catch (error) {",
-    '    report({ type: "done", id: message.id, ok: false, message: "the closure is not self-contained: " + String((error && error.message) || error) });',
-    "    return;",
-    "  }",
-    "  Promise.resolve()",
-    "    .then(() => fn(message.arg))",
-    "    .then(",
-    '      (value) => report({ type: "done", id: message.id, ok: true, value }),',
-    '      (error) => report({ type: "done", id: message.id, ok: false, message: String((error && error.message) || error) }),',
-    "    );",
+    "  const job = { id: message.id, done };",
+    // One task at a time per worker: a task starts only after the one before it has settled and
+    // posted its reply, so a promise-returning task never has its job overwritten by the next.
+    "  queue = queue.then(() => {",
+    "    current = job;",
+    "    let fn;",
+    "    try {",
+    '      fn = new Function("require", "return (" + message.source + ");")(require);',
+    "    } catch (error) {",
+    "      current = null;",
+    '      report(job, { type: "done", id: message.id, ok: false, message: "the closure is not self-contained: " + String((error && error.message) || error) });',
+    "      return;",
+    "    }",
+    "    return Promise.resolve()",
+    "      .then(() => fn(message.arg))",
+    "      .then(",
+    "        (value) => { current = null; report(job, { type: \"done\", id: message.id, ok: true, value }); },",
+    "        (error) => { current = null; report(job, { type: \"done\", id: message.id, ok: false, message: String((error && error.message) || error) }); },",
+    "      );",
+    "  });",
     "});",
   ].join("\n");
 }
@@ -258,10 +271,11 @@ export class Pool {
 
   /**
    * A new pool of `size` worker threads. A size that is not a positive integer is `invalid`.
-   * With no size the pool defaults to the physical core count (WP-5.2.3,
-   * `defaultPoolSize` in `cores.ts`).
+   * With no size the pool is sized to `activeThreadCount()` (WP-5.2.4): the `-t N` count when
+   * one was given, otherwise the CPU-count default of WP-5.2.3 (`defaultPoolSize` in
+   * `cores.ts`).
    */
-  static new(size: number = defaultPoolSize()): Result<Pool, LockError> {
+  static new(size: number = activeThreadCount()): Result<Pool, LockError> {
     if (typeof size !== "number" || !Number.isInteger(size) || size < 1) {
       return lockError("invalid", `Pool.new: the pool size must be a positive integer, got ${String(size)}`);
     }
