@@ -476,16 +476,23 @@ class Checker {
    *  A `buffer_view[U]` argument is accepted where the parameter is an owned `buffer[T]` when `U`
    *  unifies with `T` — "Kernels accept views as well as owned buffers" (WP-4.5.3): a kernel
    *  reads its weights through the view, with no copy. The rule is one-way and lives here only,
-   *  in the argument position; a `buffer[T]` where a `buffer_view[T]` is expected, and every
-   *  other position (a let binding, a return, an assignment), is unchanged. */
+   *  in the argument position of a call to a same-file function whose body only reads that
+   *  parameter (`allowView`, decided by `viewArgumentAllowed`): a view handed to a callee that
+   *  returns or stores the parameter would launder the borrow into an owned `buffer[T]`, so the
+   *  rule does not apply there and the ordinary E4004 stands. A struct field, a builtin and a
+   *  pipe pass `allowView = false`: a `buffer[T]` where a `buffer_view[T]` is expected, and
+   *  every other position (a let binding, a return, an assignment), is unchanged. */
   private unifyArgument(
     found: SType,
     expected: SType,
     span: Span,
     substitution: Substitution,
+    allowView = false,
   ): Substitution {
-    const viewed = unifyBufferViewArgument(found, expected, substitution);
-    if (viewed !== null) return viewed;
+    if (allowView) {
+      const viewed = unifyBufferViewArgument(found, expected, substitution);
+      if (viewed !== null) return viewed;
+    }
     const result = unify(found, expected, substitution);
     if (result.ok) return result.substitution;
     this.reportMismatch("E4004", span, found, expected);
@@ -1180,6 +1187,7 @@ class Checker {
   private userCallType(call: Call, fnType: FunctionType, ctx: Ctx): SType {
     const argumentTargets = this.argumentTargets(call, fnType);
     let substitution: Substitution = EMPTY_SUBSTITUTION;
+    const decl = this.calleeFnDecl(call.callee);
 
     if (argumentTargets === null) {
       if (call.args.length !== fnType.params.length) {
@@ -1193,7 +1201,13 @@ class Checker {
         const argType = this.typeOf(arg.value, ctx);
         const paramType = fnType.params[index];
         if (paramType === undefined) return;
-        substitution = this.unifyArgument(argType, paramType, arg.value.span, substitution);
+        substitution = this.unifyArgument(
+          argType,
+          paramType,
+          arg.value.span,
+          substitution,
+          this.viewArgumentAllowed(decl, index),
+        );
       });
     } else {
       const targets = argumentTargets.targets;
@@ -1212,10 +1226,49 @@ class Checker {
         const argType = this.typeOf(arg.value, ctx);
         const paramType = target === undefined || target < 0 ? undefined : fnType.params[target];
         if (paramType === undefined) return;
-        substitution = this.unifyArgument(argType, paramType, arg.value.span, substitution);
+        substitution = this.unifyArgument(
+          argType,
+          paramType,
+          arg.value.span,
+          substitution,
+          target === undefined || target < 0 ? false : this.viewArgumentAllowed(decl, target),
+        );
       });
     }
     return resolve(fnType.result, substitution);
+  }
+
+  /** The top-level `fn` declaration a plain-name callee names, when it is declared in this
+   *  file; `null` for a method, a task, a function value, an imported name or a builtin. */
+  private calleeFnDecl(callee: Expr): FnDecl | null {
+    const inner = ungroupExpr(callee);
+    if (inner.kind !== "ident") return null;
+    const binding = bindingAt(this.resolution, inner.span);
+    if (binding === null) return null;
+    const symbol = this.resolution.symbols.symbol(binding.symbol);
+    if (symbol.kind !== "fn") return null;
+    for (const item of this.ast.items) {
+      if (item.kind !== "fnDecl") continue;
+      if (item.name !== symbol.name) continue;
+      if (
+        item.span.start === symbol.declaration.start &&
+        item.span.end === symbol.declaration.end
+      ) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  /** True when the argument at `index` of a call to `decl` may be a `buffer_view` where the
+   *  parameter is an owned `buffer` (WP-4.5.3): only when the callee is a same-file function
+   *  whose body only reads that parameter, so the borrow cannot leave the call. Conservative:
+   *  no declaration, or any use of the parameter other than a member or index base, is false. */
+  private viewArgumentAllowed(decl: FnDecl | null, index: number): boolean {
+    if (decl === null) return false;
+    const param = decl.params[index];
+    if (param === undefined) return false;
+    return !escapesByName(decl.body, param.name, false);
   }
 
   /** For each argument, the index of the parameter it fills, when the call uses named arguments
@@ -1792,6 +1845,31 @@ function unifyBufferViewArgument(
   if (element === undefined || wanted === undefined) return null;
   const result = unify(element, wanted, substitution);
   return result.ok ? result.substitution : null;
+}
+
+/** Strip the `group` nodes the AST keeps for parentheses. */
+function ungroupExpr(expr: Expr): Expr {
+  let current = expr;
+  while (current.kind === "group") current = current.expression;
+  return current;
+}
+
+/** True when the name `name` appears anywhere in `node` other than as the base of a member
+ *  access or an index — the positions that read the value without moving it. A returned value, an
+ *  assignment, an argument of another call, an element of a literal and a field of a struct
+ *  constructor all count as an escape. The walk is generic over the AST node's fields and is
+ *  conservative: a shadowing binding of the same name is counted too. */
+function escapesByName(node: unknown, name: string, asBase: boolean): boolean {
+  if (Array.isArray(node)) return node.some((child) => escapesByName(child, name, false));
+  if (node === null || typeof node !== "object") return false;
+  const record = node as Record<string, unknown>;
+  if (record["kind"] === "ident" && record["name"] === name) return !asBase;
+  const kind = record["kind"];
+  for (const [key, value] of Object.entries(record)) {
+    const childBase = (kind === "member" || kind === "index") && key === "object";
+    if (escapesByName(value, name, childBase)) return true;
+  }
+  return false;
 }
 
 /** Check the expressions of a resolved file (PASS-010).

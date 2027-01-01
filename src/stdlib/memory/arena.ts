@@ -43,7 +43,9 @@
  * Determinism and purity
  * ----------------------
  * No I/O, no clock, no randomness, no global state: the same sequence of calls on a fresh arena
- * gives the same offsets. A frozen option object is read and never modified.
+ * gives the same offsets. A frozen option object is read and never modified. One exception: the
+ * copy counter (WP-4.5.4, `copy-count.ts`) — `read` records one copy into it. It holds no bytes
+ * and no pointers, and every other call is pure.
  *
  * What is not here
  * ----------------

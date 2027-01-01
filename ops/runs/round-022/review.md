@@ -16,3 +16,20 @@ dist/tests/stdlib/memory/view.test.js dist/tests/ownership/view-borrow.test.js
 dist/tests/stdlib/fs/read-at.test.js` -> 13/13 pass, 0 fail.
 
 Ledger: WP-4.2.3 reviewed, WP-4.5.1 needs-fix, WP-4.5.2 needs-fix.
+
+Second review run, round 022 (branch @ 292769b0):
+
+- WP-4.5.3 — **BLOCK** — 2 blockers (`src/typecheck/check.ts:487–488` the `buffer_view[U]` →
+  `buffer[T]` rule erases view-ness at the call boundary: `fn id(w: buffer[float]) ->
+  buffer[float] { w }` called as `id(v)` returns a view typed as an owned buffer, no diagnostic
+  in typecheck or ownership — the E6001 of a direct `return v` is missed; `src/typecheck/check.ts:1174`
+  the same rule fires for struct-constructor fields, `Holder(v)` with `w: buffer[float]`
+  accepted) + 4 nits — ops/reviews/WP-4.5.3.md
+
+WP-4.5.3 is high risk (ROADMAP-PHASE-4-5.md:15) — second reviewer pass done (independent
+sub-agent, same verdict, same two blockers).
+
+Lane check: `npx tsc -p tsconfig.json` exit 0; `node --test
+dist/tests/stdlib/memory/kernel-view.test.js` -> 2/2 pass, 0 fail.
+
+Ledger: WP-4.5.3 needs-fix.

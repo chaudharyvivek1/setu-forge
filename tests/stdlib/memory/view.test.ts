@@ -100,6 +100,17 @@ test("buffer_view: the view is read-only — no write path", () => {
   view.bytes();
   view.byteAt(0);
   assert.deepEqual([...parent], before);
+
+  // The read-only guarantee is the type: `bytes()` is a `Readonly<Uint8Array>`, so a write
+  // through the view does not compile. `@ts-expect-error` makes the build fail if the type
+  // widens back to `Uint8Array` and this line stops being an error.
+  // @ts-expect-error — a `Readonly<Uint8Array>` element is not assignable
+  view.bytes()[0] = 1;
+
+  // What the type cannot stop is recorded here: the bytes are the parent's own storage (no
+  // copy), so the cast write above reaches the parent's byte 4. Forbidding that is the borrow
+  // checker's job (WP-4.5.2), not this module's.
+  assert.equal(parent[4], 1);
 });
 
 test("buffer_view: the view aliases the parent's buffer — no copy", () => {

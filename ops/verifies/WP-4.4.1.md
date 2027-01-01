@@ -1,51 +1,40 @@
 # WP-4.4.1 verify
 
 - **Package:** WP-4.4.1 — mmap shim (stdlib-io, phase 4)
-- **Branch:** `ai/phase-4-5` (shared branch, head 1d3ae586)
-- **Implementing commit:** e1dabb58 (base 545c7bf3)
-- **Verified:** 2027-01-01, round 014, verify lane
+- **Branch:** `ai/phase-4-5` (shared branch, head 59c5b748)
+- **Implementing commit:** 0fa55d18 (fix round 1) — base 63a2a495 (0fa55d18^)
+- **Verified:** 2027-01-01, round 023, verify lane
 
 ```
 WP-4.4.1 verify
   gate: bash tools/verify.sh -> exit 0 (20 of 20 checks ok)
-  before: tests/stdlib/io/mmap.test.ts -> fail (as expected) — tsc: `error TS2307: Cannot find module '../../../src/stdlib/io/mmap.js'`; `node --test dist/tests/stdlib/io/mmap.test.js` -> exit 1, `# tests 1 / # pass 0 / # fail 1`, first failure `ERR_MODULE_NOT_FOUND: Cannot find module '.../dist/src/stdlib/io/mmap.js'`
-  after:  tests/stdlib/io/mmap.test.ts -> pass (exit 0, `# pass 4 / # fail 0`)
+  before: tests/stdlib/io/mmap.test.ts -> fail (as expected) — `node --test dist/tests/stdlib/io/mmap.test.js` -> exit 1, `# tests 5 / # pass 4 / # fail 1`, first failure `not ok 5 - mmap: a release that fails on an ok body turns the result into that err` (AssertionError: 'ok' !== 'err')
+  after:  tests/stdlib/io/mmap.test.ts -> pass (exit 0, `# tests 5 / # pass 5 / # fail 0`)
   code:   node dist/src/main.js --version -> setuc 0.0.4
   failed checks: none
 ```
 
-## Gate — `bash tools/verify.sh` on ai/phase-4-5 @ 1d3ae586
+## Gate — `bash tools/verify.sh` on ai/phase-4-5 @ 59c5b748
 
-| Check | Result |
-|---|---|
-| node >= 20 (v20.20.2) | ok |
-| agents/registry.json and ops/workpackages.json match docs/setu-plan | ok |
-| docs/setu-plan is internally consistent | ok |
-| docs/guides, docs/diagnostics, docs/backends, docs/benchmark, docs/fleet are consistent (WP-145) | ok |
-| the docs site built from docs/guides, docs/diagnostics, docs/backends, docs/benchmark and docs/fleet has no broken link (WP-106) | ok |
-| the built site in docs/ has no broken internal link and every page carries its title, description and share image | ok |
-| HEAD commit is authored as the owner | ok |
-| ops/ledger.json covers all 150 work packages | ok |
-| tsc --noEmit | ok |
-| tsc build | ok |
-| node --test (2431 tests, 2425 pass, 0 fail) | ok |
-| every document under docs/setu-plan has exactly one owner (WP-136) | ok |
-| docs/fleet/metrics.md matches the recorded trace (WP-139) | ok |
-| diagnostic message style (docs/diagnostics/style-guide.md) | ok |
-| catalogue E10xx/E20xx in sync with the code | ok |
-| catalogue E30xx/E40xx in sync with the code | ok |
-| catalogue E50xx/E60xx/E89xx/E9xxx/W10xx in sync with the code | ok |
-| docs/benchmark/token-benchmark-real-program.md matches a run (A-10) | ok |
-| byte-identical rebuild (dceffb8a7e7e025b68650cb17827aa9ff7e0c3e2d33f8b9c232da3938b7f8dea) | ok |
-
-Result line: `VERIFY PASSED`, exit 0. Full gate run once on the shared branch head 1d3ae586 (the same
-commit carries all 15 phase 4-5 packages below).
+Exit 0, result line `VERIFY PASSED`, 20 of 20 checks ok, 0 `GATE FAILED` lines. node >= 20
+(v20.20.2); registry in sync; docs/setu-plan consistent; docs outside the plan consistent; docs
+site links; public site; HEAD authored as the owner; ledger valid (150 entries); tsc --noEmit;
+tsc build; node --test (2453 tests, 2447 pass, 0 fail); fleet owner check; fleet metrics;
+diagnostic style + the three catalogue sync checks; real-program token benchmark; determinism —
+byte-identical rebuild 8d0d401741d6a35ef650f54d28b0d0646f859f67ec82a1674da385789a28b0d0.
 
 ## Before / after evidence
 
-- **Before:** worktree at base 545c7bf3, the package's test file taken from e1dabb58, `npx tsc -p tsconfig.json` then `node --test dist/<test>.js`:
-  tsc: `error TS2307: Cannot find module '../../../src/stdlib/io/mmap.js'`; `node --test dist/tests/stdlib/io/mmap.test.js` -> exit 1, `# tests 1 / # pass 0 / # fail 1`, first failure `ERR_MODULE_NOT_FOUND: Cannot find module '.../dist/src/stdlib/io/mmap.js'`.
-- **After:** on ai/phase-4-5 @ 1d3ae586, `node --test dist/tests/.../mmap.test.js` -> exit 0, `# pass 4 / # fail 0`; also covered by the gate's `node --test` run (2431 tests, 2425 pass, 0 fail).
+- **Before:** clean worktree at base 63a2a495 (0fa55d18^) with `tests/stdlib/io/mmap.test.ts`
+  taken from 0fa55d18. `npx tsc -p tsconfig.json` -> exit 0 (builds);
+  `node --test dist/tests/stdlib/io/mmap.test.js` -> exit 1, `# tests 5 / # pass 4 / # fail 1`.
+  First failure: `not ok 5 - mmap: a release that fails on an ok body turns the result into that
+  err` — `AssertionError`, `Expected values to be strictly equal: 'ok' !== 'err'`
+  (ERR_ASSERTION, mmap.test.js:140).
+- **After:** on ai/phase-4-5 @ 59c5b748, `node --test dist/tests/stdlib/io/mmap.test.js` ->
+  exit 0, `# tests 5 / # pass 5 / # fail 0` (the acceptance test "mmap: mapping reads the first
+  16 bytes" plus missing-path, unmap, withMapping scope-end and the failed-release test).
+  Also covered by the gate's `node --test` run.
 
 ## Code run
 

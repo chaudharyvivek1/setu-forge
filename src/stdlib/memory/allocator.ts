@@ -59,7 +59,10 @@
  * Determinism and purity
  * ----------------------
  * No I/O, no clock, no randomness, no global state: the same sequence of calls on a fresh
- * allocator gives the same pointers. A frozen option object is read and never modified.
+ * allocator gives the same pointers. A frozen option object is read and never modified. One
+ * exception: the copy counter (WP-4.5.4, `copy-count.ts`) — `read`, `realloc` and the heap growth
+ * in `ensureCapacity` record a copy into it. It holds no bytes and no pointers, and every other
+ * call is pure.
  *
  * Aligned allocation (WP-4.1.3, "32-byte aligned buffers for SIMD")
  * --------------------------------------------------------------
@@ -283,6 +286,7 @@ export class HeapAllocator implements Allocator {
     }
     const next = this.alloc(size);
     const keep = Math.min(block.requested, size);
+    recordCopy(`allocator.realloc(ptr=${ptr}, size=${size})`);
     // `alloc` may have grown the heap, so copy from the buffer as it is now.
     this.buffer.copyWithin(next, ptr, ptr + keep);
     this.free(ptr);
@@ -379,6 +383,7 @@ export class HeapAllocator implements Allocator {
     }
     let next = this.buffer.length;
     while (next < needed) next = Math.min(next * 2, this.maxBytes);
+    recordCopy(`allocator.ensureCapacity(needed=${needed})`);
     const grown = new Uint8Array(next);
     grown.set(this.buffer);
     this.buffer = grown;

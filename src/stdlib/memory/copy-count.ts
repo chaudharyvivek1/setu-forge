@@ -19,10 +19,17 @@
  *
  * Who records a copy
  * ------------------
- * The stdlib reads that allocate a new buffer: `Arena.read` (`buffer.slice`) and
- * `HeapAllocator.read` (`buffer.slice`) each call `recordCopy` with their call site. A view
- * read is a `subarray` over the parent's own storage and records nothing — `bufferView(...)
- * .bytes()`, `tensorView(...).bytes()`, `Arena.view` and `HeapAllocator.view`.
+ * Only the calls that call `recordCopy` are counted: `Arena.read` (`buffer.slice`),
+ * `HeapAllocator.read` (`buffer.slice`), `HeapAllocator.realloc` (`copyWithin`) and the heap
+ * growth in `HeapAllocator.ensureCapacity` (`new Uint8Array` + `set`). Each records its call site.
+ *
+ * The counter observes nothing else. A view read is a `subarray` over the parent's own storage
+ * and allocates nothing, so it records nothing — `bufferView(...).bytes()`,
+ * `tensorView(...).bytes()`, `Arena.view`, `HeapAllocator.view`. For the same reason a zero count
+ * is not by itself evidence that a view did not allocate: a view that started copying would not
+ * call `recordCopy` unless that site were instrumented too. What catches a view that allocates is
+ * the aliasing identity the acceptance test asserts on every view it is handed
+ * (`view.bytes().buffer === parent.buffer`): a copy has its own ArrayBuffer and fails it.
  *
  * State
  * -----

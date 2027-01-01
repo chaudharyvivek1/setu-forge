@@ -22,18 +22,20 @@
  *   view.length       the number of bytes in the window
  *   view.parentLength the size of the parent it was taken from
  *   view.byteAt(i)    the parent's byte at `offset + i`
- *   view.bytes()      the parent's bytes of the window, as a `Uint8Array` subarray — no copy
+ *   view.bytes()      the parent's bytes of the window, as a `Readonly<Uint8Array>` subarray — no copy
  *
- * There is no write path: the view object carries no `write` and no `set`, it is frozen, and the
- * module exports no function that writes into a view or a buffer. A kernel reads weights through
- * a view; mutation is exclusive to the owner ("mutation is exclusive").
+ * There is no write path in the view's API: the view object carries no `write` and no `set`, it
+ * is frozen, the module exports no function that writes into a view or a buffer, and `bytes()`
+ * is typed `Readonly<Uint8Array>`, so a write through it is a type error. A kernel reads weights
+ * through a view; mutation is exclusive to the owner ("mutation is exclusive").
  *
  * No copy
  * -------
  * `bytes()` is `parent.subarray(offset, offset + length)`: the same `ArrayBuffer` as the parent,
  * so a write to the parent is visible through the view at once. The view is a window, not a
- * snapshot. (The subarray is the parent's own storage; the read-only guarantee is the view's
- * API — it hands out no way to write.)
+ * snapshot. The read-only guarantee is the type — `bytes()` hands out a `Readonly<Uint8Array>` —
+ * and the storage is still the parent's own: a caller who reaches `.buffer` can write it.
+ * Forbidding that is the borrow checker's job, not this module's.
  *
  * The checks
  * ----------
@@ -69,8 +71,8 @@ export interface BufferView {
   readonly parentLength: number;
   /** The parent's byte at `offset + index`. A `RangeError` outside 0 .. length - 1. */
   byteAt(index: number): number;
-  /** The parent's bytes of the window as a `Uint8Array` subarray — a window, no copy. */
-  bytes(): Uint8Array;
+  /** The parent's bytes of the window as a `Readonly<Uint8Array>` subarray — a window, no copy. */
+  bytes(): Readonly<Uint8Array>;
 }
 
 /** A read-only view of `length` bytes at `offset` into `parent`: the buffer view of WP-4.5.1.
@@ -101,7 +103,7 @@ export function bufferView(parent: Uint8Array, offset: number, length: number): 
       }
       return parent[offset + index]!;
     },
-    bytes(): Uint8Array {
+    bytes(): Readonly<Uint8Array> {
       return parent.subarray(offset, offset + length);
     },
   };

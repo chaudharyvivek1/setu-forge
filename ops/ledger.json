@@ -1565,9 +1565,9 @@
    "area": "stdlib-fs",
    "title": "WP-4.2.3 - read_at",
    "estimate": "1 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 13,
+   "cycle": 18,
    "note": "review: SHIP — ops/reviews/WP-4.2.3.md (0 blockers, 4 nits; guarded close fixed and pinned by the regression test)"
   },
   "WP-4.2.4": {
@@ -1625,10 +1625,10 @@
    "area": "stdlib-io",
    "title": "WP-4.4.1 - mmap shim",
    "estimate": "3 engineer-days",
-   "status": "needs-fix",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
-   "cycle": 13,
-   "note": "review: BLOCK — src/stdlib/io/mmap.ts:180 closeSync(fd) unguarded in finally (throws out of the Result); also mmap.ts:190-191 withMapping doc promises an err it discards — ops/reviews/WP-4.4.1.md"
+   "cycle": 23,
+   "note": "review: SHIP"
   },
   "WP-4.4.2": {
    "phase": 4,
@@ -1645,10 +1645,10 @@
    "area": "stdlib-io",
    "title": "WP-4.4.3 - Tensor table",
    "estimate": "2 engineer-days",
-   "status": "needs-fix",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
-   "cycle": 13,
-   "note": "review: BLOCK — src/stdlib/io/gguf.ts:294 skipMetadataValue recurses on nested GGUF_TYPE_ARRAY metadata with no depth bound, so a malformed file throws RangeError out of parseTensorTable (breaks 'never a panic'); fix: refuse an ARRAY element type + make the walk iterative; also gguf.ts:370 offset-past-end reports invalid/EINVAL where tensorView:513 says out-of-range/EIO — ops/reviews/WP-4.4.3.md"
+   "cycle": 23,
+   "note": "review: SHIP"
   },
   "WP-4.4.4": {
    "phase": 4,
@@ -1665,30 +1665,30 @@
    "area": "typecheck",
    "title": "WP-4.5.1 - View type",
    "estimate": "3 engineer-days",
-   "status": "needs-fix",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
-   "cycle": 17,
-   "note": "review: BLOCK — src/stdlib/memory/view.ts:104-106 bytes() returns a writable subarray, so the acceptance line 'read-only (no write path)' is not met and the header at view.ts:27-29 is false; the read-only test at tests/stdlib/memory/view.test.ts:83-103 cannot fail for it"
+   "cycle": 23,
+   "note": "review: SHIP"
   },
   "WP-4.5.2": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.2 - Borrow rules",
    "estimate": "3 engineer-days",
-   "status": "needs-fix",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
    "cycle": 18,
-   "note": "review: BLOCK — src/ownership/check.ts:1113 the member branch of isViewCall takes any x.bufferView(...) for the constructor (a.bufferView(0,8) reports a spurious E6001); src/ownership/check.ts:1125 viewOfTemporary uses placeOfIdent so bufferView(a.x,0,8) reports a temporary and records no borrow"
+   "note": "fix round 1: isViewCall takes a member call only on the std.memory path and requires 3 args; viewOfTemporary and the view borrow resolve the parent through basePlaceOf (a projection is a place)"
   },
   "WP-4.5.3": {
    "phase": 4,
    "area": "typecheck",
    "title": "WP-4.5.3 - Pass to a kernel",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
    "cycle": 19,
-   "note": "gate green; kernel-view red at 57b6cdc6 (E4004 Found buffer_view[float]), 2/2 green at head"
+   "note": "fix round 1: the view rule is gated to an argument of a same-file fn whose body only reads that parameter (viewArgumentAllowed); struct fields, builtins and pipes no longer coerce; id(v) and Holder(v) are E4004"
   },
   "WP-4.5.4": {
    "phase": 4,
@@ -1697,38 +1697,38 @@
    "estimate": "2 engineer-days",
    "status": "implemented",
    "branch": "ai/phase-4-5",
-   "cycle": 20,
-   "note": "feat(stdlib-memory) 4d69871f on ai/phase-4-5: copy counter src/stdlib/memory/copy-count.ts (recordCopy/copyCount/copySites/resetCopyCount), recorded by Arena.read and HeapAllocator.read; tests/stdlib/memory/copy-count.test.ts 2 tests (zero copies in a forward pass over a mapped GGUF fixture through tensorView+bufferView windows; an allocating read is counted); no 10M model or forward pass in the repo (brief open question) so the fixture is a 2-tensor test-local model; gate green round 20 (verify.sh exit 0, 20/20 checks, 2449 tests 0 fail)"
+   "cycle": 21,
+   "note": "fix round 1: counter header states what it observes; forward pass builds the window from tensor.value.bytes() and asserts the aliasing identity on every view; negative case added; realloc/ensureCapacity record; arena/allocator headers name the exception"
   },
   "WP-5.1.1": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.1.1 - Thread spawn and join",
    "estimate": "3 engineer-days",
-   "status": "briefed",
+   "status": "needs-fix",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib/sync, 01-language spawn, 04-backends js/py/lua/php threads row; no plan page exists"
+   "cycle": 21,
+   "note": "review: BLOCK — src/stdlib/sync/thread.ts:166 the Worker has no 'error'/'exit' listener, so a worker that dies crashes the caller process (uncaught 'error' event) instead of returning a join-failed LockError"
   },
   "WP-5.1.2": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.1.2 - Mutex",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.1 (high), 03-stdlib/sync.md, 01-language/reference/mutex.md, 04-backends threads rows; no plan page exists"
+   "cycle": 23,
+   "note": "gate green"
   },
   "WP-5.1.3": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.1.3 - Channels",
    "estimate": "3 engineer-days",
-   "status": "briefed",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.1 (high), 03-stdlib/sync.md, 01-language/reference/channels.md, E6008/E6009; no plan page exists"
+   "cycle": 24,
+   "note": "gate green — src/stdlib/sync/channel.ts, tests/stdlib/sync/channel.test.ts (producer+consumer pass 1000 items at capacity 4, exact and in order; send blocks when full; recv on closed = none; send on closed = LockError Result)"
   },
   "WP-5.1.4": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T14:20:21Z",
+ "updated_at": "2027-01-01T15:23:02Z",
  "order": [
   "WP-001",
   "WP-002",

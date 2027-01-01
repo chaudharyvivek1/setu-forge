@@ -1105,24 +1105,34 @@ class FnChecker {
     return this.borrowOperation(inner);
   }
 
-  /** A view constructor call: `bufferView(parent, ...)` or `buffer_view(parent, ...)`, and the
-   *  qualified `std.memory.bufferView(parent, ...)`. A callee name that resolves to a declaration
-   *  of the file is a user function, not the constructor. */
+  /** A view constructor call: `bufferView(parent, offset, length)` or `buffer_view(parent, offset,
+   *  length)`, and the qualified `std.memory.bufferView(...)` / `std.memory.buffer_view(...)`. A
+   *  callee name that resolves to a declaration of the file is a user function, not the
+   *  constructor, and a member call is the constructor only on the `std.memory` module path. The
+   *  constructor takes three arguments (parent, offset, length): a call of another arity is not
+   *  one. */
   private isViewCall(call: Call): boolean {
+    if (call.args.length !== 3) return false;
     const callee = ungroup(call.callee);
-    if (callee.kind === "member") return VIEW_OPERATIONS.includes(callee.name);
+    if (callee.kind === "member") {
+      if (!VIEW_OPERATIONS.includes(callee.name)) return false;
+      const receiver = ungroup(callee.object);
+      if (receiver.kind === "ident") return receiver.name === "std";
+      return receiver.kind === "member" && receiver.name === "memory";
+    }
     if (callee.kind !== "ident") return false;
     if (!VIEW_OPERATIONS.includes(callee.name)) return false;
     return symbolIdAt(this.resolution, callee.span) === null;
   }
 
   /** True when `expr` is a view taken of a temporary: the parent argument is not a place, so the
-   *  temporary is dropped at the end of the statement that made the view (E6001). */
+   *  temporary is dropped at the end of the statement that made the view (E6001). A projection of
+   *  a live place (`a.x`, `a[i]`) is a place (`basePlaceOf`), not a temporary. */
   private viewOfTemporary(expr: Expr): boolean {
     const inner = ungroup(expr);
     if (inner.kind !== "call" || !this.isViewCall(inner)) return false;
     const parent = inner.args[0];
-    return parent !== undefined && this.placeOfIdent(parent.value) === null;
+    return parent !== undefined && this.basePlaceOf(parent.value) === null;
   }
 
   private reportTemporaryView(span: Span): void {
@@ -1139,7 +1149,7 @@ class FnChecker {
       // A view is a shared borrow of its parent: the first argument is the parent place.
       const parent = call.args[0];
       if (parent === undefined) return null;
-      const place = this.placeOfIdent(parent.value);
+      const place = this.basePlaceOf(parent.value);
       return place === null ? null : { place, kind: "shared" };
     }
     if (callee.kind === "member") {

@@ -1,104 +1,82 @@
 # WP-4.4.3 review
 
 - **Package:** WP-4.4.3 — Tensor table (stdlib-io, phase 4, risk **high**)
-- **Branch:** `ai/phase-4-5` @ 4d69871f — `src/stdlib/io/gguf.ts:147–381` (new), `tests/stdlib/io/tensor-table.test.ts` (new), blob e7e01fb2
-- **Reviewed:** 2027-01-01, round 021, review lane — first pass, then a second reviewer pass
-  (reviewer sub-agents, high-risk tier, ROADMAP-PHASE-4-5.md:15 `4.4 mmap + GGUF reader = high`)
+- **Branch:** `ai/phase-4-5` — files `src/stdlib/io/gguf.ts` (`parseTensorTable` :329–397 and
+  helpers :189–323), `tests/stdlib/io/tensor-table.test.ts`; fix round 1 = `6c0a462a` (base
+  `0116173a`). `git diff main...ai/phase-4-5` for these two paths is empty — main's snapshot
+  already carries the same blobs, so the review is of the files as they stand on `ai/phase-4-5`
+  plus `git show 6c0a462a`.
+- **Reviewed:** 2027-01-01, round 024, review lane — re-review after the round-019 BLOCK, then a
+  second reviewer pass (independent reviewer sub-agent, high-risk tier,
+  ROADMAP-PHASE-4-5.md:15 `4.4 mmap + GGUF reader = high`)
 
 ## Verdict
 
-**BLOCK** — 1 blocker.
+**SHIP** — 0 blockers. The round-019 blocker is fixed.
+
+## Prior blocker — closed
+
+- [fixed] `src/stdlib/io/gguf.ts:260–290` — `skipMetadataValue` no longer recurses on itself:
+  a non-array type goes straight to `skipScalarValue` (:261), an ARRAY element type is refused
+  with `invalid`/`EINVAL` before the count is read (:266–273), and the elements are walked in a
+  `for` loop (:285–288) with a count bound against `cursor.remaining` (:277–284). The pre-fix
+  source at `6c0a462a^` with the post-fix test reproduces `RangeError: Maximum call stack size
+  exceeded` (4 of 5 pass); the branch head passes 5 of 5.
 
 ## Findings
 
-- [blocker] `src/stdlib/io/gguf.ts:294` — `skipMetadataValue` recurses on itself for every element
-  of a `GGUF_TYPE_ARRAY` metadata value (`:279–298`) and never refuses an array whose element
-  type is itself `ARRAY` (9). A malformed metadata entry of nested arrays therefore grows the JS
-  call stack once per level, at 12 bytes a level (u32 element type + u64 count), and
-  `parseTensorTable` throws `RangeError: Maximum call stack size exceeded` out of a
-  Result-returning function instead of returning an err value. Reproduced by both reviewer
-  passes and by this lane against the compiled module: a ~100 KB fixture of nested arrays
-  (depth ~8 400, and depth 20 000) throws; depth 5 000 returns an err Result. This breaks the
-  quoted rule "Every function that can fail returns Result, never a panic." (io.md; brief §2)
-  and the function's own "never a throw" at `:311–312`. Fix: reject
-  `elementType.value === GGUF_TYPE_ARRAY` at `:280–281` with `kind: "invalid"`, `code: "EINVAL"`
-  (a GGUF array holds scalar or string elements, never arrays), and replace the recursion with an
-  explicit work stack so the depth is bounded by the buffer, not the call stack; add a
-  deeply-nested-array fixture asserting an err Result and no throw.
+No blockers.
 
-Nits (do not block; fix with the blocker if cheap):
+Nits (do not block):
 
-- [nit] `src/stdlib/io/gguf.ts:368–375` — an offset past the end of the buffer is reported as
-  `kind: "invalid"` / `code: "EINVAL"`, while the same condition in the sibling `tensorView`
-  (`:513–519`) is `kind: "out-of-range"` / `code: "EIO"`, and the module's own contract
-  (`:38–41`) gives `out-of-range`/`EIO` to a read that runs past the buffer. The brief only asks
-  for an IoError Result, so this does not block, but a caller switching on `kind` gets two
-  answers for one failure. Fix: `kind: "out-of-range"`, `code: "EIO"` at `:370–371` and the same
-  at `tests/stdlib/io/tensor-table.test.ts:215–216`.
-- [nit] `src/stdlib/io/gguf.ts:368` — `at >= bytes.length` refuses a zero-element tensor whose
-  offset is exactly the end of the buffer (dims containing 0, byteLength 0), which `tensorView`
-  would accept (`:513` uses `>`). Fix: `at > bytes.length`, or say why the end offset is
-  refused.
-- [nit] `src/stdlib/io/gguf.ts:285` — the array element count is bounded by the cursor's
-  remaining *bytes*, so a count of 10^8 one-byte elements in a 100 MB buffer spins 10^8 loop
-  iterations before failing. Bounded, not unbounded. Fix (optional): divide by the element's
-  minimum width before looping.
-- [nit] `src/stdlib/io/gguf.ts:299–305` — the refusal of an unknown metadata value type id (the
-  `default` branch, e.g. type 13) is documented at `:257` but untested. Fix: one fixture with a
-  type-13 metadata entry, asserting `invalid`/`EINVAL`.
-- [nit] `src/stdlib/io/gguf.ts:244` — a `TextDecoder` is constructed per string; one module-level
-  instance would do. No correctness effect.
-- [nit] `tests/stdlib/io/tensor-table.test.ts:221–236` — the truncated-table sweep starts at the
-  first tensor entry (`tableStart`); a cut inside the metadata section is not swept. Fix: start
-  the loop at `GGUF_HEADER_SIZE`.
+- [nit] `src/stdlib/io/gguf.ts:384–390` — an offset past the end of the buffer is reported as
+  `invalid`/`EINVAL` while the sibling `tensorView` (:529–535) and the module contract
+  (:38–41, :426–427) give `out-of-range`/`EIO` to a read that runs past the buffer. Fix: use
+  `out-of-range`/`EIO` at :386–387 and the matching assertion at
+  `tests/stdlib/io/tensor-table.test.ts:215–216`.
+- [nit] `src/stdlib/io/gguf.ts:384` — `at >= bytes.length` refuses a zero-element tensor whose
+  offset is exactly the end of the buffer. Fix: `at > bytes.length`, or say why in the comment.
+- [nit] `src/stdlib/io/gguf.ts:277–288` — the array count is bounded by remaining bytes rather
+  than by the element's minimum width, so a large one-byte-element array loops once per element
+  before succeeding. Bounded, never unbounded. Fix: divide by the element's minimum width.
+- [nit] `src/stdlib/io/gguf.ts:315–322` — the unknown metadata type id refusal has no fixture in
+  the package test. Fix: one fixture with a type-13 metadata entry.
+- [nit] `tests/stdlib/io/tensor-table.test.ts:225` — the truncated-table sweep starts at
+  `tableStart`, so cuts inside the metadata section are not swept (the lane's sweep of every cut
+  from 0 found only err Results, no throw). Fix: start the loop at `GGUF_HEADER_SIZE`.
 
 ## Scope check
 
-In brief: `src/stdlib/io/gguf.ts:313–381` — `parseTensorTable(bytes) -> Result<{count, tensors},
-IoError>`: the header via `parseHeader` (`:314`, not re-parsed), the metadata key/value section
-walked only to reach the table (`:320–327`), then `tensor_count` entries of `name` (GGUF string:
-u64 length + UTF-8, `:224–253`), `n_dims` u32, dims u64 each, `type` u32 and `offset` u64
-(`:331–378`), returned in file order as `{ count, tensors }` (`:181–186`, `:380`). The entry
-interface `GgufTensor` carries the brief's four fields and no others (`:169–178`). The
-`GGUF_TYPE_*` ids (`:189–201`) and the array walk are the metadata skip the goal requires
-("after skipping the metadata key/value section"), not a second parser; no tensor data is read,
-no name lookup added, no mmap shim, no dequantisation, no buffer view, no writer. Lengths are
-checked against `cursor.remaining` before any allocation (`:228–237`); dims and offsets are
-refused above 2^53 (`:342–349`, `:359–366`); `type` is the raw ggml numeric id (documented
-answer to brief §7, `:160`, `:174–175`); `offset` is file-absolute (documented at `:161`,
-`:176`), consistent with `tensorView`. One `CHANGELOG.md` line (CHANGELOG.md:12). No
-`docs/setu-plan/**` edit, no new dependency, no TODO, no commented-out code, no clock or
-randomness.
+In brief. `parseTensorTable(bytes)` reads the header via `parseHeader` (not a second parser),
+walks the metadata section only to reach the table, and returns `{count, tensors}` with name,
+dims, type and offset per tensor in file order; a table cut short and an offset past the end are
+IoError Results, never a throw. `GgufTensor` carries the brief's four fields and no others
+(asserted at `tests/stdlib/io/tensor-table.test.ts:197–199`). No tensor data read, no lookup, no
+mmap shim, no dequantisation, no buffer view, no writer, no `docs/setu-plan/**` edit. One
+CHANGELOG line (`CHANGELOG.md:12`). No new dependency, no TODO, no commented-out code, no clock
+or randomness.
 
-Out of brief: none.
+## Test evidence
 
-Lane check: `npx tsc -p tsconfig.json` -> exit 0; `node --test
-dist/tests/stdlib/io/tensor-table.test.js` -> 4 of 4 pass, 0 fail; the nested-array fixture above
-throws out of `parseTensorTable` (the blocker).
-
-## Second reviewer pass (high-risk tier)
-
-An independent reviewer sub-agent, given only `gguf.ts`, `cursor.ts`, the three tests and the
-three briefs, returned **BLOCK** on WP-4.4.3 and named the same line: the unbounded recursion at
-`gguf.ts:294` (`skipMetadataValue`, array case `:279–298`), reproduced at depth 8 365 on a
-100 433-byte buffer (`RangeError: Maximum call stack size exceeded`). Its nits (the `at >=
-bytes.length` end-offset refusal at `:368`, the loose array-count bound at `:285`) are recorded
-above. Both passes agree on the blocker; the lane re-ran the reproduction at depth 20 000.
-
-## Verifier block (quoted)
+Quoted from `ops/verifies/WP-4.4.3.md` (verified 2027-01-01, round 023, branch `ai/phase-4-5`,
+implementing commit `6c0a462a`):
 
 ```
 WP-4.4.3 verify
   gate: bash tools/verify.sh -> exit 0 (20 of 20 checks ok)
-  before: tests/stdlib/io/tensor-table.test.ts -> fail (as expected) — tsc: `error TS2305: Module '.../io/gguf.js' has no exported member 'parseTensorTable'`; `node --test dist/tests/stdlib/io/tensor-table.test.js` -> exit 1, `# tests 1 / # pass 0 / # fail 1`, first failure `not ok 1` (missing export at import)
-  after:  tests/stdlib/io/tensor-table.test.ts -> pass (exit 0, `# pass 4 / # fail 0`)
+  before: tests/stdlib/io/tensor-table.test.ts -> fail (as expected) — `node --test dist/tests/stdlib/io/tensor-table.test.js` -> exit 1, `# tests 5 / # pass 4 / # fail 1`, first failure `not ok 5 - tensor table: a metadata array of arrays is an invalid Result, never a throw` (RangeError: Maximum call stack size exceeded)
+  after:  tests/stdlib/io/tensor-table.test.ts -> pass (exit 0, `# tests 5 / # pass 5 / # fail 0`)
   code:   node dist/src/main.js --version -> setuc 0.0.4
   failed checks: none
 ```
 
-(`ops/verifies/WP-4.4.3.md`, verified 2027-01-01 round 014.)
+The lane re-ran the same before/after: pre-fix source with the post-fix test 4 of 5 pass; branch
+head 5 of 5 pass and `dist/tests/stdlib/io/` 33 of 33 pass; `tsc -p tsconfig.json` exit 0.
 
-Note on the diff: `git diff main...ai/phase-4-5 -- src/stdlib/io/gguf.ts` is empty — `main`'s
-snapshot already carries the same blob (e7e01fb2) via the squashed snapshot commit 6398a96b
-(the merge-clobber class noted in `ops/runs/round-020.md`). The review is of the file at the
-branch head 4d69871f, which is byte-identical to main's copy.
+## Second reviewer pass
+
+Agrees: **SHIP**, same nits. Adversarial pass over ~300 000 malformed inputs: `tensor_count`
+2^53-1 and u64 max, `n_dims` 4294967295, a dim above 2^53-1, string lengths past the end, unknown
+metadata and array element type ids, array count u64 max, nested ARRAY depth 20 000 and 50 000,
+200 000 random tails, 100 000 random buffers, every prefix cut of a valid fixture — 0 throws, no
+unbounded loop or recursion; every one an IoError Result.

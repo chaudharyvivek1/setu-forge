@@ -24,6 +24,15 @@
  * counter stays 0 and the resulting logits match the reference run, computed from a copied
  * `Float64Array` of the same weights.
  *
+ * What the zero count can and cannot show. The counter records only the calls that call
+ * `recordCopy` — `Arena.read`, `HeapAllocator.read`, `HeapAllocator.realloc` and the heap growth
+ * in `ensureCapacity` — and the forward pass calls none of them, so the zero count alone would
+ * stay zero even if a view started copying. The evidence that the forward pass copies nothing is
+ * the aliasing identity, asserted on every view it is handed: `tensor.value.bytes().buffer`,
+ * `window.bytes().buffer` and `bufferView(...).bytes().buffer` are the mapping's own ArrayBuffer.
+ * A copy has its own ArrayBuffer and fails that assertion (see the third test, the negative
+ * case).
+ *
  * The 10M model the acceptance line names is not in the repo (the brief records this): the
  * fixture below is a two-layer, 2x2-weight model built inside the test, the same way the
  * tensor-view test (WP-4.4.4) builds its one-tensor fixture. No model file is invented.
@@ -32,7 +41,10 @@
  *   1. "copy-count: zero copies in the forward pass" — the acceptance test;
  *   2. "copy-count: an allocating read is counted" — the counter is not trivially zero: an
  *      `Arena.read` and a `HeapAllocator.read` each record a copy with their call site, and
- *      `resetCopyCount` clears it.
+ *      `resetCopyCount` clears it;
+ *   3. "copy-count: a view aliases its parent and a copy does not" — the negative case: a view's
+ *      bytes share the parent's ArrayBuffer, a `slice` copy has its own, so the aliasing
+ *      assertion fails on a copy.
  */
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -148,7 +160,10 @@ function forwardPass(bytes: Uint8Array): number[] {
     const tensor = tensorView(bytes, entry);
     assert.equal(tensor.tag, "ok", `tensor ${entry.name} is a view`);
     if (tensor.tag !== "ok") return [];
-    const window = bufferView(bytes, entry.offset, tensor.value.byteLength);
+    // The tensor view is a window on the mapping too (WP-4.4.4): the same ArrayBuffer.
+    const tensorBytes = tensor.value.bytes();
+    assert.equal(tensorBytes.buffer, bytes.buffer, `tensor ${entry.name} aliases the mapping`);
+    const window = bufferView(tensorBytes, 0, tensor.value.byteLength);
     // The view is a window on the mapping, not a copy of it.
     assert.equal(window.bytes().buffer, bytes.buffer, `${entry.name} is read from the mapping`);
     activations = matVec(window.bytes(), activations);
@@ -239,4 +254,31 @@ test("copy-count: an allocating read is counted", () => {
   resetCopyCount();
   assert.equal(copyCount(), 0);
   assert.deepEqual(copySites(), []);
+});
+
+test("copy-count: a view aliases its parent and a copy does not", () => {
+  // The negative case. The counter cannot see a view allocate: it only records the calls that
+  // call `recordCopy`. What fails if a view allocates is the aliasing identity — a view's bytes
+  // share the parent's ArrayBuffer, a copy has its own.
+  resetCopyCount();
+  const arena = createArena({ bytes: 128 });
+  const ptr = arena.alloc(16);
+  arena.write(ptr, Uint8Array.from([1, 2, 3, 4]));
+  const parent = arena.view(ptr, 16);
+  const window = bufferView(parent, 0, 4);
+
+  // The view read: no copy recorded, and the bytes are the parent's own ArrayBuffer.
+  assert.equal(copyCount(), 0);
+  assert.equal(window.bytes().buffer, parent.buffer, "a view aliases its parent");
+  assert.equal(copyCount(), 0, "a view read records no copy");
+
+  // A copy is a new ArrayBuffer: the same identity assertion fails on it.
+  const copied = parent.slice(0, 4);
+  assert.notEqual(copied.buffer, parent.buffer, "a copy would fail the identity check");
+
+  // `Arena.read` is that copy and is the one the counter does see.
+  arena.read(ptr, 4);
+  assert.equal(copyCount(), 1);
+  assert.match(copySites()[0]!, /arena\.read/);
+  resetCopyCount();
 });
