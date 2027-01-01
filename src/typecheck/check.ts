@@ -471,13 +471,21 @@ class Checker {
   }
 
   /** Unify an argument with its parameter type, reporting E4004 on a mismatch. The substitution
-   *  is returned either way: a failed unification leaves it unchanged (`unify` is pure). */
+   *  is returned either way: a failed unification leaves it unchanged (`unify` is pure).
+   *
+   *  A `buffer_view[U]` argument is accepted where the parameter is an owned `buffer[T]` when `U`
+   *  unifies with `T` — "Kernels accept views as well as owned buffers" (WP-4.5.3): a kernel
+   *  reads its weights through the view, with no copy. The rule is one-way and lives here only,
+   *  in the argument position; a `buffer[T]` where a `buffer_view[T]` is expected, and every
+   *  other position (a let binding, a return, an assignment), is unchanged. */
   private unifyArgument(
     found: SType,
     expected: SType,
     span: Span,
     substitution: Substitution,
   ): Substitution {
+    const viewed = unifyBufferViewArgument(found, expected, substitution);
+    if (viewed !== null) return viewed;
     const result = unify(found, expected, substitution);
     if (result.ok) return result.substitution;
     this.reportMismatch("E4004", span, found, expected);
@@ -1755,6 +1763,35 @@ class Checker {
     const result = unify(index, expected);
     if (!result.ok) this.reportMismatch("E4015", span, index, expected);
   }
+}
+
+/** The one rule of WP-4.5.3: an argument of type `buffer_view[U]` is accepted where the
+ *  parameter is the owned `buffer[T]` when `U` unifies with `T` ("Kernels accept views as well
+ *  as owned buffers" — "matmul runs on a view").
+ *
+ *  Returns the substitution after the element unification when the rule applies and the elements
+ *  unify, and `null` otherwise — the caller then runs the ordinary `unify`, which reports E4004
+ *  with the existing wording and the outer types ("Found `buffer_view[float]`, expected
+ *  `buffer[int]`."). Pure: no state, no diagnostic; the same types and substitution give the
+ *  same answer. */
+function unifyBufferViewArgument(
+  found: SType,
+  expected: SType,
+  substitution: Substitution,
+): Substitution | null {
+  const argument = resolve(found, substitution);
+  const parameter = resolve(expected, substitution);
+  if (argument.kind !== "named" || argument.name !== "buffer_view" || argument.args.length !== 1) {
+    return null;
+  }
+  if (parameter.kind !== "named" || parameter.name !== "buffer" || parameter.args.length !== 1) {
+    return null;
+  }
+  const element = argument.args[0];
+  const wanted = parameter.args[0];
+  if (element === undefined || wanted === undefined) return null;
+  const result = unify(element, wanted, substitution);
+  return result.ok ? result.substitution : null;
 }
 
 /** Check the expressions of a resolved file (PASS-010).
