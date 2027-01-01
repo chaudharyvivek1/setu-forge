@@ -1865,10 +1865,10 @@
    "area": "numeric",
    "title": "WP-5.5.1 - Fixed reduction order",
    "estimate": "3 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 46,
-   "note": "review: SHIP (round 046 review record stands, no src change since 86be4c01; status restored after verify commit f9822af2 wrote verified over reviewed)"
+   "cycle": 49,
+   "note": "merged on main 67c96ffb (round 049 integrate)"
   },
   "WP-5.5.2": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "verified (round 049): gate green on ai/phase-4-5 @ 8937ec80 (VERIFY PASSED, 23 ok, 2612 tests / 2602 pass / 0 fail); determinism.test.ts fails at base 3191d074 (guide missing), passes 1/1 at head; docs/guides/determinism.md GUIDE-005 with WP-5.5.4 owner link"
   }
  },
- "updated_at": "2027-01-01T23:06:24Z",
+ "updated_at": "2027-01-01T23:10:35Z",
  "order": [
   "WP-001",
   "WP-002",
