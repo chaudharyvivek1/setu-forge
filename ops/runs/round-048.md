@@ -4,7 +4,8 @@
 
 ## What moved
 - **review** — WP-5.5.2 Seed plumbing `verified` → `reviewed` (SHIP, 0 blockers, 6 nits; record `ops/reviews/WP-5.5.2.md`). Ledger repair in the same commit: WP-5.4.3, WP-5.4.4, WP-5.5.1 restored from `verified` to `reviewed` (the round 046 verify ledger had reset them; their review records stand, no src change since 86be4c01). Ledger `c11f8847`.
-- **research, implement, bug-fix, integrate, docs** — no log, no status change.
+- **implement** — after the snapshot (22:46:32Z, ledger `4720976b`): WP-5.5.3 Repro test and WP-5.5.4 Document the guarantee restored to `implemented` (the verify commit f9822af2 had dropped them) — ledger now implemented 2, reviewed 4, briefed 0, blocked 2.
+- **research, bug-fix, integrate, docs** — no log, no status change.
 
 ## Blocked / waiting
 - blocked 2 (WP-4.5.3 Pass to a kernel, WP-5.2.1 Pool — both need a human call) · reviewed 4 (WP-5.4.3, WP-5.4.4, WP-5.5.1, WP-5.5.2) → integrate · briefed 2 (WP-5.5.3 Repro test, WP-5.5.4 Document the guarantee) → implement · needs-fix 0, verified 0, implemented 0, pending 0, in-progress 0.
