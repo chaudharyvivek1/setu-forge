@@ -1565,30 +1565,30 @@
    "area": "stdlib-fs",
    "title": "WP-4.2.3 - read_at",
    "estimate": "1 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: low | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib fs/io/path"
   },
   "WP-4.2.4": {
    "phase": 4,
    "area": "stdlib-fs",
    "title": "WP-4.2.4 - Path handling",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: low | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib fs/io/path"
   },
   "WP-4.3.1": {
    "phase": 4,
    "area": "stdlib-io",
    "title": "WP-4.3.1 - Byte cursor",
    "estimate": "2 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: low | shared branch ai/phase-4-5"
+   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 03-stdlib fs/io/path"
   },
   "WP-4.3.2": {
    "phase": 4,
@@ -1901,7 +1901,7 @@
    "note": "risk: medium | shared branch ai/phase-4-5"
   }
  },
- "updated_at": "2027-01-01T08:55:25Z",
+ "updated_at": "2027-01-01T09:10:21Z",
  "order": [
   "WP-001",
   "WP-002",
