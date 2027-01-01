@@ -47,3 +47,15 @@ WP-5.2.4 Thread-count flag, WP-5.4.1 Atomic type, WP-5.4.2 Ordering annotations 
 - ledger: `python3 tools/ledger.py set WP-5.4.1 merged --cycle 40` on `ai/phase-4-5`.
 
 Gate result on `main`: **VERIFY PASSED** (exit 0).
+
+## WP-5.2.4 — Thread-count flag
+
+- area `stdlib-sync`, ledger status `reviewed` (review: SHIP, after fix round 3 `764ea5e6` and the
+  re-verify `7e76de7a`).
+- `git merge --squash ai/phase-4-5` on `main` @ `2af5d34f`: clean; ledger and round-040 log only
+  (the `-t` flag code is already on `main`).
+- commit `8c971d64` `feat(stdlib-sync): Thread-count flag` / `WP: WP-5.2.4` / `Round: 040`.
+- `bash tools/verify.sh` on `main` -> exit 0, **VERIFY PASSED**. Pushed: `main` @ `8c971d64`.
+- ledger: `python3 tools/ledger.py set WP-5.2.4 merged --cycle 40` on `ai/phase-4-5`.
+
+Gate result on `main`: **VERIFY PASSED** (exit 0).
