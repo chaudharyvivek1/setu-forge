@@ -24,4 +24,4 @@ The round number is `main`'s `ops/state.json` (31); the branch copy still reads 
 - `python3 tools/cycle.py deadline` → 1208017s left (~14.0 days), exit 0 — not over. Round 31 → 32.
 
 ## Drive
-- mirrored: `state/latest.json`, `state/state-round-031.json`, `ledger/latest.json`, `ledger/ledger-round-031.json`, `reports/round-031.md`.
+- mirrored: `state/latest.json` (16s09jnkx8LsN78OBuRlDerReGPb1AYH4, overwritten in place), `state/state-round-031.json` (19roBqStb0HcY90Z4S-_f86P9UK2UXKBW), `ledger/latest.json` (1pv1zX_i_4OzQqV7BJ1g2agXL6rCkRFeu, overwritten in place), `ledger/ledger-round-031.json` (1bdhPKJCgfu0ApS6Rdo9m6vVFKLlqH3e_), `reports/round-031.md` (1wDEbOQT3KzW_hCwMLZOzGJlExDfl4UbM)
