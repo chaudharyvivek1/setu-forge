@@ -1835,20 +1835,20 @@
    "area": "stdlib-sync",
    "title": "WP-5.4.2 - Ordering annotations",
    "estimate": "2 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 38,
-   "note": "review: SHIP"
+   "cycle": 40,
+   "note": "merged round 040 integrate; main 31f62ba4 feat(stdlib-sync): Ordering annotations; verify.sh exit 0 on main (VERIFY PASSED)"
   },
   "WP-5.4.3": {
    "phase": 5,
    "area": "stdlib-sync",
    "title": "WP-5.4.3 - Backend emit",
    "estimate": "2 engineer-days",
-   "status": "briefed",
+   "status": "implemented",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.4 (medium), 01-language/reference/atomic.md, 03-stdlib/sync.md, 02-compiler/ir/atomic_rmw.md, 04-backends rust/cpp; plan page exists on ai/phase-4-5; acceptance tests/backend/{rust,cpp}-atomics.test.ts"
+   "cycle": 39,
+   "note": "implemented (aaf4f3ac): Rust core::sync::atomic::AtomicI64 and C++ std::atomic<std::int64_t> emit for atomic[T] load/store/fetch_add with the three orderings (Ordering::Relaxed/AcqRel/SeqCst, std::memory_order_relaxed/acq_rel/seq_cst, default seq_cst), shim RUST_ATOMICS_SOURCE/CPP_ATOMICS_SOURCE spliced only when used; tests/backend/{rust,cpp}-atomics.test.ts 54 tests (2 skipped: no rustc/g++)"
   },
   "WP-5.4.4": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T20:54:23Z",
+ "updated_at": "2027-01-01T20:58:37Z",
  "order": [
   "WP-001",
   "WP-002",
