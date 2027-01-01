@@ -84,8 +84,8 @@ between what the specification says and what the compiler does today:
 
 | Finding | Evidence | Status |
 |---|---|---|
-| `float(x)` — the specified int → float conversion (`primitive-types.md`: "int to float needs float(x); the conversion is explicit and total") | `let x = float(3)` → `E4018 Cannot call a non-function` | open |
-| `int(f)` — the reverse conversion | `let i = int(f)` on a float → `E4018` | open |
+| `float(x)` — the specified int → float conversion (`primitive-types.md`) | was `E4018` | fixed (PR #96) |
+| `int(f)` — the reverse conversion | was `E4018` | fixed (PR #96) |
 | `.push` on a list — named in the stdlib collections complexity table (`03-stdlib/collections.md`), not in the language reference | `xs.push(3)` → `E4019 Field access on a non-struct` | open — needs a language-reference entry first |
 | No `std.*` modules, no FFI, no package manager | see the [integration pages](docs/compare/integration-ffi.md) | by design, recorded on every page |
 
