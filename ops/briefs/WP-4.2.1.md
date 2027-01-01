@@ -9,6 +9,7 @@
 open(path, mode) returns a handle.
 
 Branch mission (seed): "Open, stat, read and map a file, with path handling that works on Windows and Linux."
+Seed dependencies: 4.1. Seed metric: Functions 2.
 
 ## 2. Spec quotes
 - "read, write, append, list, remove, stat, exists" — docs/setu-plan/03-stdlib/fs.md (Key API)
@@ -20,17 +21,20 @@ Branch mission (seed): "Open, stat, read and map a file, with path handling that
 - "open(path, mode) returns a handle." — the package's scope line (seed)
 
 ## 3. Files to touch
-- `src/stdlib/fs/file.ts` — new file: `open(path, mode)` returning a handle (path, mode, close).
+- `src/stdlib/fs/file.ts` — new file: `open(path, mode)` returning a handle (path, mode, close) in
+  a `Result<FileHandle, IoError>`; reuse the `Result` and `IoError` shapes of
+  `src/stdlib/fs/read-at.ts` (WP-4.2.3, implemented on ai/phase-4-5): `{tag:"ok",value}` /
+  `{tag:"err",error}` with `kind` one of not-found / invalid / io.
 - `tests/stdlib/fs/file-handle.test.ts` — new file (the acceptance test).
 - `CHANGELOG.md` — one line for the package.
 - `docs/setu-plan/**` — must NOT be edited.
-No `src/stdlib/` directory exists yet (see open questions).
+`src/stdlib/fs/` holds read-at.ts only; the path layer is `src/stdlib/path/index.ts` (WP-4.2.4, implemented: join, normalize, parent, name, extension, isAbsolute).
 
 ## 4. Acceptance test
 `tests/stdlib/fs/file-handle.test.ts` — "file handle: a file opens and closes":
-open a temp file in mode "r" and get a handle carrying its path; close() succeeds; a second
-close is refused; open of a missing path returns an IoError Result rather than throwing.
-Fails before (no module), passes after. Metric: Functions 2.
+open a temp file in mode "r" and get a handle carrying its path; close() succeeds; a second close
+is refused; open of a missing path returns an IoError Result rather than throwing. Fails before
+(no module), passes after. Metric: Functions 2.
 
 ## 5. Diagnostics
 None: the 320-code catalogue (docs/setu-plan/02-compiler/diagnostics/INDEX.md) has no IO code.
@@ -38,20 +42,19 @@ The error type is IoError (docs/setu-plan/03-stdlib/fs.md, io.md) — a Result e
 E-code.
 
 ## 6. Out of scope
-stat (WP-4.2.2), read_at (WP-4.2.3), path handling (WP-4.2.4), the std.io Reader/Writer/copy
-layer (WP-4.3.1 - WP-4.3.4), mmap (WP-4.4.1), the rest of branch 4.2, any plan document.
+stat (WP-4.2.2), read_at (WP-4.2.3, already in src/stdlib/fs/read-at.ts), path handling (WP-4.2.4),
+the std.io Reader/Writer/BufferedReader/copy layer (branch 4.3), mmap and the GGUF reader
+(branch 4.4), the rest of branch 4.2, any plan document.
 
 ## 7. Open questions
-- The plan's Key API (fs.md) is `read, write, append, list, remove, stat, exists` — no `open`.
-  "open(path, mode)" comes from the seed scope line only. Is a handle a new type in std.fs or the
-  std.io "file handles" io.md names (WP-4.3.x)?
+- fs.md's Key API is `read, write, append, list, remove, stat, exists` — no `open`. "open(path,
+  mode)" comes from the seed scope line only. Is the handle a new type in std.fs, or the "file
+  handles" io.md names (branch 4.3)?
 - What mode strings are allowed ("r", "w", "a", "rw", "rb")? The plan does not list them.
-- In this TypeScript compiler repo, what backs the handle — node:fs / node:fs/promises, or a
-  mock in-memory fs? And is "closed by defer or by scope" a `using`-style disposal the runtime
-  shim has to offer?
-- How is the fs capability's sandbox root set for a test (fs.md: "Paths are confined to the
-  sandbox root by the fs capability")? That check is path handling (WP-4.2.4) — does this
-  package call it or skip it?
-- The ledger lists dependency 4.1; is that a hard block on branch 4.1, or only on 4.1.1's
-  allocator interface?
+- What backs the handle here — node:fs (read-at.ts uses openSync/readSync/closeSync) or an
+  in-memory mock? And is "closed by defer or by scope" a `using`-style disposal the runtime shim
+  must offer?
+- read_at ignores the sandbox-root check and says it belongs to the path layer / fs capability.
+  Does open(path, mode) call src/stdlib/path/index.ts, or skip it the same way?
+- The ledger lists dependency 4.1; branch 4.1 is implemented on ai/phase-4-5 — hard block, or only the allocator interface?
 - **Size:** 2 engineer-days; likely one cycle.

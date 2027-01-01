@@ -1,0 +1,7 @@
+# Research — round 007
+
+- WP-4.4.1 — picked pending; brief `ops/briefs/WP-4.4.1.md`; acceptance test `tests/stdlib/io/mmap.test.ts` — "mmap: mapping reads the first 16 bytes" (a temp file of known bytes mapped read-only exposes the same first 16 bytes; a missing path is an IoError Result, never a throw; the mapping is released on unmap/scope end).
+- WP-4.4.2 — picked pending; brief `ops/briefs/WP-4.4.2.md`; acceptance test `tests/stdlib/io/gguf-header.test.ts` — "GGUF header: matches a reference parser" (magic, version, tensor count and metadata count equal the reference parser's values on a fixture header; a bad magic and a truncated header are IoError Results, not throws).
+- WP-4.4.3 — picked pending; brief `ops/briefs/WP-4.4.3.md`; acceptance test `tests/stdlib/io/tensor-table.test.ts` — "tensor table: count and names match the reference" (count, name, dims, type and offset per tensor match the reference table in order; an offset past the mapping end is an IoError Result).
+
+All three briefs existed in seeded form and were tightened, not rewritten: verified against ops/ROADMAP-PHASE-4-5.md (branch 4.4 "mmap + GGUF reader", risk high), docs/setu-plan/03-stdlib/io.md and fs.md, docs/setu-plan/01-language/reference/fs-effect.md and primitive-types.md. No plan page exists for any phase 4-5 package and no page under docs/setu-plan mentions mmap, GGUF or tensors — recorded as open questions, not answered. Each brief is 60 lines.

@@ -2,58 +2,59 @@
 
 **Package:** WP-4.4.2 · area stdlib-io · phase 4 · estimate 2 engineer-days · risk high
 **Shared branch:** ai/phase-4-5 (all phase 4-5 work lands here)
-**Plan page:** docs/setu-plan/07-engineering/workpackages/WP-4.4.2.md (owner: stdlib-io owner)
-**Source:** ops/ROADMAP-PHASE-4-5.md, docs/setu-plan/03-stdlib/io.md
-(doc paths below are relative to docs/setu-plan/; the WP page is under 07-engineering/workpackages/)
+**Plan page:** none — docs/setu-plan/07-engineering/workpackages/WP-4.4.2.md does not exist.
+**Source:** ops/ROADMAP-PHASE-4-5.md, docs/setu-plan/03-stdlib/io.md and fs.md,
+docs/setu-plan/01-language/reference/primitive-types.md, and the seeded brief text kept below.
 
 ## 1. Goal
-Read the GGUF header over the mapping: magic, version, tensor count, metadata count.
+Magic, version, tensor count, metadata count.
 
-Branch mission: "Map a file into memory and parse the GGUF header and tensor table over the
-mapping, with no copy of the weights." — WP-4.4.2.md (Scope, Branch 4.4)
+Branch mission (seed): "Map a file into memory and parse the GGUF header and tensor table over the mapping, with no copy of the weights."
+Seed dependencies: 4.2, 4.3. Seed metric: Fields 4.
 
 ## 2. Spec quotes
-- "| 4.4 mmap + GGUF reader | high | WP-4.4.1 - WP-4.4.4 |" — ops/ROADMAP-PHASE-4-5.md (The packages)
-- "Risk tiers: high = memory safety, threads, mmap." — ops/ROADMAP-PHASE-4-5.md (Risk tiers)
-- "Magic, version, tensor count, metadata count." — WP-4.4.2.md (Scope)
-- "Matches a reference parser." — WP-4.4.2.md (Acceptance)
-- "Every function that can fail returns Result, never a panic." — 03-stdlib/io.md (Acceptance checks)
-- "The change has a test that fails before it and passes after it." — WP-4.4.2.md (Acceptance)
+- "Streams, readers, writers, buffering and file handles." — docs/setu-plan/03-stdlib/io.md (Purpose)
+- "| Effects | io |" and "| Error type | IoError |" — docs/setu-plan/03-stdlib/io.md (At a glance)
+- "Every function that can fail returns Result, never a panic." — io.md (Acceptance checks)
+- "Every handle is closed by defer or by scope." — io.md (Notes)
+- "A cursor over bytes with typed reads (u8, u32, u64, f32, string) in little-endian order, so a file format can be parsed in Setu." — branch 4.3 mission (seed, ops/briefs/WP-4.3.1.md)
+- "The primitive set is closed: int (64-bit), float (64-bit), string (UTF-8), bool, bytes, unit." — docs/setu-plan/01-language/reference/primitive-types.md (Meaning)
+- "int is 64-bit on every target; a wider value needs bigint and a target that has it." — primitive-types.md (Edge cases and pitfalls)
+- "Magic, version, tensor count, metadata count." / "Matches a reference parser." — the package's scope and acceptance lines (seed)
 
 ## 3. Files to touch
-- `src/stdlib/io/gguf.ts` — new file: a header parser over a byte view returning magic, version,
-  tensor count and metadata count; a short or malformed header is an IoError Result.
-- `tests/stdlib/io/gguf-header.test.ts` — new file (the acceptance test).
-- `tests/fixtures/gguf/` — new fixture: a hand-written header (magic, version, two u64 counts)
-  plus a reference expectation file, if a reference parser is used (see open questions).
+- `src/stdlib/io/gguf.ts` — new file: `parseHeader(bytes)` returning the four fields in an
+  IoError Result (`{tag:"ok",value}` / `{tag:"err",error}`, same shape as
+  `src/stdlib/fs/read-at.ts`). Reads through the 4.3 cursor (WP-4.3.1) or a mapped buffer
+  (WP-4.4.1) — see open questions.
+- `tests/stdlib/io/gguf-header.test.ts` — new file (the acceptance test), with a small
+  hand-built GGUF header fixture.
 - `CHANGELOG.md` — one line for the package.
-- the docs page for the new behaviour (a `docs/guides/` page) — never `docs/setu-plan/**`.
+- `docs/setu-plan/**` — must NOT be edited.
+Depends on the cursor (branch 4.3) and the mapping (WP-4.4.1); neither may exist yet — report
+that rather than building a second cursor or mapping.
 
 ## 4. Acceptance test
-`tests/stdlib/io/gguf-header.test.ts` — "gguf header: matches a reference parser": parse the
-fixture's header and assert magic `GGUF` (47 47 55 46), version, tensor count and metadata count
-equal the reference values (little-endian: version u32, counts u64); a header cut short mid-field
-and a wrong magic are IoError Results, not throws. Fails before (no module), passes after.
-Metric: Fields 4.
+`tests/stdlib/io/gguf-header.test.ts` — "GGUF header: matches a reference parser": a fixture
+GGUF header (magic, version, tensor count, metadata count) parses to the reference parser's
+four values; a bad magic and a header cut short each return an IoError Result, never a throw.
+Fails before (no module), passes after. Metric: Fields 4.
 
 ## 5. Diagnostics
-None: the 320-code catalogue (docs/setu-plan/02-compiler/diagnostics/INDEX.md) has no GGUF code.
-Failure is the IoError error value (03-stdlib/io.md). Whether a bad magic should have its own
-error variant is open (see 7).
+None: the 320-code catalogue (docs/setu-plan/02-compiler/diagnostics/INDEX.md) has no GGUF or
+format code. Failure is the IoError error value (io.md, fs.md).
 
 ## 6. Out of scope
-The mmap shim itself (WP-4.4.1), the tensor table (WP-4.4.3), the tensor view (WP-4.4.4), parsing
-the metadata key/value pairs, reading tensor data, branch 4.5's buffer views and lifetimes, any
-plan document.
+The metadata key/value section itself (the package names only the count), the tensor table
+(WP-4.4.3), the tensor view (WP-4.4.4), the mmap shim (WP-4.4.1), the cursor (WP-4.3.1),
+writing a GGUF file, any plan document.
 
 ## 7. Open questions
-- "Matches a reference parser" — which reference? llama.cpp's `gguf` reader / gguf-py is the only
-  GGUF reference; nothing in the repo is one, so a reference must be supplied or a hand-written
-  expectation used. The plan does not say.
-- Which GGUF versions must parse — v1, v2, v3? The layout of the counts differs by version.
-- What does a bad magic or an unknown version return: IoError, or a new GGUF error type?
-- Does this package parse the header only (counts) and leave the metadata KV block to be skipped
-  later — or does it also skip the KV block, which WP-4.4.3 needs to reach the tensor table?
-- Does the parse take the mapped byte view (WP-4.4.1) or a plain byte array, so the package does
-  not block on WP-4.4.1?
-- **Size:** 2 engineer-days; likely one cycle.
+- No plan page exists for this package and no page under docs/setu-plan mentions GGUF: the spec is the roadmap table plus the seed lines. Recorded, not answered.
+- Which GGUF version does the package target? The plan fixes no version number or magic value.
+- Is "reference parser" the llama.cpp gguf reader? The plan names no reference.
+- Does the header parse cover the metadata key/value block, or only the four counts?
+- What is the input: a mapped view (WP-4.4.1) or the byte cursor (WP-4.3.1)?
+- GGUF is little-endian on disk, but io.md fixes no byte order (same gap as WP-4.3.2).
+- Error type for a bad magic / truncated header — IoError, or a new format error?
+- **Size:** 2 engineer-days; likely one cycle once WP-4.4.1 and the 4.3 cursor exist.

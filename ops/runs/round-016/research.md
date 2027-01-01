@@ -1,7 +1,20 @@
 # Research — round 016
 
-- WP-4.4.1 — picked pending; brief `ops/briefs/WP-4.4.1.md`; acceptance test `tests/stdlib/io/mmap.test.ts` — "mmap: mapping reads the first 16 bytes" (map a fixture read-only, first 16 bytes match the file byte-for-byte, mapping length equals file size, a missing file is an IoError Result, double close does not panic).
-- WP-4.4.2 — picked pending; brief `ops/briefs/WP-4.4.2.md`; acceptance test `tests/stdlib/io/gguf-header.test.ts` — "gguf header: matches a reference parser" (magic GGUF, version, tensor count, metadata count equal the reference values; a short header and a wrong magic are IoError Results, not throws).
-- WP-4.4.3 — picked pending; brief `ops/briefs/WP-4.4.3.md`; acceptance test `tests/stdlib/io/gguf-tensors.test.ts` — "tensor table: count and names match the reference" (table length equals the header's tensor count, names in order equal the reference, each entry has dims, type and offset; a truncated table is an IoError Result).
+- WP-5.5.1 — picked pending; brief `ops/briefs/WP-5.5.1.md`; acceptance test `tests/stdlib/num/reduction-order.test.ts` — "fixed reduction order: token ids match at 1 and 4 threads" (the same input reduced at 1 and at 4 workers gives the same values bit for bit and the same sampled token ids; a 1000-term float sum is identical at every worker count and equals the sequential sum in the fixed order; a known-order reference fixes the order).
+- WP-5.5.2 — picked pending; brief `ops/briefs/WP-5.5.2.md`; acceptance test `tests/stdlib/rand/seed.test.ts` — "seed plumbing: same seed gives the same tokens" (one seed gives the same int/float sequence and the same sampled token ids for a fixed logits vector; a different seed differs; the same seed at 1 and 4 workers gives the same sequence; two runs give identical tokens).
+- WP-5.5.3 — picked pending; brief `ops/briefs/WP-5.5.3.md`; acceptance test `tests/stdlib/num/repro.test.ts` — "repro: the same input produces the same token ids twice" (a fixed prompt and seed run twice give an identical token-id list, and the same at 1 and 4 threads; a perturbed seed differs; a failing case is kept as a regression case, T-049).
 
-All three briefs existed in seeded form; each was verified against ops/ROADMAP-PHASE-4-5.md and docs/setu-plan/07-engineering/workpackages/WP-4.4.x.md (pages exist now, unlike the 4.1–4.3 rounds) and docs/setu-plan/03-stdlib/io.md, then tightened: spec quotes with doc paths, a named test file and test name, diagnostics (none — the 320-code catalogue has no GGUF/mmap code), out of scope, open questions. No spec page in docs/setu-plan describes mmap or GGUF, and no reference parser exists in the repo — recorded as open questions, not answered here.
+All three briefs existed in seeded form and were tightened, not rewritten: verified against
+ops/ROADMAP-PHASE-4-5.md (branch 5.5 determinism, risk medium), the plan pages
+docs/setu-plan/07-engineering/workpackages/WP-5.5.1-3.md (on ai/phase-4-5 since c244051f),
+docs/setu-plan/00-overview/principles.md (principle 5, deterministic by default),
+docs/setu-plan/06-verification/determinism.md (VER-009), docs/setu-plan/03-stdlib/rand.md
+(STD-040), docs/setu-plan/01-language/reference/random-effect.md (LANG-093),
+docs/setu-plan/01-language/reference/parallel-for.md (LANG-084), docs/setu-plan/08-testing/T-049.md,
+and the branch code: no src/stdlib/num, no src/stdlib/rand, no model runner or sampling code in
+src (grepped). Each brief is 60 lines or fewer.
+
+Round note: `python3 tools/cycle.py round` on ai/phase-4-5 prints 13 (branch state.json lags
+main, which is at round 16, last_round 15 ended 12:01:52Z); round-015/research.md does not
+exist, so this log is filed as round-016. WP-5.5.4 stays pending (lane limit 3). No code here;
+no plan document edited.

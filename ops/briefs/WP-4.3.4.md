@@ -6,52 +6,53 @@
 **Source:** ops/ROADMAP-PHASE-4-5.md, docs/setu-plan/03-stdlib/io.md, and the seeded brief text kept below.
 
 ## 1. Goal
-The matching write side: put typed values and a length-prefixed string into a byte buffer,
-little-endian, the exact inverse of WP-4.3.1–4.3.3.
+The matching write side.
 
 Branch mission (seed): "A cursor over bytes with typed reads (u8, u32, u64, f32, string) in little-endian order, so a file format can be parsed in Setu."
 
 ## 2. Spec quotes
 - "Streams, readers, writers, buffering and file handles." — docs/setu-plan/03-stdlib/io.md (Purpose)
-- "Reader, Writer, BufferedReader, copy" — docs/setu-plan/03-stdlib/io.md (Key API)
+- "Reader, Writer, BufferedReader, copy" — docs/setu-plan/03-stdlib/io.md (Key API) — `Writer` is named here
 - "| Effects | io |" and "| Error type | IoError |" — docs/setu-plan/03-stdlib/io.md (At a glance)
 - "Buffered reader is O(1) per read; copy is O(n)." — docs/setu-plan/03-stdlib/io.md (Cost and effects)
+- "Every handle is closed by defer or by scope." — docs/setu-plan/03-stdlib/io.md (Notes)
 - "Every function that can fail returns Result, never a panic." — docs/setu-plan/03-stdlib/io.md (Acceptance checks)
 - "The matching write side." / "Round-trip read then write is byte-identical." — scope and acceptance lines (seed)
 
 ## 3. Files to touch
-- `src/stdlib/io/writer.ts` — new file: a Writer over a byte buffer with `write_u8`, `write_u16`,
-  `write_u32`, `write_u64`, `write_f32`, `write_f64` and a length-prefixed `write_string`,
-  little-endian, each returning an IoError Result when the buffer is full.
+- `src/stdlib/io/writer.ts` — new file: a `Writer` over a growable byte buffer with the mirror of
+  the cursor's typed reads (write_u8/u16/u32/u64/f32/f64 and the length-prefixed string),
+  appending in little-endian order.
 - `tests/stdlib/io/writer.test.ts` — new file (the acceptance test).
 - `CHANGELOG.md` — one line for the package.
 - `docs/setu-plan/**` — must NOT be edited.
+Mirrors WP-4.3.1 - WP-4.3.3 (briefed, not yet implemented) — if `src/stdlib/io/cursor.ts` is
+absent, report that rather than inventing a second byte-order convention.
 
 ## 4. Acceptance test
 `tests/stdlib/io/writer.test.ts` — "writer: round-trip read then write is byte-identical":
-write u8, u16, u32, u64, f32, f64 and "hello" with the writer, then read the same buffer back
-with the WP-4.3.1–4.3.3 cursor — values are equal and the re-written bytes are identical to
-the original; the on-disk layout of each typed value is checked against a hand-written
-little-endian byte literal; writing past the buffer end returns an IoError Result, not a throw.
-Fails before (no module), passes after. Metric: Methods 5.
+write u8, u16, u32, u64, f32, f64 and a length-prefixed string with the Writer, read them back
+with the cursor, and write them again — the two byte buffers are identical, element for element;
+the buffer length equals the sum of the field widths. Fails before (no Writer), passes after.
+Metric: Methods 5.
 
 ## 5. Diagnostics
 None: the 320-code catalogue (docs/setu-plan/02-compiler/diagnostics/INDEX.md) has no IO code.
-Failure is the IoError error value (io.md).
+A full or unwritable target is an IoError error value (docs/setu-plan/03-stdlib/io.md), not an
+E-code.
 
 ## 6. Out of scope
-the byte cursor and its reads (WP-4.3.1), the typed reads (WP-4.3.2), the capped string read
-(WP-4.3.3), the std.io Reader/Writer/BufferedReader/copy abstraction (this package's Writer
-may or may not satisfy it — see open questions), file writing and append (std.fs, WP-4.2.x),
-mmap/GGUF (branch 4.4), buffer views and lifetimes (branch 4.5), any plan document.
+The cursor and its typed reads (WP-4.3.1, WP-4.3.2, WP-4.3.3), the std.io Reader/BufferedReader/
+copy layer, flushing to a file handle (WP-4.2.1) or to a file (WP-4.2.3), buffer views (branch
+4.5), mmap and the GGUF reader (branch 4.4), any plan document.
 
 ## 7. Open questions
-- Growable buffer (append and reallocate) or a fixed caller-supplied buffer? The seed's
-  "round-trip" wording fits either; the IoError-on-full test above assumes fixed.
-- What does a write that does not fit do — IoError Result, or grow? io.md says no panics.
-- Is this Writer the same `Writer` named in io.md's Key API (with `write`/`flush`), or a
-  separate byte builder? If the same, what are the missing methods?
-- Does `write_string` share the prefix width, encoding and cap with WP-4.3.3? The plan must
-  fix one prefix format for both directions.
-- Is a `bytes()`/`finish()` accessor needed to get the written buffer out?
-- **Size:** 2 engineer-days; likely one cycle, but the growable-vs-fixed choice changes the file.
+- io.md's Key API names `Writer` but no methods. Is it the mirror of the cursor (write_u8 ... )
+  or a stream with `write(bytes)` and a flush?
+- Does the Writer own a growable buffer, or write into a caller-supplied slice the way the cursor
+  reads one? The seed says only "the matching write side".
+- Is the byte order fixed little-endian for the writer too (the seed's branch mission names it
+  for reads only), and where is it written down?
+- Does a failed write (buffer full, bad length) leave the buffer unchanged or partially written?
+- The ledger lists dependency 4.2 — does the writer need the fs handle, or is it in-memory only?
+- **Size:** 2 engineer-days; one cycle once WP-4.3.1 - WP-4.3.3 land.

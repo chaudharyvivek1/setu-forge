@@ -9,6 +9,7 @@
 Size, mtime and type.
 
 Branch mission (seed): "Open, stat, read and map a file, with path handling that works on Windows and Linux."
+Seed dependencies: 4.1. Seed metric: Functions 1.
 
 ## 2. Spec quotes
 - "read, write, append, list, remove, stat, exists" — docs/setu-plan/03-stdlib/fs.md (Key API) — `stat` is named here
@@ -20,8 +21,10 @@ Branch mission (seed): "Open, stat, read and map a file, with path handling that
 - "Size matches the file." — the package's acceptance line (seed)
 
 ## 3. Files to touch
-- `src/stdlib/fs/stat.ts` — new file: `stat(path)` returning `{ size, mtime, kind }` in an
-  IoError Result (or a sibling function in the WP-4.2.1 file module if that lands first).
+- `src/stdlib/fs/stat.ts` — new file: `stat(path)` returning `{ size, mtime, kind }` in a
+  `Result<Stat, IoError>`, reusing the `Result`/`IoError` shapes of `src/stdlib/fs/read-at.ts`
+  (WP-4.2.3, implemented on ai/phase-4-5). `node:fs`'s `statSync` (not fstat) is the call that
+  works without opening the file; read-at.ts already uses `fstatSync` on an open fd.
 - `tests/stdlib/fs/stat.test.ts` — new file (the acceptance test).
 - `CHANGELOG.md` — one line for the package.
 - `docs/setu-plan/**` — must NOT be edited.
@@ -37,8 +40,9 @@ None: the 320-code catalogue (docs/setu-plan/02-compiler/diagnostics/INDEX.md) h
 Failure is the IoError error value from docs/setu-plan/03-stdlib/fs.md.
 
 ## 6. Out of scope
-The file handle and open (WP-4.2.1), read_at (WP-4.2.3), path join/normalise (WP-4.2.4), mmap
-and the GGUF reader (branch 4.4), the rest of branch 4.2, any plan document.
+The file handle and open (WP-4.2.1), read_at (WP-4.2.3, already in src/stdlib/fs/read-at.ts),
+path join/normalise (WP-4.2.4, src/stdlib/path/index.ts), mmap and the GGUF reader (branch 4.4),
+the rest of branch 4.2, any plan document.
 
 ## 7. Open questions
 - What is the type of `mtime` — an int of milliseconds, a std.datetime Instant? fs.md does not say.
@@ -46,4 +50,6 @@ and the GGUF reader (branch 4.4), the rest of branch 4.2, any plan document.
 - Does stat follow a symlink, and does it work on a directory (the seed says "type", so yes)?
 - Does stat return a plain value or a Result? fs.md says every function that can fail returns
   Result; a missing path is a failure, so Result<IoError> is the reading here.
-- **Size:** 1 engineer-day; one cycle. Needs WP-4.2.1's module home decided first.
+- Should stat refuse a path outside the sandbox root, as fs.md's Notes say, or leave that to the
+  path layer the way read_at does?
+- **Size:** 1 engineer-day; one cycle.

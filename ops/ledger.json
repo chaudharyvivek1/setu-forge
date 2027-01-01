@@ -1505,60 +1505,60 @@
    "area": "stdlib-memory",
    "title": "WP-4.1.1 - Allocator interface",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.1.1.md"
+   "note": "review: SHIP — ops/reviews/WP-4.1.1.md"
   },
   "WP-4.1.2": {
    "phase": 4,
    "area": "stdlib-memory",
    "title": "WP-4.1.2 - Arena",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.1.2.md"
+   "note": "review: SHIP — ops/reviews/WP-4.1.2.md"
   },
   "WP-4.1.3": {
    "phase": 4,
    "area": "stdlib-memory",
    "title": "WP-4.1.3 - Aligned allocation",
    "estimate": "1 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.1.3.md"
+   "note": "review: SHIP — ops/reviews/WP-4.1.3.md"
   },
   "WP-4.1.4": {
    "phase": 4,
    "area": "stdlib-memory",
    "title": "WP-4.1.4 - Leak check in tests",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.1.4.md"
+   "note": "review: SHIP"
   },
   "WP-4.2.1": {
    "phase": 4,
    "area": "stdlib-fs",
    "title": "WP-4.2.1 - File handle",
    "estimate": "2 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.2.1.md"
+   "note": "review: SHIP"
   },
   "WP-4.2.2": {
    "phase": 4,
    "area": "stdlib-fs",
    "title": "WP-4.2.2 - stat",
    "estimate": "1 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 13,
-   "note": "gate green on ai/phase-4-5 (round 14): verify.sh exit 0, 2431 tests 0 fail; test red on base, green on head; ops/verifies/WP-4.2.2.md"
+   "note": "review: SHIP"
   },
   "WP-4.2.3": {
    "phase": 4,
@@ -1665,10 +1665,10 @@
    "area": "typecheck",
    "title": "WP-4.5.1 - View type",
    "estimate": "3 engineer-days",
-   "status": "briefed",
+   "status": "verified",
    "branch": "ai/phase-4-5",
-   "cycle": null,
-   "note": "brief written, verified against ROADMAP-PHASE-4-5 and 02-compiler/passes/borrow-checker.md, 10-research/borrow-checking-light.md; acceptance tests/stdlib/memory/view.test.ts"
+   "cycle": 17,
+   "note": "gate green"
   },
   "WP-4.5.2": {
    "phase": 4,
@@ -1895,13 +1895,13 @@
    "area": "numeric",
    "title": "WP-5.5.4 - Document the guarantee",
    "estimate": "1 engineer-days",
-   "status": "pending",
+   "status": "briefed",
    "branch": "ai/phase-4-5",
    "cycle": null,
-   "note": "risk: medium | shared branch ai/phase-4-5"
+   "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T12:31:46Z",
+ "updated_at": "2027-01-01T13:03:15Z",
  "order": [
   "WP-001",
   "WP-002",

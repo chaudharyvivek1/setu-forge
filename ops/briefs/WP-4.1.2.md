@@ -52,3 +52,12 @@ wasm/zig runtime shim allocators, the rest of branch 4.1, any plan document.
   it a no-op on an empty arena? Does anything count live allocations, or is that WP-4.1.4?
 - Growth: one fixed-size buffer sized at construction, or chunks added on demand?
 - **Size:** 2 engineer-days; likely one cycle. Depends on WP-4.1.1's interface decision.
+
+## 8. Implementer note (round 3, ai/phase-4-5, commit 015009a)
+
+Implemented as the brief's file list says: `src/stdlib/memory/arena.ts`,
+`tests/stdlib/memory/arena.test.ts`, one `CHANGELOG.md` line. The arena is a separate type with
+`alloc` and `reset` (it does not implement the WP-4.1.1 `Allocator` interface), one fixed buffer
+sized at construction, 8-byte alignment fixed, `reset()` is a no-op on an empty arena. The
+package's own tests are green; the gate is red on a pre-existing release-checklist failure
+(`ledger-complete`) that is outside this brief — see `ops/runs/round-003/implement.md`.

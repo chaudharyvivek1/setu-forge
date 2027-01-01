@@ -2,59 +2,59 @@
 
 **Package:** WP-4.4.1 · area stdlib-io · phase 4 · estimate 3 engineer-days · risk high
 **Shared branch:** ai/phase-4-5 (all phase 4-5 work lands here)
-**Plan page:** docs/setu-plan/07-engineering/workpackages/WP-4.4.1.md (owner: stdlib-io owner)
-**Source:** ops/ROADMAP-PHASE-4-5.md, docs/setu-plan/03-stdlib/io.md, docs/setu-plan/03-stdlib/fs.md
-(doc paths below are relative to docs/setu-plan/; the WP page is under 07-engineering/workpackages/)
+**Plan page:** none — docs/setu-plan/07-engineering/workpackages/WP-4.4.1.md does not exist.
+**Source:** ops/ROADMAP-PHASE-4-5.md, docs/setu-plan/03-stdlib/fs.md and io.md, docs/setu-plan/01-language/reference/fs-effect.md, primitive-types.md, and the seeded brief text kept below.
 
 ## 1. Goal
-Map a file read-only and expose its bytes — without copying the file into a heap buffer.
+Map a file read-only and expose bytes.
 
-Branch mission: "Map a file into memory and parse the GGUF header and tensor table over the
-mapping, with no copy of the weights." — WP-4.4.1.md (Scope, Branch 4.4)
+Branch mission (seed): "Map a file into memory and parse the GGUF header and tensor table over the mapping, with no copy of the weights."
+Seed dependencies: 4.2, 4.3. Seed metric: Platforms 2.
 
 ## 2. Spec quotes
-- "| 4.4 mmap + GGUF reader | high | WP-4.4.1 - WP-4.4.4 |" — ops/ROADMAP-PHASE-4-5.md (The packages)
-- "Risk tiers: high = memory safety, threads, mmap." — ops/ROADMAP-PHASE-4-5.md (Risk tiers)
-- "Map a file read-only and expose bytes." — WP-4.4.1.md (Scope)
-- "Mapping reads the first 16 bytes." — WP-4.4.1.md (Acceptance)
-- "Every function that can fail returns Result, never a panic." — 03-stdlib/io.md (Acceptance checks)
-- "Every handle is closed by defer or by scope." — 03-stdlib/io.md (Notes)
-- "read is O(n) in the file size; list is O(n) in the entry count." — 03-stdlib/fs.md (Cost and effects)
-- "The docs page for the changed behaviour is updated in the same pull request." — WP-4.4.1.md (Acceptance)
+- "File and directory operations with path safety checks." — docs/setu-plan/03-stdlib/fs.md (Purpose)
+- "| Effects | fs |" and "| Error type | IoError |" — docs/setu-plan/03-stdlib/fs.md (At a glance)
+- "Paths are confined to the sandbox root by the fs capability." — docs/setu-plan/03-stdlib/fs.md (Notes)
+- "fs covers reading and writing files. Paths are checked against the sandbox root at runtime." — docs/setu-plan/01-language/reference/fs-effect.md (Meaning)
+- "Python: builtins.open; JS: node:fs; Java: java.nio; browser targets: refused at compile time." — fs-effect.md (Lowering to targets)
+- "Every handle is closed by defer or by scope." — docs/setu-plan/03-stdlib/io.md (Notes)
+- "Every function that can fail returns Result, never a panic." — fs.md and io.md (Acceptance checks)
+- "The primitive set is closed: int (64-bit), float (64-bit), string (UTF-8), bool, bytes, unit." — docs/setu-plan/01-language/reference/primitive-types.md (Meaning)
+- "Map a file read-only and expose bytes." / "Mapping reads the first 16 bytes." — the package's scope and acceptance lines (seed)
 
 ## 3. Files to touch
-- `src/stdlib/io/mmap.ts` — new file: open a file read-only and return a mapping (length plus a
-  byte view over the file, and a close); a failed open is an IoError Result.
+- `src/stdlib/io/mmap.ts` — new file: a read-only map of a path returning the bytes in an
+  IoError Result (same Result shape as `src/stdlib/fs/read-at.ts`: `{tag:"ok",value}` /
+  `{tag:"err",error}`), plus the matching unmap/close.
 - `tests/stdlib/io/mmap.test.ts` — new file (the acceptance test).
-- `tests/fixtures/gguf/` — new fixture: a tiny file whose first 16 bytes are known.
 - `CHANGELOG.md` — one line for the package.
-- the docs page for the new behaviour (a `docs/guides/` page, per the WP page) — never
-  `docs/setu-plan/**`.
-No `src/stdlib/` directory exists yet (see open questions).
+- `docs/setu-plan/**` — must NOT be edited.
+No `src/stdlib/io/` directory exists yet (branch 4.3 creates it — see open questions).
 
 ## 4. Acceptance test
-`tests/stdlib/io/mmap.test.ts` — "mmap: mapping reads the first 16 bytes": open the fixture
-read-only, map it, read the first 16 bytes and compare byte-for-byte with the file's contents;
-the mapping's length equals the file size; mapping a missing file is an IoError Result, not a
-throw; closing twice does not panic. Fails before (no module), passes after. Metric: Platforms 2.
+`tests/stdlib/io/mmap.test.ts` — "mmap: mapping reads the first 16 bytes": write a temp file
+with a known byte pattern; map it read-only; the first 16 bytes of the mapping equal the file's
+first 16 bytes; a missing path returns an IoError Result, never a throw; the mapping is
+released on unmap/scope end. Fails before (no module), passes after. Metric: Platforms 2.
 
 ## 5. Diagnostics
 None: the 320-code catalogue (docs/setu-plan/02-compiler/diagnostics/INDEX.md) has no mmap or
-memory-safety code. Failure is the IoError error value (03-stdlib/io.md).
+memory-mapping code. Failure is the IoError error value (fs.md, io.md). W1031/W1032 (unsafe
+block) are not introduced here.
 
 ## 6. Out of scope
-The GGUF header parse (WP-4.4.2), the tensor table (WP-4.4.3), the tensor view (WP-4.4.4), the
-buffer views and lifetimes of branch 4.5, writable or shared mappings, file read/write through
-std.fs (WP-4.2.x), the byte cursor (WP-4.3.1), any plan document.
+The GGUF header parse (WP-4.4.2), the tensor table (WP-4.4.3), the tensor view (WP-4.4.4),
+buffer views and lifetimes (branch 4.5), read_at (WP-4.2.3), the byte cursor (branch 4.3), the
+sandbox-root capability check (path layer / fs capability), writing through a mapping (this
+package is read-only), any plan document.
 
 ## 7. Open questions
-- The package is called a "shim": a shim over what — a Node mapping in the TS runtime, or one per
-  backend (04-backends lists no mmap row)? No page says.
-- Does the TS runtime this compiler runs on have a real mmap, or is the shim an ordinary read
-  whose bytes are exposed as a view? "No copy of the weights" implies the former.
-- What does the mapping expose — a Uint8Array, an offset+length pair, or a new `Mapping` type?
-- What happens to reads after close, given io.md's "Every handle is closed by defer or by scope"?
-- Dependencies named by the seed: 4.2 and 4.3. Neither is merged yet — does this package wait,
-  or define its own open path?
-- **Size:** 3 engineer-days, the biggest of branch 4.4. If the mapping interface is not settled
-  in one cycle, split open/close from the byte view and say so in the note.
+- No plan page exists for this package and no page under docs/setu-plan mentions mmap, GGUF or tensors: the spec is the roadmap table plus the seed lines. Recorded, not answered.
+- What is the "shim" on? Node's node:fs has no mmap call — is the mapping a Buffer view over a read file, or a native addon?
+- What type does the mapping have — `bytes`, or a new mapped-bytes type the plan does not name
+  (the primitive set is closed)?
+- When is the mapping released: scope end, `defer`, or an explicit unmap call?
+- Error type: IoError (fs) or a new error type? Effect: fs, io, or none?
+- Metric "Platforms 2": which two platforms are meant?
+- **Size:** 3 engineer-days, high risk — likely more than one cycle. Proposed split: (a) map
+  read-only + first-16-bytes test, (b) release/lifetime, (c) second platform. Orchestrator decides.

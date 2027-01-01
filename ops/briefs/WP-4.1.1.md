@@ -54,3 +54,12 @@ any plan document.
   or a typed array?
 - **Size:** 2 engineer-days; likely one cycle. First package of the branch — if the interface
   lands here, WP-4.1.2 and WP-4.1.3 build on it and must not change it silently.
+
+## 8. Implementer note (round 3, ai/phase-4-5, commit 015009a)
+
+Implemented as the brief's file list says: `src/stdlib/memory/allocator.ts`,
+`tests/stdlib/memory/allocator.test.ts`, one `CHANGELOG.md` line. The open questions are answered
+in `ops/runs/round-003/implement.md`: a pointer is an offset into a `Uint8Array` heap (0 = null),
+errors are `RangeError` (no diagnostic code exists), 8-byte alignment fixed here (WP-4.1.3 owns
+alignment control). The package's own tests are green; the gate is red on a pre-existing
+release-checklist failure (`ledger-complete`) that is outside this brief — see the run report.
