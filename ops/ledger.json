@@ -1885,23 +1885,23 @@
    "area": "numeric",
    "title": "WP-5.5.3 - Repro test",
    "estimate": "1 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 46,
-   "note": "verified (round 049): gate green on ai/phase-4-5 @ 8937ec80 (VERIFY PASSED, 23 ok, 2612 tests / 2602 pass / 0 fail); repro.test.ts absent at base 86be4c01, passes 2/2 at head, seed change differs, golden [1,6,0,1] pinned"
+   "note": "review: SHIP (round 049 review; 0 blockers, 4 nits)"
   },
   "WP-5.5.4": {
    "phase": 5,
    "area": "numeric",
    "title": "WP-5.5.4 - Document the guarantee",
    "estimate": "1 engineer-days",
-   "status": "verified",
+   "status": "reviewed",
    "branch": "ai/phase-4-5",
    "cycle": 46,
-   "note": "verified (round 049): gate green on ai/phase-4-5 @ 8937ec80 (VERIFY PASSED, 23 ok, 2612 tests / 2602 pass / 0 fail); determinism.test.ts fails at base 3191d074 (guide missing), passes 1/1 at head; docs/guides/determinism.md GUIDE-005 with WP-5.5.4 owner link"
+   "note": "review: SHIP (round 049 review; 0 blockers, 4 nits)"
   }
  },
- "updated_at": "2027-01-01T23:10:35Z",
+ "updated_at": "2027-01-01T23:18:54Z",
  "order": [
   "WP-001",
   "WP-002",
