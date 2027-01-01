@@ -30,10 +30,10 @@
  },
  "model": "lanes",
  "lanes_file": "ops/lanes.json",
- "round": 12,
+ "round": 13,
  "last_round": {
-  "round": 11,
-  "ended_at": "2027-01-01T11:11:33Z"
+  "round": 12,
+  "ended_at": "2027-01-01T11:20:31Z"
  },
  "scope": "phases 4-5 (Memory and IO, Concurrency)",
  "shared_branch": "ai/phase-4-5"
