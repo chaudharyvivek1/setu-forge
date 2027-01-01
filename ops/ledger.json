@@ -1515,9 +1515,9 @@
    "area": "stdlib-memory",
    "title": "WP-4.1.2 - Arena",
    "estimate": "2 engineer-days",
-   "status": "reviewed",
+   "status": "merged",
    "branch": "ai/phase-4-5",
-   "cycle": 13,
+   "cycle": 18,
    "note": "review: SHIP — ops/reviews/WP-4.1.2.md"
   },
   "WP-4.1.3": {
@@ -1901,7 +1901,7 @@
    "note": "brief tightened: verified against ROADMAP-PHASE-4-5 branch 5.5 (medium), plan page WP-5.5.4.md, 06-verification/determinism.md (VER-009) and replay.md (VER-010), 00-overview/principles.md (5), 08-testing/T-049.md, docs/guides/README.md; acceptance tests/docs/determinism.test.ts"
   }
  },
- "updated_at": "2027-01-01T13:11:03Z",
+ "updated_at": "2027-01-01T13:15:42Z",
  "order": [
   "WP-001",
   "WP-002",
