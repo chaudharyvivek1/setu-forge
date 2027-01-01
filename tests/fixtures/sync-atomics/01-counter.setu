@@ -1,0 +1,16 @@
+// An atomic counter: construct, fetch_add, store, load (WP-5.4.3).
+//
+// `let c: atomic[int] = 0` is the Syntax line of 01-language/reference/atomic.md (LANG-077); the
+// three methods and the optional memory_order argument are WP-5.4.1 and WP-5.4.2. fetch_add gives
+// the OLD value (02-compiler/ir/atomic_rmw.md), so the program prints 0, then the value store put
+// there, then the old value of the second increment, then the final value.
+
+let c: atomic[int] = 0
+let old: int = c.fetch_add(1, memory_order.seq_cst)
+print(old)
+c.store(10, memory_order.relaxed)
+let n: int = c.load(memory_order.acquire_release)
+print(n)
+let old2: int = c.fetch_add(5, memory_order.relaxed)
+print(old2)
+print(c.load())

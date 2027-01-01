@@ -63,7 +63,8 @@ const GENERATED_BY_NAME = /^docs\/diagnostics\/(?:[EW]\d{4}|messages)\.md$/;
 const FRONT_MATTER_LINES = 10;
 
 /** The two pages an owner link may point at: a work package of the plan, or the maintainer. */
-const WORK_PACKAGE = /^docs\/setu-plan\/07-engineering\/workpackages\/WP-\d+\.md$/;
+/** A phase 4-5 work package id carries dots (`WP-5.4.4`), so the numeric part is `[\d.]+`. */
+const WORK_PACKAGE = /^docs\/setu-plan\/07-engineering\/workpackages\/WP-[\d.]+\.md$/;
 const MAINTAINER = "ops/owner.json";
 
 /** Hand-written pages that carry an owner line whose value is a bare role name, not a link. They

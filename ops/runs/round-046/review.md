@@ -1,0 +1,7 @@
+# Round 046 — review lane
+
+- **WP-5.4.3 Backend emit** — **SHIP**, 0 blockers (round 043 blocker closed: `acquire_release` emits per operation on Rust — `load` -> `Ordering::Acquire`, `store` -> `Ordering::Release`, `fetch_add` -> `Ordering::AcqRel` — C++ keeps `std::memory_order_acq_rel`), 6 nits. Record: `ops/reviews/WP-5.4.3.md`. Ledger set `reviewed`.
+- **WP-5.4.4 Model documentation** — **SHIP**, 0 blockers (round 044 blocker closed: `docs/guides/memory-model.md:35` and `:46-51`, `:93-96` state the per-operation Rust emit and match the code), 4 nits. Record: `ops/reviews/WP-5.4.4.md`. Ledger set `reviewed`.
+- **WP-5.5.1 Fixed reduction order** — **SHIP**, 0 blockers, 2 nits; `dotParallel` is bit-identical to `dotFixed` at 1, 2 and 4 workers (blocks and tree depend on length only, partials joined in block order). Record: `ops/reviews/WP-5.5.1.md`. Ledger set `reviewed`.
+- **WP-5.5.2 Seed plumbing** — **SHIP**, 0 blockers, 6 nits (vacuous `workerSeed` assertion at `tests/stdlib/rand/seed.test.ts:90-94`; comment/assertion mismatch at `:95-97`; `UINT32` doc at `src/stdlib/rand/seed.ts:67-68`; NaN/Infinity temperature doc at `:206-210`; negative worker index at `:191`; NaN logit fallthrough at `:230-247`). Record: `ops/reviews/WP-5.5.2.md`. Ledger set `reviewed`.
+- **Ledger repair:** round 046 verify (f9822af2) wrote its stale ledger over 86be4c01 and reset WP-5.4.3, WP-5.4.4, WP-5.5.1 from `reviewed` to `verified`. No source changed in their scope since the review; the round 046 review records stand and the three were restored to `reviewed`.

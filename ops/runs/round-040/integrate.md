@@ -59,3 +59,19 @@ Gate result on `main`: **VERIFY PASSED** (exit 0).
 - ledger: `python3 tools/ledger.py set WP-5.2.4 merged --cycle 40` on `ai/phase-4-5`.
 
 Gate result on `main`: **VERIFY PASSED** (exit 0).
+
+## WP-5.4.2 — Ordering annotations
+
+- area `stdlib-sync`, ledger status `reviewed` (review: SHIP).
+- `git merge --squash ai/phase-4-5` on `main` @ `8c971d64`: clean; ledger and round-040 log only.
+- commit `31f62ba4` `feat(stdlib-sync): Ordering annotations` / `WP: WP-5.4.2` / `Round: 040`.
+- `bash tools/verify.sh` on `main` -> exit 0, **VERIFY PASSED**. Pushed: `main` @ `31f62ba4`.
+- ledger: `python3 tools/ledger.py set WP-5.4.2 merged --cycle 40` on `ai/phase-4-5`.
+
+Gate result on `main`: **VERIFY PASSED** (exit 0).
+
+## End of run
+
+`python3 tools/ledger.py next --status reviewed` is empty. Merged this round: WP-5.3.4 (`7005aa3b`),
+WP-5.4.1 (`2af5d34f`), WP-5.2.4 (`8c971d64`), WP-5.4.2 (`31f62ba4`). Nothing blocked.
+`ai/phase-4-5` rebased on `main` and pushed with `--force-with-lease`; the branch is not deleted.

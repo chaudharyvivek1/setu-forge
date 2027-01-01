@@ -328,6 +328,22 @@ import {
   type RustSyncKind,
 } from "./concurrency.js";
 import {
+  ATOMIC_FETCH_ADD_METHOD,
+  ATOMIC_LOAD_METHOD,
+  ATOMIC_STORE_METHOD,
+  DEFAULT_MEMORY_ORDER,
+  atomicElementOfType,
+  rustAtomicElementOf,
+  rustAtomicFetchAdd,
+  rustAtomicLoad,
+  rustAtomicNew,
+  rustAtomicStore,
+  rustMemoryOrderOf,
+  rustUsesAtomics,
+  type RustAtomicElement,
+  type MemoryOrder,
+} from "./atomic.js";
+import {
   BORROW_METHOD,
   BORROW_MUT_METHOD,
   SHARED_CONSTRUCTOR_METHOD,
@@ -587,6 +603,12 @@ class RustEmitter {
    *  of another receiver is still the WP-087 E9104 report. Pushed and popped with `scopes`. */
   private readonly syncPlaces: Map<string, RustSyncKind>[] = [];
 
+  /** The element each scope's atomic bindings hold, innermost last: a `let c: atomic[int] = 0`
+   *  binds an atomic of an int and a `let f: atomic[bool] = true` one of a bool. The emitter keys
+   *  `c.load(...)`, `c.store(...)` and `c.fetch_add(...)` on it, so a `.load` of another receiver
+   *  is still the WP-087 E9104 report. Pushed and popped with `scopes` (WP-5.4.3). */
+  private readonly atomicPlaces: Map<string, RustAtomicElement>[] = [];
+
   /** The line the ownership mapping table is spliced at: just after the header comments. */
   private tableIndex = 0;
 
@@ -614,13 +636,15 @@ class RustEmitter {
       }
     }
     this.emitImports(module);
-    // The concurrency helpers of the shim are spliced in only when the module uses a std.sync
-    // construct, so a module that uses none emits exactly the WP-087 text.
+    // The concurrency and atomic helpers of the shim are spliced in only when the module uses a
+    // std.sync construct or an atomic, so a module that uses neither emits exactly the WP-087
+    // text.
     const concurrency = rustUsesSync(module);
+    const atomics = rustUsesAtomics(module);
     if (this.inlineRuntime) {
       this.line("");
       this.line("// ---- Setu runtime shim (src/backend/rust/runtime.ts) ----");
-      for (const runtimeLine of runtimeLines({ concurrency })) this.line(runtimeLine);
+      for (const runtimeLine of runtimeLines({ concurrency, atomics })) this.line(runtimeLine);
     } else {
       this.line("");
       this.line("// The Setu runtime shim (src/backend/rust/runtime.ts) is compiled as the module");
@@ -632,6 +656,12 @@ class RustEmitter {
         this.line("");
         this.line("// This module uses std.sync: the runtime source compiled as `setu_runtime` must");
         this.line("// include the concurrency helpers — rustRuntimeSource({ concurrency: true }) of");
+        this.line("// src/backend/rust/runtime.ts; RUST_RUNTIME_SOURCE alone does not define them.");
+      }
+      if (atomics) {
+        this.line("");
+        this.line("// This module uses atomic: the runtime source compiled as `setu_runtime` must");
+        this.line("// include the atomic helpers — rustRuntimeSource({ atomics: true }) of");
         this.line("// src/backend/rust/runtime.ts; RUST_RUNTIME_SOURCE alone does not define them.");
       }
     }
@@ -737,6 +767,15 @@ class RustEmitter {
       if (this.isSharedType(param.type)) this.bindShared(param.name);
       const sync = rustSyncKindOfType(param.type);
       if (sync !== null) this.bindSync(param.name, sync);
+      // An atomic cannot be a parameter on this target: every Setu parameter is a `&V`, and a
+      // `&V` is not a core::sync::atomic::AtomicI64. Reported, not silently dropped (WP-5.4.3).
+      if (atomicElementOfType(param.type) !== null) {
+        this.report(
+          "E9102",
+          param.span,
+          `atomic parameter '${param.name}': the Rust target emits an atomic as a core::sync::atomic::AtomicI64 binding, and a Setu parameter is a &V`,
+        );
+      }
     }
     this.emitBlockValue(fn.body, 1);
     this.popScope();
@@ -852,6 +891,29 @@ class RustEmitter {
         const name = rustIdent(stmt.name);
         const mut = stmt.mutable ? "mut " : "";
         const initializer = stmt.initializer;
+        // `let c: atomic[int] = 0` (WP-5.4.3): the binding is a core::sync::atomic::AtomicI64, not
+        // a V, so it is emitted before the erased-value path below.
+        const atomicElement = atomicElementOfType(stmt.type);
+        if (atomicElement !== null) {
+          const element = rustAtomicElementOf(stmt.type);
+          if (element === null) {
+            this.report(
+              "E9102",
+              stmt.span,
+              `atomic[${typeText(atomicElement)}]: the Rust target emits atomic[int] and atomic[bool]`,
+            );
+          }
+          const kind: RustAtomicElement = element ?? "int";
+          this.bindAtomic(stmt.name, kind);
+          const initial =
+            initializer === null
+              ? kind === "bool"
+                ? "&V::Bool(false)"
+                : "&V::Int(0)"
+              : `&${this.expr(initializer)}`;
+          this.line(`let ${mut}${name} = ${rustAtomicNew(initial, kind)};`, depth);
+          return;
+        }
         if (initializer === null) {
           this.line(`let ${mut}${name} = ${RUNTIME_NONE};`, depth);
           return;
@@ -1474,6 +1536,93 @@ class RustEmitter {
     if (scope !== undefined) scope.set(name, kind);
   }
 
+  // ---- atomics (WP-5.4.3) ------------------------------------------------------------------
+
+  /** Record that a binding of this scope holds an atomic of `element`. */
+  private bindAtomic(name: string, element: RustAtomicElement): void {
+    const scope = this.atomicPlaces[this.atomicPlaces.length - 1];
+    if (scope !== undefined) scope.set(name, element);
+  }
+
+  /** The element an atomic place holds, innermost scope first, or `null` when the name is not an
+   *  atomic binding in scope. */
+  private atomicElementOfPlace(name: string): RustAtomicElement | null {
+    for (let index = this.atomicPlaces.length - 1; index >= 0; index -= 1) {
+      const element = this.atomicPlaces[index]?.get(name);
+      if (element !== undefined) return element;
+    }
+    return null;
+  }
+
+  /** The memory ordering of an optional `memory_order` argument, or the default (sequentially
+   *  consistent) when the call gave none. An ordering the emitter cannot read — a name the
+   *  namespace does not have, or an ordering bound to a variable — is reported E9102 naming the
+   *  Rust target and emitted as the default, which is never a weaker guarantee. */
+  private atomicOrder(arg: HirArg | undefined, method: string): MemoryOrder {
+    if (arg === undefined) return DEFAULT_MEMORY_ORDER;
+    if (arg.name !== null) this.report("E9107", arg.span, `argument '${arg.name}'`);
+    const order = rustMemoryOrderOf(arg.value);
+    if (order === null) {
+      this.report(
+        "E9102",
+        arg.span,
+        `the memory_order argument of atomic ${method}: the Rust target emits memory_order.relaxed, memory_order.acquire_release and memory_order.seq_cst, written out at the call`,
+      );
+      return DEFAULT_MEMORY_ORDER;
+    }
+    return order;
+  }
+
+  /** An atomic method call: `c.load(order)`, `c.store(v, order)` and `c.fetch_add(n, order)`
+   *  (WP-5.4.3). The ordering argument is consumed here — it is a `memory_order.<name>` the
+   *  ordinary argument path would report E9104 for — and the value argument is an ordinary
+   *  `&V`. */
+  private atomicCall(node: HirCall, callee: HirMember, element: RustAtomicElement): string | null {
+    if (callee.object.kind !== "ident") return null;
+    const place = rustIdent(callee.object.name);
+    const args = node.args;
+    if (callee.name === ATOMIC_LOAD_METHOD) {
+      if (args.length > 1) {
+        this.report("E9102", node.span, `atomic load with ${args.length} arguments`);
+      }
+      return rustAtomicLoad(place, this.atomicOrder(args[0], ATOMIC_LOAD_METHOD), element);
+    }
+    if (callee.name === ATOMIC_STORE_METHOD) {
+      const value = args[0];
+      if (value === undefined) {
+        this.report("E9102", node.span, "atomic store with no value");
+        return rustAtomicStore(place, `&${RUNTIME_NONE}`, DEFAULT_MEMORY_ORDER, element);
+      }
+      if (args.length > 2) {
+        this.report("E9102", node.span, `atomic store with ${args.length} arguments`);
+      }
+      const order = this.atomicOrder(args[1], ATOMIC_STORE_METHOD);
+      return rustAtomicStore(place, `&${this.expr(value.value)}`, order, element);
+    }
+    if (callee.name === ATOMIC_FETCH_ADD_METHOD) {
+      const value = args[0];
+      if (value === undefined) {
+        this.report("E9102", node.span, "atomic fetch_add with no increment");
+        return rustAtomicFetchAdd(place, `&${RUNTIME_NONE}`, DEFAULT_MEMORY_ORDER);
+      }
+      if (args.length > 2) {
+        this.report("E9102", node.span, `atomic fetch_add with ${args.length} arguments`);
+      }
+      const order = this.atomicOrder(args[1], ATOMIC_FETCH_ADD_METHOD);
+      if (element === "bool") {
+        // A core::sync::atomic::AtomicI64 holding a boolean has no add to reach for, and neither
+        // does a Rust atomic of a bool: reported, never emitted as an int add.
+        this.report(
+          "E9102",
+          node.span,
+          "atomic fetch_add on atomic[bool]: the Rust target's atomic of a boolean has no fetch_add",
+        );
+      }
+      return rustAtomicFetchAdd(place, `&${this.expr(value.value)}`, order);
+    }
+    return null;
+  }
+
   /** The std.sync kind a name holds, innermost scope first, or `null`. */
   private syncKindOf(name: string): RustSyncKind | null {
     for (let index = this.syncPlaces.length - 1; index >= 0; index -= 1) {
@@ -1515,7 +1664,13 @@ class RustEmitter {
       return rustMutexNew(this.renderedArgs(node).join(", "));
     }
     const kind = this.syncKindOf(callee.object.name);
-    if (kind === null) return null;
+    if (kind === null) {
+      // An atomic method (WP-5.4.3): `c.load(...)`, `c.store(...)` and `c.fetch_add(...)` on a
+      // place the emitter can see holds an atomic. Any other receiver keeps the WP-087 report.
+      const element = this.atomicElementOfPlace(callee.object.name);
+      if (element !== null) return this.atomicCall(node, callee, element);
+      return null;
+    }
     const place = rustIdent(callee.object.name);
     if (kind === "thread" && callee.name === THREAD_JOIN_METHOD && node.args.length === 0) {
       return rustThreadJoin(place);
@@ -1600,12 +1755,14 @@ class RustEmitter {
     this.scopes.push(new Set<string>());
     this.sharedPlaces.push(new Set<string>());
     this.syncPlaces.push(new Map<string, RustSyncKind>());
+    this.atomicPlaces.push(new Map<string, RustAtomicElement>());
   }
 
   private popScope(): void {
     this.scopes.pop();
     this.sharedPlaces.pop();
     this.syncPlaces.pop();
+    this.atomicPlaces.pop();
   }
 
   /** True when a type annotation names a Setu `Shared[T]`. */

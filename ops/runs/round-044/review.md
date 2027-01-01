@@ -1,0 +1,3 @@
+# Round 044 — review lane
+
+- **WP-5.4.4 Model documentation** — **BLOCK**, 1 blocker (`docs/guides/memory-model.md:35` — the ordering table gives `memory_order.acquire_release` the Rust emit `Ordering::AcqRel` for every operation; Rust's `load`/`store` panic on `AcqRel`, the row's own Meaning cell says acquire on a load / release on a store, and the same mapping is the WP-5.4.3 blocker at `src/backend/rust/atomic.ts:97`; `:45-47` "one-to-one ... same ordering guarantee" and `:89` "the C++ and Rust backends emit ... the three orderings (WP-5.4.3)" repeat it). Record: `ops/reviews/WP-5.4.4.md`. Ledger set `needs-fix`.

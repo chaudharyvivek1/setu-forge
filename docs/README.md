@@ -61,7 +61,7 @@ checker skips it.
   pages for plan codes the compiler does not implement yet, each marked not implemented.
   `messages.md` lists **288** codes · **296** records · **40** tables.
 - `docs/setu-plan/02-compiler/diagnostics` holds **320** diagnostic pages (the index excluded).
-- `docs/teaching` holds **200** examples; `docs/guides` holds 6 pages; `docs/backends` 2;
+- `docs/teaching` holds **200** examples; `docs/guides` holds 12 pages; `docs/backends` 2;
   `docs/benchmark` 2; `docs/fleet` 2.
 
 `tools/check_docs_extra.py` checks every count a page in those folders states against the

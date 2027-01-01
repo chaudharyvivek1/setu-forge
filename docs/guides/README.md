@@ -15,6 +15,8 @@ wins and the guide says so.
 | [Migrating between Setu language versions](migration.md) | How a program moves from one language version to the next: the plan's versioning and deprecation rules, the register of deprecated forms (`DEPRECATION_TABLE` in `src/migrate/deprecation.ts`), and the mechanical rewrites `migrate` performs. |
 | [Stdlib effects and complexity](stdlib-effects.md) | Which effect set each standard library module declares and what the plan says each operation costs. The standard library is planned, not implemented. |
 | [Recovery runbook](recovery-runbook.md) | What to do when a gate fails, for each failure mode the plan's recovery playbook names: symptom, first check, action and stop rule, grounded in the gates (`src/gates`), the mistake budget (`src/budget`), the ledger, checkpoint and assumption modules, and `bash tools/verify.sh`. Says which failure modes have no tooling yet. |
+| [The Setu memory model](memory-model.md) | What Setu guarantees when two threads touch the same memory: sequentially consistent by default, the `memory_order` argument and its three orderings, the same guarantee on C++ `std::atomic` and Rust atomics, and the E8xxx rule for a target that cannot express an ordering. |
+| [Determinism and replay](determinism.md) | What Setu Forge guarantees is deterministic — byte-identical rebuilds (principles 5, VER-009), the same tokens at any thread count (WP-5.5.1, WP-5.5.2), a replay test (WP-5.5.3), a recorded run that replays exactly (VER-010, T-049) — and what is not guaranteed. |
 
 ## Owner
 

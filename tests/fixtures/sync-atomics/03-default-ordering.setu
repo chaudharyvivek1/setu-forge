@@ -1,0 +1,10 @@
+// The ordering argument is optional: omitting it means sequentially consistent (WP-5.4.2).
+//
+// atomic.md: "Atomic operations are sequentially consistent unless the memory_order argument says
+// otherwise." Each call below writes no ordering, so each one is emitted with the default.
+
+let c: atomic[int] = 4
+print(c.load())
+c.store(7)
+print(c.fetch_add(3))
+print(c.load())

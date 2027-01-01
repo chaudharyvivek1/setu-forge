@@ -180,6 +180,8 @@ import {
 } from "./diagnostics.js";
 import {
   CPP_NAMESPACE,
+  CPP_ATOMICS_HEADERS,
+  CPP_ATOMICS_SOURCE,
   CPP_CONCURRENCY_HEADERS,
   CPP_CONCURRENCY_SOURCE,
   CPP_RUNTIME_HEADERS,
@@ -207,6 +209,23 @@ import {
   cppUsesSync,
   isChannelCtor,
 } from "./concurrency.js";
+import {
+  ATOMIC_FETCH_ADD_METHOD,
+  ATOMIC_LOAD_METHOD,
+  ATOMIC_STORE_METHOD,
+  ATOMIC_TYPE_NAME,
+  CPP_ATOMIC_CLASS,
+  DEFAULT_MEMORY_ORDER,
+  atomicElementOfType,
+  cppAtomicFetchAdd,
+  cppAtomicLoad,
+  cppAtomicNew,
+  cppAtomicStore,
+  cppAtomicType,
+  cppMemoryOrderOf,
+  cppUsesAtomics,
+  type MemoryOrder,
+} from "./atomic.js";
 
 export { CPP_BACKEND_DIAGNOSTIC_RECORDS };
 export type { CppBackendDiagnosticCode };
@@ -608,13 +627,19 @@ class CppEmitter {
       0,
     );
     this.push("", 0);
-    // The concurrency block of the shim and the standard headers it needs are spliced in only
-    // when the module uses a std.sync construct, so a module that uses none emits exactly the
-    // WP-090 text — headers and shim included.
+    // The concurrency and atomics blocks of the shim and the standard headers they need are
+    // spliced in only when the module uses a std.sync construct or an atomic, so a module that
+    // uses neither emits exactly the WP-090 text — headers and shim included.
     const concurrency = cppUsesSync(module);
-    const headers = concurrency
-      ? [...new Set([...CPP_RUNTIME_HEADERS, ...CPP_CONCURRENCY_HEADERS])].sort()
-      : CPP_RUNTIME_HEADERS;
+    const atomics = cppUsesAtomics(module);
+    const extraHeaders = [
+      ...(concurrency ? CPP_CONCURRENCY_HEADERS : []),
+      ...(atomics ? CPP_ATOMICS_HEADERS : []),
+    ];
+    const headers =
+      extraHeaders.length > 0
+        ? [...new Set([...CPP_RUNTIME_HEADERS, ...extraHeaders])].sort()
+        : CPP_RUNTIME_HEADERS;
     for (const header of headers) this.push(`#include <${header}>`, 0);
     this.push("", 0);
     if (this.inlineRuntime) {
@@ -625,16 +650,29 @@ class CppEmitter {
         this.push("", 0);
         this.push(CPP_CONCURRENCY_SOURCE, 0);
       }
+      if (atomics) {
+        this.push("", 0);
+        this.push(CPP_ATOMICS_SOURCE, 0);
+      }
       this.push("", 0);
       this.push(`}  // namespace ${RT}`, 0);
       this.push("", 0);
-    } else if (concurrency) {
-      // A std.sync module emitted without the inline shim calls helpers CPP_RUNTIME_SOURCE does
-      // not define, so the file records which runtime source the caller must compile (WP-5.1.4).
-      this.push("// This module uses std.sync: the runtime shim compiled as the setu_rt namespace must", 0);
-      this.push("// include the concurrency helpers — cppRuntimeSource({ concurrency: true }) of", 0);
-      this.push("// src/backend/cpp/runtime.ts; CPP_RUNTIME_SOURCE alone does not define them.", 0);
-      this.push("", 0);
+    } else if (concurrency || atomics) {
+      // A std.sync or atomic module emitted without the inline shim calls helpers
+      // CPP_RUNTIME_SOURCE does not define, so the file records which runtime source the caller
+      // must compile (WP-5.1.4, WP-5.4.3).
+      if (concurrency) {
+        this.push("// This module uses std.sync: the runtime shim compiled as the setu_rt namespace must", 0);
+        this.push("// include the concurrency helpers — cppRuntimeSource({ concurrency: true }) of", 0);
+        this.push("// src/backend/cpp/runtime.ts; CPP_RUNTIME_SOURCE alone does not define them.", 0);
+        this.push("", 0);
+      }
+      if (atomics) {
+        this.push("// This module uses atomic: the runtime shim compiled as the setu_rt namespace must", 0);
+        this.push("// include the atomic helpers — cppRuntimeSource({ atomics: true }) of", 0);
+        this.push("// src/backend/cpp/runtime.ts; CPP_RUNTIME_SOURCE alone does not define them.", 0);
+        this.push("", 0);
+      }
     }
     this.push(`namespace ${NS} {`, 0);
     this.push("", 0);
@@ -964,11 +1002,21 @@ class CppEmitter {
     this.push("}", 1);
   }
 
-  /** A function parameter: its annotated type, or E9309 and the erased runtime value. */
+  /** A function parameter: its annotated type, or E9309 and the erased runtime value. An
+   *  `atomic[T]` parameter is reported E9302 and emitted as `auto`: `std::atomic` is neither
+   *  copyable nor movable and this emitter takes a parameter by value (WP-5.4.3). */
   private paramText(param: HirParam): string {
     if (param.type === null) {
       this.report("E9309", param.span, `parameter '${param.name}'`);
       return `${RT}::Value ${cppIdent(param.name)}`;
+    }
+    if (atomicElementOfType(param.type) !== null) {
+      this.report(
+        "E9302",
+        param.span,
+        `atomic parameter '${param.name}': the C++ target emits an atomic as a std::atomic binding, which cannot be passed by value`,
+      );
+      return `auto ${cppIdent(param.name)}`;
     }
     return `${this.typeText(param.type)} ${cppIdent(param.name)}`;
   }
@@ -1001,6 +1049,15 @@ class CppEmitter {
 
   private typeRefText(type: HirTypeRef): string {
     const name = type.name;
+    // `atomic[T]` (WP-5.4.3): the standard library's own std::atomic<T>.
+    if (name === ATOMIC_TYPE_NAME) {
+      if (type.args.length !== 1) {
+        this.report("E9311", type.span, `'${name}' takes 1 type argument(s), got ${type.args.length}`);
+        return `${RT}::Value`;
+      }
+      const element = type.args[0];
+      return cppAtomicType(element === undefined ? `${RT}::Value` : this.typeText(element));
+    }
     const primitive = PRIMITIVE_TYPES[name];
     if (primitive !== undefined) {
       if (type.args.length > 0) {
@@ -1146,6 +1203,17 @@ class CppEmitter {
     const name = cppIdent(stmt.name);
     const declared = stmt.type === null ? null : this.typeText(stmt.type);
     const init = stmt.initializer;
+    // `let c: atomic[int] = 0` (WP-5.4.3): a std::atomic<std::int64_t>, written without `const`
+    // although a Setu `let` is one — store and fetch_add are non-const members of std::atomic.
+    const atomicElement = atomicElementOfType(stmt.type);
+    if (atomicElement !== null) {
+      const element = this.typeText(atomicElement);
+      const type = cppAtomicType(element);
+      const initial = init === null ? `${element}(0)` : this.expr(init, atomicElement);
+      this.push(`${type} ${name} = ${cppAtomicNew(element, initial)};`, depth);
+      this.bind(stmt.name, type);
+      return;
+    }
     if (init === null) {
       const type = declared ?? `${RT}::Value`;
       this.push(`${stmt.mutable ? "" : "const "}${type} ${name}{};`, depth);
@@ -1311,6 +1379,12 @@ class CppEmitter {
     // `channel[T](capacity: n)`: intercepted before the named-argument report, because `capacity`
     // is the argument the channels reference writes and the constructor consumes it.
     if (isChannelCtor(node) && !this.declaresName(CHANNEL_TYPE_NAME)) return this.channelNew(node);
+    // An atomic method (WP-5.4.3) is intercepted before the arguments are rendered, because the
+    // `memory_order.<name>` argument is not a value the ordinary path can emit.
+    if (node.callee.kind === "member") {
+      const atomic = this.atomicCall(node, node.callee);
+      if (atomic !== null) return atomic;
+    }
     for (const arg of node.args) {
       if (arg.name !== null) this.report("E9306", arg.span, `argument '${arg.name}'`);
     }
@@ -2032,15 +2106,84 @@ class CppEmitter {
     );
   }
 
-  /** Which std.sync class a C++ type text is: `Mutex`, `Channel`, `Thread`, or `null` for any
-   *  other type. */
-  private syncClassOf(type: string | null): "Mutex" | "Channel" | "Thread" | null {
+  /** Which std.sync class a C++ type text is: `Mutex`, `Channel`, `Thread`, `Atomic`, or `null`
+   *  for any other type. */
+  private syncClassOf(type: string | null): "Mutex" | "Channel" | "Thread" | "Atomic" | null {
     if (type === null) return null;
     if (type === CPP_THREAD_TYPE) return "Thread";
     const application = typeApplication(type);
     if (application === null) return null;
     if (application.base === CPP_MUTEX_CLASS) return "Mutex";
     if (application.base === CPP_CHANNEL_CLASS) return "Channel";
+    if (application.base === CPP_ATOMIC_CLASS) return "Atomic";
+    return null;
+  }
+
+  // ---- atomics (WP-5.4.3) ------------------------------------------------------------------
+
+  /** The `std::memory_order` of an optional ordering argument, or the default (sequentially
+   *  consistent) when the call gave none. An ordering the emitter cannot read is reported E9302
+   *  naming the C++ target and emitted as the default, which is never a weaker guarantee. */
+  private atomicOrder(node: HirCall, index: number, method: string): MemoryOrder {
+    const arg = node.args[index];
+    if (arg === undefined) return DEFAULT_MEMORY_ORDER;
+    if (arg.name !== null) this.report("E9306", arg.span, `argument '${arg.name}'`);
+    const order = cppMemoryOrderOf(arg.value);
+    if (order === null) {
+      this.report(
+        "E9302",
+        arg.span,
+        `the memory_order argument of atomic ${method}: the C++ target emits memory_order.relaxed, memory_order.acquire_release and memory_order.seq_cst, written out at the call`,
+      );
+      return DEFAULT_MEMORY_ORDER;
+    }
+    return order;
+  }
+
+  /** An atomic method call: `c.load(order)`, `c.store(v, order)` and `c.fetch_add(n, order)` on a
+   *  place whose C++ type is `std::atomic<T>` (WP-5.4.3). `null` for any other receiver, so a
+   *  `.load` of a struct field keeps the ordinary member-call report. */
+  private atomicCall(node: HirCall, callee: HirMember): string | null {
+    if (callee.object.kind !== "ident") return null;
+    const receiverType = this.inferType(callee.object);
+    if (this.syncClassOf(receiverType) !== "Atomic") return null;
+    const receiver = cppIdent(callee.object.name);
+    const element = this.syncElementOf(receiverType);
+    const args = node.args;
+    if (callee.name === ATOMIC_LOAD_METHOD) {
+      if (args.length > 1) this.report("E9302", node.span, `atomic load with ${args.length} arguments`);
+      return cppAtomicLoad(receiver, this.atomicOrder(node, 0, ATOMIC_LOAD_METHOD));
+    }
+    if (callee.name === ATOMIC_STORE_METHOD) {
+      const value = args[0];
+      const order = this.atomicOrder(node, 1, ATOMIC_STORE_METHOD);
+      if (value === undefined) {
+        this.report("E9302", node.span, "atomic store with no value");
+        return cppAtomicStore(receiver, `${RT}::Value{}`, order);
+      }
+      if (args.length > 2) this.report("E9302", node.span, `atomic store with ${args.length} arguments`);
+      return cppAtomicStore(receiver, this.expr(value.value, null), order);
+    }
+    if (callee.name === ATOMIC_FETCH_ADD_METHOD) {
+      const value = args[0];
+      const order = this.atomicOrder(node, 1, ATOMIC_FETCH_ADD_METHOD);
+      if (element === "bool") {
+        // std::atomic<bool> has no fetch_add: reported, never emitted as an int add.
+        this.report(
+          "E9302",
+          node.span,
+          "atomic fetch_add on atomic[bool]: std::atomic<bool> has no fetch_add",
+        );
+      }
+      if (value === undefined) {
+        this.report("E9302", node.span, "atomic fetch_add with no increment");
+        return cppAtomicFetchAdd(receiver, "std::int64_t(0)", order);
+      }
+      if (args.length > 2) {
+        this.report("E9302", node.span, `atomic fetch_add with ${args.length} arguments`);
+      }
+      return cppAtomicFetchAdd(receiver, this.expr(value.value, null), order);
+    }
     return null;
   }
 

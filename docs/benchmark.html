@@ -135,7 +135,7 @@
 </div>
 <div class="group" data-group="More">
   <p class="group-title">More</p>
-  <ul><li><a href="compare-evidence.html" data-slug="compare-evidence">Evidence ledger</a></li></ul>
+  <ul><li><a href="benchmark-matmul-scaling.html" data-slug="benchmark-matmul-scaling">Matmul scaling — 1, 2, 4 threads</a></li><li><a href="compare-evidence.html" data-slug="compare-evidence">Evidence ledger</a></li><li><a href="guides-determinism.html" data-slug="guides-determinism">Determinism and replay</a></li><li><a href="guides-memory-model.html" data-slug="guides-memory-model">The Setu memory model</a></li></ul>
 </div></nav>
   <main class="content" id="main">
     <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-five-numbers">The five numbers</a></li><li class="l2"><a href="#what-is-measured-and-what-is-not">What is measured and what is not</a></li><li class="l2"><a href="#regenerate">Regenerate</a></li><li class="l2"><a href="#what-v1-measures">What v1 measures</a></li><li class="l2"><a href="#what-v2-adds">What v2 adds</a></li><li class="l3"><a href="#the-structured-diagnostics-measurement">The structured-diagnostics measurement</a></li><li class="l3"><a href="#the-pack-hash-cache-measurement">The pack hash cache measurement</a></li><li class="l3"><a href="#the-compact-grammar-measurement">The compact-grammar measurement</a></li><li class="l2"><a href="#the-verdict-and-what-it-is-worth">The verdict, and what it is worth</a></li><li class="l2"><a href="#changing-the-benchmark">Changing the benchmark</a></li><li class="l2"><a href="#files">Files</a></li></ul></details>
@@ -173,6 +173,14 @@ All of the files are output — do not edit them by hand:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/benchmark/token-benchmark-real-program.json"><code>token-benchmark-real-program.json</code></a></td>
+<td>The same measurement as JSON.</td>
+</tr>
+<tr>
+<td><a href="benchmark-matmul-scaling.html"><code>matmul-scaling.md</code></a></td>
+<td>The scaling table for 1, 2 and 4 threads: the row-split matmul (<code>matmulRowSplit</code>, WP-5.3.1) over the thread pool (WP-5.2.1) against the single-threaded <code>matmul</code> on one N = 128 input — best of 3 wall-clock runs per thread count, each product checked bit for bit against the single-threaded result.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/benchmark/matmul-scaling.json"><code>matmul-scaling.json</code></a></td>
 <td>The same measurement as JSON.</td>
 </tr>
 </tbody></table></div>

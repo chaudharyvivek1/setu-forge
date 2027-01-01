@@ -135,10 +135,10 @@
 </div>
 <div class="group" data-group="More">
   <p class="group-title">More</p>
-  <ul><li><a href="compare-evidence.html" data-slug="compare-evidence">Evidence ledger</a></li></ul>
+  <ul><li><a href="benchmark-matmul-scaling.html" data-slug="benchmark-matmul-scaling">Matmul scaling — 1, 2, 4 threads</a></li><li><a href="compare-evidence.html" data-slug="compare-evidence">Evidence ledger</a></li><li><a href="guides-determinism.html" data-slug="guides-determinism">Determinism and replay</a></li><li><a href="guides-memory-model.html" data-slug="guides-memory-model">The Setu memory model</a></li></ul>
 </div></nav>
   <main class="content" id="main">
-    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-rust-source">The path from a .setu file to Rust source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-everything-is-v">The value model: everything is V</a></li><li class="l2"><a href="#ownership-and-shared-values-wp-088">Ownership and shared values (WP-088)</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-rust-source">The path from a .setu file to Rust source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-everything-is-v">The value model: everything is V</a></li><li class="l2"><a href="#ownership-and-shared-values-wp-088">Ownership and shared values (WP-088)</a></li><li class="l2"><a href="#concurrency-wp-5-1-4">Concurrency (WP-5.1.4)</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></details>
     <article class="md">
 <p class="crumbs"><a href="languages.html">Targets</a> / <a href="languages-rust.html">Rust</a> / How it compiles</p>
 <h1>How setuc compiles to Rust</h1>
@@ -154,7 +154,7 @@
   <li><b>HIR</b> — <code>src/hir/lower.ts</code>: one <code>HirModule</code> per module. This is the
     emitter's input, not a SIR module — <code>setuc sir</code> lowers to SIR separately and no backend
     reads SIR today.</li>
-  <li><b>The emitter</b> — <code>src/backend/rust/emit.ts</code> (1741 lines):
+  <li><b>The emitter</b> — <code>src/backend/rust/emit.ts</code> (2139 lines):
     a pure function from one <code>HirModule</code> to the target's source text plus its own
     diagnostics (7 codes). The same HIR always yields the same bytes.</li>
   <li><b>The runtime shim</b> — <code>src/backend/rust/runtime.ts</code>: the helpers the
@@ -225,6 +225,31 @@ emitted file, and the same table is exported as <code>RUST_OWNERSHIP_MAPPING</co
 <p>The option <code>ownership: false</code> turns the mapping off and leaves <code>Shared.new</code> and the borrows to
 the WP-087 E9104 report, so the WP-087 text is preserved byte for byte for a module that uses
 them.</p>
+<h2 id="concurrency-wp-5-1-4">Concurrency (WP-5.1.4)</h2>
+<p>The std.sync mapping is <code>src/backend/rust/concurrency.ts</code>. The front end parses the std.sync
+operations as ordinary member calls (there is no <code>spawn</code> node: the parser rejects the keyword,
+E2001), so the emitter dispatches on those names over the places it can see hold one of the
+three values — a <code>let m = Mutex.new(v)</code> binds a mutex, <code>channel[T](capacity: n)</code> a channel and
+<code>Thread.spawn(f)</code> a thread handle, and a type annotation says the same for a parameter:</p>
+<ul>
+<li><code>Mutex.new(v)</code> is the shim&#39;s <code>setu_mutex_new</code> — the existing <code>V::Shared(Arc&lt;Mutex&lt;V&gt;&gt;)</code>,
+the <code>Arc&lt;Mutex&lt;T&gt;&gt;</code> BACK-006 names for <code>Shared</code>, so no new <code>V</code> variant is added;</li>
+<li><code>m.with(f)</code> is <code>setu_mutex_with</code> (take the lock, apply <code>f</code>, store the result) and
+<code>m.value</code> is <code>setu_mutex_value</code> (the value read under the lock);</li>
+<li><code>Thread.spawn(f)</code> is <code>setu_thread_spawn</code> and <code>t.join()</code> is <code>setu_thread_join</code>;</li>
+<li><code>channel[T](capacity: n)</code> is <code>setu_channel_new</code>, and <code>c.send(v)</code> / <code>c.recv()</code> /
+<code>c.close()</code> are <code>setu_channel_send</code> / <code>setu_channel_recv</code> / <code>setu_channel_close</code>.</li>
+</ul>
+<p>The helpers live in <code>RUST_CONCURRENCY_SOURCE</code>, spliced into the shim by
+<code>runtimeLines({ concurrency: true })</code> only when the module uses a std.sync construct
+(<code>rustUsesSync</code>), so a module that uses none emits byte-identical text to what WP-087 emitted.</p>
+<p><strong>The <code>Send</code> limit.</strong> The erased value <code>V</code> holds <code>Rc</code> (in <code>List</code>, <code>Record</code>, <code>Func</code> and
+<code>Struct</code>), so <code>V</code> is neither <code>Send</code> nor <code>Sync</code> and a Setu closure — a <code>V::Func</code> over <code>Rc</code> —
+cannot cross a <code>std::thread</code> boundary. <code>Thread.spawn</code> therefore takes a <em>module-level function
+item</em> <code>fn() -&gt; V</code>, which is <code>Send</code>; a closure, or a function that takes parameters, is reported
+E9102 (the backend&#39;s existing code) and emitted as the shim&#39;s <code>setu_unsupported</code>, never as code
+that cannot compile. The same limit is why a thread handle and a channel are a <code>V::Int</code> index
+into a shim-side table rather than a handle inside the <code>V</code>.</p>
 <h2 id="what-is-emitted">What is emitted</h2>
 <ul>
 <li>the header comment, then the crate attribute <code>#![allow(...)]</code> for the lints the erased
@@ -309,7 +334,9 @@ E8991-E8997, and no other module in the compiler uses a code in E9101-E9107.</p>
   E9102  an expression or statement this package does not emit (<code>defer</code>, <code>guard</code>, <code>throw</code>,
          <code>try</code>, an <code>async fn</code>, an assignment used as an expression, a compound assignment to an
          index or a field, a for-loop pattern other than a name or <code>_</code>, a pipe whose right side
-         is not callable, a byte literal the emitter cannot read)
+         is not callable, a byte literal the emitter cannot read, an assignment to a mutex
+         value, and a <code>Thread.spawn</code> whose body is not a module function of no parameters —
+         a Setu closure is <code>Rc</code>-based and so not <code>Send</code>)
   E9103  an operator with no Rust mapping
   E9104  a call target with no Rust form: the callee is not a function this module declares, a
          lambda binding, a runtime helper or a builtin the backend maps. The call is still
@@ -380,10 +407,12 @@ struct-literal and variant nodes will call; no Setu source reaches them today.</
 
 <h2 id="the-files-of-this-backend">The files of this backend</h2>
 <div class="table-wrap"><table><thead><tr><th>File</th><th>Lines</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>atomic.ts</code></td><td>336</td><td>the Rust backend: the `atomic[T]` / `memory_order` mapping (WP-5.4.3).</td></tr>
+<tr><td><code>concurrency.ts</code></td><td>411</td><td>the Rust backend: the std.sync concurrency mapping (WP-5.1.4).</td></tr>
 <tr><td><code>diagnostics.ts</code></td><td>92</td><td>the Rust backend's diagnostic records (WP-087).</td></tr>
-<tr><td><code>emit.ts</code></td><td>1741</td><td>the Rust 1.80 backend: expressions, statements and declarations (WP-087).</td></tr>
+<tr><td><code>emit.ts</code></td><td>2139</td><td>the Rust 1.80 backend: expressions, statements and declarations (WP-087).</td></tr>
 <tr><td><code>ownership.ts</code></td><td>265</td><td>the Rust backend: the ownership and Arc mapping (WP-088).</td></tr>
-<tr><td><code>runtime.ts</code></td><td>891</td><td>the Rust runtime shim (WP-087).</td></tr>
+<tr><td><code>runtime.ts</code></td><td>1209</td><td>the Rust runtime shim (WP-087).</td></tr>
 </tbody></table></div>
 
 <h2 id="the-diagnostics-this-backend-reports">The diagnostics this backend reports</h2>
@@ -410,7 +439,7 @@ struct-literal and variant nodes will call; no Setu source reaches them today.</
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
-  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-rust-source">The path from a .setu file to Rust source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-everything-is-v">The value model: everything is V</a></li><li class="l2"><a href="#ownership-and-shared-values-wp-088">Ownership and shared values (WP-088)</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-path-from-a-setu-file-to-rust-source">The path from a .setu file to Rust source</a></li><li class="l2"><a href="#the-emitter-s-own-notes">The emitter's own notes</a></li><li class="l2"><a href="#input-the-hir">Input: the HIR</a></li><li class="l2"><a href="#determinism">Determinism</a></li><li class="l2"><a href="#the-value-model-everything-is-v">The value model: everything is V</a></li><li class="l2"><a href="#ownership-and-shared-values-wp-088">Ownership and shared values (WP-088)</a></li><li class="l2"><a href="#concurrency-wp-5-1-4">Concurrency (WP-5.1.4)</a></li><li class="l2"><a href="#what-is-emitted">What is emitted</a></li><li class="l2"><a href="#what-is-not-emitted-each-reported-never-silent">What is not emitted (each reported, never silent)</a></li><li class="l2"><a href="#gaps-what-a-reader-of-the-emitted-file-should-know">Gaps (what a reader of the emitted file should know)</a></li><li class="l2"><a href="#the-files-of-this-backend">The files of this backend</a></li><li class="l2"><a href="#the-diagnostics-this-backend-reports">The diagnostics this backend reports</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

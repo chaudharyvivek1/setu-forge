@@ -135,7 +135,7 @@
 </div>
 <div class="group" data-group="More">
   <p class="group-title">More</p>
-  <ul><li><a href="compare-evidence.html" data-slug="compare-evidence">Evidence ledger</a></li></ul>
+  <ul><li><a href="benchmark-matmul-scaling.html" data-slug="benchmark-matmul-scaling">Matmul scaling — 1, 2, 4 threads</a></li><li><a href="compare-evidence.html" data-slug="compare-evidence">Evidence ledger</a></li><li><a href="guides-determinism.html" data-slug="guides-determinism">Determinism and replay</a></li><li><a href="guides-memory-model.html" data-slug="guides-memory-model">The Setu memory model</a></li></ul>
 </div></nav>
   <main class="content" id="main">
     
@@ -174,6 +174,14 @@ wins and the guide says so.</p>
 <tr>
 <td><a href="guides-recovery-runbook.html">Recovery runbook</a></td>
 <td>What to do when a gate fails, for each failure mode the plan&#39;s recovery playbook names: symptom, first check, action and stop rule, grounded in the gates (<code>src/gates</code>), the mistake budget (<code>src/budget</code>), the ledger, checkpoint and assumption modules, and <code>bash tools/verify.sh</code>. Says which failure modes have no tooling yet.</td>
+</tr>
+<tr>
+<td><a href="guides-memory-model.html">The Setu memory model</a></td>
+<td>What Setu guarantees when two threads touch the same memory: sequentially consistent by default, the <code>memory_order</code> argument and its three orderings, the same guarantee on C++ <code>std::atomic</code> and Rust atomics, and the E8xxx rule for a target that cannot express an ordering.</td>
+</tr>
+<tr>
+<td><a href="guides-determinism.html">Determinism and replay</a></td>
+<td>What Setu Forge guarantees is deterministic — byte-identical rebuilds (principles 5, VER-009), the same tokens at any thread count (WP-5.5.1, WP-5.5.2), a replay test (WP-5.5.3), a recorded run that replays exactly (VER-010, T-049) — and what is not guaranteed.</td>
 </tr>
 </tbody></table></div>
 <h2 id="owner">Owner</h2>

@@ -1,4 +1,5 @@
-/** Setu Forge — the parallel reduction of std.num (WP-5.3.3, "Parallel reduction").
+/** Setu Forge — the parallel reduction of std.num (WP-5.3.3, "Parallel reduction"; the fixed
+ * reduction order is WP-5.5.1, "Fixed reduction order").
  *
  * Plan: `ops/ROADMAP-PHASE-4-5.md` — branch 5.3 "parallel matmul", risk high. This package's
  * scope line: "Parallel dot products for vector-matrix." Its acceptance line: "Parity within
@@ -27,13 +28,25 @@
  *
  * The reduction
  * -------------
- * `dotParallel` divides the elements into `min(pool.size, length)` contiguous bands, one band
- * per task submitted to the WP-5.2.1 pool (`pool.submit`). Each task sums its band in
- * increasing order and returns one partial; after every task has joined (`par for ... waits
- * for all of them to finish`) the partials are summed in band order. The band boundaries and
- * the order the partials are summed depend only on `length` and `pool.size`, so the same
- * input twice gives the same result — there is no atomic accumulator (E6021: the body writes
- * no shared index; the partial is the task's own return value).
+ * `dotParallel` reduces the elements in a fixed order (WP-5.5.1, "Fixed reduction order"): the
+ * elements are cut into fixed blocks of `REDUCTION_BLOCK` (64) elements, each block is summed
+ * in increasing index order, and the block sums are combined by a pairwise binary tree in
+ * index order (`combineFixed`). The blocks and the tree depend only on `length` — never on
+ * `pool.size`, never on which worker finishes first — so the result is the same bits at 1, 2
+ * or 4 workers and equals the single-threaded `dotFixed(a, b)`. The blocks go to the WP-5.2.1
+ * pool (`pool.submit`) in contiguous runs, one run per task, and each task returns its block
+ * sums; after every task has joined (`par for ... waits for all of them to finish`) the
+ * partials are put back in block order and combined — there is no atomic accumulator (E6021:
+ * the body writes no shared index; the partial is the task's own return value).
+ *
+ * Fixed order (WP-5.5.1)
+ * ----------------------
+ *   REDUCTION_BLOCK = 64                          the fixed block size
+ *   fixedBlocks(length)    -> {start, end}[]      the fixed block boundaries of a length
+ *   dotBlock(block)        -> number              one block, summed in increasing index order
+ *   combineFixed(partials) -> number              the pairwise tree over the partials
+ *   dotFixed(a, b)         -> Result<number>      the fixed-order dot product, single-threaded
+ *   dotParallel(a, b, pool)                       the same fixed order over the pool
  *
  * `matVecParallel` is the vector-matrix reduction: `out[i] = dot(row i of m, v)`. The output
  * rows go into `min(pool.size, m.rows)` contiguous bands, one band per task, and each task
@@ -46,7 +59,10 @@
  * ------
  * A parallel sum groups its terms differently from the single-threaded sum, so the last bits
  * of an f64 sum can differ. The acceptance bar is parity within 1e-5 against the
- * single-threaded kernel at 1, 2 and 4 workers; small integers are exact.
+ * single-threaded kernel at 1, 2 and 4 workers; small integers are exact. With the fixed
+ * order (WP-5.5.1) `dotParallel` is bit-identical to `dotFixed` at every worker count, so
+ * "token ids match at 1 and 4 threads" — the logits the sampling step draws from are the same
+ * bits.
  *
  * Errors
  * ------
@@ -230,11 +246,129 @@ export function dotBand(band: DotBand): number {
 }
 
 /**
- * The parallel dot product: the elements go into `min(pool.size, length)` contiguous bands,
- * one band per task; every task is joined before this returns, and the per-worker partials
- * are summed in band order afterwards. The same input twice gives the same result (the split
- * and the summation order depend only on `length` and `pool.size`), and the result agrees
- * with `dot` to within 1e-5. An empty vector is 0 with no task submitted.
+ * The fixed block size of the fixed-order reduction (WP-5.5.1): the elements are cut into
+ * blocks of this many elements before anything is summed. A constant, never derived from the
+ * worker count, so the block boundaries are the same at 1, 2 or 4 workers.
+ */
+export const REDUCTION_BLOCK = 64;
+
+/** One fixed block of a dot product: the work one pool task does in the fixed-order reduction. */
+export interface DotBlock {
+  readonly a: Float64Array;
+  readonly b: Float64Array;
+  readonly start: number;
+  readonly end: number;
+}
+
+/** One block boundary: elements `[start, end)` of the fixed order. */
+export interface BlockBound {
+  readonly start: number;
+  readonly end: number;
+}
+
+/**
+ * The fixed block boundaries of a reduction over `length` elements: blocks of `REDUCTION_BLOCK`
+ * elements in index order, the last one short. Depends only on `length` — not on the pool, not
+ * on the worker count.
+ */
+export function fixedBlocks(length: number): BlockBound[] {
+  const out: BlockBound[] = [];
+  for (let start = 0; start < length; start += REDUCTION_BLOCK) {
+    out.push({ start, end: Math.min(length, start + REDUCTION_BLOCK) });
+  }
+  return out;
+}
+
+/**
+ * The body of one fixed block: the sum of `a[i] * b[i]` over `[start, end)` in increasing index
+ * order. The same arithmetic at every worker count, so the block's partial is the same bits.
+ */
+export function dotBlock(block: DotBlock): number {
+  const { a, b, start, end } = block;
+  let sum = 0;
+  for (let i = start; i < end; i++) sum += a[i]! * b[i]!;
+  return sum;
+}
+
+/**
+ * The fixed-order combination: a pairwise binary tree over the partials in index order — level
+ * by level, adjacent pairs summed, an odd last partial carried up unchanged. No partials is 0.
+ * The tree shape depends only on the number of partials, so the same partials always combine to
+ * the same bits.
+ */
+export function combineFixed(partials: readonly number[]): number {
+  if (partials.length === 0) return 0;
+  let level: number[] = partials.slice();
+  while (level.length > 1) {
+    const next: number[] = [];
+    for (let i = 0; i + 1 < level.length; i += 2) next.push(level[i]! + level[i + 1]!);
+    if (level.length % 2 === 1) next.push(level[level.length - 1]!);
+    level = next;
+  }
+  return level[0]!;
+}
+
+/**
+ * The fixed-order dot product of two arrays, single-threaded: the fixed blocks of
+ * `fixedBlocks`, each summed by `dotBlock`, combined by `combineFixed`. The same value
+ * `dotParallel` returns at any worker count.
+ */
+export function dotFixedArray(a: Float64Array, b: Float64Array): number {
+  const partials: number[] = [];
+  for (let start = 0; start < a.length; start += REDUCTION_BLOCK) {
+    partials.push(dotBlock({ a, b, start, end: Math.min(a.length, start + REDUCTION_BLOCK) }));
+  }
+  return combineFixed(partials);
+}
+
+/**
+ * The fixed-order dot product, single-threaded: the reference `dotParallel` agrees with bit for
+ * bit at every worker count (WP-5.5.1). Same checks as `dot`: a bad vector or two vectors of
+ * different lengths is an `invalid` LockError Result, never a throw.
+ */
+export function dotFixed(a: Vector, b: Vector): Result<number, LockError> {
+  const checked = checkPair(a, b, "dotFixed");
+  if (checked.tag === "err") return checked;
+  return ok(dotFixedArray(a.data, b.data));
+}
+
+/** One task of the fixed-order parallel dot product: the block sums of blocks `[blockStart,
+ * blockEnd)`. The pool sends a task as its own source (`pool.submit`), so it reaches nothing
+ * from this module's scope — the block size travels in the argument. */
+interface DotBlockRun {
+  readonly a: Float64Array;
+  readonly b: Float64Array;
+  readonly blockSize: number;
+  readonly blockStart: number;
+  readonly blockEnd: number;
+}
+
+/** The body of one pool task of the fixed-order reduction: the block sums, in block order. */
+export function dotBlockRun(run: DotBlockRun): number[] {
+  const { a, b, blockSize, blockStart, blockEnd } = run;
+  const out: number[] = [];
+  for (let k = blockStart; k < blockEnd; k++) {
+    const start = k * blockSize;
+    const end = Math.min(a.length, start + blockSize);
+    let sum = 0;
+    for (let i = start; i < end; i++) sum += a[i]! * b[i]!;
+    out.push(sum);
+  }
+  return out;
+}
+
+/**
+ * The parallel dot product in the fixed order (WP-5.5.1): the elements are cut into fixed
+ * blocks of `REDUCTION_BLOCK` elements (`fixedBlocks`), the blocks are handed to the WP-5.2.1
+ * pool (`pool.submit`) in contiguous runs, one run per task, each task returns the sums of its
+ * blocks in block order, every task is joined before this returns, and the partials are put
+ * back in block order and combined by the fixed tree (`combineFixed`).
+ *
+ * The blocks and the tree depend only on `length`, so the result is the same bits at 1, 2 or 4
+ * workers — bit-identical to `dotFixed(a, b)`, and therefore the same logits and the same
+ * token ids at any thread count. The same input twice gives the same result; there is no
+ * atomic accumulator (E6021: the partial is the task's own return value). An empty vector is 0
+ * with no task submitted.
  *
  * A bad vector, vectors of different lengths or a bad pool is an `invalid` LockError Result; a
  * failing submit or join is the pool's own LockError Result. A task already handed out is
@@ -250,14 +384,22 @@ export function dotParallel(a: Vector, b: Vector, pool: Pool): Result<number, Lo
 
   const sharedA = sharedCopy(a.data);
   const sharedB = sharedCopy(b.data);
-  const workers = Math.max(1, Math.min(pool.size, length));
-  // One contiguous band per worker: the split depends only on `length` and `pool.size`.
-  const bandLength = Math.ceil(length / workers);
+  const blocks = Math.ceil(length / REDUCTION_BLOCK);
+  // The runs of blocks handed to the workers depend on `pool.size`; the blocks themselves and
+  // the combination of their sums do not.
+  const workers = Math.max(1, Math.min(pool.size, blocks));
+  const blocksPerWorker = Math.ceil(blocks / workers);
 
-  const jobs: { join(): Result<number, LockError> }[] = [];
-  for (let start = 0; start < length; start += bandLength) {
-    const end = Math.min(length, start + bandLength);
-    const job = pool.submit(dotBand, { a: sharedA, b: sharedB, start, end });
+  const jobs: { join(): Result<number[], LockError> }[] = [];
+  for (let blockStart = 0; blockStart < blocks; blockStart += blocksPerWorker) {
+    const blockEnd = Math.min(blocks, blockStart + blocksPerWorker);
+    const job = pool.submit(dotBlockRun, {
+      a: sharedA,
+      b: sharedB,
+      blockSize: REDUCTION_BLOCK,
+      blockStart,
+      blockEnd,
+    });
     if (job.tag === "err") {
       // Stop here: join what was handed out, so no task outlives this call.
       for (const started of jobs) started.join();
@@ -266,6 +408,8 @@ export function dotParallel(a: Vector, b: Vector, pool: Pool): Result<number, Lo
     jobs.push(job.value);
   }
 
+  // Joined in submission order: the partials land in block order whatever order the workers
+  // finish in.
   const partials: number[] = [];
   let failed: LockError | null = null;
   for (const job of jobs) {
@@ -273,15 +417,12 @@ export function dotParallel(a: Vector, b: Vector, pool: Pool): Result<number, Lo
     if (joined.tag === "err") {
       if (failed === null) failed = joined.error;
     } else {
-      partials.push(joined.value);
+      for (const partial of joined.value) partials.push(partial);
     }
   }
   if (failed !== null) return { tag: "err", error: failed };
 
-  // The partials are summed in band order: a fixed order, the same on every run.
-  let total = 0;
-  for (const partial of partials) total += partial;
-  return ok(total);
+  return ok(combineFixed(partials));
 }
 
 /**

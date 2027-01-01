@@ -1069,6 +1069,86 @@ export const RUST_CONCURRENCY_SOURCE: string = [
   "}",
 ].join("\n");
 
+/** The atomic helpers of the shim (WP-5.4.3), as Rust source: the `atomic[T]` / `memory_order`
+ *  mapping of `src/backend/rust/atomic.ts` reaches for these. They are a separate piece of source
+ *  because a module that uses no atomic must emit exactly the WP-087 text: the emitter splices
+ *  this block in only when `runtimeLines({ atomics: true })` is asked for it, which it is when the
+ *  module uses an atomic (`rustUsesAtomics`).
+ *
+ *  The handle is `core::sync::atomic::AtomicI64` itself — an atomic is a machine word, not a `V`,
+ *  so no `V` variant carries it — and each helper reads the erased element at the call site: a
+ *  `V::Int` for `atomic[int]`, a `V::Bool` (held as 0/1) for `atomic[bool]`. */
+export const RUST_ATOMICS_SOURCE: string = [
+  "// ---- Setu atomic helpers (WP-5.4.3) ----",
+  "",
+  "/// The i64 an atomic holds, read out of the erased value the source initialised or stored.",
+  "fn setu_atomic_int(value: &V) -> i64 {",
+  "    match value {",
+  "        V::Int(inner) => *inner,",
+  "        V::Bool(inner) => i64::from(*inner),",
+  "        _ => setu_fail(&format!(",
+  "            \"atomic expects an int, got {}\",",
+  "            setu_type_name(value)",
+  "        )),",
+  "    }",
+  "}",
+  "",
+  "/// let c: atomic[int] = 0: the core::sync::atomic::AtomicI64 the binding holds.",
+  "pub fn setu_atomic_new(initial: &V) -> core::sync::atomic::AtomicI64 {",
+  "    core::sync::atomic::AtomicI64::new(setu_atomic_int(initial))",
+  "}",
+  "",
+  "/// c.load(order): the value, read with the Ordering the source named.",
+  "pub fn setu_atomic_load(",
+  "    atomic: &core::sync::atomic::AtomicI64,",
+  "    order: core::sync::atomic::Ordering,",
+  ") -> V {",
+  "    V::Int(atomic.load(order))",
+  "}",
+  "",
+  "/// c.store(v, order): store with the Ordering the source named; V::None is unit.",
+  "pub fn setu_atomic_store(",
+  "    atomic: &core::sync::atomic::AtomicI64,",
+  "    value: &V,",
+  "    order: core::sync::atomic::Ordering,",
+  ") -> V {",
+  "    atomic.store(setu_atomic_int(value), order);",
+  "    V::None",
+  "}",
+  "",
+  "/// c.fetch_add(n, order): the old value, as AtomicI64::fetch_add returns it.",
+  "pub fn setu_atomic_fetch_add(",
+  "    atomic: &core::sync::atomic::AtomicI64,",
+  "    value: &V,",
+  "    order: core::sync::atomic::Ordering,",
+  ") -> V {",
+  "    V::Int(atomic.fetch_add(setu_atomic_int(value), order))",
+  "}",
+  "",
+  "/// let flag: atomic[bool] = true: the same i64 handle, holding 0 or 1.",
+  "pub fn setu_atomic_new_bool(initial: &V) -> core::sync::atomic::AtomicI64 {",
+  "    core::sync::atomic::AtomicI64::new(if setu_truthy(initial) { 1 } else { 0 })",
+  "}",
+  "",
+  "/// flag.load(order): the boolean the 0/1 handle holds.",
+  "pub fn setu_atomic_load_bool(",
+  "    atomic: &core::sync::atomic::AtomicI64,",
+  "    order: core::sync::atomic::Ordering,",
+  ") -> V {",
+  "    V::Bool(atomic.load(order) != 0)",
+  "}",
+  "",
+  "/// flag.store(v, order): store the truth of the value as 0 or 1.",
+  "pub fn setu_atomic_store_bool(",
+  "    atomic: &core::sync::atomic::AtomicI64,",
+  "    value: &V,",
+  "    order: core::sync::atomic::Ordering,",
+  ") -> V {",
+  "    atomic.store(if setu_truthy(value) { 1 } else { 0 }, order);",
+  "    V::None",
+  "}",
+].join("\n");
+
 /** The runtime shim as one text: the lines of `RUNTIME_LINES`, newline separated, no trailing
  *  newline. This is the file a caller writes as `src/setu_runtime.rs` when it emits with
  *  `runtime: "none"`, for a module that uses no std.sync construct. A module that does use one
@@ -1090,14 +1170,21 @@ export interface RustRuntimeOptions {
    *  emitter asks for them only when the module uses a std.sync construct (WP-5.1.4), so a module
    *  that does not emits exactly the shim it emitted before. */
   readonly concurrency?: boolean;
+  /** True to splice the atomic helpers (`RUST_ATOMICS_SOURCE`) into the shim. The emitter asks for
+   *  them only when the module uses an atomic (WP-5.4.3), so a module that uses none emits exactly
+   *  the shim it emitted before. */
+  readonly atomics?: boolean;
 }
 
 /** The lines of the runtime shim, for the emitter to write into the emitted file. A fresh array
  *  each call, so a caller cannot mutate the shared table. With `concurrency: true` the
- *  concurrency helpers are appended after the base shim. */
+ *  concurrency helpers are appended after the base shim, and with `atomics: true` the atomic
+ *  helpers after those; a module that asks for neither gets exactly `RUNTIME_LINES`. */
 export function runtimeLines(options: RustRuntimeOptions = {}): string[] {
-  if (options.concurrency !== true) return [...RUNTIME_LINES];
-  return [...RUNTIME_LINES, ...RUST_CONCURRENCY_SOURCE.split("\n")];
+  const lines = [...RUNTIME_LINES];
+  if (options.concurrency === true) lines.push(...RUST_CONCURRENCY_SOURCE.split("\n"));
+  if (options.atomics === true) lines.push(...RUST_ATOMICS_SOURCE.split("\n"));
+  return lines;
 }
 
 /** The names the shim defines: every function it declares (public or private) and every `pub
@@ -1105,8 +1192,10 @@ export function runtimeLines(options: RustRuntimeOptions = {}): string[] {
  *  helper the shim does not define. */
 export function runtimeDefines(options: RustRuntimeOptions = {}): string[] {
   const names: string[] = [];
-  const source = options.concurrency === true ? RUST_CONCURRENCY_SOURCE : "";
-  for (const line of [...RUNTIME_LINES, ...source.split("\n")]) {
+  const sources: string[] = [];
+  if (options.concurrency === true) sources.push(RUST_CONCURRENCY_SOURCE);
+  if (options.atomics === true) sources.push(RUST_ATOMICS_SOURCE);
+  for (const line of [...RUNTIME_LINES, ...sources.flatMap((source) => source.split("\n"))]) {
     const fn = /^(?:pub )?fn ([A-Za-z0-9_]+)\(/.exec(line);
     if (fn !== null && fn[1] !== undefined) {
       names.push(fn[1]);

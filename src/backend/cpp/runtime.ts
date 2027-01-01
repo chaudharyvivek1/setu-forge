@@ -115,6 +115,12 @@ export const CPP_CONCURRENCY_HEADERS: readonly string[] = [
   "thread",
 ];
 
+/** The standard header the atomics block of the shim needs (WP-5.4.3). It is a separate list from
+ *  `CPP_RUNTIME_HEADERS`, and the emitter adds it — merged with the base list and sorted — only
+ *  when the module uses an atomic, so a module that uses none emits exactly the include block
+ *  WP-090 emitted. */
+export const CPP_ATOMICS_HEADERS: readonly string[] = ["atomic"];
+
 /** The runtime shim, as C++ source. Emitted verbatim (one line per array entry) after the
  *  include block of the emitted file when the emitter runs with `runtime: "inline"`. */
 export const CPP_RUNTIME_SOURCE: string = `// ---- Setu runtime shim (src/backend/cpp/runtime.ts) ----
@@ -524,6 +530,56 @@ Channel<T> channel_new(std::size_t capacity) {
 
 // ---- end of the Setu concurrency helpers ----`;
 
+/** The atomic helpers of the shim (WP-5.4.3), as C++ source: the `atomic[T]` / `memory_order`
+ *  mapping of `src/backend/cpp/atomic.ts` reaches for these. They are a separate piece of source
+ *  because a module that uses no atomic must emit exactly the WP-090 text, headers included: the
+ *  emitter splices this block in — and adds `CPP_ATOMICS_HEADERS` — only when
+ *  `runtimeLines({ atomics: true })` is asked for it, which it is when the module uses an atomic
+ *  (`cppUsesAtomics`).
+ *
+ *  The handle is the standard library's own `std::atomic<T>`, not a shim class: the brief asks
+ *  for `std::atomic`. The helpers are overloaded on the two element types the reference names,
+ *  `std::int64_t` and `bool`, so `atomic[int]` and `atomic[bool]` both read and store the element
+ *  the source wrote. */
+export const CPP_ATOMICS_SOURCE: string = `// ---- Setu atomic helpers (WP-5.4.3) ----
+
+// The atomic itself is std::atomic<T>: the standard library's own, so the ordering and the
+// operation are the ones C++20 defines. atomic_new builds one; the returned prvalue is
+// constructed in place (guaranteed copy elision), because std::atomic is neither copyable nor
+// movable.
+template <class T>
+std::atomic<T> atomic_new(T value) {
+  return std::atomic<T>(value);
+}
+
+// c.load(order): the value, read with the std::memory_order the source named.
+inline std::int64_t atomic_load(const std::atomic<std::int64_t>& atomic, std::memory_order order) {
+  return atomic.load(order);
+}
+
+inline bool atomic_load(const std::atomic<bool>& atomic, std::memory_order order) {
+  return atomic.load(order);
+}
+
+// c.store(v, order): store with the std::memory_order the source named. void is the target's
+// unit, so store() -> unit is a statement.
+inline void atomic_store(std::atomic<std::int64_t>& atomic, std::int64_t value, std::memory_order order) {
+  atomic.store(value, order);
+}
+
+inline void atomic_store(std::atomic<bool>& atomic, bool value, std::memory_order order) {
+  atomic.store(value, order);
+}
+
+// c.fetch_add(n, order): the old value, as std::atomic::fetch_add returns it. There is no
+// overload for std::atomic<bool>: the standard library has no fetch_add on one, and the emitter
+// reports that call E9302 instead of emitting it.
+inline std::int64_t atomic_fetch_add(std::atomic<std::int64_t>& atomic, std::int64_t value, std::memory_order order) {
+  return atomic.fetch_add(value, order);
+}
+
+// ---- end of the Setu atomic helpers ----`;
+
 /** The runtime shim as one text for a `runtime: "none"` caller that compiles it as the
  *  `setu_rt` namespace before the module. With `concurrency: true` the std.sync helpers
  *  (`CPP_CONCURRENCY_SOURCE`) are appended after the base shim — the text an emitted std.sync
@@ -538,13 +594,18 @@ export interface CppRuntimeOptions {
    *  asks for them only when the module uses a std.sync construct (WP-5.1.4), so a module that
    *  does not emits exactly the shim it emitted before. */
   readonly concurrency?: boolean;
+  /** True to splice the atomic helpers (`CPP_ATOMICS_SOURCE`) into the shim. The emitter asks for
+   *  them only when the module uses an atomic (WP-5.4.3), so a module that uses none emits exactly
+   *  the shim it emitted before. */
+  readonly atomics?: boolean;
 }
 
-/** The runtime shim as the lines the emitter writes, one per array entry. With
- *  `concurrency: true` the concurrency helpers are appended after the base shim, separated by one
- *  blank line. */
+/** The runtime shim as the lines the emitter writes, one per array entry. With `concurrency: true`
+ *  the concurrency helpers are appended after the base shim, and with `atomics: true` the atomic
+ *  helpers after those, each separated by one blank line. */
 export function runtimeLines(options: CppRuntimeOptions = {}): string[] {
-  const base = CPP_RUNTIME_SOURCE.split("\n");
-  if (options.concurrency !== true) return base;
-  return [...base, "", ...CPP_CONCURRENCY_SOURCE.split("\n")];
+  const lines = CPP_RUNTIME_SOURCE.split("\n");
+  if (options.concurrency === true) lines.push("", ...CPP_CONCURRENCY_SOURCE.split("\n"));
+  if (options.atomics === true) lines.push("", ...CPP_ATOMICS_SOURCE.split("\n"));
+  return lines;
 }

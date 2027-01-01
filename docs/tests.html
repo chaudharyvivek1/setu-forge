@@ -135,13 +135,13 @@
 </div>
 <div class="group" data-group="More">
   <p class="group-title">More</p>
-  <ul><li><a href="compare-evidence.html" data-slug="compare-evidence">Evidence ledger</a></li></ul>
+  <ul><li><a href="benchmark-matmul-scaling.html" data-slug="benchmark-matmul-scaling">Matmul scaling — 1, 2, 4 threads</a></li><li><a href="compare-evidence.html" data-slug="compare-evidence">Evidence ledger</a></li><li><a href="guides-determinism.html" data-slug="guides-determinism">Determinism and replay</a></li><li><a href="guides-memory-model.html" data-slug="guides-memory-model">The Setu memory model</a></li></ul>
 </div></nav>
   <main class="content" id="main">
     <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#run-a-group">Run a group</a></li><li class="l2"><a href="#the-groups">The groups</a></li><li class="l2"><a href="#benchmarks">Benchmarks</a></li><li class="l2"><a href="#test-results">Test results</a></li></ul></details>
     <article class="md">
 <h1>Tests</h1>
-<p class="lead">The suite is <b>2,357</b> tests in 215 files, grouped by folder.
+<p class="lead">The suite is <b>2,357</b> tests in 258 files, grouped by folder.
   Run one group instead of all of it: <code>node tools/test-groups.mjs &lt;group&gt;</code>.</p>
 
 <h2 id="run-a-group">Run a group</h2>
@@ -164,13 +164,13 @@ node tools/test-groups.mjs --all       # the whole suite through the same runner
 <tr><td><b>assumptions</b></td><td>1</td><td>~26</td><td><code>node tools/test-groups.mjs assumptions</code></td></tr>
 <tr><td><b>async</b></td><td>1</td><td>~19</td><td><code>node tools/test-groups.mjs async</code></td></tr>
 <tr><td><b>atomic</b></td><td>1</td><td>~7</td><td><code>node tools/test-groups.mjs atomic</code></td></tr>
-<tr><td><b>backend</b></td><td>36</td><td>~535</td><td><code>node tools/test-groups.mjs backend</code></td></tr>
-<tr><td><b>benchmark</b></td><td>9</td><td>~80</td><td><code>node tools/test-groups.mjs benchmark</code></td></tr>
+<tr><td><b>backend</b></td><td>40</td><td>~634</td><td><code>node tools/test-groups.mjs backend</code></td></tr>
+<tr><td><b>benchmark</b></td><td>10</td><td>~83</td><td><code>node tools/test-groups.mjs benchmark</code></td></tr>
 <tr><td><b>bootstrap</b></td><td>1</td><td>~3</td><td><code>node tools/test-groups.mjs bootstrap</code></td></tr>
 <tr><td><b>budget</b></td><td>1</td><td>~37</td><td><code>node tools/test-groups.mjs budget</code></td></tr>
 <tr><td><b>build</b></td><td>1</td><td>~8</td><td><code>node tools/test-groups.mjs build</code></td></tr>
 <tr><td><b>checkpoint</b></td><td>2</td><td>~21</td><td><code>node tools/test-groups.mjs checkpoint</code></td></tr>
-<tr><td><b>cli</b></td><td>17</td><td>~47</td><td><code>node tools/test-groups.mjs cli</code></td></tr>
+<tr><td><b>cli</b></td><td>18</td><td>~54</td><td><code>node tools/test-groups.mjs cli</code></td></tr>
 <tr><td><b>closures</b></td><td>1</td><td>~8</td><td><code>node tools/test-groups.mjs closures</code></td></tr>
 <tr><td><b>concurrency</b></td><td>1</td><td>~15</td><td><code>node tools/test-groups.mjs concurrency</code></td></tr>
 <tr><td><b>conformance</b></td><td>7</td><td>~39</td><td><code>node tools/test-groups.mjs conformance</code></td></tr>
@@ -180,7 +180,7 @@ node tools/test-groups.mjs --all       # the whole suite through the same runner
 <tr><td><b>costmodel</b></td><td>1</td><td>~6</td><td><code>node tools/test-groups.mjs costmodel</code></td></tr>
 <tr><td><b>dashboard</b></td><td>1</td><td>~7</td><td><code>node tools/test-groups.mjs dashboard</code></td></tr>
 <tr><td><b>diagnostics</b></td><td>7</td><td>~41</td><td><code>node tools/test-groups.mjs diagnostics</code></td></tr>
-<tr><td><b>docs</b></td><td>13</td><td>~25</td><td><code>node tools/test-groups.mjs docs</code></td></tr>
+<tr><td><b>docs</b></td><td>15</td><td>~27</td><td><code>node tools/test-groups.mjs docs</code></td></tr>
 <tr><td><b>duplicates</b></td><td>1</td><td>~20</td><td><code>node tools/test-groups.mjs duplicates</code></td></tr>
 <tr><td><b>effects</b></td><td>2</td><td>~24</td><td><code>node tools/test-groups.mjs effects</code></td></tr>
 <tr><td><b>exhaustiveness</b></td><td>1</td><td>~8</td><td><code>node tools/test-groups.mjs exhaustiveness</code></td></tr>
@@ -200,7 +200,7 @@ node tools/test-groups.mjs --all       # the whole suite through the same runner
 <tr><td><b>mono</b></td><td>1</td><td>~33</td><td><code>node tools/test-groups.mjs mono</code></td></tr>
 <tr><td><b>mutation</b></td><td>1</td><td>~20</td><td><code>node tools/test-groups.mjs mutation</code></td></tr>
 <tr><td><b>option-result</b></td><td>1</td><td>~6</td><td><code>node tools/test-groups.mjs option-result</code></td></tr>
-<tr><td><b>ownership</b></td><td>1</td><td>~28</td><td><code>node tools/test-groups.mjs ownership</code></td></tr>
+<tr><td><b>ownership</b></td><td>2</td><td>~32</td><td><code>node tools/test-groups.mjs ownership</code></td></tr>
 <tr><td><b>passes</b></td><td>7</td><td>~119</td><td><code>node tools/test-groups.mjs passes</code></td></tr>
 <tr><td><b>postmortem</b></td><td>1</td><td>~25</td><td><code>node tools/test-groups.mjs postmortem</code></td></tr>
 <tr><td><b>proofs</b></td><td>1</td><td>~6</td><td><code>node tools/test-groups.mjs proofs</code></td></tr>
@@ -210,14 +210,15 @@ node tools/test-groups.mjs --all       # the whole suite through the same runner
 <tr><td><b>selfcheck</b></td><td>1</td><td>~17</td><td><code>node tools/test-groups.mjs selfcheck</code></td></tr>
 <tr><td><b>sir</b></td><td>6</td><td>~51</td><td><code>node tools/test-groups.mjs sir</code></td></tr>
 <tr><td><b>sourcemap</b></td><td>1</td><td>~20</td><td><code>node tools/test-groups.mjs sourcemap</code></td></tr>
+<tr><td><b>stdlib</b></td><td>31</td><td>~127</td><td><code>node tools/test-groups.mjs stdlib</code></td></tr>
 <tr><td><b>summary</b></td><td>4</td><td>~86</td><td><code>node tools/test-groups.mjs summary</code></td></tr>
 <tr><td><b>tasks</b></td><td>1</td><td>~19</td><td><code>node tools/test-groups.mjs tasks</code></td></tr>
 <tr><td><b>teaching</b></td><td>2</td><td>~7</td><td><code>node tools/test-groups.mjs teaching</code></td></tr>
 <tr><td><b>traits</b></td><td>2</td><td>~19</td><td><code>node tools/test-groups.mjs traits</code></td></tr>
-<tr><td><b>typecheck</b></td><td>11</td><td>~89</td><td><code>node tools/test-groups.mjs typecheck</code></td></tr>
+<tr><td><b>typecheck</b></td><td>14</td><td>~93</td><td><code>node tools/test-groups.mjs typecheck</code></td></tr>
 <tr><td><b>types</b></td><td>1</td><td>~14</td><td><code>node tools/test-groups.mjs types</code></td></tr>
 </tbody></table></div>
-<p class="muted">57 groups, 215 test files, about 2351 tests. The test count
+<p class="muted">58 groups, 258 test files, about 2597 tests. The test count
   is counted from the <code>test(</code> calls in the sources; the number that matters is the one
   <code>npm test</code> prints (2,357).</p>
 

@@ -1,0 +1,9 @@
+// An atomic flag: atomic[bool] with load and store (WP-5.4.3).
+//
+// atomic.md names int, bool and pointer-sized values as the element types. A boolean atomic holds
+// 0 or 1 in the Rust target's core::sync::atomic::AtomicI64 and is a std::atomic<bool> on C++.
+
+let flag: atomic[bool] = true
+print(flag.load())
+flag.store(false, memory_order.relaxed)
+print(flag.load(memory_order.acquire_release))
