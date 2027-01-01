@@ -22,4 +22,4 @@
 
 ## Drive
 
-- pending — filled in after the mirror.
+- mirrored: `state/latest.json` (updated), `state/state-round-012.json` (1KrM8gHaI5Lg79wZhvvrAdjp-L7fOVJuU), `ledger/latest.json` (updated), `ledger/ledger-round-012.json` (1xqbFwJqoZWFcGyMLkbC8scDig73M9qFO), `reports/round-012.md` (1wCHTuLJ94X2YK8c-zWLFyZZGcNhmGQwC). The ledger-folder child that 404'd in round 011 now creates fine.
