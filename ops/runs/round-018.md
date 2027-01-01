@@ -26,4 +26,4 @@
 - `bash tools/verify.sh` on `main` @ `854dedd8` (this lane, 13:23Z): exit 0, **VERIFY PASSED**, 20/20 checks; `node --test` 2442 tests, 2436 pass, 0 fail, 6 skipped; determinism `4867bb28…6904907`. `main` has since moved to `f25fe978` (WP-4.1.4 merge); the branch tip gate (implement lane, @ `784adcfd`) also passed — 2444 tests, 2438 pass, 0 fail.
 
 ## Drive
-- mirrored: `state/latest.json`, `state/state-round-018.json`, `ledger/latest.json`, `ledger/ledger-round-018.json`, `reports/round-018.md`.
+- mirrored: overwritten in place — `state/latest.json` (16s09jnkx8LsN78OBuRlDerReGPb1AYH4), `ledger/latest.json` (1pv1zX_i_4OzQqV7BJ1g2agXL6rCkRFeu); new — `state/state-round-018.json` (1DqyHt_cLMqm-5WGopaZ3o4ohGcYDLioC), `ledger/ledger-round-018.json` (1-zOv0kRCSmylzWPbtDjuiTwB_An2cnkx), `reports/round-018.md` (1ZvlPHBNs5w9ZZ50lGJB7iWqpBtJlMdne).
