@@ -1,7 +1,7 @@
 # WP-5.1.1 verify
 
 - **Package:** WP-5.1.1 — Thread spawn and join (stdlib-sync, phase 5)
-- **Branch:** `ai/phase-4-5` (shared branch, head c07108df)
+- **Branch:** `ai/phase-4-5` (shared branch; first verified at c07108df, re-verified at head e6f43c75)
 - **Implementing commit:** 46d94ba7 (base 738feb29) — fix round 1
 - **Verified:** 2027-01-01, round 027, verify lane
 
@@ -86,6 +86,33 @@ The gate's `node --test` run includes the acceptance test:
 - Out of scope, untouched: Mutex (WP-5.1.2), channel (WP-5.1.3), atomic (WP-5.4.x), Once,
   Barrier, the concurrency checker (`src/concurrency/check.ts`), the language `spawn`/Task[T]
   lowering, the thread pool (WP-5.2.x), parallel matmul (WP-5.3.x).
+
+## Re-verify at head e6f43c75 (round 027, same round)
+
+The review lane's commit 2c223706 rewrote `ops/ledger.json` from a stale snapshot and reverted
+this package from `verified` back to `implemented`. The verify lane re-ran the evidence at
+head e6f43c75 rather than restoring the status on the strength of the earlier run:
+
+```
+WP-5.1.1 verify (re-run at e6f43c75)
+  gate: bash tools/verify.sh -> exit 0 (20 of 20 checks ok)
+  before: tests/stdlib/sync/thread.test.ts at base 738feb29 (test file from 46d94ba7,
+          tsc exit 0) -> node --test exit 1, `# tests 4 / # pass 2 / # fail 2`,
+          first failure `not ok 3 - thread join: a body that throws asynchronously joins
+          with a LockError` — AssertionError, actual `'join: the thread did not report
+          within 10000 ms'`, expected to match /late boom/ (10044 ms)
+  after:  node --test dist/tests/stdlib/sync/thread.test.js at e6f43c75 -> exit 0,
+          `# tests 4 / # pass 4 / # fail 0`
+  code:   node dist/src/main.js --version -> setuc 0.0.4
+  failed checks: none
+```
+
+Gate at e6f43c75: 2502 tests, 2494 pass, 8 skipped, 0 fail; determinism rebuild hash
+6cfb63d38a637bba2cd6a791306f7c364f892e074e6f87dba6d42c40f7b09598. The gate's `node --test`
+carries the four thread tests: `ok 1727 - thread spawn and join: two threads run and join`,
+`ok 1728 - thread join: a body that throws joins with a LockError`, `ok 1729 - thread join: a
+body that throws asynchronously joins with a LockError`, `ok 1730 - thread join: a body that
+exits without returning joins with a LockError`.
 
 ## Verdict
 
