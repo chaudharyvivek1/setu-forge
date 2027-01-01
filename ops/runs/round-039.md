@@ -22,4 +22,4 @@ _Replaces the 20:28Z version of this file, written before the round-039 logs wer
 - `python3 tools/cycle.py deadline` → 1200080s left (~13.9 days), exit 0 — not over. Round 39 → 40.
 
 ## Drive
-- pending mirror.
+- mirrored: `state/latest.json` (16s09jnkx8LsN78OBuRlDerReGPb1AYH4, overwritten in place), `state/state-round-039.json` (1977jAE1WxzISnDfACs8IEGJMc1l2JJQk, overwritten in place), `ledger/latest.json` (1pv1zX_i_4OzQqV7BJ1g2agXL6rCkRFeu, overwritten in place), `ledger/ledger-round-039.json` (17aTJ3lkamsEdyd6DlBbHAd04K3sA9B1K, overwritten in place), `reports/round-039.md` (1pVh4v23OJ7s9XvG1XzoH5px3TY8Njx7n, overwritten in place).
