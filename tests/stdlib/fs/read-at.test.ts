@@ -18,10 +18,13 @@
  *   3. "read_at: a short read at the end of the file" — fewer than n bytes are left, so fewer
  *      bytes come back; a read at the end of the file is empty; n = 0 is empty;
  *   4. "read_at: the arguments are checked" — a negative or fractional offset or length, and a
- *      directory, are error values, not throws.
+ *      directory, are error values, not throws;
+ *   5. "read_at: a failing close does not throw out of readAt" — with `closeSync` made to fail,
+ *      the read Result still comes back instead of an exception escaping the function.
  */
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire, syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -137,4 +140,32 @@ test("read_at: the arguments are checked", (t) => {
   const exact = readAt(path, 0, 1024);
   assert.equal(exact.tag, "ok");
   if (exact.tag === "ok") assert.equal(exact.value.length, 1024);
+});
+
+test("read_at: a failing close does not throw out of readAt", (t) => {
+  const path = patternFile(t);
+  // Patch the builtin's CJS exports object, then re-sync the ESM named exports that
+  // `read-at.ts` imports (`closeSync`).
+  const require = createRequire(import.meta.url);
+  const fsCjs = require("node:fs") as { closeSync: typeof import("node:fs").closeSync };
+  const originalClose = fsCjs.closeSync;
+
+  fsCjs.closeSync = () => {
+    const error = new Error("EIO probe: close failed") as NodeJS.ErrnoException;
+    error.code = "EIO";
+    throw error;
+  };
+  syncBuiltinESMExports();
+  try {
+    // The close fails after the read succeeded: the ok Result is returned, not a throw.
+    const result = readAt(path, 1008, 16);
+    assert.equal(result.tag, "ok");
+    if (result.tag === "ok") {
+      assert.equal(result.value.length, 16);
+      assert.equal(result.value[0], patternByte(1008));
+    }
+  } finally {
+    fsCjs.closeSync = originalClose;
+    syncBuiltinESMExports();
+  }
 });
