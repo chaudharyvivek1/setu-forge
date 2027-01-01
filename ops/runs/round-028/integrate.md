@@ -22,3 +22,10 @@ on `ai/phase-4-5` at `c56f3d39`.
   `ai/phase-4-5` @ `c56f3d39`)
 - gate result on `main`: `bash tools/verify.sh` -> exit 0, **VERIFY PASSED** (20/20 checks;
   2504 tests, 2496 pass, 0 fail, 8 skipped; determinism `f221451c…b167d2`)
+
+## WP-5.1.2 — Mutex
+
+- status: `reviewed` -> `merged` (cycle 28)
+- commit: `3e626ea2` `feat(stdlib-sync): Mutex` on `main` (squash merge of `ai/phase-4-5` @ `02c1ef17`)
+- gate result on `main`: `bash tools/verify.sh` -> exit 0, **VERIFY PASSED** (20/20 checks;
+  2504 tests, 2496 pass, 0 fail, 8 skipped; determinism `f221451c…b167d2`)
