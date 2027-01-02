@@ -81,3 +81,8 @@ Both fixes carry a regression test that fails before and passes after (kernel-vi
 `ops/runs/round-062.md` · `ops/reviews/WP-4.*`, `WP-5.*` (40 files) · `ops/verifies/WP-4.*`,
 `WP-5.*` (40 files) · `ops/runs/manual-fix-2027-01-02.md` · `ops/ROADMAP-PHASE-4-5.md` ·
 `bash tools/verify.sh` → VERIFY PASSED (2,613 tests, 2,603 pass, 10 skipped).
+
+## Drive
+
+Mirrored to the Setu Forge — External Store, `reports/final-report-phase-4-5.md` (file id
+`1kEIkfFhlv-NHTN_sOz_-U7P-cc1Voap0`, 2027-01-02).
