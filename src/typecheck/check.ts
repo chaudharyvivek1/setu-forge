@@ -1377,7 +1377,11 @@ class Checker {
     if (typeof memberName !== "string") return null;
     if (info.methods.has(memberName)) return null;
     const field = info.fields.get(memberName);
-    return field === undefined ? null : field;
+    // A field whose own type can carry a borrow out of the call — `string`, `bytes`, a struct
+    // such as `buffer` or `buffer_view`, a list, a tuple, an optional, a union or a `fn` — is
+    // not a read-only use: returning it hands the borrowed view to the caller as an owned value.
+    // Only a scalar field is a read (WP-4.5.3, round-033 blocker at :1308).
+    return field === undefined || !isScalarFieldType(field) ? null : field;
   }
 
   /** For each argument, the index of the parameter it fills, when the call uses named arguments
@@ -1958,6 +1962,17 @@ const MEMORY_ORDERINGS: ReadonlySet<string> = new Set(["relaxed", "acquire_relea
 
 /** The type of an ordering value, `memory_order` — what `memory_order.relaxed` and its two
  *  siblings have and what the optional ordering argument of an atomic method takes. */
+/** True when a field of this type is a plain scalar that cannot carry a borrow out of a call:
+ *  `int`, `float`, `bool` or `unit`. Every other type — `string`, `bytes`, a struct (including
+ *  `buffer` and `buffer_view`), a list, a tuple, an optional, a union, a `fn` — can, so a read
+ *  of such a field counts as an escape in `fieldReadType` (WP-4.5.3). */
+function isScalarFieldType(type: SType): boolean {
+  const resolved = resolve(type, EMPTY_SUBSTITUTION);
+  if (resolved.kind === "never") return true;
+  if (resolved.kind !== "prim") return false;
+  return resolved.name === "int" || resolved.name === "float" || resolved.name === "bool" || resolved.name === "unit";
+}
+
 const MEMORY_ORDER: SType = named("memory_order", []);
 
 /** The element type of `atomic[T]` (LANG-077, WP-5.4.1), or `null` for any other type. An

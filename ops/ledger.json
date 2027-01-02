@@ -1685,10 +1685,10 @@
    "area": "typecheck",
    "title": "WP-4.5.3 - Pass to a kernel",
    "estimate": "2 engineer-days",
-   "status": "blocked",
+   "status": "merged",
    "branch": "ai/phase-4-5",
    "cycle": 34,
-   "note": "blocked after 3 fix rounds (round 3 at 99ee0b31, reviewed round 033 BLOCK): surviving finding — src/typecheck/check.ts:1308 fieldReadType accepts a data field whose type is buffer/buffer_view, so fn k(w: buffer[float]) -> buffer[float] { w.data } + k(v) is accepted (0 diagnostics) and the borrow leaves the call"
+   "note": "manual fix 2027-01-02: fieldReadType now rejects a field whose type can carry a borrow (isScalarFieldType); kernel-view test +2 cases; gate green"
   },
   "WP-4.5.4": {
    "phase": 4,
@@ -1745,10 +1745,10 @@
    "area": "stdlib-sync",
    "title": "WP-5.2.1 - Pool",
    "estimate": "3 engineer-days",
-   "status": "blocked",
+   "status": "merged",
    "branch": "ai/phase-4-5",
    "cycle": 38,
-   "note": "blocked after 3 fix rounds: src/stdlib/sync/pool.ts:203 fail() reads the module-level current job, so a detached rejection from a finished task fails the next task on the same worker and its value is lost (round-037 review BLOCK)"
+   "note": "manual fix 2027-01-02: fail() attributes an uncaught error to its own job via AsyncLocalStorage, never current; stray-rejection test added; gate green"
   },
   "WP-5.2.2": {
    "phase": 5,
@@ -1901,7 +1901,7 @@
    "note": "merged on main round 051 integrate (source already on main, squash of ai/phase-4-5); gate green on main"
   }
  },
- "updated_at": "2027-01-01T23:36:09Z",
+ "updated_at": "2027-01-02T02:20:35Z",
  "order": [
   "WP-001",
   "WP-002",

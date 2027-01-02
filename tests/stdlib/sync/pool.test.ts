@@ -288,3 +288,31 @@ test("pool: a worker serializes promise-returning tasks and each join returns it
   }
   assert.equal(pool.workersAlive, 0);
 });
+
+/** A task that returns its value and leaves a detached rejected promise behind (round-037
+ *  blocker: a stray rejection from a finished task must not fail the next task on its worker). */
+function strayRejector(a: { ms: number }): string {
+  setTimeout(() => {
+    Promise.reject(new Error("stray rejection from task A"));
+  }, a.ms);
+  return "A-done";
+}
+
+test("pool: a stray rejection from a finished task does not fail the next task", () => {
+  const pool = unwrap(Pool.new(1), "Pool.new(1)");
+  try {
+    // One worker, so both tasks run on the same slot. A returns at once and leaves a rejection
+    // that fires 50 ms later, while B is still running. B must still return its own value.
+    const a = unwrap(pool.submit(strayRejector, { ms: 50 }), "submit A");
+    const b = unwrap(pool.submit(delayed, { tag: "B-done", ms: 300 }), "submit B");
+    assert.equal(unwrap(a.join(30000), "join A"), "A-done");
+    assert.equal(unwrap(b.join(30000), "join B"), "B-done");
+
+    // The worker is still alive and takes the next task.
+    const c = unwrap(pool.submit(delayed, { tag: "C-done", ms: 10 }), "submit C");
+    assert.equal(unwrap(c.join(30000), "join C"), "C-done");
+  } finally {
+    pool.shutdown();
+  }
+  assert.equal(pool.workersAlive, 0);
+});

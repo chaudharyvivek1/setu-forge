@@ -241,4 +241,50 @@ fn run(a: buffer[float], v: buffer_view[float]) -> int { k(v) }
 `);
   assert.deepEqual(readsOnly.frontendDiagnostics, []);
   assert.deepEqual(readsOnly.diagnostics, []);
+
+  // A field read whose field type itself carries the borrow is an escape: `data` is a
+  // `buffer[float]`, so returning `w.data` hands the view to the caller as an owned buffer
+  // (round-033 blocker, check.ts fieldReadType).
+  const fieldOfBuffer = typeCheckSource(`struct buffer[T] {
+  size: int
+  data: buffer[float]
+}
+
+struct buffer_view[T] {
+  offset: int
+  length: int
+}
+
+fn k(w: buffer[float]) -> buffer[float] { w.data }
+
+fn run(a: buffer[float], v: buffer_view[float]) -> buffer[float] { k(v) }
+`);
+  assert.deepEqual(fieldOfBuffer.frontendDiagnostics, []);
+  assert.deepEqual(
+    fieldOfBuffer.diagnostics.map((diagnostic) => `${diagnostic.code}: ${diagnostic.detail}`),
+    ["E4004: Found `buffer_view[float]`, expected `buffer[float]`."],
+  );
+
+  // The same hole with a `string` field: a field that is not a scalar is never a plain read.
+  const fieldOfString = typeCheckSource(`struct buffer[T] {
+  size: int
+  name: string
+}
+
+struct buffer_view[T] {
+  offset: int
+  length: int
+}
+
+fn k(w: buffer[float]) -> string {
+  w.name
+}
+
+fn run(a: buffer[float], v: buffer_view[float]) -> string { k(v) }
+`);
+  assert.deepEqual(fieldOfString.frontendDiagnostics, []);
+  assert.deepEqual(
+    fieldOfString.diagnostics.map((diagnostic) => `${diagnostic.code}: ${diagnostic.detail}`),
+    ["E4004: Found `buffer_view[float]`, expected `buffer[float]`."],
+  );
 });

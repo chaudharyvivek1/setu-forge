@@ -186,6 +186,10 @@ function poolWorkerSource(): string {
     "const exitWords = new Int32Array(exitFlag);",
     "let current = null;",
     "let queue = Promise.resolve();",
+    // Which job an async operation belongs to: a task's body runs inside its own store, so a
+    // detached promise it leaves behind still names the job it came from when it rejects.
+    'const { AsyncLocalStorage } = require("node:async_hooks");',
+    "const jobStore = new AsyncLocalStorage();",
     // Report one finished task: post its reply, then raise its done flag and wake its joiner.
     "const report = (job, message) => {",
     "  if (job === null) return;",
@@ -197,12 +201,16 @@ function poolWorkerSource(): string {
     "  Atomics.store(job.done, 0, 1);",
     "  Atomics.notify(job.done, 0);",
     "};",
-    // A task that throws outside its promise chain, or ends the worker, fails the task in
-    // flight at once instead of leaving the caller blocked in Atomics.wait until the timeout.
+    // A task that throws outside its promise chain fails THAT task at once instead of leaving the
+    // caller blocked in Atomics.wait until the timeout. The job is the one the error came from
+    // (`jobStore`, set when the task body ran), never whichever task happens to be `current` now:
+    // a detached rejection left behind by a finished task must not fail the next task on this
+    // worker. A job that already reported its own result is settled and is left alone.
     "const fail = (error) => {",
-    "  const job = current;",
-    "  if (job === null) return;",
-    "  current = null;",
+    "  const job = jobStore.getStore();",
+    "  if (job === undefined || job === null || job.settled) return;",
+    "  job.settled = true;",
+    "  if (job === current) current = null;",
     '  report(job, { type: "done", id: job.id, ok: false, message: String((error && error.message) || error) });',
     "};",
     'process.on("uncaughtException", fail);',
@@ -223,7 +231,7 @@ function poolWorkerSource(): string {
     "  }",
     '  if (message.type !== "run") return;',
     "  const done = new Int32Array(message.done);",
-    "  const job = { id: message.id, done };",
+    "  const job = { id: message.id, done, settled: false };",
     // One task at a time per worker: a task starts only after the one before it has settled and
     // posted its reply, so a promise-returning task never has its job overwritten by the next.
     "  queue = queue.then(() => {",
@@ -237,10 +245,10 @@ function poolWorkerSource(): string {
     "      return;",
     "    }",
     "    return Promise.resolve()",
-    "      .then(() => fn(message.arg))",
+    "      .then(() => jobStore.run(job, () => fn(message.arg)))",
     "      .then(",
-    "        (value) => { current = null; report(job, { type: \"done\", id: message.id, ok: true, value }); },",
-    "        (error) => { current = null; report(job, { type: \"done\", id: message.id, ok: false, message: String((error && error.message) || error) }); },",
+    "        (value) => { if (job.settled) return; job.settled = true; current = null; report(job, { type: \"done\", id: message.id, ok: true, value }); },",
+    "        (error) => { if (job.settled) return; job.settled = true; current = null; report(job, { type: \"done\", id: message.id, ok: false, message: String((error && error.message) || error) }); },",
     "      );",
     "  });",
     "});",
