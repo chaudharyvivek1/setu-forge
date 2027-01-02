@@ -4,6 +4,7 @@
 **Branch:** `ai/phase-4-5` - one shared branch for every package of this schedule.
 **Lanes:** the 8 existing lane crons, every 15 minutes, staggered minutes 0, 2, 5, 7, 9, 11, 13, 14.
 **Scope:** 40 work packages - phase 4 (Memory and IO: 4.1-4.5) and phase 5 (Concurrency: 5.1-5.5).
+**Result:** 40 of 40 merged - final report: `ops/runs/final-report-phase-4-5.md`.
 
 ## The packages
 
