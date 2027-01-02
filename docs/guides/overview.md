@@ -98,7 +98,7 @@ verified against the original — and it exposed four compiler gaps that are now
 
 ## Honest status — what is real today
 
-- **Tests:** 2,357 (2,351 pass, 6 skipped); the gate is `bash tools/verify.sh`.
+- **Tests:** 2,613 (2,603 pass, 10 skipped); the gate is `bash tools/verify.sh`.
 - **Works today:** the conformance corpus runs on the JavaScript and Python targets (both
   200/200; TypeScript is compile-only on Node 20); the core language above compiles and runs.
   Eleven backends — java, go, rust, cs, php, ruby, cpp, swift, lua, wasm, sql — are compiled and
@@ -135,7 +135,7 @@ verified against the original — and it exposed four compiler gaps that are now
 - **You want one source for many targets:** 17 backends, one typed source, a verifier on the IR.
 - **You want a compiler that says no:** effects, exhaustiveness, contracts, ownership/concurrency
   checks, 288 codes with fixes.
-- **You're researching language design for agents:** the plan (2,210 linked pages), the
+- **You're researching language design for agents:** the plan (2,250 linked pages), the
   diagnostics catalogue, the token benchmark and the work-package ledger are all in the repo.
 
 Repo: `github.com/chaudharyvivek1/setu-forge` · docs site

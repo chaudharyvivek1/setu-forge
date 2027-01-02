@@ -86,6 +86,25 @@ to a shared field is [E6006](../setu-plan/02-compiler/diagnostics/E6006.md), an 
 on a type that is not atomic is [E6014](../setu-plan/02-compiler/diagnostics/E6014.md), and a
 data race on a shared field is [E6015](../setu-plan/02-compiler/diagnostics/E6015.md).
 
+## Buffer views passed to a kernel
+
+A kernel takes its weights as an owned `buffer[T]`, and a `buffer_view[T]` argument is accepted
+for a `buffer[T]` parameter only when the callee cannot let the borrow leave the call
+(WP-4.5.3). The rule is one-way and sits at the argument position: the callee's body may only
+read that parameter — a data field of a scalar type (`int`, `float`, `bool`, `unit`) or an index
+base. Anything else is [E4004](../setu-plan/02-compiler/diagnostics/E4004.md), with the existing
+wording:
+
+- a method call or a method value on the parameter (`w.leak()`, `let f = w.leak`);
+- a write through the parameter (`w.size = 4`);
+- a lambda or nested `fn` that names the parameter;
+- a field read whose field type can itself carry a borrow — `buffer[float]`,
+  `buffer_view[float]`, `string`, `bytes`, a list or a `fn` (`w.data` on a struct whose `data`
+  field is a `buffer[float]`).
+
+The last one is the field-read escape: only a scalar field is a read; every other field type
+hands the borrowed view to the caller as an owned value.
+
 ## What is true today
 
 - The atomic type, the three methods (`load`, `store`, `fetch_add`) and the `memory_order`
@@ -95,7 +114,11 @@ data race on a shared field is [E6015](../setu-plan/02-compiler/diagnostics/E601
   on a store, `Ordering::AcqRel` on `fetch_add`), as the table above states. No other backend
   emits `atomic[T]` yet.
 - `std.sync` — `Mutex`, `Thread`, `channel`, `Pool`, `WorkStealingDeque` — exists in
-  `src/stdlib/sync/` and is documented by its own tests.
+  `src/stdlib/sync/` and is documented by its own tests. The pool reports an uncaught error
+  against the job it came from (an `AsyncLocalStorage` store), never against whichever task is
+  running now, so a stray rejection from a finished task leaves the next task's value intact.
+- The one-way buffer-view rule of WP-4.5.3 is in the type checker (`src/typecheck/check.ts`),
+  with its escape cases in `tests/stdlib/memory/kernel-view.test.ts`.
 
 ## Related
 

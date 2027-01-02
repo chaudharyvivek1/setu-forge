@@ -1,11 +1,11 @@
 # Setu Forge
 
 [![ci](https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-2%2C327%20passing-brightgreen)](https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml)
+[![tests](https://img.shields.io/badge/tests-2%2C603%20passing-brightgreen)](https://github.com/chaudharyvivek1/setu-forge/actions/workflows/ci.yml)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)](package.json)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![work packages](https://img.shields.io/badge/work%20packages-150%2F150%20merged-blueviolet)](ops/ledger.json)
-[![docs](https://img.shields.io/badge/docs-2%2C210%20plan%20pages%20%2B%20catalogue-informational)](docs/README.md)
+[![work packages](https://img.shields.io/badge/work%20packages-190%2F190%20merged-blueviolet)](ops/ledger.json)
+[![docs](https://img.shields.io/badge/docs-2%2C250%20plan%20pages%20%2B%20catalogue-informational)](docs/README.md)
 
 **Setu** is a programming language for AI agents, and **`setuc`** is its compiler: one typed
 source, **17 targets**, and no silent mistakes.
@@ -18,8 +18,8 @@ source, **17 targets**, and no silent mistakes.
 
 | | |
 |---|---|
-| Work packages | **150 / 150 merged** — phases 0–5 complete, plus nine gap-closure packages |
-| Tests | **2,357** (2,351 pass, 6 skipped — the JDK-only Java runtime cases) |
+| Work packages | **190 / 190 merged** — phases 0–5, plus the 40 packages of roadmap phases 4–5 (memory and IO, concurrency) |
+| Tests | **2,613** (2,603 pass, 10 skipped — the JDK-only Java runtime cases) |
 | Gate | `bash tools/verify.sh` — typecheck, build, tests, docs, determinism — **green on `main`** |
 | Compiler | ~126k lines of TypeScript, Node 20, no runtime dependency |
 | Backends | **17** emitters under `src/backend/` |

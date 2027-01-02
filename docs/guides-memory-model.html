@@ -138,7 +138,7 @@
   <ul><li><a href="benchmark-matmul-scaling.html" data-slug="benchmark-matmul-scaling">Matmul scaling — 1, 2, 4 threads</a></li><li><a href="compare-evidence.html" data-slug="compare-evidence">Evidence ledger</a></li><li><a href="guides-determinism.html" data-slug="guides-determinism">Determinism and replay</a></li><li><a href="guides-memory-model.html" data-slug="guides-memory-model">The Setu memory model</a></li></ul>
 </div></nav>
   <main class="content" id="main">
-    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-default-sequentially-consistent">The default: sequentially consistent</a></li><li class="l2"><a href="#the-memory-order-argument">The memory_order argument</a></li><li class="l2"><a href="#one-model-two-backends">One model, two backends</a></li><li class="l2"><a href="#a-target-that-cannot-express-it-e8xxx-never-a-silent-change">A target that cannot express it: E8xxx, never a silent change</a></li><li class="l2"><a href="#fairness-and-memory-order-of-every-primitive">Fairness and memory order of every primitive</a></li><li class="l2"><a href="#shared-state-and-locks">Shared state and locks</a></li><li class="l2"><a href="#what-is-true-today">What is true today</a></li><li class="l2"><a href="#related">Related</a></li></ul></details>
+    <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#the-default-sequentially-consistent">The default: sequentially consistent</a></li><li class="l2"><a href="#the-memory-order-argument">The memory_order argument</a></li><li class="l2"><a href="#one-model-two-backends">One model, two backends</a></li><li class="l2"><a href="#a-target-that-cannot-express-it-e8xxx-never-a-silent-change">A target that cannot express it: E8xxx, never a silent change</a></li><li class="l2"><a href="#fairness-and-memory-order-of-every-primitive">Fairness and memory order of every primitive</a></li><li class="l2"><a href="#shared-state-and-locks">Shared state and locks</a></li><li class="l2"><a href="#buffer-views-passed-to-a-kernel">Buffer views passed to a kernel</a></li><li class="l2"><a href="#what-is-true-today">What is true today</a></li><li class="l2"><a href="#related">Related</a></li></ul></details>
     <p class="crumbs"><a href="index.html">Setu Forge</a> / Docs / The Setu memory model</p>
 <article class="md"><h1>The Setu memory model</h1>
 <p><strong>Doc ID:</strong> GUIDE-004 | <strong>Type:</strong> guide | <strong>Owner:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/07-engineering/workpackages/WP-5.4.4.md">WP-5.4.4</a> | <strong>Sources:</strong> <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/atomic.md">atomic.md</a> (LANG-077), <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/01-language/reference/shared-state.md">shared-state.md</a> (LANG-081), <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/03-stdlib/sync.md">sync.md</a> (STD-042)</p>
@@ -234,6 +234,23 @@ its operations use. The primitives in <code>src/stdlib/sync/</code> carry that s
 to a shared field is <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/02-compiler/diagnostics/E6006.md">E6006</a>, an atomic operation
 on a type that is not atomic is <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/02-compiler/diagnostics/E6014.md">E6014</a>, and a
 data race on a shared field is <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/02-compiler/diagnostics/E6015.md">E6015</a>.</p>
+<h2 id="buffer-views-passed-to-a-kernel">Buffer views passed to a kernel</h2>
+<p>A kernel takes its weights as an owned <code>buffer[T]</code>, and a <code>buffer_view[T]</code> argument is accepted
+for a <code>buffer[T]</code> parameter only when the callee cannot let the borrow leave the call
+(WP-4.5.3). The rule is one-way and sits at the argument position: the callee&#39;s body may only
+read that parameter — a data field of a scalar type (<code>int</code>, <code>float</code>, <code>bool</code>, <code>unit</code>) or an index
+base. Anything else is <a href="https://github.com/chaudharyvivek1/setu-forge/blob/main/docs/setu-plan/02-compiler/diagnostics/E4004.md">E4004</a>, with the existing
+wording:</p>
+<ul>
+<li>a method call or a method value on the parameter (<code>w.leak()</code>, <code>let f = w.leak</code>);</li>
+<li>a write through the parameter (<code>w.size = 4</code>);</li>
+<li>a lambda or nested <code>fn</code> that names the parameter;</li>
+<li>a field read whose field type can itself carry a borrow — <code>buffer[float]</code>,
+<code>buffer_view[float]</code>, <code>string</code>, <code>bytes</code>, a list or a <code>fn</code> (<code>w.data</code> on a struct whose <code>data</code>
+field is a <code>buffer[float]</code>).</li>
+</ul>
+<p>The last one is the field-read escape: only a scalar field is a read; every other field type
+hands the borrowed view to the caller as an owned value.</p>
 <h2 id="what-is-true-today">What is true today</h2>
 <ul>
 <li>The atomic type, the three methods (<code>load</code>, <code>store</code>, <code>fetch_add</code>) and the <code>memory_order</code>
@@ -243,7 +260,11 @@ argument exist in the type checker (WP-5.4.1, WP-5.4.2).</li>
 on a store, <code>Ordering::AcqRel</code> on <code>fetch_add</code>), as the table above states. No other backend
 emits <code>atomic[T]</code> yet.</li>
 <li><code>std.sync</code> — <code>Mutex</code>, <code>Thread</code>, <code>channel</code>, <code>Pool</code>, <code>WorkStealingDeque</code> — exists in
-<code>src/stdlib/sync/</code> and is documented by its own tests.</li>
+<code>src/stdlib/sync/</code> and is documented by its own tests. The pool reports an uncaught error
+against the job it came from (an <code>AsyncLocalStorage</code> store), never against whichever task is
+running now, so a stray rejection from a finished task leaves the next task&#39;s value intact.</li>
+<li>The one-way buffer-view rule of WP-4.5.3 is in the type checker (<code>src/typecheck/check.ts</code>),
+with its escape cases in <code>tests/stdlib/memory/kernel-view.test.ts</code>.</li>
 </ul>
 <h2 id="related">Related</h2>
 <ul>
@@ -260,7 +281,7 @@ emits <code>atomic[T]</code> yet.</li>
       <a href="https://github.com/chaudharyvivek1/setu-forge/tree/main/docs">All docs in the repository</a>
     </footer>
   </main>
-  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-default-sequentially-consistent">The default: sequentially consistent</a></li><li class="l2"><a href="#the-memory-order-argument">The memory_order argument</a></li><li class="l2"><a href="#one-model-two-backends">One model, two backends</a></li><li class="l2"><a href="#a-target-that-cannot-express-it-e8xxx-never-a-silent-change">A target that cannot express it: E8xxx, never a silent change</a></li><li class="l2"><a href="#fairness-and-memory-order-of-every-primitive">Fairness and memory order of every primitive</a></li><li class="l2"><a href="#shared-state-and-locks">Shared state and locks</a></li><li class="l2"><a href="#what-is-true-today">What is true today</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="l2"><a href="#the-default-sequentially-consistent">The default: sequentially consistent</a></li><li class="l2"><a href="#the-memory-order-argument">The memory_order argument</a></li><li class="l2"><a href="#one-model-two-backends">One model, two backends</a></li><li class="l2"><a href="#a-target-that-cannot-express-it-e8xxx-never-a-silent-change">A target that cannot express it: E8xxx, never a silent change</a></li><li class="l2"><a href="#fairness-and-memory-order-of-every-primitive">Fairness and memory order of every primitive</a></li><li class="l2"><a href="#shared-state-and-locks">Shared state and locks</a></li><li class="l2"><a href="#buffer-views-passed-to-a-kernel">Buffer views passed to a kernel</a></li><li class="l2"><a href="#what-is-true-today">What is true today</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
 </div>
 <script src="site/site.js" defer></script>
 </body>

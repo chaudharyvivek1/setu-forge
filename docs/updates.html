@@ -153,6 +153,10 @@
 <p>All notable changes to Setu Forge. One line per merged work package, newest first.</p>
 <h2 id="unreleased">Unreleased</h2>
 <ul>
+<li><p>fix(typecheck): a data field whose type can carry a borrow is an escape — <code>src/typecheck/check.ts</code> <code>fieldReadType</code> now returns <code>null</code> for any field type that is not a scalar (<code>isScalarFieldType</code>: <code>int</code>, <code>float</code>, <code>bool</code>, <code>unit</code>, <code>never</code>), so <code>fn k(w: buffer[float]) -&gt; buffer[float] { w.data }</code> and a <code>string</code> field (<code>w.name</code>) are refused with the existing E4004 instead of accepted with 0 diagnostics; <code>tests/stdlib/memory/kernel-view.test.ts</code> +2 cases (WP-4.5.3)</p>
+</li>
+<li><p>fix(sync): the pool attributes an uncaught error to its own job — the worker&#39;s <code>fail</code> handler in <code>src/stdlib/sync/pool.ts</code> reports the job from an <code>AsyncLocalStorage</code> store (<code>jobStore.run(job, ...)</code> around the task body), never the module-level <code>current</code>, and a job that already reported its result is <code>settled</code> and left alone, so a detached rejection from a finished task no longer fails the next task on that worker; <code>tests/stdlib/sync/pool.test.ts</code> &quot;a stray rejection from a finished task does not fail the next task&quot; (WP-5.2.1)</p>
+</li>
 <li><p>docs(determinism): the determinism and replay guarantee page — <code>docs/guides/determinism.md</code> states what is and is not deterministic: the same source and compiler version give a byte-identical build (principles 5, VER-009; the <code>determinism (build twice, compare)</code> step of <code>tools/verify.sh</code>), the same input gives the same tokens whatever the thread count (WP-5.5.1 fixed reduction order, WP-5.5.2 the one seed), the repro test compares two runs (WP-5.5.3), and a recorded run replays exactly (VER-010, T-049); randomness is deterministic only when seeded (LANG-093, STD-040); the page is indexed in <code>docs/guides/README.md</code>, the guides count in <code>docs/README.md</code> is 12, the site is rebuilt; <code>tests/docs/determinism.test.ts</code> (WP-5.5.4)</p>
 </li>
 <li><p>test(numeric): the repro test — <code>tests/stdlib/num/repro.test.ts</code> runs the same fixed input, weights and seed through the model path (one <code>dotParallel</code> per vocabulary row for the logits, then <code>sampleToken</code> over <code>Rand.fromSeed(seed)</code>) twice and asserts the token-id lists are equal: at 1 thread, at 4 threads, and across 1 and 4 threads; a different seed gives a different list, and the golden token-id list is kept as the regression case (T-049) (WP-5.5.3)</p>
@@ -489,46 +493,28 @@
 
 <h2 id="commits">Recent commits</h2>
 <div class="table-wrap"><table><thead><tr><th>Commit</th><th>Date</th><th>Change</th></tr></thead><tbody>
-<tr><td><code>ac516b12</code></td><td>2027-01-01</td><td>chore(ops): round 045 report — Drive ids</td></tr>
-<tr><td><code>8d668047</code></td><td>2027-01-01</td><td>chore(ops): round 045 report</td></tr>
-<tr><td><code>b12a8a05</code></td><td>2027-01-01</td><td>chore(ledger): WP-5.5.1 and WP-5.5.2 implemented (round 044 implement)</td></tr>
-<tr><td><code>8c200dfe</code></td><td>2027-01-01</td><td>chore(ledger): WP-5.4.3 and WP-5.4.4 implemented (round 044 bug-fix)</td></tr>
-<tr><td><code>83a8685d</code></td><td>2027-01-01</td><td>fix(docs): memory model page states the per-operation Rust acquire_release emit (WP-5.4.4)</td></tr>
-<tr><td><code>261573c1</code></td><td>2027-01-01</td><td>feat(numeric): fixed reduction order regardless of workers</td></tr>
-<tr><td><code>3036bdf0</code></td><td>2027-01-01</td><td>feat(stdlib-rand): the one seed — seeded PRNG and the sampling step</td></tr>
-<tr><td><code>261a40af</code></td><td>2027-01-01</td><td>chore(ops): round 044 report — Drive ids</td></tr>
-<tr><td><code>f280c939</code></td><td>2027-01-01</td><td>chore(ops): round 044 report</td></tr>
-<tr><td><code>b24c8695</code></td><td>2027-01-01</td><td>fix(rust-atomics): translate acquire_release per operation (WP-5.4.3)</td></tr>
-<tr><td><code>95d9d00e</code></td><td>2027-01-01</td><td>chore(ledger): WP-5.4.4 needs-fix (round 044 review)</td></tr>
-<tr><td><code>a4e96299</code></td><td>2027-01-01</td><td>chore(ledger): WP-5.4.4 verified (round 044 verify)</td></tr>
-<tr><td><code>63118c67</code></td><td>2027-01-01</td><td>chore(ops): round 043 report — Drive ids</td></tr>
-<tr><td><code>28dfbf71</code></td><td>2027-01-01</td><td>chore(ops): round 043 report</td></tr>
-<tr><td><code>cf21d6e8</code></td><td>2027-01-01</td><td>chore(ledger): WP-5.4.3 needs-fix (round 043 review)</td></tr>
-<tr><td><code>fc140641</code></td><td>2027-01-01</td><td>chore(ledger): WP-5.4.4 implemented (round 041 implement)</td></tr>
-<tr><td><code>97bb65b6</code></td><td>2027-01-01</td><td>feat(docs): memory model page</td></tr>
-<tr><td><code>4c6ee1a2</code></td><td>2027-01-01</td><td>chore(ops): round 042 report</td></tr>
-<tr><td><code>dfdd2075</code></td><td>2027-01-01</td><td>chore(ops): round 041 report — Drive ids</td></tr>
-<tr><td><code>81078d2f</code></td><td>2027-01-01</td><td>chore(ops): round 041 report</td></tr>
-<tr><td><code>07900fb1</code></td><td>2027-01-01</td><td>chore(ledger): WP-5.4.3 verified (round 041 verify)</td></tr>
-<tr><td><code>afe1e097</code></td><td>2027-01-01</td><td>chore(ops): round 040 report</td></tr>
-<tr><td><code>f530b48f</code></td><td>2027-01-01</td><td>chore(ledger): WP-5.4.2 merged (round 040 integrate)</td></tr>
-<tr><td><code>aca377ec</code></td><td>2027-01-01</td><td>chore(ledger): WP-5.4.3 implemented (round 039 implement)</td></tr>
-<tr><td><code>ab1b0838</code></td><td>2027-01-01</td><td>feat(stdlib-sync): atomic emit on the Rust and C++ backends</td></tr>
-<tr><td><code>31f62ba4</code></td><td>2027-01-01</td><td>feat(stdlib-sync): Ordering annotations</td></tr>
-<tr><td><code>8c971d64</code></td><td>2027-01-01</td><td>feat(stdlib-sync): Thread-count flag</td></tr>
-<tr><td><code>2af5d34f</code></td><td>2027-01-01</td><td>feat(stdlib-sync): Atomic type</td></tr>
-<tr><td><code>7005aa3b</code></td><td>2027-01-01</td><td>feat(numeric): Benchmark page</td></tr>
-<tr><td><code>2e0333ac</code></td><td>2027-01-01</td><td>chore(ops): round 039 report — Drive mirror ids</td></tr>
-<tr><td><code>7f0a47d3</code></td><td>2027-01-01</td><td>chore(ops): round 039 report</td></tr>
-<tr><td><code>a856b76b</code></td><td>2027-01-01</td><td>chore(ops): round 039 report — Drive mirror ids</td></tr>
-<tr><td><code>d95c9ae0</code></td><td>2027-01-01</td><td>chore(ops): round 039 report</td></tr>
-<tr><td><code>f4eea57d</code></td><td>2027-01-01</td><td>chore(ops): round 038 report — Drive mirror ids</td></tr>
-<tr><td><code>26d14a85</code></td><td>2027-01-01</td><td>chore(ops): round 038 report</td></tr>
-<tr><td><code>a1439e97</code></td><td>2027-01-01</td><td>chore(ops): round 037 report</td></tr>
-<tr><td><code>ea634a00</code></td><td>2027-01-01</td><td>feat(numeric): Parallel reduction</td></tr>
-<tr><td><code>47961ca6</code></td><td>2027-01-01</td><td>feat(numeric): Chunk sizing</td></tr>
-<tr><td><code>8215cb18</code></td><td>2027-01-01</td><td>chore(ops): round 036 report</td></tr>
-<tr><td><code>7ad07439</code></td><td>2027-01-01</td><td>chore(ops): round 035 report — Drive mirror ids</td></tr>
+<tr><td><code>a9b760a3</code></td><td>2027-01-02</td><td>chore(ops): phase 4-5 complete — 40 of 40 merged, lane crons paused</td></tr>
+<tr><td><code>b836a7da</code></td><td>2027-01-02</td><td>fix(typecheck,sync): close the two blocked phase 4-5 packages</td></tr>
+<tr><td><code>8c0e121a</code></td><td>2027-01-02</td><td>chore(ops): round 062 report</td></tr>
+<tr><td><code>838168ef</code></td><td>2027-01-02</td><td>chore(ops): round 061 report</td></tr>
+<tr><td><code>90f5ccfe</code></td><td>2027-01-02</td><td>chore(ops): round 060 report</td></tr>
+<tr><td><code>7c82ec98</code></td><td>2027-01-02</td><td>chore(ops): round 059 report</td></tr>
+<tr><td><code>9e96a800</code></td><td>2027-01-02</td><td>chore(ops): round 058 report</td></tr>
+<tr><td><code>56d8086d</code></td><td>2027-01-02</td><td>chore(ops): round 057 report</td></tr>
+<tr><td><code>09bcc810</code></td><td>2027-01-02</td><td>chore(ops): round 056 report</td></tr>
+<tr><td><code>6a64ff93</code></td><td>2027-01-02</td><td>chore(ops): round 055 report</td></tr>
+<tr><td><code>6d4d05c6</code></td><td>2027-01-02</td><td>chore(ops): round 054 report</td></tr>
+<tr><td><code>06522860</code></td><td>2027-01-02</td><td>chore(ops): round 053 report</td></tr>
+<tr><td><code>aaaf85ec</code></td><td>2027-01-01</td><td>chore(ops): round 052 report</td></tr>
+<tr><td><code>56f62bce</code></td><td>2027-01-01</td><td>chore(ops): round 051 report — Drive ids</td></tr>
+<tr><td><code>1eee1d10</code></td><td>2027-01-01</td><td>chore(ops): round 051 report</td></tr>
+<tr><td><code>752df0df</code></td><td>2027-01-01</td><td>chore(ops): round 051 integrate record</td></tr>
+<tr><td><code>08245808</code></td><td>2027-01-01</td><td>feat(numeric): Document the guarantee</td></tr>
+<tr><td><code>0e11b7c0</code></td><td>2027-01-01</td><td>feat(numeric): Repro test</td></tr>
+<tr><td><code>03bceb1d</code></td><td>2027-01-01</td><td>feat(numeric): Seed plumbing</td></tr>
+<tr><td><code>faaaff3a</code></td><td>2027-01-01</td><td>chore(ops): round 050 report</td></tr>
+<tr><td><code>c1377c29</code></td><td>2027-01-01</td><td>chore(ops): round 049 report — Drive ids</td></tr>
+<tr><td><code>08321bd8</code></td><td>2027-01-01</td><td>chore(ops): round 049 report</td></tr>
 </tbody></table></div>
 </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="goals.html"><span>Previous</span><b>Goals</b></a><a class="next" href="benchmark.html"><span>Next</span><b>Token benchmark report</b></a></nav>

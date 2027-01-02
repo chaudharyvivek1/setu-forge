@@ -141,7 +141,7 @@
     <details class="toc-inline"><summary>On this page</summary><ul><li class="l2"><a href="#run-a-group">Run a group</a></li><li class="l2"><a href="#the-groups">The groups</a></li><li class="l2"><a href="#benchmarks">Benchmarks</a></li><li class="l2"><a href="#test-results">Test results</a></li></ul></details>
     <article class="md">
 <h1>Tests</h1>
-<p class="lead">The suite is <b>2,357</b> tests in 258 files, grouped by folder.
+<p class="lead">The suite is <b>2,613</b> tests in 258 files, grouped by folder.
   Run one group instead of all of it: <code>node tools/test-groups.mjs &lt;group&gt;</code>.</p>
 
 <h2 id="run-a-group">Run a group</h2>
@@ -210,7 +210,7 @@ node tools/test-groups.mjs --all       # the whole suite through the same runner
 <tr><td><b>selfcheck</b></td><td>1</td><td>~17</td><td><code>node tools/test-groups.mjs selfcheck</code></td></tr>
 <tr><td><b>sir</b></td><td>6</td><td>~51</td><td><code>node tools/test-groups.mjs sir</code></td></tr>
 <tr><td><b>sourcemap</b></td><td>1</td><td>~20</td><td><code>node tools/test-groups.mjs sourcemap</code></td></tr>
-<tr><td><b>stdlib</b></td><td>31</td><td>~127</td><td><code>node tools/test-groups.mjs stdlib</code></td></tr>
+<tr><td><b>stdlib</b></td><td>31</td><td>~128</td><td><code>node tools/test-groups.mjs stdlib</code></td></tr>
 <tr><td><b>summary</b></td><td>4</td><td>~86</td><td><code>node tools/test-groups.mjs summary</code></td></tr>
 <tr><td><b>tasks</b></td><td>1</td><td>~19</td><td><code>node tools/test-groups.mjs tasks</code></td></tr>
 <tr><td><b>teaching</b></td><td>2</td><td>~7</td><td><code>node tools/test-groups.mjs teaching</code></td></tr>
@@ -218,9 +218,9 @@ node tools/test-groups.mjs --all       # the whole suite through the same runner
 <tr><td><b>typecheck</b></td><td>14</td><td>~93</td><td><code>node tools/test-groups.mjs typecheck</code></td></tr>
 <tr><td><b>types</b></td><td>1</td><td>~14</td><td><code>node tools/test-groups.mjs types</code></td></tr>
 </tbody></table></div>
-<p class="muted">58 groups, 258 test files, about 2597 tests. The test count
+<p class="muted">58 groups, 258 test files, about 2598 tests. The test count
   is counted from the <code>test(</code> calls in the sources; the number that matters is the one
-  <code>npm test</code> prints (2,357).</p>
+  <code>npm test</code> prints (2,613).</p>
 
 <h2 id="benchmarks">Benchmarks</h2>
 <p>The suite also holds the benchmark reports — the token cost of the compiler's own output and the
@@ -234,7 +234,7 @@ node tools/test-groups.mjs --all       # the whole suite through the same runner
 <h2 id="test-results">Test results</h2>
 <p>Every run of the gate (<code>bash tools/verify.sh</code>) runs the suite and the checkers: typecheck,
 build, tests, docs, diagnostic catalogue, benchmark, determinism. The last published count is the one
-in the README: <b>2,357</b> tests.</p>
+in the README: <b>2,613</b> tests.</p>
 </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="cli.html"><span>Previous</span><b>Command-line reference</b></a><a class="next" href="playground.html"><span>Next</span><b>Playground</b></a></nav>
     <footer class="foot">

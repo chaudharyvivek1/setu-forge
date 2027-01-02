@@ -60,7 +60,7 @@ What lives where, in the order you meet it.
 | `docs/diagnostics/` | the catalogue: one page per code, the message table and the family guide |
 | `docs/backends/` | the feature matrix and the backends overview |
 | `docs/benchmark/` | the token benchmark reports |
-| `docs/setu-plan/` | the specification set — 2,210 linked pages, read-only |
+| `docs/setu-plan/` | the specification set — 2,250 linked pages, read-only |
 
 ## The generated pages
 
