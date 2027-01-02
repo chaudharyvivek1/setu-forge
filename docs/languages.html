@@ -52,7 +52,7 @@
   <a href="learn.html">Learn</a>
   <a href="language.html">Language</a>
   <a href="compiler.html">Compiler</a>
-  <a href="languages.html" class="on">Languages</a>
+  <a href="languages.html" class="on">Targets</a>
   <a href="goals.html">Goals</a>
   <a href="playground.html">Playground</a>
   <a href="packages.html">Packages</a>
@@ -143,6 +143,9 @@
 <h1>Targets</h1>
 <p class="lead">17 emitters, every one a build target:
   <code>setuc build file.setu --target &lt;name&gt;</code>.</p>
+<p class="muted">This page is about the <em>targets</em> — the languages Setu compiles to. The Setu
+  language itself — its types, statements and checks — is on the <a href="language.html">Language</a>
+  page.</p>
 <p>Three different things are true of a target, and this page keeps them apart:
   <b>emitting</b> is the compiler writing that target's source; <b>compiling and running</b> is the
   target's own toolchain accepting that source; <b>the conformance corpus</b> is the 200-case suite
@@ -283,6 +286,26 @@
 <tr><td><b>Toolchain checked</b></td><td>tools/check-backends.sh compiles and runs one probe fixture when the target toolchain is on PATH (backends workflow), and skips the target when it is not</td></tr>
 <tr><td><b>Structural only</b></td><td>the emitted text is inspected by tests; no toolchain step runs it (kotlin, dart, zig)</td></tr>
 </tbody></table></div>
+
+<h2 id="what-the-compiler-does">What the compiler does for every target</h2>
+<p>Every backend is one directory under <code>src/backend/&lt;target&gt;/</code> and one pure
+  function, <code>HirModule → { code, diagnostics }</code>. It has its own diagnostic codes (the
+  E8xxx / E9xxx families) and its own runtime shim, emitted into the same file so the output runs on
+  its own. A construct the emitter cannot express is a diagnostic naming the target — never a silent
+  change, and never a different meaning. <code>setuc build file.setu --target &lt;name&gt;</code>
+  accepts every one of the 17 targets; <code>--out</code> writes the file.</p>
+
+<h2 id="how-to-choose">How to choose a target</h2>
+<div class="table-wrap"><table><thead><tr><th>If you need…</th><th>Start with</th><th>Why</th></tr></thead><tbody>
+<tr><td>the output to run and be proven</td><td><b>JavaScript</b>, <b>Python</b></td><td>the 200-case conformance corpus runs on both in CI</td></tr>
+<tr><td>a compiled binary</td><td><b>C++</b>, <b>Rust</b>, <b>Go</b>, <b>Java</b>, <b>C#</b>, <b>Swift</b></td><td>compiled and run by CI on every push, with three probe programs each</td></tr>
+<tr><td>a browser or sandbox target</td><td><b>WebAssembly</b></td><td>emits 5 of the 12 probe features; assembled and run when <code>wat2wasm</code> is on PATH</td></tr>
+<tr><td>a scripting host</td><td><b>PHP</b>, <b>Ruby</b>, <b>Lua</b></td><td>compiled and run by CI</td></tr>
+<tr><td>a quick read of the emitted shape</td><td><b>TypeScript</b>, <b>SQL</b></td><td>TypeScript is compile-only on Node 20; SQL emits statements rather than a module</td></tr>
+</tbody></table></div>
+<p class="muted">The table above is the summary; the <b>Checked in CI</b> column is the fact. Read a
+  target's <em>How it compiles</em> page before relying on it for a construct you need — each page
+  lists what that emitter emits and what it reports a diagnostic for.</p>
 </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="guides-stdlib-effects.html"><span>Previous</span><b>Stdlib effects and complexity</b></a><a class="next" href="backends.html"><span>Next</span><b>Backends — generated documentation</b></a></nav>
     <footer class="foot">

@@ -457,6 +457,9 @@ export function languagesIndexPage(ctx) {
 <h1>Targets</h1>
 <p class="lead">${targets.length} emitters, every one a build target:
   <code>setuc build file.setu --target &lt;name&gt;</code>.</p>
+<p class="muted">This page is about the <em>targets</em> — the languages Setu compiles to. The Setu
+  language itself — its types, statements and checks — is on the <a href="language.html">Language</a>
+  page.</p>
 <p>Three different things are true of a target, and this page keeps them apart:
   <b>emitting</b> is the compiler writing that target's source; <b>compiling and running</b> is the
   target's own toolchain accepting that source; <b>the conformance corpus</b> is the 200-case suite
@@ -476,6 +479,26 @@ ${rows}
 <tbody>
 ${legend}
 </tbody></table></div>
+
+<h2 id="what-the-compiler-does">What the compiler does for every target</h2>
+<p>Every backend is one directory under <code>src/backend/&lt;target&gt;/</code> and one pure
+  function, <code>HirModule → { code, diagnostics }</code>. It has its own diagnostic codes (the
+  E8xxx / E9xxx families) and its own runtime shim, emitted into the same file so the output runs on
+  its own. A construct the emitter cannot express is a diagnostic naming the target — never a silent
+  change, and never a different meaning. <code>setuc build file.setu --target &lt;name&gt;</code>
+  accepts every one of the ${targets.length} targets; <code>--out</code> writes the file.</p>
+
+<h2 id="how-to-choose">How to choose a target</h2>
+<div class="table-wrap"><table><thead><tr><th>If you need…</th><th>Start with</th><th>Why</th></tr></thead><tbody>
+<tr><td>the output to run and be proven</td><td><b>JavaScript</b>, <b>Python</b></td><td>the 200-case conformance corpus runs on both in CI</td></tr>
+<tr><td>a compiled binary</td><td><b>C++</b>, <b>Rust</b>, <b>Go</b>, <b>Java</b>, <b>C#</b>, <b>Swift</b></td><td>compiled and run by CI on every push, with three probe programs each</td></tr>
+<tr><td>a browser or sandbox target</td><td><b>WebAssembly</b></td><td>emits 5 of the 12 probe features; assembled and run when <code>wat2wasm</code> is on PATH</td></tr>
+<tr><td>a scripting host</td><td><b>PHP</b>, <b>Ruby</b>, <b>Lua</b></td><td>compiled and run by CI</td></tr>
+<tr><td>a quick read of the emitted shape</td><td><b>TypeScript</b>, <b>SQL</b></td><td>TypeScript is compile-only on Node 20; SQL emits statements rather than a module</td></tr>
+</tbody></table></div>
+<p class="muted">The table above is the summary; the <b>Checked in CI</b> column is the fact. Read a
+  target's <em>How it compiles</em> page before relying on it for a construct you need — each page
+  lists what that emitter emits and what it reports a diagnostic for.</p>
 </article>`;
 }
 
@@ -1248,52 +1271,146 @@ export function theLanguagePage(ctx) {
   return `<article class="md">
 <p class="crumbs"><a href="index.html">${esc(ctx.cfg.name)}</a> / Language</p>
 <h1>The Setu language</h1>
-<p class="lead">A small typed language built for AI agents that write code: one source, and a compiler
-  that can emit it for ${targets.length} targets.</p>
+<p class="lead">Setu is a small statically typed language built for AI agents that write code: one
+  source, a compiler that checks it, and ${targets.length} targets it can be emitted to. This page
+  is the language in one place — its types, its statements, the checks that run on it, what is
+  built today, and what is not.</p>
+<p class="muted">Looking for the <em>targets</em> — the 17 languages Setu compiles to — rather than the
+  Setu language itself? That is the <a href="languages.html">Targets</a> page. This page is about
+  Setu.</p>
 
-<h2>What the language gives you</h2>
-<div class="table-wrap"><table><thead><tr><th>It has</th><th>What that means</th></tr></thead><tbody>
-<tr><td><b>Bindings and types</b></td><td><code>let</code> (immutable) and <code>let mut</code>; <code>int</code>, <code>float</code>, <code>bool</code>, <code>string</code>, <code>list[T]</code>; <code>struct</code> with <code>Point(1, 2)</code> constructors; <code>enum</code>; <code>Option</code> / <code>Result</code>. There is no null — an absent value is an <code>Option</code>.</td></tr>
-<tr><td><b>Expressions</b></td><td><code>if</code> / <code>else</code> as an expression, <code>match</code>, pipes (<code>5 |&gt; inc</code>), closures, the bitwise operators <code>&amp; | ^ &lt;&lt; &gt;&gt; &gt;&gt;&gt;</code>, <code>std.math</code> (<code>abs</code>, <code>min</code>, <code>max</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>sqrt</code>, <code>ln</code>, <code>cos</code>, <code>sin</code>).</td></tr>
-<tr><td><b>Control flow</b></td><td><code>while</code>, <code>for</code>, <code>break</code> / <code>continue</code>, functions and recursion, <code>try</code> / <code>throw</code> / <code>defer</code>.</td></tr>
-<tr><td><b>Modules</b></td><td><code>import "path" as name</code> — a path is a file beside the importing file; the JavaScript target emits one file per module.</td></tr>
-<tr><td><b>Effects</b></td><td><code>effect</code> declarations say what a function does; a call that needs an effect the caller does not declare is <code>E5002</code>.</td></tr>
-<tr><td><b>Checks</b></td><td>name resolution (E30xx), the type checker (E40xx), the effect check (E50xx), exhaustiveness (E4031, W1006), ownership (E60xx), concurrency (E61xx) and trait impl (E30xx) — all run in <code>setuc check</code>.</td></tr>
-<tr><td><b>For agents</b></td><td><code>task</code> and <code>agent</code> blocks, and a module summary (<code>setuc explain</code>) that a model reads instead of the source.</td></tr>
-<tr><td><b>Diagnostics</b></td><td>every diagnostic carries a code, a cause and a fix; <code>--format json</code> and <code>--format sarif</code> print the same diagnostics for a tool.</td></tr>
+<h2>Why the language exists</h2>
+<p>An agent that writes code for three targets writes the same logic three times and debugs each
+  copy separately; its mistakes stay silent until run time; and reading a 600-line file costs
+  tokens on every turn. Setu is one typed source the compiler can emit for ${targets.length}
+  targets, with diagnostics that name the code, the cause and the fix, and a module summary a
+  model can read instead of the source. <a href="goals.html">The problem, the goals and what has
+  been reached</a>.</p>
+
+<h2>Types</h2>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>int</code> <code>float</code> <code>bool</code> <code>string</code> <code>bytes</code> <code>unit</code></td><td>The closed primitive set. <code>unit</code> is the type of an expression that produces nothing.</td></tr>
+<tr><td><code>list[T]</code></td><td>A growable list of one element type: literals <code>[1, 2, 3]</code>, indexing, <code>.len()</code>.</td></tr>
+<tr><td><code>struct</code></td><td>A record of named fields with a positional constructor — <code>struct Point { x: int, y: int }</code>, built with <code>Point(1, 2)</code>. Fields may be generic: <code>struct buffer[T] { size: int }</code>.</td></tr>
+<tr><td><code>enum</code></td><td>A tagged union: <code>enum Shape { Circle(r: float), Square(s: float) }</code>, read with <code>match</code>.</td></tr>
+<tr><td><code>Option[T]</code> / <code>Result[T, E]</code></td><td>There is no null: an absent value is an <code>Option</code>; a fallible result is a <code>Result</code>, with <code>.unwrap()</code> and <code>.unwrapOr()</code>.</td></tr>
+<tr><td><code>fn(...) -&gt; T</code></td><td>A function type: functions are values, and closures capture by value.</td></tr>
+<tr><td>generic <code>T</code></td><td>Type parameters on functions and structs: <code>fn first[T](xs: list[T]) -&gt; T?</code>.</td></tr>
+<tr><td><code>atomic[T]</code></td><td>An atomic value with <code>load()</code>, <code>store(v)</code>, <code>fetch_add(n)</code> and an optional <code>memory_order</code> argument (relaxed, acquire_release, seq_cst).</td></tr>
 </tbody></table></div>
 
-<h2>How it works</h2>
-<p>A Setu file is checked first and emitted second. <code>setuc check</code> runs the whole front end
-  and prints every diagnostic, and exits 1 when any of them is an error. <code>setuc build</code> and
-  <code>setuc run</code> stop only on an <em>emission</em> error (lexer, parser, lowering, the backend);
-  an analysis diagnostic — name resolution, the type checker, the effect check — is printed beside the
-  output and the code is still emitted.</p>
-<pre class="code"><code>enum Colour { Red, Green, Blue }
+<h2>Bindings and mutability</h2>
+<p><code>let</code> binds a name to an immutable value; <code>let mut</code> allows reassignment.
+  Assigning to a <code>let</code> is <code>E4026</code> — a type error, not a run-time surprise.
+  Types are written after the name (<code>let n: int = 1</code>) and inferred when left out.</p>
+<pre class="code"><code>let answer = 42            // immutable
+let mut count = 0          // mutable
+count += 1</code></pre>
 
-fn describe(c: Colour) -> string {
-  return match c {
-    Colour.Red => "red"
-    Colour.Green => "green"
-    Colour.Blue => "blue"
-  }
-}
+<h2>Expressions and operators</h2>
+<p><code>if</code> / <code>else</code> is an expression, so a value can be bound from it.
+  <code>match</code> is an expression too and is checked for exhaustiveness — a variant left out
+  is <code>E4031</code>, an arm no value can reach is the warning <code>W1006</code>. The bitwise
+  operators are <code>&amp; | ^ &lt;&lt; &gt;&gt; &gt;&gt;&gt;</code>; the pipe <code>|&gt;</code>
+  passes a value into a function (<code>5 |&gt; inc</code>); closures are written
+  <code>|x| x + 1</code> or <code>fn(x) { x + 1 }</code>. The <code>std.math</code> prelude is built
+  in: <code>abs</code>, <code>min</code>, <code>max</code>, <code>floor</code>, <code>ceil</code>,
+  <code>round</code>, <code>sqrt</code>, <code>ln</code>, <code>cos</code>, <code>sin</code>.</p>
 
-print(describe(Colour.Green))   // green</code></pre>
-<p>Leave a variant out and <code>setuc check</code> reports <code>E4031</code> before the program runs;
-  an arm no value can reach is the warning <code>W1006</code>.</p>
+<h2>Control flow</h2>
+<ul>
+  <li><code>while</code> and <code>for</code> loops, with <code>break</code> and <code>continue</code>;</li>
+  <li>functions and recursion; <code>return</code> and a tail expression;</li>
+  <li><code>try</code> / <code>throw</code> / <code>catch</code> for the error path, and <code>defer</code>
+    for cleanup that runs when the scope ends;</li>
+  <li><code>if let</code> and <code>?</code> propagation for <code>Option</code> and <code>Result</code>.</li>
+</ul>
+
+<h2>Functions, generics and traits</h2>
+<p>A function is declared <code>fn name(a: T) -&gt; R { … }</code>; a generic one takes type
+  parameters (<code>fn first[T](xs: list[T]) -&gt; T?</code>). A trait names a set of methods and an
+  <code>impl</code> block supplies them for a type; an impl whose method signature does not match the
+  trait is <code>E3011</code>. Methods on a struct are declared in <code>impl</code> and called with
+  <code>w.size()</code>.</p>
+
+<h2>Modules</h2>
+<p>A file is a module. <code>import "path" as name</code> brings a file beside the importing file
+  into scope; the import resolver reports a cycle, and a missing export is a diagnostic. The
+  JavaScript target emits one file per module; the other targets emit the entry module.</p>
+
+<h2>Effects</h2>
+<p>An <code>effect</code> declaration says what a function does to the world — <code>io</code>,
+  <code>net</code>, <code>fs</code>, <code>db</code>, <code>time</code>, <code>random</code>,
+  <code>async</code> are the standard set. A call that needs an effect its caller does not declare
+  is <code>E5002</code>; <code>handle … with</code> installs a handler that answers the effect. An
+  effect is part of a function's type, so the check is on the signature, not on a comment.</p>
+
+<h2>The checks the compiler runs</h2>
+<div class="table-wrap"><table><thead><tr><th>Check</th><th>Codes</th><th>What it catches</th></tr></thead><tbody>
+<tr><td>Name resolution</td><td>E30xx</td><td>an unknown name, a duplicate definition, a bad import</td></tr>
+<tr><td>Type checker</td><td>E40xx</td><td>a wrong argument type, a missing field, a wrong argument count, an immutable reassignment (E4026)</td></tr>
+<tr><td>Exhaustiveness</td><td>E4031, W1006</td><td>a <code>match</code> that leaves a variant out; an arm nothing can reach</td></tr>
+<tr><td>Effects</td><td>E50xx</td><td>a call that needs an effect the caller does not declare (E5002)</td></tr>
+<tr><td>Ownership / borrow</td><td>E60xx</td><td>a use after move, a borrow that outlives its owner, a view that escapes the call</td></tr>
+<tr><td>Concurrency</td><td>E61xx</td><td>a data race on a shared field (E6015), an atomic operation on a non-atomic type (E6014)</td></tr>
+<tr><td>Traits</td><td>E30xx</td><td>an impl whose signature does not match its trait (E3011)</td></tr>
+</tbody></table></div>
+<p>All of them run in <code>setuc check</code>, which exits 1 when any diagnostic is an error.</p>
+
+<h2>Diagnostics</h2>
+<p>Every diagnostic carries a code, a cause and a fix — 288 codes over 495 catalogue pages (310
+  generated from the compiler's record tables, 185 plan-only pages marked not implemented).
+  <code>setuc check --format json</code> and <code>--format sarif</code> print the same diagnostics
+  for a tool. An <em>emission</em> error (lexer, parser, lowering, the backend) means there is no
+  module; an <em>analysis</em> error (names, types, effects) is printed beside the output and the
+  code is still emitted.</p>
+
+<h2>Memory, buffers and threads</h2>
+<p>The runtime that ships beside the compiler (<code>src/stdlib/</code>) is the memory and
+  concurrency layer an AI program needs, written in TypeScript and covered by its own tests:</p>
+<div class="table-wrap"><table><thead><tr><th>Module</th><th>What it gives you</th></tr></thead><tbody>
+<tr><td><code>std.memory</code></td><td>an allocator, a bump arena, 32-byte aligned allocation, a leak check, and a read-only buffer view (<code>bufferView(parent, offset, length)</code>) that reads a window of a parent without copying</td></tr>
+<tr><td><code>std.io</code></td><td>a byte cursor with typed reads (u16/u32/u64/f32/f64, a length-prefixed string), the matching writer, a read-only <code>mmap</code>, and the GGUF header, tensor table and tensor view of a model file</td></tr>
+<tr><td><code>std.fs</code></td><td>a file handle, <code>stat</code>, <code>readAt</code>, and path handling (join, normalise, parent, name, extension) over both separators</td></tr>
+<tr><td><code>std.sync</code></td><td>thread spawn and join, a mutex, a bounded channel, a fixed-size worker pool, a work-stealing deque, and the physical-core default pool size</td></tr>
+<tr><td><code>std.num</code></td><td>an f64 matrix and vector, the reference <code>matmul</code>, a row-split parallel matmul over the pool, a parallel dot product with a fixed reduction order, and chunk sizing</td></tr>
+<tr><td><code>std.rand</code></td><td>a seeded xoshiro128** generator (<code>Rand.fromSeed</code>), worker streams derived from one seed, and <code>sampleToken</code></td></tr>
+<tr><td><code>std.path</code></td><td>path joining and normalising</td></tr>
+</tbody></table></div>
+<p>Two rules hold across that layer: a <code>buffer_view[T]</code> argument is accepted for a
+  <code>buffer[T]</code> parameter only when the callee cannot let the borrow escape (a method on the
+  parameter, a write through it, a closure that captures it, or a field read whose field type can
+  carry a borrow are all <code>E4004</code>); and the same input gives the same tokens whatever the
+  thread count, because the reduction order is fixed and the seed is one value. The
+  <a href="guides-memory-model.html">memory model</a> and
+  <a href="guides-determinism.html">determinism</a> pages state the guarantees in full.</p>
 
 <h2>What it does not have yet</h2>
 <ul>
-  <li>the standard library is specified in the plan and not implemented — only the <code>std.math</code>
-    prelude functions are built in;</li>
-  <li>contracts have no source syntax yet: the contracts pass exists, but the AST carries no
+  <li>the plan's standard library — 63 Setu-source modules — is specified and not implemented; what
+    exists is the TypeScript runtime above (<code>src/stdlib/</code>), not Setu modules you import;</li>
+  <li>contracts have no source syntax yet: the contracts pass exists, but the grammar carries no
     <code>requires</code> / <code>ensures</code>;</li>
   <li>the agent runtime is a library — no <code>setuc</code> command runs an agent or executes a tool
-    from a model response;</li>
+    from a model response; <code>agent</code> blocks emit on the JavaScript target as a descriptor;</li>
+  <li>the type checker does not widen <code>int</code> to <code>float</code>, iterate a string, or
+    model the prelude's <code>Some</code> / <code>None</code> / <code>Ok</code> / <code>Err</code> —
+    which is why an analysis error does not stop a build;</li>
+  <li>3 of the ${targets.length} backends (kotlin, dart, zig) are structural-check-only: no toolchain
+    in the CI runner image;</li>
   <li>185 of the 495 diagnostic catalogue pages are plan codes the compiler does not implement yet,
     each marked so.</li>
 </ul>
+
+<h2>How it compiles</h2>
+<pre class="code"><code>source .setu
+  lexer → parser → CST → AST → name resolution → type check → effect check → HIR
+  HIR → SIR (84 opcodes, a verifier, optimisation passes)
+  HIR → the target's emitter → that target's source plus its diagnostics</code></pre>
+<p>HIR is the emitter's input; SIR is printed by <code>setuc sir</code> and is not on the build path
+  today. Every stage, the commands and the backends are on
+  <a href="compiler.html">how the compiler works</a>; the ${targets.length} emitters and how each is
+  checked are on <a href="languages.html">the Targets page</a>.</p>
 
 <h2>How to use it</h2>
 <pre class="code"><code>npm install -g setuc
@@ -1303,15 +1420,16 @@ setuc build hello.setu --target lua --out hello.lua
 setuc explain hello.setu     # a compact JSON description of the module
 setuc fmt hello.setu --check # the canonical layout</code></pre>
 <p class="muted">The step-by-step tour is <a href="learn.html">Learn Setu</a>; every command is in
-  <a href="compiler.html">how the compiler works</a>; the targets are in
-  <a href="languages.html">the target matrix</a>.</p>
+  <a href="compiler.html">how the compiler works</a>; what goes wrong with each construct is in
+  <a href="guides-pitfalls.html">the pitfalls guide</a>; every diagnostic code is in
+  <a href="diagnostics.html">the catalogue</a>.</p>
 <p class="muted">Try a program without installing anything in the <a href="playground.html">playground</a>.</p>
 
 <h2>What it is for</h2>
-<p>An agent that writes code for three targets writes the same logic three times and debugs each
-  copy separately. Setu is one typed source the compiler can emit for ${targets.length} targets, with
-  diagnostics that name the fix — <a href="goals.html">the problem, the goals and what has been
-  reached</a>.</p>
+<p>Setu is for the case where one program has to be more than one program: an agent writes the logic
+  once, the compiler checks it and emits it for ${targets.length} targets, and a diagnostic says
+  what to change. <a href="goals.html">The problem, the goals and what has been reached</a>; the
+  language beside 32 others is the <a href="compare-index.html">Compare</a> section.</p>
 </article>`;
 }
 

@@ -379,7 +379,7 @@ const PRIMARY_NAV = [
   { key: 'learn', label: 'Learn', href: 'learn.html' },
   { key: 'language', label: 'Language', href: 'language.html' },
   { key: 'compiler', label: 'Compiler', href: 'compiler.html' },
-  { key: 'languages', label: 'Languages', href: 'languages.html' },
+  { key: 'languages', label: 'Targets', href: 'languages.html' },
   { key: 'goals', label: 'Goals', href: 'goals.html' },
   { key: 'playground', label: 'Playground', href: 'playground.html' },
   { key: 'packages', label: 'Packages', href: 'packages.html' },
